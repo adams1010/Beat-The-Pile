@@ -1,0 +1,18 @@
+# Keep LF line endings on every machine, Windows included. Tests read files with \n regexes
+# and home-build-test hashes src/home.jsx, so CRLF checkouts break them.
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
