@@ -45,4 +45,5 @@ assert.ok(fair.includes('dispatchEvent(new CustomEvent("btp-fair"') && fair.incl
 assert.ok(wrapped.includes('<span class="ex">Example</span>') && wrapped.includes("const example = !apps || apps.length < 3"), "Wrapped: your real tracker, else a labeled Example");
 for (const h of [vibe, wrapped]) { assert.ok(!h.includes("—"), "no em dashes"); assert.ok(h.includes('<script src="/nav.js"></script>')); }
 assert.ok(nav.includes('["/vibe/"') && nav.includes('["/wrapped/"') && nav.includes('"/vibe/": "vibe"') && nav.includes('"/wrapped/": "wrapped"'), "Tools menu + own icons");
+assert.ok(jobs.includes('store.get("btp_group") !== "all"') && jobs.includes('data-grp="co"') && jobs.includes("(LIST.swRows || LIST.rows)") && jobs.includes('class="nroles"'), "By company is the default (2+ roles = one card + N roles link); Every role switch; Swipe deals every role");
 console.log("✓ fun: Pay Guess pool (balanced, sane, stable); Swipe mode in Jobs (Wishlist / dump / apply now); both in Tools + footer");

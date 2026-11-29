@@ -1,6 +1,9 @@
 {
  "lang": "nl",
  "strings": {
+"Show":"Tonen",
+"By company":"Per bedrijf",
+"Every role":"Alle functies",
 "In short":"In het kort",
 "What you'd do":"Wat je zou doen",
 "Read the full description":"De volledige beschrijving lezen",
@@ -2226,6 +2229,7 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^(\\d+) roles$", "$1 functies"],
     ["^Use “(.+)”$", "“$1” gebruiken"],
     ["^~(\\d+) mi from$", "~$1 mi van"],
     ["^Under 1 mi from$", "Minder dan 1 mi van"],

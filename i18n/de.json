@@ -1,6 +1,9 @@
 {
  "lang": "de",
  "strings": {
+"Show":"Anzeigen",
+"By company":"Nach Firma",
+"Every role":"Alle Stellen",
 "In short":"Kurz gesagt",
 "What you'd do":"Was du machen würdest",
 "Read the full description":"Die ganze Beschreibung lesen",
@@ -2226,6 +2229,7 @@
     "Connect with someone you met": "Vernetze dich mit jemandem, den du getroffen hast"
  },
  "patterns": [
+["^(\\d+) roles$", "$1 Stellen"],
     ["^Use “(.+)”$", "„$1“ verwenden"],
     ["^~(\\d+) mi from$", "~$1 mi von"],
     ["^Under 1 mi from$", "Unter 1 mi von"],
