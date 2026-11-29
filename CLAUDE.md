@@ -361,6 +361,8 @@ Functions: `rate_take`, `ai_reserve` (service role only). Storage bucket `resume
 `/api/discovery?bots=1` is public **switches only**; full control-room data needs an owner token or CRON_SECRET.
 
 ## Working on it
+- **Start here (Nov 29):** read `docs/HANDOFF.md` too: open to-dos, where things live, how the owners like to work (moved from the cloud chat to VS Code).
+- Clone on Adam's laptop: `C:\Users\adams10\Downloads\GIthub\Beat-The-Pile` (Windows, VS Code + Claude Code). Tests are bash: run from Git Bash.
 - Clone: `/home/claude/beat-the-pile` (repo adams1010/beat-the-pile; renamed from InternIQ). Push to `main` deploys (check
   `gh api repos/adams1010/beat-the-pile/commits/<sha>/status`).
 - **Commit author (owner, Nov 25):** commit as `adams1010 <286508602+adams1010@users.noreply.github.com>` (`git config user.name/user.email` in a fresh clone) so commits count on his GitHub graph; keep the Claude co-author trailer.
