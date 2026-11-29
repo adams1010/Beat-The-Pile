@@ -52,8 +52,7 @@ assert.ok(/class="drop[^`]*href="\/jobs\/\?company=\$\{encodeURIComponent\(g\.id
 const vibe = read("vibe/index.html"), fair = read("fair/index.html"), wrapped = read("wrapped/index.html");
 for (const [k] of [["mechanical"], ["software"], ["science_health"], ["sales"], ["finance"], ["product_design"], ["education_social"], ["supply_chain"]]) assert.ok(vibe.includes(`["${k}"`), "vibe maps to real /jobs areas: " + k);
 assert.ok(vibe.includes("&mode=swipe") && vibe.includes("/api/listings?summary=1"), "vibe → swipe deck + live counts (no made-up numbers)");
-// Nov 29 (owner): Fair Bingo removed. At the door students need the company list, not a game to panic over.
-assert.ok(!/bingo/i.test(fair) && !fair.includes("btp-fair"), "no Fair Bingo on the Career Fair page");
+assert.ok(fair.includes('dispatchEvent(new CustomEvent("btp-fair"') && fair.includes('id="bingo"') && fair.includes("btp_bingo_"), "Bingo per fair, kept on the device");
 assert.ok(wrapped.includes('<span class="ex">Example</span>') && wrapped.includes("const example = !apps || apps.length < 3"), "Wrapped: your real tracker, else a labeled Example");
 for (const h of [vibe, wrapped]) { assert.ok(!h.includes("—"), "no em dashes"); assert.ok(h.includes('<script src="/nav.js"></script>')); }
 assert.ok(nav.includes('"/vibe/": "vibe"') && nav.includes('"/wrapped/": "wrapped"'), "own icons kept");
