@@ -55,4 +55,17 @@ assert.equal(r.code, 429, "database down → the rate check fails closed (never 
   assert.deepEqual(s.bullets, ["Experience with SQL"], "needs never repeat the duties");
   assert.ok(s.gist.length <= 2, "with duty bullets, the gist is 2 sentences");
 }
+{
+  const { aiGist, BAD_GIST } = await import("../lib/jobabout.js");
+  const long = "x ".repeat(200);
+  const store = []; const fdb = { selectAsAdmin: async () => [], upsert: async (t, rows) => { store.push(...rows); } };
+  assert.equal(await aiGist({ id: "a:1", company: "Acme", title: "Intern", text: "short" }, { db: fdb, callClaude: async () => { throw new Error("must not call"); } }), null, "short postings never reach the AI");
+  assert.equal(await aiGist({ id: "a:2", company: "Acme", title: "Intern", text: long }, { db: fdb, callClaude: async () => "I don't have enough information from this posting to answer." }), null, "a refusal never shows");
+  assert.equal(store.at(-1).gist, "-", "…and is cached so it isn't asked again");
+  assert.equal(await aiGist({ id: "a:3", company: "Acme", title: "Intern", text: long }, { db: fdb, callClaude: async () => "SKIP" }), null);
+  assert.equal(await aiGist({ id: "a:4", company: "Acme", title: "Intern", text: long }, { db: { ...fdb, selectAsAdmin: async () => [{ gist: "-" }] }, callClaude: async () => { throw new Error("cached"); } }), null);
+  const ok = "Acme builds rockets for satellite launches. You would test engine valves and write reports on the results.";
+  assert.equal(await aiGist({ id: "a:5", company: "Acme", title: "Intern", text: long }, { db: fdb, callClaude: async () => ok }), ok);
+  assert.ok(!BAD_GIST.test(ok));
+}
 console.log("✓ jobabout: facts (pay, schedule, asks, perks), requirement bullets, board APIs + JSON-LD, safe failures, API id check");

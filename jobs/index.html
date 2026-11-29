@@ -245,9 +245,14 @@
   .alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF7E6;border:1px solid #FCD9A5;color:#92400E;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;font-family:inherit;text-align:left}
   .card.cogrp{display:block;padding:0}
   .cogrp summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}.cogrp summary::-webkit-details-marker{display:none}
-  .cogrp .cohead{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cogrp .nroles2{font-size:14px;color:#3A5A00;font-weight:600}
+  .cogrp .cohead{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cogrp .nroles2{font-size:13.5px;color:var(--muted);font-weight:400;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.cogrp .nroles2 b{color:#3A5A00;font-weight:600}
   .cogrp .cochev svg{width:20px;height:20px;transition:transform .15s}.cogrp details[open] .cochev svg{transform:rotate(180deg)}
   .cogrp .corole{margin:0;padding:0 18px 10px 80px}
+  #list .cogrp .card.corow{display:flex;align-items:center;gap:10px;border:0;border-top:1px solid #EEF1F6;border-radius:0;padding:9px 0;background:none;cursor:pointer;content-visibility:visible}
+  #list .cogrp .card.corow:hover .crt b{text-decoration:underline}
+  .corow .crt{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.corow .crt b{font-weight:500;color:#060A2C}.corow .crt span{font-size:12.5px;color:var(--muted)}
+  .corow .crgo{font-size:12.5px;font-weight:600;color:#3A5A00;flex:none}
+  #list .cogrp .card.corow.showback{display:block;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0;cursor:default}
   .corole{list-style:none;font-size:14px}.corole li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:7px 0;border-top:1px solid #EEF1F6}
   .corole li a{color:#060A2C;font-weight:500;text-decoration:none}.corole li a:hover{text-decoration:underline}.corole li span{font-size:12.5px;color:var(--muted)}
   .cogrp .coall{display:inline-block;margin:0 0 14px 80px;font-weight:600;color:#3A5A00;text-decoration:none}
@@ -832,13 +837,21 @@
     // Nov 28 (owner): a grouped company reads as the COMPANY ("Rocket Lab internships · 11 roles"), not one job + "+10 more"
     const KWORD = { intern: "internships", fulltime: "entry-level jobs", hourly: "part-time & hourly jobs", shadow: "shadowing & volunteer spots" };
     const roleLi = (m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" data-co="${esc(m.company)}">${esc(niceTitle(m.title))}</a><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : ""}${isNew(m) ? " · New" : ""}${payOf(m.id) ? " · " + esc(payText(payOf(m.id), m.kind)) : ""}</span></li>`;
+    // Nov 28 (owner): a role inside a company card opens its details (same back as any card: summary, pay, Apply/Save…), never the employer's site directly
+    const coRole = (m) => `<div class="card corow${LFLIP.has(m.id) ? " showback" : ""}" data-jid="${esc(m.id)}">${LFLIP.has(m.id) ? lBack(m) : ""}<div class="crt"><b>${esc(niceTitle(m.title))}</b><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : ""}${isNew(m) ? " · New" : ""}${payOf(m.id) ? " · " + esc(payText(payOf(m.id), m.kind)) : ""}</span></div><span class="crgo" aria-hidden="true">Details</span></div>`;
     const coCard = (j) => { const all = [j, ...j._more], n = all.length;   // Nov 28 (owner): "Rocket Lab internships · 11 roles", tap to show them, very simple
       const kinds = new Set(all.map((x) => x.kind)), word = kinds.size === 1 ? KWORD[[...kinds][0]] || "jobs" : "jobs";
       const href = `/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}`;
-      return `<article class="card cogrp"><details>
+      // Nov 28 (owner): enough on the closed card to want to open it. Average = of the pay employers POSTED, per hour, and it says how many posted.
+      const PER = { h: 1, y: 1 / 2080, m: 1 / 173, w: 1 / 40 };
+      const hrs = all.map((x) => payOf(x.id)).filter((p) => p && PER[p[2]]).map((p) => (p[0] + p[1]) / 2 * PER[p[2]]);
+      const avg = hrs.length ? Math.round(hrs.reduce((t, v) => t + v, 0) / hrs.length) : 0;
+      const newest = [...all].sort((a, b) => sortKey(b) - sortKey(a))[0], fresh = all.filter(isNew).length;
+      const facts = [`<b>${n} roles</b>`, avg ? `<span class="paytag" title="Average of the pay the employer posted (${hrs.length} of ${n} roles)">Avg $${avg}/hr</span>` : "", postedText(newest).startsWith("Posted") ? esc(postedText(newest).replace(/^Posted/, "Newest posted")) : "", fresh ? `<span class="tag new">${fresh} new</span>` : ""].filter(Boolean).join(" · ");
+      return `<article class="card cogrp"><details data-co-open="${esc(j.company_id)}"${COPEN.has(j.company_id) ? " open" : ""}>
         <summary><span class="lg" aria-hidden="true" data-logo-id="${esc(j.company_id || "")}">${esc(initials(j.company))}</span>
-          <span class="cohead"><span class="title"><span data-noi18n>${esc(j.company)}</span> ${word}</span><span class="nroles2">${n} roles</span></span><span class="cochev" aria-hidden="true">${SVG('<path d="m6 9 6 6 6-6"/>')}</span></summary>
-        <ul class="corole">${all.slice(0, 30).map(roleLi).join("")}</ul>
+          <span class="cohead"><span class="title"><span data-noi18n>${esc(j.company)}</span> ${word}</span><span class="nroles2">${facts}</span></span><span class="cochev" aria-hidden="true">${SVG('<path d="m6 9 6 6 6-6"/>')}</span></summary>
+        <div class="corole">${all.slice(0, 30).map(coRole).join("")}</div>
         ${n > 30 ? `<a class="coall" href="${href}">See all ${n}</a>` : ""}
       </details></article>`; };
     const tpl = (j) => (j._simFirst ? simHead() : "") + (j._relFirst ? relHead() : "") + (j._more && j.company_id ? coCard(j) : `
@@ -993,7 +1006,8 @@
   // Nov 28 (owner: "no one reads 15 sentences"): 2–3 sentences from the employer's own words (lib/jobabout.js gist); older cached answers → first 2 sentences
   const gistOf = (a) => a.gist?.length ? a.gist.join(" ") : (String(a.text || "").match(/[^.!?]+[.!?]+/g) || [String(a.text || "")]).slice(0, 2).join(" ").trim().slice(0, 360);
   // Nov 28 (owner): list cards flip too. Tap the card (not a button or link) → the same details as the swipe card's back.
-  const LFLIP = new Set();
+  const LFLIP = new Set(), COPEN = new Set();   // flipped cards + company cards left open survive re-renders (Save, Apply…)
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d?.dataset?.coOpen) d.open ? COPEN.add(d.dataset.coOpen) : COPEN.delete(d.dataset.coOpen); }, true);
   const lBack = (j) => `<div class="lback"><div class="bkhead"><div><b>${esc(niceTitle(j.title))}</b><span>${esc(j.company)}</span></div><button type="button" class="bkx" data-lunflip>${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/>')}Front</button></div><div class="bkbody">${backHtml(j, ABOUT.get(j.id), true)}</div></div>`;
   function lFlip(card){
     const id = card.dataset.jid, j = LIST.rows.find((x) => x.id === id) || state.all.find((x) => x.id === id); if (!j) return;
@@ -1020,7 +1034,8 @@
     const card = e.target.closest?.("#list .card[data-jid]"); if (!card) return;
     if (e.target.closest("[data-lunflip]")) { lFlip(card); return; }
     if (e.target.closest("[data-swapply]")) { const id = card.dataset.jid, j = state.all.find((x) => x.id === id); if (j) { pendingApply = { id, co: j.company, at: Date.now() }; keepOpened(id); } return; }
-    if (e.target.closest("a, button, input, select, textarea, summary, details, label") || String(getSelection?.() || "").length) return;
+    const stop = e.target.closest("a, button, input, select, textarea, summary, label, details.sites, details.roles");
+    if ((stop && card.contains(stop)) || String(getSelection?.() || "").length) return;
     lFlip(card);
   });
   function backHtml(j, a, listBack){

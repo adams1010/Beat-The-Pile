@@ -2248,6 +2248,9 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^Avg \\$(\\d+)/hr$", "Gem. $$1/u"],
+["^Newest posted (.+)$", "Nieuwste: $1"],
+["^(\\d+) new$", "$1 nieuw"],
 ["^\\(posted as (.+), the yearly rate\\)$", "(vermeld als $1, het jaartarief)"],
 ["^See all (\\d+) →$", "Alle $1 bekijken →"],
 ["^Estimate: similar (.+) post \\$(\\d+)–(\\d+)/hr \\(middle half of ([\\d,]+) posted ranges\\)$", "Schatting: vergelijkbare $1 vermelden $$2–$3/u (middelste helft van $4 vermelde bereiken)"],

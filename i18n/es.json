@@ -2248,6 +2248,9 @@
     "Connect with someone you met": "Conecta con alguien que conociste"
  },
  "patterns": [
+["^Avg \\$(\\d+)/hr$", "Prom. $$1/h"],
+["^Newest posted (.+)$", "Más reciente: $1"],
+["^(\\d+) new$", "$1 nuevos"],
 ["^\\(posted as (.+), the yearly rate\\)$", "(publicado como $1, la tarifa anual)"],
 ["^See all (\\d+) →$", "Ver los $1 →"],
 ["^Estimate: similar (.+) post \\$(\\d+)–(\\d+)/hr \\(middle half of ([\\d,]+) posted ranges\\)$", "Estimación: $1 similares publican $$2–$3/h (mitad central de $4 rangos publicados)"],
