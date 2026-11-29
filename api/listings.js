@@ -266,12 +266,16 @@ export default async function handler(req, res) {
       const ip = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim() || "?";
       const { rateOk } = await import("../lib/aiusage.js");
       if (!(await rateOk(`about:${ip}`, 600, 120))) return res.status(429).json({ error: "Slow down a little, then try again" });
-      const rows = await db.select(`listings?select=id,company_id,url,title&id=eq.${encodeURIComponent(id)}&limit=1`);
+      const rows = await db.select(`listings?select=id,company_id,company,url,title&id=eq.${encodeURIComponent(id)}&limit=1`);
       if (!rows.length) return res.status(404).json({ ok: false, reason: "This job is no longer on Beat the Pile." });
       const { loadCompanies } = await import("../lib/companies.js");
       const cfg = (await loadCompanies([rows[0].company_id])).find((c) => c.id === rows[0].company_id) || null;   // the list starts with the hand-verified companies
       const { aboutJob } = await import("../lib/jobabout.js");
       const out = await aboutJob({ listing: rows[0], cfg });
+      if (out.ok) {   // Nov 28: AI 2-sentence "what they do + what you'd work on" (cached per job; null on any failure → the card uses gist)
+        const { aiGist } = await import("../lib/jobabout.js"), { callClaude } = await import("../lib/aiusage.js");
+        out.ai = await aiGist({ id, company: rows[0].company || cfg?.company || "", title: rows[0].title, text: out.text }, { db, callClaude });
+      }
       res.setHeader("Cache-Control", out.ok ? "s-maxage=86400, stale-while-revalidate=172800" : "s-maxage=3600");
       return res.status(200).json(out);
     } catch (e) { console.error("[about]", e); return res.status(503).json({ ok: false, reason: "Couldn't load the details right now." }); }

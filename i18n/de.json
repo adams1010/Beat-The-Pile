@@ -1,6 +1,23 @@
 {
  "lang": "de",
  "strings": {
+"internships":"Praktika",
+"entry-level jobs":"Einstiegsjobs",
+"part-time & hourly jobs":"Teilzeit- und Stundenjobs",
+"shadowing & volunteer spots":"Hospitations- und Ehrenamtsplätze",
+"jobs":"Jobs",
+"and up":"und mehr",
+"AI summary":"KI-Zusammenfassung",
+"Not posted":"Nicht angegeben",
+"Regions":"Regionen",
+"States":"Bundesstaaten",
+"East Coast":"Ostküste",
+"West Coast":"Westküste",
+"Northeast":"Nordosten",
+"Southeast":"Südosten",
+"Midwest":"Mittlerer Westen",
+"Texas & Southwest":"Texas & Südwesten",
+"Mountain West":"Bergstaaten",
 "Show":"Anzeigen",
 "By company":"Nach Firma",
 "Every role":"Alle Stellen",
@@ -2229,6 +2246,8 @@
     "Connect with someone you met": "Vernetze dich mit jemandem, den du getroffen hast"
  },
  "patterns": [
+["^See all (\\d+) →$", "Alle $1 ansehen →"],
+["^Estimate: similar (.+) post \\$(\\d+)–(\\d+)/hr \\(middle half of ([\\d,]+) posted ranges\\)$", "Schätzung: ähnliche $1 nennen $$2–$3/Std. (mittlere Hälfte von $4 genannten Spannen)"],
 ["^(\\d+) roles$", "$1 Stellen"],
     ["^Use “(.+)”$", "„$1“ verwenden"],
     ["^~(\\d+) mi from$", "~$1 mi von"],

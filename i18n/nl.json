@@ -1,6 +1,23 @@
 {
  "lang": "nl",
  "strings": {
+"internships":"stages",
+"entry-level jobs":"starterbanen",
+"part-time & hourly jobs":"parttime- en uurbanen",
+"shadowing & volunteer spots":"meeloop- en vrijwilligersplekken",
+"jobs":"banen",
+"and up":"en meer",
+"AI summary":"AI-samenvatting",
+"Not posted":"Niet vermeld",
+"Regions":"Regio's",
+"States":"Staten",
+"East Coast":"Oostkust",
+"West Coast":"Westkust",
+"Northeast":"Noordoosten",
+"Southeast":"Zuidoosten",
+"Midwest":"Middenwesten",
+"Texas & Southwest":"Texas en Zuidwesten",
+"Mountain West":"Bergstaten",
 "Show":"Tonen",
 "By company":"Per bedrijf",
 "Every role":"Alle functies",
@@ -2229,6 +2246,8 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^See all (\\d+) →$", "Alle $1 bekijken →"],
+["^Estimate: similar (.+) post \\$(\\d+)–(\\d+)/hr \\(middle half of ([\\d,]+) posted ranges\\)$", "Schatting: vergelijkbare $1 vermelden $$2–$3/u (middelste helft van $4 vermelde bereiken)"],
 ["^(\\d+) roles$", "$1 functies"],
     ["^Use “(.+)”$", "“$1” gebruiken"],
     ["^~(\\d+) mi from$", "~$1 mi van"],

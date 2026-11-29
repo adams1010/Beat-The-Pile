@@ -1,6 +1,23 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+"internships":"prácticas",
+"entry-level jobs":"empleos de nivel inicial",
+"part-time & hourly jobs":"empleos por horas y a tiempo parcial",
+"shadowing & volunteer spots":"plazas de observación y voluntariado",
+"jobs":"empleos",
+"and up":"y más",
+"AI summary":"Resumen con IA",
+"Not posted":"No publicado",
+"Regions":"Regiones",
+"States":"Estados",
+"East Coast":"Costa Este",
+"West Coast":"Costa Oeste",
+"Northeast":"Noreste",
+"Southeast":"Sureste",
+"Midwest":"Medio Oeste",
+"Texas & Southwest":"Texas y Suroeste",
+"Mountain West":"Oeste montañoso",
 "Show":"Mostrar",
 "By company":"Por empresa",
 "Every role":"Todos los puestos",
@@ -2229,6 +2246,8 @@
     "Connect with someone you met": "Conecta con alguien que conociste"
  },
  "patterns": [
+["^See all (\\d+) →$", "Ver los $1 →"],
+["^Estimate: similar (.+) post \\$(\\d+)–(\\d+)/hr \\(middle half of ([\\d,]+) posted ranges\\)$", "Estimación: $1 similares publican $$2–$3/h (mitad central de $4 rangos publicados)"],
 ["^(\\d+) roles$", "$1 puestos"],
     ["^Use “(.+)”$", "Usar “$1”"],
     ["^~(\\d+) mi from$", "a ~$1 mi de"],
