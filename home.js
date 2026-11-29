@@ -1,4 +1,4 @@
-/* built from src/home.jsx 7ce478aa030442c9 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 0ae8479df4dccdda — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -8163,6 +8163,49 @@ function App() {
       }
     }, "I sent it, mark as followed up \u2713")) : null));
   };
+  const ResumeTabs = ({
+    on
+  }) => React.createElement("div", {
+    role: "tablist",
+    "aria-label": "Resume",
+    style: {
+      display: "flex",
+      gap: 6,
+      marginBottom: 18,
+      flexWrap: "wrap"
+    }
+  }, [["resumebuilder", "Build"], ["score", "Check against a job"]].map(([k, t]) => React.createElement("button", {
+    key: k,
+    role: "tab",
+    "aria-selected": on === k,
+    onClick: () => {
+      if (on !== k) {
+        setPage(k);
+        window.scrollTo(0, 0);
+      }
+    },
+    style: {
+      background: on === k ? "#060A2C" : "#fff",
+      color: on === k ? "#fff" : "#060A2C",
+      border: `1.5px solid ${on === k ? "#060A2C" : "#DCE2EC"}`,
+      borderRadius: 99,
+      padding: "8px 16px",
+      cursor: "pointer",
+      fontFamily: "var(--font)",
+      fontSize: 14,
+      fontWeight: 600
+    }
+  }, t)), React.createElement("a", {
+    href: "/jobs/",
+    style: {
+      alignSelf: "center",
+      marginLeft: "auto",
+      fontSize: 13,
+      color: GD,
+      fontWeight: 600,
+      textDecoration: "none"
+    }
+  }, "Tailor to a job: open it on Jobs \u2192"));
   const Nav = () => {
     return React.createElement(React.Fragment, null, saveNote && React.createElement("div", {
       role: "status",
@@ -8300,7 +8343,19 @@ function App() {
         fontWeight: 600,
         marginBottom: "0.4rem"
       }
-    }, "Step ", step + 1, " of ", STEPS.length), React.createElement("h2", {
+    }, "Step ", step + 1, " of ", STEPS.length), editStep === null && step === 0 && React.createElement("p", {
+      style: {
+        fontSize: 13,
+        color: "#4A5568",
+        marginBottom: "0.9rem"
+      }
+    }, "Not sure what you want yet? ", React.createElement("a", {
+      href: "/vibe/",
+      style: {
+        color: GD,
+        fontWeight: 600
+      }
+    }, "Take the 7-tap Work Vibe quiz first \u2192")), React.createElement("h2", {
       className: "fade-up",
       key: step,
       style: {
@@ -10935,7 +10990,9 @@ Thank you for your time,
         fontWeight: 600,
         marginBottom: 14
       }
-    }, "\u2190 ", results.length > 0 ? "Back to results" : "Back to home"), React.createElement("p", {
+    }, "\u2190 ", results.length > 0 ? "Back to results" : "Back to home"), React.createElement(ResumeTabs, {
+      on: "resumebuilder"
+    }), React.createElement("p", {
       style: {
         fontSize: 12,
         fontWeight: 600,
@@ -12657,7 +12714,9 @@ Thank you for your time,
         margin: "0 auto",
         padding: "1.5rem 1rem 4rem"
       }
-    }, React.createElement("p", {
+    }, React.createElement(ResumeTabs, {
+      on: "score"
+    }), React.createElement("p", {
       style: {
         fontSize: 12,
         fontWeight: 600,

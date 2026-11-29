@@ -63,7 +63,8 @@ const read = (p) => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8")
 const jobs = read("jobs/index.html");
 assert.ok(jobs.includes('id="payOnly"') && jobs.includes("/pay/jobs.json") && jobs.includes('p.set("pay", "1")'), "/jobs: pay tags + Shows pay filter in the URL");
 assert.ok(read("pay/index.html").includes("/pay/stats.json"));
-const nav = read("nav.js"); for (const h of ["/pay/", "/pulse/", "/help/"]) assert.ok(nav.includes(`["${h}"`), "Tools menu has " + h);
+const nav = read("nav.js"); assert.ok(nav.includes('["/pay/", "Pay & trends"') && nav.includes('href="/help/">Help center'), "Tools has Pay & trends; Help is in the account menu");
+for (const [p, other] of [["pay", "/pulse/"], ["pulse", "/pay/"], ["companies", "/radar/"], ["radar", "/companies/"]]) assert.ok(read(p + "/index.html").includes(`class="btpsub"`) && read(p + "/index.html").includes(`href="${other}"`), p + " has its tab row");
 const foot = read("consent.js"); for (const h of ["/help/", "/contact/", "/press/", "/changelog/", "/status/", "/pay/", "/pulse/", "/privacy/", "/terms/"]) assert.ok(foot.includes(h), "footer links " + h);
 for (const p of ["help", "contact", "press", "changelog", "status", "pay", "pulse"]) {
   const h = read(p + "/index.html");

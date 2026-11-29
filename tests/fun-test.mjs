@@ -32,7 +32,15 @@ assert.ok(jobs.includes('toggle("applied", p.id)'), "the Did-you-apply answer wo
 assert.ok(jobs.includes("♡ Wishlist <span id=\"savedN\">"), "the saved chip is the Wishlist");
 assert.ok(!/>(WISHLIST|DUMP|APPLY NOW)</.test(jobs), "no ALL-CAPS labels");
 assert.ok(read("swipe/index.html").includes('location.replace("/jobs/?mode=swipe"'), "old /swipe/ links forward to Swipe mode");
-const nav = read("nav.js"); assert.ok(nav.includes('["/jobs/?mode=swipe"') && nav.includes('["/play/"') && nav.includes('"/jobs/?mode=swipe": "swipe"') && nav.includes('"/play/": "game"'), "Tools menu + own icons");
+const nav = read("nav.js");
+// Nov 29 (owner): Tools = 8 items. Swipe lives on Jobs, Pay Guess is off the menus, Vibe sits in the Match quiz, Wrapped + My Internship in My Season.
+const toolsBlock = nav.slice(nav.indexOf("const TOOLS = BIZ"), nav.indexOf("];", nav.indexOf("const TOOLS = BIZ")));
+const toolHrefs = [...toolsBlock.matchAll(/\["(\/[^"]*)", "/g)].map((m) => m[1]);
+assert.deepEqual(toolHrefs, ["/#resumebuilder", "/#interview", "/#quiz", "/companies/", "/pay/", "/grad/", "/clubs/", "/about/"], "Tools = the owners' 8");
+assert.ok(!read("consent.js").includes("/play/"), "Pay Guess is off the footer");
+assert.ok(read("src/home.jsx").includes('href="/vibe/"'), "Match quiz links the Work Vibe quiz");
+const season = read("season/index.html"); assert.ok(season.includes('href="/internship/"') && season.includes('href="/wrapped/"'), "My Season links My Internship + Wrapped");
+assert.ok(read("orbit/index.html").includes('href="/#wall"'), "Orbit links Community");
 assert.ok(read(".github/workflows/data-bots.yml").includes("pay/game.json"));
 // Nov 26: flip card, Fresh drops, Work Vibe quiz, Fair Bingo, Season Wrapped
 assert.ok(jobs.includes('fetch("/api/listings?about=" + encodeURIComponent(j.id))') && jobs.includes("swFlip(card, j)") && jobs.includes('class="face back"'), "tap flips the card; the back loads ?about=");
@@ -44,6 +52,6 @@ assert.ok(vibe.includes("&mode=swipe") && vibe.includes("/api/listings?summary=1
 assert.ok(fair.includes('dispatchEvent(new CustomEvent("btp-fair"') && fair.includes('id="bingo"') && fair.includes("btp_bingo_"), "Bingo per fair, kept on the device");
 assert.ok(wrapped.includes('<span class="ex">Example</span>') && wrapped.includes("const example = !apps || apps.length < 3"), "Wrapped: your real tracker, else a labeled Example");
 for (const h of [vibe, wrapped]) { assert.ok(!h.includes("—"), "no em dashes"); assert.ok(h.includes('<script src="/nav.js"></script>')); }
-assert.ok(nav.includes('["/vibe/"') && nav.includes('["/wrapped/"') && nav.includes('"/vibe/": "vibe"') && nav.includes('"/wrapped/": "wrapped"'), "Tools menu + own icons");
+assert.ok(nav.includes('"/vibe/": "vibe"') && nav.includes('"/wrapped/": "wrapped"'), "own icons kept");
 assert.ok(jobs.includes('store.get("btp_group") !== "all"') && jobs.includes('data-grp="co"') && jobs.includes("(LIST.swRows || LIST.rows)") && jobs.includes('class="nroles"'), "By company is the default (2+ roles = one card + N roles link); Every role switch; Swipe deals every role");
 console.log("✓ fun: Pay Guess pool (balanced, sane, stable); Swipe mode in Jobs (Wishlist / dump / apply now); both in Tools + footer");

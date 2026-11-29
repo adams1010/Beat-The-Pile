@@ -442,7 +442,7 @@
         <aside class="feedcol"><div id="invSlot"></div>
           <section class="card" id="messages"><h2>Messages${o.unread ? `<span class="count">${o.unread}</span>` : ""}</h2><p class="sub">Students in your orbit, plus employers if you turned on “Let employers find me”.</p><div id="threads"><p class="empty">Loading…</p></div></section>
           ${fairBox(o)}
-          <section class="card feed"><h2>Signals</h2><p class="sub">New openings at companies you follow, and posts from students.</p>${feed}</section></aside>
+          <section class="card feed"><h2>Signals</h2><p class="sub">New openings at companies you follow, and posts from students.</p>${feed}<p style="margin:12px 0 0"><a href="/#wall" style="color:#4A7000;font-weight:600;text-decoration:none">Community: tips from other students →</a></p></section></aside>
       </div>`;
     if (window.btpInvite) window.btpInvite.mount(document.getElementById(matchMedia("(max-width:720px)").matches ? "invSlotM" : "invSlot"), token);   // Nov 16: invite classmates (top of the page on phones)
     document.querySelectorAll("[data-ring]").forEach((b) => b.onclick = () => pickRing(b.dataset.ring, render));

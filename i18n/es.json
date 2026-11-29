@@ -1,6 +1,6 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
- "strings": {
+ "strings": {"Build one, check it against a job, tailor it": "Crea uno, compáralo con un empleo, adáptalo","Look up companies and when they open internships": "Busca empresas y cuándo abren prácticas","Pay & trends": "Salarios y tendencias","What jobs really pay and what opened this week": "Lo que pagan los empleos y lo que abrió esta semana","Try the demo": "Prueba la demo","Build": "Crear","Check against a job": "Comparar con un empleo","Tailor to a job: open it on Jobs →": "Adáptalo a un empleo: ábrelo en Empleos →","Not sure what you want yet?": "¿Aún no sabes qué quieres?","Take the 7-tap Work Vibe quiz first →": "Haz primero el quiz Work Vibe de 7 toques →","Community: tips from other students →": "Comunidad: consejos de otros estudiantes →",
 "Where (any of these)":"Dónde (cualquiera de estos)",
 "Summary":"Resumen",
 "Written by AI from the job posting":"Escrito por IA a partir de la oferta",

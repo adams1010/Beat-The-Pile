@@ -3177,6 +3177,15 @@ function App(){
   // NAV
   // NAV: the shared top bar comes from /nav.js (same on every page). The homepage only adds its account button
   // into the bar's right side, plus the "saved" note.
+  // Nov 29 (owner): Resume builder + Resume check are one "Resume" tool with two tabs.
+  const ResumeTabs=({on})=>(
+    <div role="tablist" aria-label="Resume" style={{display:"flex",gap:6,marginBottom:18,flexWrap:"wrap"}}>
+      {[["resumebuilder","Build"],["score","Check against a job"]].map(([k,t])=>(
+        <button key={k} role="tab" aria-selected={on===k} onClick={()=>{if(on!==k){setPage(k);window.scrollTo(0,0);}}} style={{background:on===k?"#060A2C":"#fff",color:on===k?"#fff":"#060A2C",border:`1.5px solid ${on===k?"#060A2C":"#DCE2EC"}`,borderRadius:99,padding:"8px 16px",cursor:"pointer",fontFamily:"var(--font)",fontSize:14,fontWeight:600}}>{t}</button>
+      ))}
+      <a href="/jobs/" style={{alignSelf:"center",marginLeft:"auto",fontSize:13,color:GD,fontWeight:600,textDecoration:"none"}}>Tailor to a job: open it on Jobs →</a>
+    </div>
+  );
   const Nav=()=>{
     // Nov 9: the account button lives only in /nav.js now (your picture / "Sign in"). The homepage used to add its own,
     // which on phones showed a second "Sign in" next to your picture while sign-in was still loading.
@@ -3232,6 +3241,7 @@ function App(){
           {editStep!==null
             ? <p style={{fontSize:12,color:GD,fontWeight:600,marginBottom:"0.4rem"}}>Editing one answer</p>
             : <p style={{fontSize:12,color:"#6B7280",fontWeight:600,marginBottom:"0.4rem"}}>Step {step+1} of {STEPS.length}</p>}
+          {editStep===null&&step===0&&<p style={{fontSize:13,color:"#4A5568",marginBottom:"0.9rem"}}>Not sure what you want yet? <a href="/vibe/" style={{color:GD,fontWeight:600}}>Take the 7-tap Work Vibe quiz first →</a></p>}
           <h2 className="fade-up" key={step} style={{fontSize:"clamp(1.4rem,3vw,2rem)",fontWeight:700,letterSpacing:"-0.8px",marginBottom:"0.5rem",lineHeight:1.2,color:"#060A2C"}}>{cur.label}</h2>
           {STEP_HINTS[cur.key]&&<p style={{fontSize:13,color:"#4A5568",marginBottom:"1.75rem",lineHeight:1.5,padding:"8px 12px",background:"#FBFBFC",borderRadius:var_r,border:`1px solid ${GL}`}}>{STEP_HINTS[cur.key]}</p>}
 
@@ -3968,6 +3978,7 @@ Thank you for your time,
         <Nav/>
         <div style={{maxWidth:760,margin:"0 auto",padding:"1.5rem 1rem 4rem"}}>
           <button onClick={()=>setPage(results.length>0?"results":"landing")} style={{background:"transparent",border:"none",color:GD,padding:0,cursor:"pointer",fontFamily:"var(--font)",fontSize:13,fontWeight:600,marginBottom:14}}>← {results.length>0?"Back to results":"Back to home"}</button>
+          <ResumeTabs on="resumebuilder"/>
           <p style={{fontSize:12,fontWeight:600,color:G,marginBottom:6}}>Resume builder</p>
           <h1 style={{fontSize:30,fontWeight:700,letterSpacing:"-1px",color:"#060A2C",marginBottom:10}}>Let's build your starter resume.</h1>
           <p style={{color:"#4A5568",fontSize:14.5,lineHeight:1.55,marginBottom:22}}>We'll use your quiz answers to build the structure with your real info filled in. There'll be <strong>[bracketed placeholders]</strong> where you need to add specifics yourself, like bullets describing what you did in each activity. Honest start, not a finished resume.</p>
@@ -4457,6 +4468,7 @@ Thank you for your time,
         <SignInModal/>
         <Nav/>
         <div style={{maxWidth:760,margin:"0 auto",padding:"1.5rem 1rem 4rem"}}>
+          <ResumeTabs on="score"/>
           <p style={{fontSize:12,fontWeight:600,color:G,marginBottom:6}}>Score a job</p>
           <h1 style={{fontSize:32,fontWeight:700,letterSpacing:"-1px",color:"#060A2C",marginBottom:10}}>See what the screener sees.</h1>
           <p style={{color:"#4A5568",fontSize:15,lineHeight:1.55,marginBottom:24}}>Before a recruiter ever looks at you, software often does. Upload your resume, paste the job description, or both, and our AI gives you an honest breakdown and real fixes. <strong>This is coaching: the scores are our AI's estimate, not a number from Workday, Greenhouse or any employer.</strong> What you add is sent to our AI provider (Anthropic) to write the breakdown.</p>

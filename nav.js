@@ -227,30 +227,27 @@
     : [["/", "Home", "home"], ["/jobs/", "Jobs", "jobs"], ["/fair/", "Career Fair", "fair"], ["/orbit/", "Orbit", "orbit"], ["/season/", "My Season", "season"], ["/tracker/", "Tracker", "tracker"]];
   // Your profile (or company page), switching between student and business, language and sign-out all live in the
   // menu behind your picture on the right — like Instagram's "switch to professional account".
+  // Nov 29 (owner): 19 tools → 8. Merged: Resume = builder + check (tabs), Pay & trends = pay + pulse (tabs), Companies has an
+  // Opening Radar tab, Match quiz links Work Vibe. Moved: Swipe → Jobs, My Internship + Season Wrapped → My Season, Community →
+  // Orbit, Help + Try it → footer and this account menu. Pay Guess is off the menus (owner: later).
   const TOOLS = BIZ ? [] : [
-    ["/internship/", "My Internship", "Got an offer? Prep, first weeks, wrap-up"],
-    ["/companies/", "Companies", "Look up any company and follow it"],
-    ["/radar/", "Opening Radar", "When each company usually opens internships"],
-    ["/jobs/?mode=swipe", "Swipe jobs", "Right = Wishlist, left = dump, up = apply now"],
-    ["/play/", "Pay Guess", "Daily game: guess what 5 real jobs pay"],
-    ["/vibe/", "Work Vibe quiz", "Seven taps, then swipe jobs that fit you"],
-    ["/wrapped/", "Season Wrapped", "Your job hunt as story slides"],
-    ["/pay/", "Internship pay", "What internships really pay, from posted pay"],
-    ["/pulse/", "Hiring pulse", "What opened this week, by area and company"],
-    ["/clubs/", "Clubs & teams", "Which clubs fit your major and lead to internships"],
-    ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs, hours and timeline"],
-    ["/#quiz", "Match quiz", "Real openings matched to your major"],
+    ["/#resumebuilder", "Resume", "Build one, check it against a job, tailor it"],
     ["/#interview", "Interview practice", "Talk it out against a timer, get graded"],
-    ["/#resumebuilder", "Resume builder", "Starter resume from your answers"],
-    ["/#score", "Resume check", "How a resume reads against a posting"],
-    ["/#wall", "Community", "Tips from other students"],
-    ["/demo/", "Try it", "Hands-on demo in 2 minutes"],
-    ["/help/", "Help center", "Answers, contact and service status"],
+    ["/#quiz", "Match quiz", "Real openings matched to your major"],
+    ["/companies/", "Companies", "Look up companies and when they open internships"],
+    ["/pay/", "Pay & trends", "What jobs really pay and what opened this week"],
+    ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs, hours and timeline"],
+    ["/clubs/", "Clubs & teams", "Which clubs fit your major and lead to internships"],
     ["/about/", "About us", "Who we are and why we built this"],
   ];
   const path = location.pathname.replace(/index\.html$/, "");
   const cur = (h) => h === path || h.slice(0, -1) === path;
   const css = `
+.btpsub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.btpsub a{font:600 14px/1 "Geist",sans-serif;padding:9px 16px;border-radius:999px;text-decoration:none;color:#060A2C;background:#fff;border:1.5px solid #DCE2EC}
+.btpsub a[aria-current=page]{background:#060A2C;color:#fff;border-color:#060A2C}
+header .btpsub a{background:transparent;color:#E8EDF5;border-color:#33415E}
+header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-color:#B0F701}
 .btpnav{--n-bg:#060A2C;--n-fg:#E8EDF5;--n-dim:#AEB9CC;--n-line:#1A2640;--n-acc:#B0F701;
   background:var(--n-bg);color:var(--n-fg);font:500 14px/1.2 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--n-line)}
 .btpnav .in{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:6px;min-height:60px;
@@ -444,6 +441,7 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
           <div class="mobmore" id="btpMoreTop"></div>
           <div class="acchead"><span class="me big" id="btpMe2" aria-hidden="true"></span><div style="min-width:0"><b id="btpAName" data-noi18n></b><small id="btpAEmail" data-noi18n></small></div></div>
           <a role="menuitem" class="pri" href="${BIZ ? "/business/company/" : "/u/"}">${BIZ ? (bizKind() === "recruiter" ? "View your profile" : "View company page") : "View profile"}</a>
+          <a role="menuitem" href="/help/">Help center</a>${BIZ ? "" : `<a role="menuitem" href="/demo/">Try the demo</a>`}
           <div class="sep"></div>
           <div id="btpAccts"></div>
           <div class="sep"></div>
@@ -537,7 +535,7 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   };
   // Nov 16: phone bottom bar = 4 pinned pages + More (everything else). Students and employers pick their own 4
   // ("Edit bar" in More → tap to pin/unpin); saved on this device in localStorage btp_tabs[_biz]. Desktop is unchanged.
-  const SHORT = { "Career Fairs": "Fairs", "Career Fair": "Fair", "My Season": "Season", "My Internship": "Internship", "Opening Radar": "Radar", "Match quiz": "Quiz", "Interview practice": "Interview", "Resume builder": "Resume", "Resume check": "Resume check", "Community": "Community", "Try it": "Demo", "My profile": "Profile", "Company": "Company" };
+  const SHORT = { "Career Fairs": "Fairs", "Career Fair": "Fair", "My Season": "Season", "My Internship": "Internship", "Opening Radar": "Radar", "Match quiz": "Quiz", "Interview practice": "Interview", "Resume builder": "Resume", "Pay & trends": "Pay", "Resume check": "Resume check", "Community": "Community", "Try it": "Demo", "My profile": "Profile", "Company": "Company" };
   // Nov 21 (owner): your profile is the far-right tab (Instagram-style, your photo), so it's no longer a pick; 3 pins + More + you
   const PICKS = [...MAIN, ...TOOLS.map(([h, t]) => [h, t, TOOL_ICON[h] || "tools"])];
   const MAXP = 4;
