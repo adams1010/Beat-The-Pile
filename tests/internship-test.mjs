@@ -59,3 +59,31 @@ assert.throws(() => FEATURES.intern_bullets({ entries: [] }));
 const p = FEATURES.intern_bullets({ role: "ME Intern", company: "Boeing", entries: [{ did: "Designed a fixture for wing panel drilling", win: "cut setup time" }] });
 assert.match(p.prompt, /never invent/); assert.match(p.prompt, /fixture/);
 console.log("✓ intern_bullets: needs log entries, copy-only prompt");
+
+{ // Nov 29 (owner: "it says I have an internship I don't"): the page's own load/save code, run against a fake device store.
+  // An old copy left on another device must never bring back an internship that was removed from the account.
+  const fs = await import("node:fs");
+  const page = fs.readFileSync(new URL("../internship/index.html", import.meta.url), "utf8");
+  const grab = (re) => { const m = page.match(re); assert.ok(m, "internship page code moved: " + re); return m[0]; };
+  const defs = grab(/const keepLocal = [\s\S]*?(?=\n  async function removeIx)/), load = grab(/let local = null;[\s\S]*?render\(\);/);
+  const run = async (server, stored, ready = true) => {
+    const store = new Map(stored ? [["btp_internship", JSON.stringify(stored)]] : []);
+    const ls = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+    const sent = [], biz = { api: async (b) => { sent.push(b.internship); return { internship: b.internship }; } };
+    const getIX = new Function("localStorage", "biz", "ME", "alert",
+      `let LOCAL = ME.internshipReady === false, IX = null; const render = () => {};\n${defs}\n${load}\nreturn () => IX;`)(ls, biz, { internship: server, internshipReady: ready }, () => {});
+    await new Promise((r) => setTimeout(r, 0));
+    const left = store.get("btp_internship");
+    return { IX: getIX(), sent, left: left ? JSON.parse(left) : null };
+  };
+  let r = await run(null, { company: "Boeing" });                       // removed on the phone, old copy on the laptop
+  assert.equal(r.IX, null); assert.deepEqual(r.sent, []); assert.equal(r.left, null, "old device copy dropped, never re-uploaded");
+  r = await run(null, { company: "Boeing", _pending: true });           // saved here while the server wasn't ready
+  assert.deepEqual(r.sent, [{ company: "Boeing" }]); assert.equal(r.IX.company, "Boeing"); assert.equal(r.left, null, "moved up once, then the account is the only copy");
+  r = await run({ company: "Lockheed Martin" }, { company: "Boeing" }); // the account wins over any device copy
+  assert.equal(r.IX.company, "Lockheed Martin"); assert.deepEqual(r.sent, []); assert.equal(r.left, null);
+  r = await run(null, { company: "Boeing", _pending: true }, false);    // server not ready: the device copy is used as is
+  assert.equal(r.IX.company, "Boeing"); assert.equal("_pending" in r.IX, false); assert.deepEqual(r.sent, []);
+  assert.ok(page.includes('id="hedit"') && page.includes('id="hrm"') && /\$\("#hrm"\)\.onclick = removeIx/.test(page), "Edit details + Remove internship sit in the header");
+  console.log("✓ My Internship page: a removed internship never comes back from another device; Edit/Remove in the header");
+}

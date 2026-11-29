@@ -45,7 +45,16 @@
   .acct button{font:inherit;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
   h1{font-size:clamp(22px,5vw,28px);margin:10px 0 2px;letter-spacing:-.02em}
   .fairsel{margin:10px 0 0;width:100%;font:inherit;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;border:0;background:#13233D;color:#fff}
+  .fairsel.schoolsel{font-size:14px;padding:8px 12px}
   .fairmeta{font-size:13px;color:#5E6A80;margin:6px 0 0}
+  /* Nov 29 (owner): school first. No school yet = only the picker shows on the fair tab. */
+  #tab-fair.noschool > :not(#schoolPick){display:none !important}
+  .spk h2{margin:0 0 4px;font-size:19px;color:var(--navy)}
+  .spk .why{margin:0 0 12px;color:var(--muted);font-size:14px}
+  .spk .schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .spk .schools button{font:inherit;font-size:14px;font-weight:600;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--ink)}
+  .spk .schools button:hover{border-color:var(--green)}.spk .schools button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .spk .foot{margin:12px 0 0;font-size:13px;color:var(--muted)}.spk .foot a{color:var(--green);font-weight:600}
   nav.tabs{display:flex;gap:4px;margin-top:14px}
   nav.tabs button{flex:1;font:inherit;font-size:14px;font-weight:700;color:#CBD5E1;background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 4px;cursor:pointer;position:relative}
   nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--green)}
@@ -170,7 +179,8 @@
   <div class="wrap">
     <div class="top"><span class="brand">Career Fair Mode</span><div class="acct" id="acct"></div></div>
     <h1>Career Fair Mode</h1>
-    <select class="fairsel" id="fairsel" aria-label="Choose a career fair"></select>
+    <select class="fairsel schoolsel" id="schoolsel" aria-label="School" hidden></select>
+    <select class="fairsel" id="fairsel" aria-label="Choose a career fair" hidden></select>
     <p class="fairmeta" id="fairmeta"></p>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="fair" aria-selected="true">At the fair</button>
@@ -182,6 +192,7 @@
 
 <main class="wrap fcols"><div class="fmain">
   <section id="tab-fair">
+    <div id="schoolPick" hidden></div>
     <div class="card" id="qrcard"></div>
     <input class="search" id="q" placeholder="Search companies at this fair…" aria-label="Search companies">
     <label class="majorrow">Your major <select class="majorsel" id="majorSel" aria-label="Your major">
@@ -278,10 +289,11 @@
     S.user = u || null; S.me = { resume: null, notes: [], starred: [] }; S.loaded = false;
     renderAcct();
     if (S.user) { try { S.me = await api("GET"); S.loaded = true; } catch (e) { toast(e.message); } }
-    // First visit from a signed-in student: open their own school's next fair
+    // A signed-in student lands on their own school's fairs (unless a link named a fair, or they picked a school on this visit)
     const sid = S.me?.profile?.schoolId;
-    if (sid && S.fairs?.length) { const had = store.get("btp_school_id"); store.set("btp_school_id", String(sid));
-      const f = nextAtSchool(sid); if (f && !store.get("iq_fair_v2") && !new URLSearchParams(location.search).get("fair") && S.fair?.id !== f.id) pickFair(f.id); }
+    if (sid && S.fairs?.length) { store.set("btp_school_id", String(sid));
+      if (!new URLSearchParams(location.search).get("fair") && !S.schoolPicked && hasFairs(sid) && S.school !== String(sid)) setSchool(sid);
+      else if (!S.school) renderSchoolPick(); }   // their school has no fairs with us yet: the picker says so
     renderAll();
     if (S.user && S.draft) { const d = S.draft; S.draft = null; openNote(d.company, d.companyId, d); }
   }
@@ -306,24 +318,49 @@
   async function loadFairs(){
     const d = await fetch("/fair/fairs.json").then((r) => r.json());
     S.fairs = d.fairs || [];
-    // Default: the fair in the link, else the last one you used, else the first fair whose employer list is out
-    // Nov 13: default = the next fair that hasn't happened yet (was the first one with a list, a fair that ended in September)
-    const today = new Date().toISOString().slice(0, 10);
-    const next = S.fairs.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-    // Nov 14: fairs from 20 schools; prefer the next fair at YOUR school (profile schoolId, remembered on this device)
-    const mine = nextAtSchool(store.get("btp_school_id"));
-    const want = new URLSearchParams(location.search).get("fair") || store.get("iq_fair_v2") || (mine || next || S.fairs.find((f) => f.companies.length) || S.fairs[0])?.id;
-    // Grouped by school; every option says its term ("Business Horizons Career Fair — Spring 2027")
-    const schools = [...new Set(S.fairs.map((f) => f.school))];
-    $("#fairsel").innerHTML = schools.map((sc) => `<optgroup label="${esc(sc)}">${S.fairs.filter((f) => f.school === sc)
-      .map((f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`).join("")}</optgroup>`).join("");
-    pickFair(S.fairs.find((f) => f.id === want) ? want : S.fairs[0].id);
+    // Nov 29 (owner): school first. A Virginia Tech student sees only Virginia Tech's fairs (other schools are one
+    // dropdown away); anyone whose school we don't know picks a school before any fair shows.
+    // School = the fair in the link → ?school= → your own school → the school you picked here last → your last fair's school.
+    const p = new URLSearchParams(location.search), urlFair = S.fairs.find((f) => f.id === p.get("fair"));
+    const last = S.fairs.find((f) => f.id === store.get("iq_fair_v2"));
+    const school = urlFair ? urlFair.unitid : [p.get("school"), S.me?.profile?.schoolId, store.get("btp_school_id"), store.get("btp_fair_school"), last?.unitid].find(hasFairs);
+    setSchool(school || null, urlFair?.id);
   }
-  function nextAtSchool(uid){
-    if (!uid) return null; const today = new Date().toISOString().slice(0, 10);
-    const at = S.fairs.filter((f) => String(f.unitid || "") === String(uid));
-    return at.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || at[0] || null;
+  const hasFairs = (uid) => !!uid && S.fairs.some((f) => String(f.unitid) === String(uid));
+  function schoolsList(){
+    const m = new Map(); for (const f of S.fairs) if (!m.has(String(f.unitid))) m.set(String(f.unitid), f.school);
+    return [...m].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   }
+  // one school's fairs: upcoming first (soonest on top), then past ones (newest first)
+  function fairsAt(uid){
+    const today = new Date().toISOString().slice(0, 10), at = S.fairs.filter((f) => String(f.unitid) === String(uid));
+    return [...at.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+      ...at.filter((f) => !(f.date && f.date >= today)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))];
+  }
+  function setSchool(uid, fairId){
+    S.school = uid ? String(uid) : null;
+    $("#tab-fair").classList.toggle("noschool", !S.school);
+    $("#schoolsel").hidden = $("#fairsel").hidden = !S.school;
+    if (!S.school) { S.fair = null; $("#fairmeta").textContent = ""; renderSchoolPick(); return; }
+    store.set("btp_fair_school", S.school); $("#schoolPick").hidden = true;
+    $("#schoolsel").innerHTML = schoolsList().map((s) => `<option value="${esc(s.id)}" data-noi18n>${esc(s.name)}</option>`).join("");
+    $("#schoolsel").value = S.school;
+    // every option says its term ("Business Horizons Career Fair · Spring 2027")
+    const fairs = fairsAt(S.school);
+    $("#fairsel").innerHTML = fairs.map((f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`).join("");
+    const lastId = store.get("iq_fair_v2");
+    pickFair((fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === lastId) || fairs[0]).id);
+  }
+  function renderSchoolPick(){
+    const el = $("#schoolPick"); el.hidden = false;
+    const own = S.me?.profile?.schoolId || store.get("btp_school_id"), missing = own && !hasFairs(own);
+    el.innerHTML = `<div class="card spk"><h2>Which school do you go to?</h2>
+      <p class="why">${missing ? "We don't have your school's career fairs yet. Pick a school to look around." : "We'll show the career fairs at your school."}</p>
+      <div class="schools">${schoolsList().map((s) => `<button type="button" data-school="${esc(s.id)}" data-noi18n>${esc(s.name)}</button>`).join("")}</div>
+      <p class="foot"><span>Don't see your school? We're adding more.</span> <a href="/contact/?topic=other">Tell us which one</a></p></div>`;
+  }
+  $("#schoolPick").addEventListener("click", (e) => { const b = e.target.closest("[data-school]"); if (b) { S.schoolPicked = true; setSchool(b.dataset.school); } });
+  $("#schoolsel").onchange = (e) => { if (e.target.value) { S.schoolPicked = true; setSchool(e.target.value); } };
   async function pickFair(id){
     S.fair = S.fairs.find((f) => f.id === id);
     try { if (S.fair) dispatchEvent(new CustomEvent("btp-fair", { detail: { id: S.fair.id, name: S.fair.name } })); } catch {}   // Fair Bingo (preview) listens
@@ -704,7 +741,7 @@ ${me}${email ? "\n" + email : ""}`;
     S.tab = b.dataset.tab;
     document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     ["fair", "follow", "resume"].forEach((t) => $("#tab-" + t).classList.toggle("hidden", t !== S.tab));
-    $("#fairsel").classList.toggle("hidden", S.tab !== "fair"); $("#fairmeta").classList.toggle("hidden", S.tab !== "fair");
+    ["#schoolsel", "#fairsel", "#fairmeta"].forEach((s) => $(s).classList.toggle("hidden", S.tab !== "fair"));
     window.scrollTo(0, 0);
   });
 
