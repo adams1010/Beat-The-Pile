@@ -1,6 +1,7 @@
 {
  "lang": "nl",
  "strings": {
+"Where (any of these)":"Waar (een van deze)",
 "Summary":"Samenvatting",
 "Written by AI from the job posting":"Door AI geschreven op basis van de vacature",
 "internships":"stages",
@@ -2248,6 +2249,7 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^\\+(\\d+) more places$", "+$1 meer plaatsen"],
 ["^Avg \\$(\\d+)/hr$", "Gem. $$1/u"],
 ["^Newest posted (.+)$", "Nieuwste: $1"],
 ["^(\\d+) new$", "$1 nieuw"],

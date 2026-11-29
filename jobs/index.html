@@ -585,7 +585,9 @@
       s = s.replace(new RegExp("\\b" + name + "\\b", "i"), code);
     }
     s = s.replace(/^USA?\s*-\s*/i, "").replace(/,\s*(US|USA|United States( of America)?)\b.*$/i, "").trim();
-    return s.replace(/\s*,\s*$/, "");
+    // Nov 28 (owner: "Pittsburgh, PA, PA"): "Pittsburgh, PA, Pennsylvania" → the state turned into "PA" twice; keep each part once
+    const parts = []; s.replace(/\s*,\s*$/, "").split(/\s*,\s*/).forEach((x) => { if (x && !parts.some((y) => y.toLowerCase() === x.toLowerCase())) parts.push(x); });
+    return parts.join(", ");
   }
   // Nov 14: work-mode words ("Hybrid", "In-Office") aren't places; the card shows them as a Remote/Hybrid/In person tag
   const MODE_ONLY = /^(hybrid|in[- ]?office|on[- ]?site|onsite|in[- ]?person|remote|flexible|field|virtual)$/i;
@@ -1010,7 +1012,9 @@
   document.addEventListener("toggle", (e) => { const d = e.target; if (d?.dataset?.coOpen) d.open ? COPEN.add(d.dataset.coOpen) : COPEN.delete(d.dataset.coOpen); }, true);
   const lBack = (j) => `<div class="lback"><div class="bkhead"><div><b>${esc(niceTitle(j.title))}</b><span>${esc(j.company)}</span></div><button type="button" class="bkx" data-lunflip>${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/>')}Front</button></div><div class="bkbody">${backHtml(j, ABOUT.get(j.id), true)}</div></div>`;
   function lFlip(card){
-    const id = card.dataset.jid, j = LIST.rows.find((x) => x.id === id) || state.all.find((x) => x.id === id); if (!j) return;
+    // Nov 28 bug: roles inside a company card live in LIST.swRows (every role), not LIST.rows (one per company); state.all rows
+    // are raw API rows with no .sites, so looking there made the back throw mid-flip and left the row turned sideways (invisible)
+    const id = card.dataset.jid, j = (LIST.swRows || []).find((x) => x.id === id) || LIST.rows.find((x) => x.id === id); if (!j?.sites) return;
     const on = !LFLIP.has(id);
     const swap = () => {
       if (on) { LFLIP.add(id); card.insertAdjacentHTML("afterbegin", lBack(j)); card.classList.add("showback"); }
@@ -1018,7 +1022,7 @@
     };
     track("list_flip", { on, kind: j.kind });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) swap();
-    else { card.classList.add("lturn"); setTimeout(() => { swap(); card.classList.remove("lturn"); }, 160); }
+    else { card.classList.add("lturn"); setTimeout(() => { try { swap(); } finally { card.classList.remove("lturn"); } }, 160); }
     const repaint = () => { if (!LFLIP.has(id)) return; const b = document.querySelector(`#list .card[data-jid="${CSS.escape(id)}"] .lback .bkbody`); if (b) b.innerHTML = backHtml(j, ABOUT.get(id), true); };
     if (on && !PAYSTATS_V) loadPayStats().then((d) => { PAYSTATS_V = d; repaint(); });
     if (!on || ABOUT.has(id)) return;
@@ -1040,7 +1044,10 @@
   });
   function backHtml(j, a, listBack){
     const hasL = (list) => j.ids.some((id) => state.mine[list].has(id));
-    const p = payOf(j.id), places = j.sites.map((s) => s.loc).filter(Boolean);
+    // every place this role is open in (all postings behind the card, each split on "|"), cleaned and listed once
+    const raw = (j.ids || [j.id]).map((id) => state.all.find((x) => x.id === id)).filter(Boolean);
+    const places = [...new Set((raw.length ? raw.flatMap((r) => placesOf(r).map(cleanOne)) : j.sites.map((s) => s.loc)).filter(Boolean))];
+    const p = payOf(j.id);
     const sameCo = LIST.rows.filter((x) => x.company_id && x.company_id === j.company_id).length;
     const fact = (label, val) => val ? `<div class="bkf"><span>${label}</span><b>${val}</b></div>` : "";
     const chips = (arr) => arr && arr.length ? arr.map((x) => `<i>${esc(x)}</i>`).join("") : "";
@@ -1049,7 +1056,7 @@
     return `<div class="bkfacts">
         ${fact("Pay", payVal)}
         ${fact("Type", ({ intern: "Internship", fulltime: "Entry-level, full-time", hourly: "Hourly", shadow: "Shadowing / volunteer" }[j.kind] || "Job") + " · " + WORK_NAME[workOf(j)])}
-        ${fact("Where", esc(places.slice(0, 3).join(" · ")) + (places.length > 3 ? ` <small>+${places.length - 3} more</small>` : ""))}
+        ${fact(places.length > 1 ? "Where (any of these)" : "Where", places.slice(0, 4).map(esc).join("<br>") + (places.length > 4 ? `<br><small>+${places.length - 4} more places</small>` : ""))}
         ${fact("Posted", esc((postedText(j) || "Recently").replace(/^Posted\s+/i, "")))}
         ${a?.facts?.schedule?.length ? fact("Schedule", chips(a.facts.schedule)) : ""}
         ${a?.facts?.asks?.length ? fact("They ask for", chips(a.facts.asks)) : ""}

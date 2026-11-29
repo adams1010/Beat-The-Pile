@@ -1,6 +1,7 @@
 {
  "lang": "de",
  "strings": {
+"Where (any of these)":"Wo (einer dieser Orte)",
 "Summary":"Zusammenfassung",
 "Written by AI from the job posting":"Von KI aus der Stellenanzeige geschrieben",
 "internships":"Praktika",
@@ -2248,6 +2249,7 @@
     "Connect with someone you met": "Vernetze dich mit jemandem, den du getroffen hast"
  },
  "patterns": [
+["^\\+(\\d+) more places$", "+$1 weitere Orte"],
 ["^Avg \\$(\\d+)/hr$", "Ø $$1/Std."],
 ["^Newest posted (.+)$", "Neueste: $1"],
 ["^(\\d+) new$", "$1 neu"],
