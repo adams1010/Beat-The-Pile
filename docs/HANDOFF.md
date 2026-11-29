@@ -12,6 +12,7 @@ and how the owners like to work. This repo is PUBLIC: never put keys, emails or 
 | Soon | Set `MAIL_ADDRESS` in Vercel env (postal address for email footers, CAN-SPAM) | Adam |
 | Dec 5 | Activation check: how many sign-ups actually used Jobs / Tracker | Claude |
 | Later | Decide what to do with Pay Guess (`/play/`, off every menu since Nov 29) | Adam + Maddox |
+| Later | Refresh docs/BOTS.md to match CLAUDE.md (it still says Vercel Hobby and the old 15-min finder schedule) | Claude |
 | Later | Growth list on the HQ board: cross-post to TikTok/Shorts, video series, pay-data post, fair posts, career-center emails (Claude drafts, Adam sends), SEO pages, share images | both |
 
 Running on its own: a monthly "Workday monthly check" scheduled task (1st of the month, 8:38 am ET) sends one request
