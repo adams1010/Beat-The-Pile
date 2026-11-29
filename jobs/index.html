@@ -1379,14 +1379,17 @@
     const a = state.alerts, same = a && a.major === alertMajor() && (a.states || "") === alertStates();
     const placeTxt = state.st === "ALL" ? "anywhere in the US" : "in " + state.st.join(" & ");
     if (state.near || state.savedOnly || state.followOnly || state.company || (!n && !a) || (x && !a)) { el.innerHTML = ""; return; }
-    if (a && same) { el.innerHTML = `<div class="mailme"><span class="sp"><b>Weekly email on</b> · new ${esc(MAJOR_LABEL())} internships ${esc(placeTxt)}, plus companies you follow</span><button type="button" data-ma="test">Send me this week's</button><button type="button" data-ma="off">Turn off</button></div>`; return; }
+    // Nov 28 (owner): once the weekly email matches this view there's nothing to say, so the bar goes away (Emails settings live on /u/#settings).
+    // A "switch it" offer can be closed with × too (remembered on this device).
+    let xs = false; try { xs = localStorage.getItem("btp_mailme_sw_x") === "1"; } catch {}
+    if (a && (same || xs)) { el.innerHTML = ""; return; }
     const lead = a ? `<b>Your weekly email</b> is set to a different view. Switch it to new ${esc(MAJOR_LABEL())} internships ${esc(placeTxt)}?`
                    : `<b>Get these by email.</b> New ${esc(MAJOR_LABEL())} internships ${esc(placeTxt)}, once a week. Only when there's something new.`;
-    el.innerHTML = `<div class="mailme"><span class="sp">${lead}</span><button type="button" class="go" data-ma="on">${a ? "Switch it" : "Email me weekly"}</button>${a ? "" : `<button type="button" class="mx" data-ma="x" aria-label="Hide">×</button>`}</div>`;
+    el.innerHTML = `<div class="mailme"><span class="sp">${lead}</span><button type="button" class="go" data-ma="on">${a ? "Switch it" : "Email me weekly"}</button><button type="button" class="mx" data-ma="${a ? "xs" : "x"}" aria-label="Hide">×</button></div>`;
   }
   $("mailme").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-ma]"); if (!b) return; const k = b.dataset.ma;
-    if (k === "x") { try { localStorage.setItem("btp_mailme_x", "1"); } catch {} return renderMailme(0); }
+    if (k === "x" || k === "xs") { try { localStorage.setItem(k === "x" ? "btp_mailme_x" : "btp_mailme_sw_x", "1"); } catch {} return renderMailme(0); }
     if (!state.user) { if (state.clerk) state.clerk.openSignIn(); else toast("Sign-in is loading, try again in a second"); return; }
     b.disabled = true;
     try {
