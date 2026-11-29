@@ -705,8 +705,11 @@
   // Nov 26: posted pay (Pay Finder bot → /pay/jobs.json, only pay the employer wrote in the ad; never an estimate)
   let PAY = null, payLoading = false;
   function payOf(id) { if (!PAY || !id) return null; const i = id.indexOf(":"); const c = PAY[id.slice(0, i)]; return c ? c[id.slice(i + 1)] || null : null; }
-  function payText(p) {
-    const [lo, hi, u] = p; const f = (v) => u === "y" || v >= 10000 ? Math.round(v / 1000) + "k" : v >= 1000 ? Math.round(v).toLocaleString("en-US") : (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
+  // Nov 28 (owner: "PDT says $225K per year on an internship"): some firms post an intern's pay as a yearly RATE; an internship
+  // doesn't pay a year, so internships show it per hour (÷ 2,080 work hours), still the employer's own number.
+  function payText(p, kind) {
+    let [lo, hi, u] = p;
+    if (kind === "intern" && u === "y") { lo = Math.round(lo / 2080); hi = Math.round(hi / 2080); u = "h"; } const f = (v) => u === "y" || v >= 10000 ? Math.round(v / 1000) + "k" : v >= 1000 ? Math.round(v).toLocaleString("en-US") : (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
     const unit = { h: "hr", y: "yr", m: "mo", w: "wk" }[u] || "";
     return lo === hi ? "$" + f(lo) + "/" + unit : "$" + f(lo) + "–" + f(hi) + "/" + unit;
   }
@@ -828,7 +831,7 @@
     const relHead = () => `<div class="relhead"><b>More ${esc(relLabel)} jobs ${esc(where)}</b><span>More in the same area of work.</span></div>`;
     // Nov 28 (owner): a grouped company reads as the COMPANY ("Rocket Lab internships · 11 roles"), not one job + "+10 more"
     const KWORD = { intern: "internships", fulltime: "entry-level jobs", hourly: "part-time & hourly jobs", shadow: "shadowing & volunteer spots" };
-    const roleLi = (m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" data-co="${esc(m.company)}">${esc(niceTitle(m.title))}</a><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : ""}${isNew(m) ? " · New" : ""}${payOf(m.id) ? " · " + esc(payText(payOf(m.id))) : ""}</span></li>`;
+    const roleLi = (m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" data-co="${esc(m.company)}">${esc(niceTitle(m.title))}</a><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : ""}${isNew(m) ? " · New" : ""}${payOf(m.id) ? " · " + esc(payText(payOf(m.id), m.kind)) : ""}</span></li>`;
     const coCard = (j) => { const all = [j, ...j._more], n = all.length;   // Nov 28 (owner): "Rocket Lab internships · 11 roles", tap to show them, very simple
       const kinds = new Set(all.map((x) => x.kind)), word = kinds.size === 1 ? KWORD[[...kinds][0]] || "jobs" : "jobs";
       const href = `/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}`;
@@ -844,7 +847,7 @@
         <div style="min-width:0">
           <div class="title">${esc(niceTitle(j.title))}${j.kind === "fulltime" ? '<span class="ftag">Entry-level</span>' : j.kind === "hourly" ? '<span class="ftag">Hourly</span>' : j.kind === "shadow" ? '<span class="ftag">Shadow / volunteer</span>' : ""}${isNew(j) ? '<span class="tag new">New</span>' : ""}${j.closed ? '<span class="tag closed">Closed by the company</span>' : ""}</div>
           <div class="co"><a class="cn" href="${coHref(j)}">${esc(j.company)}</a>${j._more && j.company_id ? ` <a class="nroles" href="/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}" title="See every role at ${esc(j.company)}">${j._more.length + 1} roles</a>` : ""} <span class="loc">· ${esc(j.sites[0].loc)}${morePlaces(j) ? ` +${morePlaces(j)} more` : ""}</span> <span class="wtag wt-${workOf(j)}">${WORK_NAME[workOf(j)]}</span></div>
-          <div class="meta2">${[payOf(j.id) ? `<span class="paytag" title="Pay the employer posted in the job ad">${esc(payText(payOf(j.id)))}</span>` : "", state.near && j.mi != null ? (j.from ? `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi from <span data-noi18n>${esc(j.from)}</span></span>` : `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi away</span>`) : "", esc(postedText(j)), j.sites.length > 1 ? `${j.sites.length} locations` : j.count > 1 ? `${j.count} openings` : "", seasonOf(j.title) ? esc(seasonOf(j.title)) : "", (state.major === "all" || !state.major) && FIELD_NAME[j.field] ? esc(FIELD_NAME[j.field]) : "", j.match === "me" && STRICT_OK() ? "Mechanical match" : "", needsClearance(j.title) ? "US citizens / clearance" : ""].filter(Boolean).join(" · ")}</div>
+          <div class="meta2">${[payOf(j.id) ? `<span class="paytag" title="Pay the employer posted in the job ad">${esc(payText(payOf(j.id), j.kind))}</span>` : "", state.near && j.mi != null ? (j.from ? `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi from <span data-noi18n>${esc(j.from)}</span></span>` : `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi away</span>`) : "", esc(postedText(j)), j.sites.length > 1 ? `${j.sites.length} locations` : j.count > 1 ? `${j.count} openings` : "", seasonOf(j.title) ? esc(seasonOf(j.title)) : "", (state.major === "all" || !state.major) && FIELD_NAME[j.field] ? esc(FIELD_NAME[j.field]) : "", j.match === "me" && STRICT_OK() ? "Mechanical match" : "", needsClearance(j.title) ? "US citizens / clearance" : ""].filter(Boolean).join(" · ")}</div>
           ${j.sites.length > 1 ? `<details class="sites"><summary>All ${j.sites.length} locations</summary><ul>${j.sites.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.loc)}</a></li>`).join("")}</ul></details>` : ""}
           ${j._more ? `<details class="roles"><summary>+${j._more.length} more ${j._more.length === 1 ? "role" : "roles"} at <span data-noi18n>${esc(j.company)}</span></summary><ul>${j._more.slice(0, 6).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" data-co="${esc(m.company)}">${esc(niceTitle(m.title))}</a><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : m.kind === "shadow" ? " · Shadow / volunteer" : ""}${isNew(m) ? " · New" : ""}</span></li>`).join("")}</ul>${j._more.length > 6 ? `<div class="grpbar" style="margin:6px 0 0">+${j._more.length - 6} more</div>` : ""}${j.company_id ? `<a class="all" href="/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}">See all ${j._more.length + 1} at <span data-noi18n>${esc(j.company)}</span> with save and apply</a>` : ""}</details>` : ""}
         </div>
@@ -970,7 +973,7 @@
       <span class="stamp yes">Wishlist</span><span class="stamp no">Dump</span><span class="stamp go">Apply now</span>
       <div class="swco"><span class="lg" data-logo-id="${esc(j.company_id || "")}">${esc(initials(j.company))}</span><div><b>${esc(j.company)}</b><span>${esc(j.sites[0].loc)}${morePlaces(j) ? ` +${morePlaces(j)} more` : ""}</span></div></div>
       <h3>${esc(niceTitle(j.title))}</h3>
-      <div class="swtags">${p ? `<span class="p">${esc(payText(p))}</span>` : ""}<span class="k">${{ intern: "Internship", fulltime: "Entry-level", hourly: "Hourly", shadow: "Shadow / volunteer" }[j.kind] || "Job"}</span><span>${WORK_NAME[workOf(j)]}</span>${Date.now() - Date.parse(j.first_seen) < 2 * 864e5 ? "<span>New</span>" : ""}${FIELD_NAME[j.field] && j.field !== "other" ? `<span>${esc(FIELD_NAME[j.field])}</span>` : ""}</div>
+      <div class="swtags">${p ? `<span class="p">${esc(payText(p, j.kind))}</span>` : ""}<span class="k">${{ intern: "Internship", fulltime: "Entry-level", hourly: "Hourly", shadow: "Shadow / volunteer" }[j.kind] || "Job"}</span><span>${WORK_NAME[workOf(j)]}</span>${Date.now() - Date.parse(j.first_seen) < 2 * 864e5 ? "<span>New</span>" : ""}${FIELD_NAME[j.field] && j.field !== "other" ? `<span>${esc(FIELD_NAME[j.field])}</span>` : ""}</div>
       <div class="swmeta"><span class="fliphint">${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>')}Tap for details</span>${esc(postedText(j))}${postedText(j) ? " · " : ""}Apply opens ${esc(domain(j.url))}</div>
       </div>
       ${cls ? "" : `<div class="face back" aria-live="polite"><div class="bkhead"><div><b>${esc(niceTitle(j.title))}</b><span>${esc(j.company)}</span></div><button type="button" class="bkx" data-unflip>${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/>')}Front</button></div><div class="bkbody" id="bkBody"></div></div>`}
@@ -1026,7 +1029,8 @@
     const sameCo = LIST.rows.filter((x) => x.company_id && x.company_id === j.company_id).length;
     const fact = (label, val) => val ? `<div class="bkf"><span>${label}</span><b>${val}</b></div>` : "";
     const chips = (arr) => arr && arr.length ? arr.map((x) => `<i>${esc(x)}</i>`).join("") : "";
-    const payVal = p ? esc(payText(p)) + " <small>posted by the employer</small>" : a?.facts?.pay ? esc(payText([a.facts.pay.lo, a.facts.pay.hi, a.facts.pay.u])) + " <small>from the job ad</small>" : !a ? "" : payGuess(j);
+    const yr = (q) => j.kind === "intern" && q?.[2] === "y" ? ` <small>(posted as ${esc(payText(q))}, the yearly rate)</small>` : "";
+    const payVal = p ? esc(payText(p, j.kind)) + " <small>posted by the employer</small>" + yr(p) : a?.facts?.pay ? esc(payText([a.facts.pay.lo, a.facts.pay.hi, a.facts.pay.u], j.kind)) + " <small>from the job ad</small>" + yr([a.facts.pay.lo, a.facts.pay.hi, a.facts.pay.u]) : !a ? "" : payGuess(j);
     return `<div class="bkfacts">
         ${fact("Pay", payVal)}
         ${fact("Type", ({ intern: "Internship", fulltime: "Entry-level, full-time", hourly: "Hourly", shadow: "Shadowing / volunteer" }[j.kind] || "Job") + " · " + WORK_NAME[workOf(j)])}
