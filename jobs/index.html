@@ -321,6 +321,14 @@
   .bkact .bkgo{background:#4A7000;border-color:#4A7000;color:#fff}
   .bkload .skel{height:16px;margin:8px 0;border-radius:6px}
   .swstack.tall{height:560px}
+  #list .card[data-jid]{cursor:pointer}
+  #list .card.lturn{transform:perspective(1200px) rotateY(90deg);transition:transform .16s ease-in}
+  #list .card{transition:border-color .15s,transform .16s ease-out}
+  #list .card.showback{display:block;padding:0;cursor:default}
+  #list .card.showback>:not(.lback){display:none}
+  #list .card.showback{content-visibility:visible}
+  .lback .bkbody{max-height:520px}
+  @media (prefers-reduced-motion:reduce){#list .card,#list .card.lturn{transition:none;transform:none}}
   @media (max-width:640px){.swstack.tall{height:540px}.bkf{padding:7px 9px}}
   @media (prefers-reduced-motion:reduce){.swin{transition:none}}
   .swcard.back{transform:scale(.96) translateY(10px);pointer-events:none}
@@ -449,7 +457,7 @@
         <div class="wchips" id="welcomeChips"></div><select class="statesel wsel" id="welcomeSel" aria-label="What are you studying?"></select>
       </section>
 <div class="controls deck">
-    <div class="dhead"><h2 class="dtitle">Find your next role</h2><div class="modeseg" role="group" aria-label="How to browse" id="modeSeg"><button type="button" data-mode="swipe" aria-pressed="true">Swipe</button><button type="button" data-mode="list" aria-pressed="false">List</button></div></div>
+    <div class="dhead"><h2 class="dtitle">Find your next role</h2><div class="modeseg" role="group" aria-label="How to browse" id="modeSeg"><button type="button" data-mode="list" aria-pressed="true">List</button><button type="button" data-mode="swipe" aria-pressed="false">Swipe</button></div></div>
     <div class="dbar">
       <form class="sform" id="qForm" role="search"><input class="search" id="q" type="search" enterkeyhint="search" placeholder="Job title, keyword or company" aria-label="Job title, keyword or company"><button class="sbtn" type="submit">Search</button></form>
       <form class="near" id="nearBox" role="search" aria-label="Jobs near a city, state or ZIP code"><span>Near</span><span id="nearChips" style="display:contents"></span><input id="nearIn" placeholder="City, state or ZIP" autocomplete="off" inputmode="text" enterkeyhint="done" maxlength="40" aria-label="City, state or ZIP code, like Blacksburg, VA, Virginia or 24060"><button type="submit" class="nadd" id="nearAdd" hidden>Add</button><button type="button" class="nx" id="nearX" aria-label="Clear all places" hidden>×</button></form>
@@ -800,7 +808,7 @@
     const relLabel = window.btpCats?.CAT?.[state.relCat]?.label || "";
     const relHead = () => `<div class="relhead"><b>More ${esc(relLabel)} jobs ${esc(where)}</b><span>More in the same area of work.</span></div>`;
     const tpl = (j) => (j._simFirst ? simHead() : "") + (j._relFirst ? relHead() : "") + `
-      <article class="card${has("applied", j) ? " applied" : ""}${j.closed ? " closed" : ""}">
+      <article class="card${has("applied", j) ? " applied" : ""}${j.closed ? " closed" : ""}${LFLIP.has(j.id) ? " showback" : ""}" data-jid="${esc(j.id)}" title="Tap the card for the job details">${LFLIP.has(j.id) ? lBack(j) : ""}
         <a class="lg" href="${coHref(j)}" aria-hidden="true" tabindex="-1" data-logo-id="${esc(j.company_id || "")}">${esc(initials(j.company))}</a>
         <div style="min-width:0">
           <div class="title">${esc(niceTitle(j.title))}${j.kind === "fulltime" ? '<span class="ftag">Entry-level</span>' : j.kind === "hourly" ? '<span class="ftag">Hourly</span>' : j.kind === "shadow" ? '<span class="ftag">Shadow / volunteer</span>' : ""}${isNew(j) ? '<span class="tag new">New</span>' : ""}${j.closed ? '<span class="tag closed">Closed by the company</span>' : ""}</div>
@@ -814,6 +822,7 @@
           <button class="ic save heart" data-act="saved" data-id="${esc(j.id)}" aria-pressed="${has("saved", j)}" aria-label="${has("saved", j) ? "Saved" : "Save"}">${has("saved", j) ? "♥ Saved" : "♡ Save"}</button>
         </div>
         <div class="row2">
+          <button class="lite" type="button" data-lunflip aria-label="Flip for the job details">Details</button>
           <button class="ic done lite" data-act="applied" data-id="${esc(j.id)}" aria-pressed="${has("applied", j)}">${has("applied", j) ? "✓ Applied" : "Mark applied"}</button>
           ${j.closed ? "" : `<button class="tbtn lite" type="button" data-tailor="${esc(j.id)}" data-t="${esc(niceTitle(j.title))}" data-c="${esc(j.company)}" data-l="${esc(j.sites[0].loc)}" data-f="${esc(FIELD_NAME[j.field] || "")}" data-u="${esc(j.url)}">Tailor resume</button>`}
           ${j.company_id ? `<button class="follow lite" data-co="${esc(j.company_id)}" data-name="${esc(j.company)}" aria-pressed="${followed(j)}">${followed(j) ? "★ Following" : "☆ Follow " + esc(j.company.length > 18 ? "company" : j.company)}</button>` : ""}
@@ -934,6 +943,31 @@
   }
   // ── back of the card: the job's own description + facts (GET /api/listings?about=, cached a day) ──
   const ABOUT = new Map();
+  // Nov 28 (owner): list cards flip too. Tap the card (not a button or link) → the same details as the swipe card's back.
+  const LFLIP = new Set();
+  const lBack = (j) => `<div class="lback"><div class="bkhead"><div><b>${esc(niceTitle(j.title))}</b><span>${esc(j.company)}</span></div><button type="button" class="bkx" data-lunflip>${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/>')}Front</button></div><div class="bkbody">${backHtml(j, ABOUT.get(j.id))}</div></div>`;
+  function lFlip(card){
+    const id = card.dataset.jid, j = LIST.rows.find((x) => x.id === id) || state.all.find((x) => x.id === id); if (!j) return;
+    const on = !LFLIP.has(id);
+    const swap = () => {
+      if (on) { LFLIP.add(id); card.insertAdjacentHTML("afterbegin", lBack(j)); card.classList.add("showback"); }
+      else { LFLIP.delete(id); card.querySelector(".lback")?.remove(); card.classList.remove("showback"); }
+    };
+    track("list_flip", { on, kind: j.kind });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) swap();
+    else { card.classList.add("lturn"); setTimeout(() => { swap(); card.classList.remove("lturn"); }, 160); }
+    if (!on || ABOUT.has(id)) return;
+    fetch("/api/listings?about=" + encodeURIComponent(id)).then(async (r) => { const a = await r.json(); if (!r.ok && !a.reason) throw 0; return a; })
+      .catch(() => ({ ok: false, reason: "Couldn't load the details right now." }))
+      .then((a) => { ABOUT.set(id, a); if (LFLIP.has(id)) { const b = document.querySelector(`#list .card[data-jid="${CSS.escape(id)}"] .lback .bkbody`); if (b) b.innerHTML = backHtml(j, a); } });
+  }
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest?.("#list .card[data-jid]"); if (!card) return;
+    if (e.target.closest("[data-lunflip]")) { lFlip(card); return; }
+    if (e.target.closest("[data-swapply]")) { const id = card.dataset.jid, j = state.all.find((x) => x.id === id); if (j) { pendingApply = { id, co: j.company, at: Date.now() }; keepOpened(id); } return; }
+    if (e.target.closest("a, button, input, select, textarea, summary, details, label") || String(getSelection?.() || "").length) return;
+    lFlip(card);
+  });
   function backHtml(j, a){
     const p = payOf(j.id), places = j.sites.map((s) => s.loc).filter(Boolean);
     const sameCo = LIST.rows.filter((x) => x.company_id && x.company_id === j.company_id).length;
@@ -1085,7 +1119,7 @@
     if (state.kind !== "intern") p.set("kind", state.kind);
     if (state.work !== "any") p.set("work", state.work);
     if (state.payOnly) p.set("pay", "1");
-    if (!state.swipe) p.set("mode", "list");   // Nov 26 (owner): Swipe is the default; List is the switch
+    if (state.swipe) p.set("mode", "swipe");   // Nov 28 (owner): List is the default again; Swipe is the switch (?mode=swipe)
     if (state.meOnly && STRICT_OK()) p.set("me", "1");
     if (state.q) p.set("q", state.q);
     if (state.cat) p.set("cat", state.cat);
@@ -1119,7 +1153,7 @@
     state.cat = /^[a-z_]{2,30}$/.test(p.get("cat") || "") ? p.get("cat") : null;   // Nov 14: job category chips (lib/categories.js)
     if (state.q && !p.get("state")) state.st = "ALL";              // a search link (e.g. from the Radar) looks nationwide
     state.payOnly = p.get("pay") === "1"; $("payOnly").setAttribute("aria-pressed", String(state.payOnly)); if (state.payOnly) loadPay();
-    state.swipe = p.get("mode") !== "list"; document.querySelectorAll("#modeSeg [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === (state.swipe ? "swipe" : "list"))));
+    state.swipe = p.get("mode") === "swipe"; document.querySelectorAll("#modeSeg [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === (state.swipe ? "swipe" : "list"))));
     state.savedOnly = p.get("view") === "saved"; state.followOnly = p.get("view") === "following";
     const nq = [...new Set((p.get("near") || "").split("|").map((x) => x.trim().slice(0, 40)).filter(nearOk))].slice(0, 5), nmi = [10, 25, 50, 100, 200].includes(+p.get("mi")) ? +p.get("mi") : (+store.get("btp_mi") || 50);
     state.near = nq.length ? { q: nq.join("|"), mi: nmi } : null;   // Nov 20: several places, "A|B"
