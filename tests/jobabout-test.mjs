@@ -42,4 +42,17 @@ let r = res(); await handler({ method: "GET", query: { about: "not an id" }, hea
 assert.equal(r.code, 400);
 r = res(); await handler({ method: "GET", query: { about: "b-acme:123" }, headers: {} }, r);
 assert.equal(r.code, 429, "database down → the rate check fails closed (never a crash, never an unchecked read of an employer site)");
+// Nov 28: the card shows a short gist (2–3 sentences about the ROLE), "what you'd do" + "what you'd need" bullets; boilerplate and company pitch stay out
+{
+  const { gist, dutyBullets } = await import("../lib/jobabout.js");
+  const h = `<div><p>Acme is a leading provider of widgets for everyone. Our mission is to delight.</p></div><p>As an intern on our data team, you will partner with engineers to build reliable, accessible datasets. This internship is based in Austin.</p><p>What you'll do:</p><ul><li>Build and test data pipelines</li><li>Document workflows</li></ul><p>We'd love to hear from you if you have:</p><ul><li>Experience with SQL</li></ul><p>We are an equal opportunity employer and consider applicants regardless of race, color, religion.</p>`;
+  const g = gist(h);
+  assert.ok(g.length >= 1 && g.length <= 3 && g.join(" ").length <= 600, "2-3 sentences, short");
+  assert.match(g[0], /^As an intern on our data team/, "the role first, not the company pitch");
+  assert.ok(!g.join(" ").match(/leading provider|equal opportunity/), "pitch + EEO left out");
+  assert.deepEqual(dutyBullets(h), ["Build and test data pipelines", "Document workflows"]);
+  const s = summarize(h);
+  assert.deepEqual(s.bullets, ["Experience with SQL"], "needs never repeat the duties");
+  assert.ok(s.gist.length <= 2, "with duty bullets, the gist is 2 sentences");
+}
 console.log("✓ jobabout: facts (pay, schedule, asks, perks), requirement bullets, board APIs + JSON-LD, safe failures, API id check");

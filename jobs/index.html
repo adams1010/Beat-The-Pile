@@ -307,7 +307,9 @@
   .bkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
   .bkhead b{display:block;font-size:16px;line-height:1.25}.bkhead span{font-size:13.5px;color:var(--muted)}
   .bkx{font:inherit;font-size:13.5px;font-weight:600;border:1px solid #C9D1DE;background:#fff;color:#060A2C;border-radius:999px;padding:5px 11px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;flex:none}.bkx svg{width:14px;height:14px}
-  .bkbody{flex:1;overflow:auto;padding:12px 16px 14px;touch-action:pan-y;overscroll-behavior:contain;font-size:14.5px}
+  .bkbody{flex:1;overflow:auto;padding:12px 16px 14px;touch-action:pan-y;overscroll-behavior:auto;font-size:14.5px}   /* Nov 28: at the top/bottom of the card, the page keeps scrolling */
+  .bkgist{margin:0;color:#2A3446;line-height:1.55}
+  .bkmore{margin-top:12px;font-size:14px}.bkmore summary{cursor:pointer;font-weight:600;color:#3A5A00}.bkmore .bktext{margin-top:8px;font-size:14px}
   .bkfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
   .bkf{background:#F5F7FA;border-radius:8px;padding:8px 10px;min-width:0}.bkf span{display:block;font-size:12px;color:var(--muted)}.bkf b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.bkf small{font-weight:400;color:var(--muted);font-size:12px}
   .bkf i{display:inline-block;font-style:normal;font-weight:500;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0}
@@ -327,7 +329,7 @@
   #list .card.showback{display:block;padding:0;cursor:default}
   #list .card.showback>:not(.lback){display:none}
   #list .card.showback{content-visibility:visible}
-  .lback .bkbody{max-height:520px}
+  .lback .bkbody{max-height:none;overflow:visible}   /* list cards just grow: the page scrolls, never a box inside the card */
   @media (prefers-reduced-motion:reduce){#list .card,#list .card.lturn{transition:none;transform:none}}
   @media (max-width:640px){.swstack.tall{height:540px}.bkf{padding:7px 9px}}
   @media (prefers-reduced-motion:reduce){.swin{transition:none}}
@@ -943,6 +945,8 @@
   }
   // ── back of the card: the job's own description + facts (GET /api/listings?about=, cached a day) ──
   const ABOUT = new Map();
+  // Nov 28 (owner: "no one reads 15 sentences"): 2–3 sentences from the employer's own words (lib/jobabout.js gist); older cached answers → first 2 sentences
+  const gistOf = (a) => a.gist?.length ? a.gist.join(" ") : (String(a.text || "").match(/[^.!?]+[.!?]+/g) || [String(a.text || "")]).slice(0, 2).join(" ").trim().slice(0, 360);
   // Nov 28 (owner): list cards flip too. Tap the card (not a button or link) → the same details as the swipe card's back.
   const LFLIP = new Set();
   const lBack = (j) => `<div class="lback"><div class="bkhead"><div><b>${esc(niceTitle(j.title))}</b><span>${esc(j.company)}</span></div><button type="button" class="bkx" data-lunflip>${SVG('<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/>')}Front</button></div><div class="bkbody">${backHtml(j, ABOUT.get(j.id))}</div></div>`;
@@ -984,7 +988,7 @@
         ${a?.facts?.perks?.length ? fact("Perks", chips(a.facts.perks)) : ""}
       </div>
       ${!a ? `<div class="bkload"><div class="skel"></div><div class="skel"></div></div>`
-        : a.ok ? `${a.bullets?.length ? `<h4>What you'd need</h4><ul>${a.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}<h4>About the job</h4><p class="bktext">${esc(a.text)}</p>${a.full > a.text.length ? `<p class="bknote">This is the start of the posting. The full one is on ${esc(domain(j.url))}.</p>` : ""}`
+        : a.ok ? `<h4>In short</h4><p class="bkgist">${esc(gistOf(a))}</p>${a.does?.length ? `<h4>What you'd do</h4><ul>${a.does.slice(0, 3).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}${a.bullets?.length ? `<h4>What you'd need</h4><ul>${a.bullets.slice(0, 4).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}<details class="bkmore"><summary>Read the full description</summary><p class="bktext">${esc(a.text)}</p>${a.full > a.text.length ? `<p class="bknote">This is the start of the posting. The full one is on ${esc(domain(j.url))}.</p>` : ""}</details>`
         : `<p class="bknote">${esc(a.reason || "No description to show.")} The full posting is one tap away.</p>`}
       ${sameCo > 1 && j.company_id ? `<p class="bkco"><b>${sameCo - 1} more</b> ${sameCo - 1 === 1 ? "job" : "jobs"} at <span data-noi18n>${esc(j.company)}</span> in this search. <a href="/jobs/?company=${encodeURIComponent(j.company_id)}&mode=list">See them all</a></p>` : ""}
       <div class="bkact"><a class="bkgo" href="${esc(j.url)}" target="_blank" rel="noopener" data-swapply>Open the full posting</a><a href="/?company=${encodeURIComponent(j.company)}&role=${encodeURIComponent(niceTitle(j.title))}#interview">Practice the interview</a><button type="button" data-tailor="${esc(j.id)}" data-t="${esc(niceTitle(j.title))}" data-c="${esc(j.company)}" data-l="${esc(j.sites[0].loc)}" data-f="${esc(FIELD_NAME[j.field] || "")}" data-u="${esc(j.url)}">Tailor my resume</button></div>`;
