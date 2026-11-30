@@ -34,9 +34,7 @@
 (() => {
   const { esc, $ } = biz;
   const SIZES = ["1–10", "11–50", "51–200", "201–1,000", "1,001–5,000", "5,001–10,000", "10,000+"];
-  const INDUSTRIES = ["Aerospace & Defense", "Automotive", "Banking & Financial Services", "Biotech & Pharma", "Construction & Real Estate", "Consulting",
-    "Consumer Goods & Retail", "Education", "Energy & Utilities", "Engineering Services", "Government & Public Sector", "Healthcare", "Insurance",
-    "Manufacturing", "Media & Entertainment", "Nonprofit", "Software & Internet", "Telecommunications", "Transportation & Logistics", "Other"];
+  const INDUSTRIES = biz.INDUSTRIES;   // one list (business/biz.js), same as the company editor
   let B = null;
   // Nov 23 (owner): "How did you hear about Beat the Pile?" (lib/heard.js, business list), optional, asked until answered.
   // Not on the recruiter-badge flow (/business/setup/?kind=recruiter&badge=1): those are students who answered at sign-up.

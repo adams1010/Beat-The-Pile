@@ -104,7 +104,12 @@
   function fillDropdowns(f){
     if (!f) return; FACETS = f;
     const set = (id, list, label, fmt = (v) => v) => { const el = $("#" + id), cur = el.value;
-      el.innerHTML = `<option value="">${label}</option>` + list.map((x) => `<option value="${esc(x.value)}">${esc(fmt(x.value))} (${x.n})</option>`).join("");
+      // Nov 30 (owner: lists must be clean): long lists = "Most common" (top 5) then everything A–Z, so a name is easy to find
+      const o = (x) => `<option value="${esc(x.value)}">${esc(fmt(x.value))} (${x.n})</option>`;
+      const az = [...list].sort((a, b) => String(fmt(a.value)).localeCompare(String(fmt(b.value)), undefined, { numeric: true }));
+      el.innerHTML = `<option value="">${label}</option>` + (list.length > 8 && id !== "yr"
+        ? `<optgroup label="Most common">${list.slice(0, 5).map(o).join("")}</optgroup><optgroup label="All, A to Z">${az.map(o).join("")}</optgroup>`
+        : (id === "yr" ? list : az).map(o).join(""));
       if (cur && list.some((x) => String(x.value) === cur)) el.value = cur; else if (cur) { el.insertAdjacentHTML("beforeend", `<option value="${esc(cur)}">${esc(fmt(cur))}</option>`); el.value = cur; } };
     set("major", f.majors, "All majors"); set("school", f.schools, "All schools"); set("yr", f.gradYears, "Any graduation year", (v) => "Class of " + v);
     set("skill", f.skills, "Any skill"); set("openTo", f.openTo, "Internships or full-time", (v) => "Open to " + (OPEN[v] || v).toLowerCase());

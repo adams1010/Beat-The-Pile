@@ -55,7 +55,8 @@
   @media (max-width:700px){.jr{flex-direction:column;align-items:flex-start}}
   dialog.pdlg{border:0;border-radius:10px;padding:22px;width:min(640px,96vw);max-height:92vh}dialog.pdlg::backdrop{background:rgba(6,10,44,.5)}
   dialog.pdlg h2{font-size:19px;margin:0 0 6px}dialog.pdlg label{display:block}dialog.pdlg .hint{font-weight:400;color:var(--muted)}
-  .fchk{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.fchk .ck{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.fchk input{width:auto}
+  .fchk{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.fchk .fg{margin:6px 0 8px}.fchk .fg>b{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 2px}
+  .fchk summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}.fchk .ck{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.fchk input{width:auto}
   .dbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.pdlg .err{color:#A3261A;font-size:13.5px;margin:10px 0 0}
   .flowp .fh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}@media (max-width:640px){.flowp .fh{flex-direction:column}}
   .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media (max-width:760px){.steps3{grid-template-columns:1fr}}
@@ -182,7 +183,10 @@
   function editPost(id){
     const posts = ST.D.profile.posts || [], j = posts.find((x) => x.id === id) || { type: "intern", workplace: "onsite", status: "open", fairs: [], majors: [] };
     const today = new Date().toISOString().slice(0, 10);
-    const up = (ST.F || []).filter((f) => f.date && f.date >= today).sort((a, b) => (ST.D.fairs || []).includes(b.id) - (ST.D.fairs || []).includes(a.id) || a.date.localeCompare(b.date)).slice(0, 40);
+    // fairs: "Your fairs" first, the rest folded by school (biz.fairGroups), so the dialog never shows one long mixed list
+    const G = biz.fairGroups(ST.F || [], ST.D.fairs || [], j.fairs || []), on = (f) => (j.fairs || []).includes(f.id);
+    const ck = (f, school) => `<label class="ck"><input type="checkbox" name="fair" value="${esc(f.id)}"${on(f) ? " checked" : ""}> ${esc(f.name)} <span class="hint">· ${esc(biz.fairDay(f))}${school ? " · " + esc(f.school) : ""}</span></label>`;
+    const others = G.schools.reduce((n, [, L]) => n + L.length, 0), othersOn = G.schools.some(([, L]) => L.some(on));
     let d = document.getElementById("postDlg"); if (!d) { d = document.createElement("dialog"); d.id = "postDlg"; d.className = "pdlg"; document.body.appendChild(d); }
     const opt = (o, cur) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === cur ? " selected" : ""}>${l}</option>`).join("");
     d.innerHTML = `<form method="dialog"><h2>${id ? "Edit job" : "Post a job"}</h2>
@@ -190,9 +194,11 @@
       <div class="row"><label>Type<select name="type">${opt(TYPES, j.type)}</select></label><label>Workplace<select name="workplace">${opt(WORK, j.workplace)}</select></label></div>
       <div class="row"><label>Location<input name="location" maxlength="80" value="${esc(j.location || "")}" placeholder="City, ST"></label><label>Pay <span class="hint">(shown to students)</span><input name="pay" maxlength="60" value="${esc(j.pay || "")}" placeholder="$22–26/hr"></label></div>
       <div class="row"><label>Apply by<input name="deadline" type="date" value="${esc(j.deadline || "")}"></label><label>How to apply<input name="apply" maxlength="300" value="${esc(j.apply || "")}" placeholder="https://… or recruiting@company.com"></label></div>
-      <label>Majors you want <span class="hint">(comma separated, up to 8)</span><input name="majors" maxlength="400" value="${esc((j.majors || []).join(", "))}" placeholder="Mechanical Engineering, Industrial Engineering"></label>
+      <label>Majors you want <span class="hint">(up to 8)</span><input name="majors" data-majors="8" maxlength="400" value="${esc((j.majors || []).join(", "))}" placeholder="Mechanical Engineering, Industrial Engineering"></label>
       <label>About the role<textarea name="about" maxlength="2000" placeholder="What they'll do, who you're looking for, and what makes it worth it.">${esc(j.about || "")}</textarea></label>
-      ${up.length ? `<label>Recruiting for this at a fair? <span class="hint">(featured companies show these jobs on the fair's page)</span></label><div class="fchk">${up.map((f) => `<label class="ck"><input type="checkbox" name="fair" value="${esc(f.id)}"${(j.fairs || []).includes(f.id) ? " checked" : ""}> ${esc(f.name)} <span class="hint">· ${esc(f.school)} · ${esc(shortD(f.date))}</span></label>`).join("")}</div>` : ""}
+      ${G.mine.length || others ? `<label>Recruiting for this at a fair? <span class="hint">(featured companies show these jobs on the fair's page)</span></label>
+        <div class="fchk">${G.mine.length ? `<div class="fg"><b>Your fairs</b>${G.mine.map((f) => ck(f, true)).join("")}</div>` : `<p class="hint" style="margin:6px 0">Tick the fairs you'll be at on <a href="/business/fairs/">Career Fairs</a> and they show here first.</p>`}
+          ${others ? `<details${!G.mine.length || othersOn ? " open" : ""}><summary>${G.mine.length ? "Other fairs" : "All upcoming fairs"} <span class="hint">(${others} at ${G.schools.length} school${G.schools.length === 1 ? "" : "s"})</span></summary>${G.schools.map(([sc, L]) => `<div class="fg"><b>${esc(sc)}</b>${L.map((f) => ck(f, false)).join("")}</div>`).join("")}</details>` : ""}</div>` : ""}
       <p class="err" hidden></p>
       <div class="dbtns"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok">${id ? "Save" : "Post job"}</button></div></form>`;
     const f = d.querySelector("form");

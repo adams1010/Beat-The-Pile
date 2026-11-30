@@ -21,6 +21,8 @@
   /* /business/packages/ (Nov 18 2026, owner): paid visibility at a career fair. Tiers + prices + Stripe links live in
      /business/packages.json. Buying = a Stripe Payment Link with client_reference_id "<slug>__<fair or school-term>";
      the owner then adds the company to /fair/featured.json, which /fair shows to students. Student numbers are live counts. */
+  .schrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  #schSel{width:auto;min-width:260px;max-width:100%;background:#0E1440;color:#fff;border:1px solid #2A3566;border-radius:999px;padding:9px 14px;font-size:14px}
   .step{margin-top:18px}.step .lb{font-size:13px;color:#C9D2E3;margin:0 0 8px;display:block}
   .chips2{display:flex;gap:8px;flex-wrap:wrap}
   .chips2 button{font:inherit;font-size:14px;border:1px solid #2A3566;background:#0E1440;color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left}
@@ -92,6 +94,7 @@
   }
   function render(){
     const schools = [...new Set(upcoming().map((x) => x.school))].sort();
+    const mySchools = [...new Set(upcoming().filter((x) => ((B && B.fairs) || []).includes(x.id)).map((x) => x.school))].sort();
     const up = upcoming(), own = up.find((x) => ((B && B.fairs) || []).includes(x.id)), f = (fairOf(sel) && fairOf(sel).date >= today && fairOf(sel)) || own || up[0]; if (f) sel = f.id;
     const v = B && B.status === "verified";
     const going = f ? (COUNTS.students[f.id] || 0) : 0, sf = schoolFairs(f);
@@ -117,7 +120,9 @@
       ? `<div class="prev" aria-hidden="true"><p class="ph">Every fair at this school</p><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div></div>`
       : `<div class="prev" aria-hidden="true"><p class="ph">What students see</p><div class="sp"><span></span><span></span><span></span></div><div class="rw"><span class="on"></span><span></span><span></span><span></span></div><div class="bar"></div><div class="bar"></div></div>`;
     biz.head({ title: "Career fair packages", sub: "Students open Career Fair Mode before a fair to plan which booths to visit. A package is your digital booth: students find you before the fair and reach you after it. Pick a school and a fair, then a package.",
-      extra: `<div class="step"><span class="lb">1. School</span><div class="chips2" id="schChips">${schools.map((n) => `<button type="button" data-sch="${esc(n)}" aria-pressed="${f && f.school === n}">${esc(n)}</button>`).join("")}</div></div>
+      // Nov 30 (owner: lists must be clean): the schools you go to as chips, every other school in one A–Z dropdown (was ~20 chips)
+      extra: `<div class="step"><span class="lb">1. School</span><div class="schrow">${mySchools.length ? `<div class="chips2" id="schChips">${mySchools.map((n) => `<button type="button" data-sch="${esc(n)}" aria-pressed="${f && f.school === n}">${esc(n)}</button>`).join("")}</div>` : ""}
+        <select id="schSel" aria-label="${mySchools.length ? "Another school" : "School"}"><option value="">${mySchools.length ? "Another school…" : "Choose a school"}</option>${schools.filter((n) => !mySchools.includes(n)).map((n) => `<option${f && f.school === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div></div>
         ${f ? `<div class="step"><span class="lb">2. Career fair at ${esc(f.school)}</span><div class="chips2 fairs">${up.filter((x) => x.school === f.school).map((x) => `<button type="button" data-fair="${esc(x.id)}" aria-pressed="${x.id === f.id}">${esc(x.name)}<small>${esc(x.when || x.date)}${x.term ? " · " + esc(x.term) : ""}</small></button>`).join("")}</div></div>
         <div class="what"><b>${esc(f.name)}</b> · ${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}<br>${going ? `<b>${going.toLocaleString()}</b> student${going === 1 ? "" : "s"} on Beat the Pile already said they're going (live count). ` : "Students say they're going in their Orbit; counts update live. "}${(f.companies || []).length ? `${f.companies.length} employers are on the school's list. ` : "The school hasn't posted its employer list yet, so featured companies are the first students see. "}${f.source ? `<a href="${esc(f.source)}" target="_blank" rel="noopener" style="color:var(--lime)">School's fair page</a>` : ""}</div>` : ""}` });
     $("main").innerHTML = `${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
@@ -158,6 +163,7 @@
       </section>`;
     const go = (id) => { sel = id; history.replaceState(null, "", "?fair=" + encodeURIComponent(sel)); render(); };
     document.querySelectorAll("[data-sch]").forEach((b) => b.onclick = () => { const first = upcoming().find((x) => x.school === b.dataset.sch); if (first) go(first.id); });
+    document.getElementById("schSel") && (document.getElementById("schSel").onchange = (e) => { const first = upcoming().find((x) => x.school === e.target.value); if (first) go(first.id); });
     document.querySelectorAll("[data-fair]").forEach((b) => b.onclick = () => go(b.dataset.fair));
   }
   biz.start(async (u) => {

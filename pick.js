@@ -33,10 +33,15 @@
 
   function attach(input, o) {
     const box = document.createElement("div"); box.className = "bpk"; box.hidden = true; box.setAttribute("role", "listbox");
-    document.body.appendChild(box);
+    // Nov 30: inside a modal <dialog> (the top layer) a list on <body> would sit behind it, so it goes in the dialog instead
+    const host = o.host || input.closest("dialog") || document.body;
+    host.appendChild(box);
     input.setAttribute("autocomplete", "off"); input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list");
     let items = null, shown = [], sel = 0, picked = input.value;
-    const place = () => { const r = (o.anchor || input).getBoundingClientRect(); box.style.left = r.left + scrollX + "px"; box.style.top = r.bottom + scrollY + 4 + "px"; box.style.width = Math.max(r.width, 260) + "px"; };
+    const place = () => { const r = (o.anchor || input).getBoundingClientRect();
+      if (host === document.body) { box.style.left = r.left + scrollX + "px"; box.style.top = r.bottom + scrollY + 4 + "px"; }
+      else { const h = host.getBoundingClientRect(); box.style.left = r.left - h.left + host.scrollLeft + "px"; box.style.top = r.bottom - h.top + host.scrollTop + 4 + "px"; }
+      box.style.width = Math.max(r.width, 260) + "px"; };
     const paint = async () => {
       if (!items) { box.innerHTML = "<p>Loading…</p>"; place(); box.hidden = false; items = (await o.load()) || []; }
       if (document.activeElement !== input) return;

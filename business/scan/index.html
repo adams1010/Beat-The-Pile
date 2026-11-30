@@ -56,7 +56,7 @@
     biz.head({ narrow: true, title: "Scan students",
       sub: ST.ats && ST.ats.auto ? `Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads and sent to ${ST.ats.name}.` : "Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads.",
       acts: `<a class="btn" href="/business/leads/">All leads</a>`,
-      extra: `<div class="fairpick"><label for="fairSel">Which fair are you at?</label><select id="fairSel"><option value="">Not at a fair</option>${up.map((f) => `<option value="${esc(f.id)}"${f.id === cur ? " selected" : ""}>${esc(f.name)} · ${esc(f.school)} · ${esc(f.when || f.date)}</option>`).join("")}</select></div>` });
+      extra: `<div class="fairpick"><label for="fairSel">Which fair are you at?</label><select id="fairSel">${biz.fairOptions(ST.fairs, { mine: ST.mine, selected: cur, none: "Not at a fair" })}</select></div>` });
     $("#fairSel").onchange = (e) => { try { localStorage.setItem("btp_scan_fair", e.target.value); } catch {} };
     try { localStorage.setItem("btp_scan_fair", cur); } catch {}
   }

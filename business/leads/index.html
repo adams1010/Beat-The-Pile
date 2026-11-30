@@ -19,6 +19,7 @@
   .row2.hd{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding-top:0}
   .row2 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}
   .row2 .who{display:flex;gap:10px;align-items:center;min-width:0}.row2 .av{width:40px;height:40px;font-size:13px}
+  .row2 small.fname{white-space:normal;overflow:visible}
   .row2 b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row2 small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .st{font-size:16px;color:#B9C3D3;letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--green)}
   .st button{all:unset;cursor:pointer;padding:0 1px}
@@ -46,7 +47,7 @@
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Fair leads</h1><p>Everyone you scanned at a career fair, ready for your ATS.</p></div></div></header>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Fair leads</h1><p>Everyone you met at a career fair, ready for your ATS.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script src="/fair/qrcode.js"></script>
@@ -57,18 +58,19 @@
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
     "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
-  const S = { leads: [], ats: null, company: "", fairs: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
+  const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
-  const shown = () => S.leads.filter((l) => (!S.fair || l.fair === S.fair) && (l.rating || 0) >= S.min
+  const shown = () => S.leads.filter((l) => (!S.fair || (S.fair === "none" ? !l.fair : l.fair === S.fair)) && (l.rating || 0) >= S.min
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
     && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName].join(" ").toLowerCase().includes(S.q.toLowerCase())));
 
   function render(){
     const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
-    const fairs = [...new Map(S.leads.filter((l) => l.fair).map((l) => [l.fair, l.fairName || l.fair])).entries()];
-    biz.head({ title: "Fair leads", sub: a ? `Everyone you scanned at a career fair. ${a.auto ? `Every new scan goes straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`}` : "Everyone you scanned at a career fair. Connect your ATS and every scan lands there.",
+    // fairs you have leads from, newest fair first, each as "Fair name · Feb 4 · School" (same labels everywhere on the business side)
+    const fairs = fairList(S.leads.map((l) => l.fair));
+    biz.head({ title: "Fair leads", sub: `Everyone you met at a career fair: students you scanned and students who shared from your booth QR. ${a ? (a.auto ? `New scans go straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`) : "Connect your ATS and every scan lands there."}`,
       acts: `<a class="btn lime" href="/business/scan/">Scan students</a><button class="btn" type="button" data-csv>Export CSV</button>${a ? `<button class="btn" type="button" data-push>Send to ${esc(a.name)}</button>` : ""}` });
     $("main").innerHTML = `${S.msg ? `<div class="banner ok">${esc(S.msg)}</div>` : ""}
       <div class="tiles four">
@@ -79,14 +81,14 @@
       </div>
       <section class="card">
         ${S.leads.length ? `<div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
-          <select id="fairF" aria-label="Fair"><option value="">Every fair</option>${fairs.map(([id, n]) => `<option value="${esc(id)}"${S.fair === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          <select id="fairF" aria-label="Fair"><option value="">Every fair</option>${fairs.map(([id, n]) => `<option value="${esc(id)}"${S.fair === id ? " selected" : ""}>${esc(n)}</option>`).join("")}${S.leads.some((l) => !l.fair) && fairs.length ? `<option value="none"${S.fair === "none" ? " selected" : ""}>Not at a fair</option>` : ""}</select>
           <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
           ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b>${a ? `<button class="btn pri" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
           <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Fair</span><span>Rating</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
           ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
             <div class="who">${av(l)}<div style="min-width:0"><b>${esc(l.name)}</b><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}</div></div>
-            <div class="c3"><small>${esc(l.fairName || "No fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.scans > 1 ? ` · scanned ${l.scans}×` : "") : " · shared with you"}</small></div>
+            <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.scans > 1 ? ` · scanned ${l.scans}×` : "") : " · shared with you"}</small></div>
             <div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>
             <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
             <div class="ra">${l.resume ? `<a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a>` : ""}<button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
@@ -99,13 +101,20 @@
     wire();
   }
   // ── booth QR + after-fair report: students scan the company's QR (/co/<slug>?met=<fair>) and choose to share ──
+  // one label for a fair everywhere on this page: "Fair name · Feb 4 · School" (biz.fairLabel), newest first
+  const fairText = (id, school = true) => id ? biz.fairLabel(S.F, id, school) || (S.leads.find((l) => l.fair === id) || {}).fairName || id : "";
+  const fairName0 = (id) => id ? ((S.F.find((f) => f.id === id) || {}).name || fairText(id)) : "";   // just the name, for the narrow column
+  function fairList(ids){
+    const date = (id) => (S.F.find((f) => f.id === id) || {}).date || "";
+    return [...new Set(ids.filter(Boolean))].sort((a, b) => date(b).localeCompare(date(a)) || fairText(a).localeCompare(fairText(b))).map((id) => [id, fairText(id)]);
+  }
   const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent(S.slug)}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
   const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
   function boothCard(){
     const R = S.report; if (!R) return "";
     const pick = S.rfair, f = R.fairs.find((x) => x.fair === pick), I = R.interest;
     const sum = (k) => pick ? (f?.[k] || 0) : R.fairs.reduce((n, x) => n + (x[k] || 0), 0) + (k === "met" ? R.metElsewhere || 0 : 0);
-    const opts = [`<option value="">All fairs</option>`, ...R.fairs.map((x) => `<option value="${esc(x.fair)}"${x.fair === pick ? " selected" : ""}>${esc(x.name || x.fair)}</option>`)].join("");
+    const opts = [`<option value="">All fairs</option>`, ...fairList(R.fairs.map((x) => x.fair)).map(([id, n]) => `<option value="${esc(id)}"${id === pick ? " selected" : ""}>${esc(n)}</option>`)].join("");
     return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2>${R.fairs.length ? `<select id="rfair" aria-label="Fair">${opts}</select>` : ""}</div>
         <div class="tiles four" style="margin-top:12px">
           <div class="tile"><b>${sum("going").toLocaleString()}</b><span>Students going</span></div>
@@ -118,7 +127,7 @@
           <div class="bars2"><div><b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div>
           <div><b class="small">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div></div>` : ""}</section>
       ${S.slug ? `<section class="card qr" id="printQR"><h2 style="margin:0">Your booth QR</h2>
-        <p class="sub" style="margin:4px 0 0"><b>${pick ? `<span data-noi18n>${esc(f?.name || pick)}</span>` : "General (not tied to one fair)"}</b><br>Put it on your table: students scan it and choose to share their profile with you.</p>
+        <p class="sub" style="margin:4px 0 0"><b>${pick ? `<span data-noi18n>${esc(fairText(pick) || pick)}</span>` : "General (not tied to one fair)"}</b><br>Put it on your table: students scan it and choose to share their profile with you.</p>
         ${qrSvg(qrUrl(pick))}<p class="url">${esc(qrUrl(pick))}</p>
         <button class="btn" type="button" data-print>Print QR</button>
         ${R.fairs.length ? "" : `<p class="small muted noprint" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section>` : ""}</div>`;
@@ -193,7 +202,7 @@
     const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };   // no formulas in spreadsheets
     const split = (n) => { const w = String(n || "").trim().split(/\s+/); return [w[0] || "", w.slice(1).join(" ")]; };
     const lines = [CSV_COLUMNS.map(cell).join(",")].concat(rows.map((l) => { const [fn, ln] = split(l.name);
-      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, l.fairName, l.rating || "", l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
+      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -201,7 +210,7 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
-    try { const r = await biz.api({ action: "leads" }); S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null;
+    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null;
       if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });
