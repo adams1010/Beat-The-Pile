@@ -29,6 +29,7 @@
 //   POST /api/me { action:"orbit_fair", fair, on }  → "going to the same fair" (opt-in)
 //   POST /api/me { action:"talent", q, major, school, gradYear } → employers only: opted-in student profiles
 //   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" / "leads_push" / "ats_save" → fair leads + ATS (lib/leads.js)
+//   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
 //   GET|POST /api/me?heard=<token> (no sign-in)    → the one-time "How did you find us?" email link (/heard/): GET = valid?, POST {src, detail} records it
@@ -51,7 +52,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
-import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads } from "../lib/leads.js";
+import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction } from "../lib/leads.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor } from "../lib/founding.js";
@@ -604,6 +605,13 @@ export default async function handler(req, res) {
         const deps = { clerkUser, signedLink, rateOk };
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps) : await atsSave(uid, body || {});
+        return res.status(out.status).json(out.body);
+      } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
+    }
+    // booth QR (student side): share / take back / which fairs I shared with this page. Only booth rows, never scans.
+    if (action === "lead_share" || action === "lead_unshare" || action === "lead_status") {
+      try {
+        const out = await leadAction(uid, action, body || {}, { rateOk, loadRow });
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }
