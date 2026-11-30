@@ -57,6 +57,11 @@
   dialog.pdlg h2{font-size:19px;margin:0 0 6px}dialog.pdlg label{display:block}dialog.pdlg .hint{font-weight:400;color:var(--muted)}
   .fchk{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.fchk .ck{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.fchk input{width:auto}
   .dbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.pdlg .err{color:#A3261A;font-size:13.5px;margin:10px 0 0}
+  .flowp .fh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}@media (max-width:640px){.flowp .fh{flex-direction:column}}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media (max-width:760px){.steps3{grid-template-columns:1fr}}
+  .s3{display:block;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:inherit}.s3:hover{border-color:var(--green)}
+  .s3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--lime);font-size:12.5px;font-weight:700;margin-bottom:8px}
+  .s3 b{display:block;font-size:15px}.s3 small{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:2px}.s3.on{background:var(--tint);border-color:var(--tint2)}
   .mini{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid #EEF1F6}.mini:first-of-type{border-top:0}.mini b{font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -114,7 +119,7 @@
     const fairName = (id) => (fairs.find((f) => f.id === id) || {}).name || "";
     biz.head({ lead: biz.logo(p, 64), hi: hello() + (((d.you && d.you.name) || p.name) ? ", " + ((d.you && d.you.name) || p.name).split(" ")[0] : ""),
       title: `${esc(p.company || "Your company")} <span class="chip ${v ? "on" : ""}">${v ? "Verified" : d.status === "pending" ? "Verification pending" : d.status === "rejected" ? "Not verified" : "Setup not finished"}</span>`,
-      acts: `<button class="btn lime" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a>` });
+      acts: `${v ? `<a class="btn lime" href="/business/scan/">Scan students</a><a class="btn" href="/business/leads/">Leads</a>` : ""}<button class="btn${v ? "" : " lime"}" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a>` });
     $("main").innerHTML = `${FLASH ? `<div class="banner ok" role="status">${esc(FLASH)}</div>` : ""}${biz.statusBanner(d)}
       ${nextStep ? `<div class="setup"><div class="bar"><i style="width:${(done / todo.length) * 100}%"></i></div><div class="tx"><b>${done} of ${todo.length} done</b><span class="muted">Next: ${esc(nextStep[0])}</span></div><a class="btn pri" href="${nextStep[2]}">Continue</a></div>` : ""}
       <div class="tiles five">
@@ -125,6 +130,7 @@
         <a class="tile" href="/business/fairs/"><b>${fmt(mine.length)}</b><span>Fairs you're attending</span></a>
       </div>
       <div class="cols"><div>
+        ${leadsPanel(v)}
         ${acts.length ? `<section class="card"><h2>Today's actions</h2><div class="acts2">${acts.slice(0, 5).map(([t, sub, h, b]) => `<div class="a"><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>${h === "#post" ? `<button class="btn" type="button" data-post>${esc(b)}</button>` : `<a class="btn" href="${esc(h)}">${esc(b)}</a>`}</div>`).join("")}</div></section>` : ""}
         <section class="card" id="jobs"><div class="jh"><div><h2>Your jobs</h2><p class="sub" style="margin:0">Post roles here, even if your company doesn't use a job board we read. Open posts show on your company page${v ? "" : " once you're verified"}, and on Career Fair Mode when you're featured at a fair.</p></div><button class="btn pri" type="button" data-post>Post a job</button></div>
           <div class="jtabs">${tabs.map(([k, l, n]) => `<button type="button" data-jt="${k}" aria-pressed="${ST.tab === k}">${l} <span>${n}</span></button>`).join("")}</div>
@@ -144,7 +150,7 @@
             ${from > 0 ? `<p class="from" style="margin:0 0 14px">From $${fmt(from)} per fair</p>` : ""}<a class="btn lime" href="/business/packages/?fair=${encodeURIComponent(next.id)}">See packages</a></section>` : ""}
           <section class="card fair"><h2>${mine.length ? "Your next fair" : "Next fair"}</h2>${next ? `<div class="d"><div class="cal"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b></div><div><b>${esc(next.name)}</b><div class="small muted">${esc([next.school, next.term].filter(Boolean).join(" · "))}</div></div></div>
             <p class="n"><b>${fmt(going)}</b> student${going === 1 ? "" : "s"} on Beat the Pile going</p>
-            <p style="margin:12px 0 0"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? ` · <a href="/business/leads/">Your booth QR and leads</a>` : ""}</p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
+            <p style="margin:12px 0 0"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? ` · <a href="/business/leads/">Your leads</a>` : ""}</p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
           <section class="card"><h2>Your company</h2>
             <div class="mini"><span>Roles from your job board</span><b>${fmt(s.liveJobs)}</b></div>
             <div class="mini"><span>Former interns on Beat the Pile</span><b>${fmt(s.alumni)}</b></div>
@@ -157,6 +163,17 @@
     document.querySelectorAll("[data-set]").forEach((b) => b.onclick = () => savePosts(posts.map((j) => j.id === b.dataset.set ? { ...j, status: b.dataset.to } : j)));
     document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this job for good?")) savePosts(posts.filter((j) => j.id !== b.dataset.del)); });
     if (location.hash === "#post") { history.replaceState(null, "", location.pathname); editPost(null); }
+  }
+  // Nov 30 (Maddox): the business side leads with the career fair → ATS flow: scan at the booth, review, into your ATS
+  function leadsPanel(v){
+    const L = ST.LD, leads = (L && L.leads) || [], a = L && L.ats, week = Date.now() - 7 * 864e5;
+    const n = leads.length, wk = leads.filter((l) => Date.parse(l.at) > week).length, sent = leads.filter((l) => l.ats && l.ats.status === "sent").length;
+    return `<section class="card flowp"><div class="fh"><div><h2>Career fair to your ATS</h2><p class="sub" style="margin:0">Scan students at your booth. They land in your leads with their resume, and in your ATS.</p></div>${v ? `<a class="btn pri" href="/business/scan/">Scan students</a>` : ""}</div>
+      <div class="steps3">
+        <a class="s3" href="${v ? "/business/scan/" : "/business/setup/"}"><span class="n">1</span><b>Scan at the booth</b><small>${v ? "Your phone's camera reads the student's Beat the Pile QR. Nothing to install." : "Opens once your company is verified."}</small></a>
+        <a class="s3" href="/business/leads/"><span class="n">2</span><b>${n ? `${fmt(n)} lead${n === 1 ? "" : "s"}` : "Rate and take notes"}</b><small>${n ? `${fmt(wk)} this week. Rate them and add notes while they're fresh.` : "Stars and a note on every student, shared with your team."}</small></a>
+        <a class="s3${a ? " on" : ""}" href="/business/leads/#ats"><span class="n">3</span><b>${a ? `In ${esc(a.name)}` : "Connect your ATS"}</b><small>${a ? `${fmt(sent)} sent${a.auto ? ", every new scan goes there on its own" : ""}.` : "Greenhouse, Lever or Ashby, or a CSV for Workday, iCIMS and the rest."}</small></a>
+      </div></section>`;
   }
   async function savePosts(posts){
     try { const r = await biz.api({ action: "biz_posts", posts }); ST.D = { ...ST.D, profile: r.profile }; render(); return true; }
@@ -199,6 +216,7 @@
     try {
       const [d, fj, c, pk] = await Promise.all([biz.api({ action: "biz_home" }), fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({ fairs: [] })),
         biz.api({ action: "biz_fair_counts" }).catch(() => ({ students: {} })), fetch("/business/packages.json").then((r) => r.json()).catch(() => null)]);
+      ST.LD = d.status === "verified" ? await biz.api({ action: "leads" }).catch(() => null) : null;   // Nov 30: fair leads + ATS panel
       if (!d.profile?.company && d.status === "none") { location.replace("/business/setup/"); return; }
       render(d, fj.fairs || [], c || { students: {} }, pk);
     } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }

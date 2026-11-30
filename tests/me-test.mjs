@@ -31,7 +31,9 @@ r = await call("POST", "user_a", { action: "resume", name: "v2.pdf", data: pdf }
 console.log("✓ resume: PDF-only, 3MB cap, private by default, replace keeps QR + choice");
 
 // QR target: short-lived signed link, no referrer
-r = await call("GET", null, null, { r: t }); assert.equal(r.code, 302);
+r = await call("GET", null, null, { r: t }); assert.equal(r.code, 200, "a shared QR first opens the small hand-off page");
+assert.ok(String(r.body).includes("/business/scan/?t="), "recruiters on Beat the Pile go to the scanner"); assert.ok(String(r.body).includes("go=1"), "everyone else goes on to the resume");
+r = await call("GET", null, null, { r: t, go: "1" }); assert.equal(r.code, 302);
 assert.match(r.headers.Location, /\/object\/sign\/resumes\/user_a\/resume\.pdf\?token=SIGNED&exp=120$/, "2-minute signed link"); assert.equal(r.headers["Referrer-Policy"], "no-referrer");
 assert.equal((await call("GET", null, null, { r: "nope" })).code, 404);
 assert.equal((await call("GET", null, null, { r: "A".repeat(24) })).code, 404, "unknown token");
@@ -41,7 +43,7 @@ await call("POST", "user_a", { action: "share", on: true });
 // rotate: old QR dies, new one works
 r = await call("POST", "user_a", { action: "rotate" }); const t2 = r.body.resume.token; assert.notEqual(t2, t);
 assert.equal((await call("GET", null, null, { r: t })).code, 404, "old QR stops working after a new link");
-assert.equal((await call("GET", null, null, { r: t2 })).code, 302);
+assert.equal((await call("GET", null, null, { r: t2, go: "1" })).code, 302);
 assert.equal((await call("POST", "user_b", { action: "share", on: true })).code, 400, "no resume yet");
 assert.equal((await call("POST", "user_b", { action: "rotate" })).code, 400);
 // delete: file gone, link gone

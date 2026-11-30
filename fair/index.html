@@ -460,6 +460,7 @@
       <div><div class="qrtitle">Scan for my resume</div>
         <div class="muted small">${esc(r.name)}</div>
         ${r.share ? "" : `<div class="small" style="margin-top:6px">Your resume is private. Turn the QR link on when you're ready for recruiters to scan it.</div>`}
+        <div class="small muted" style="margin-top:6px">Recruiters on Beat the Pile who scan it save your name, school, major, graduation date, email and resume to their company's list, and can add you to their hiring system.</div>
         <div class="row" style="margin-top:10px">
           ${r.share ? `<button class="btn go" id="bigBtn">Show full screen</button>` : ""}
           <label class="switch"><input type="checkbox" id="share" ${r.share ? "checked" : ""}> QR link ${r.share ? "on" : '<span class="off">off</span>'}</label>

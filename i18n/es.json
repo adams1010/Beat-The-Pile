@@ -1,6 +1,7 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+"Recruiters on Beat the Pile who scan it save your name, school, major, graduation date, email and resume to their company's list, and can add you to their hiring system.":"Los reclutadores de Beat the Pile que lo escanean guardan tu nombre, universidad, carrera, fecha de graduación, correo y currículum en la lista de su empresa, y pueden agregarte a su sistema de contratación.",
 "They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.":"Reciben tu nombre, universidad, carrera, graduación y el enlace a tu perfil para darte seguimiento después de la feria. Tú eliges lo demás y puedes retirarlo cuando quieras.",
 "Where you met":"Dónde se conocieron",
 "Include my email":"Incluir mi correo",

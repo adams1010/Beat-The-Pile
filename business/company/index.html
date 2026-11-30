@@ -21,13 +21,6 @@
   /* Company pages (Nov 2026). /co/<slug> = public page of a VERIFIED company (GET /api/me?co=); /business/company/ = the employer edits it.
      Jobs = live listings we already pull from the company's own board (company_id match). "Interned here" = students who are public AND open to employers. */
   .hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
-  /* Nov 30: booth share card (the company's booth QR opens /co/<slug>?met=<fair>) */
-  .share{background:#fff;border:2px solid #4A7000;border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
-  .share h2{margin:0 0 4px;font-size:18px}.share .sub{margin:0 0 10px}
-  .share label{display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:wrap;font-size:14px;margin:6px 0;font-weight:500}
-  .share input[type=checkbox]{width:auto;margin:0;flex:none;accent-color:#4A7000}.share select{width:auto;flex:0 1 420px}
-  .share select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
-  .share .done{font-size:14px;color:#4A7000;font-weight:600}
   .hero .ban{height:110px;background:var(--navy);border-bottom:4px solid var(--lime)}
   .hero .bd{padding:0 24px 18px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
   .hero .clogo{margin-top:-46px;border:4px solid #fff;border-radius:10px}
@@ -177,46 +170,6 @@
     });
   }
 
-  // ── Nov 30: "Share my profile" (booth QR). Shown when the QR link says ?met=<fair>, or folded under a small button.
-  // The student chooses: name, school, major, grad and profile link always; email + resume link only if ticked.
-  const MET = (new URLSearchParams(location.search).get("met") || "").replace(/[^a-z0-9-]/g, "").slice(0, 80);
-  let SHARED = null, SHOWSHARE = !!MET;
-  function shareCard(c){
-    if (isBiz()) return "";
-    const who = c.kind === "recruiter" ? (c.person?.name || "this recruiter") : (c.company?.company || "this company");
-    if (!SHOWSHARE) return `<p style="margin:0 0 12px"><button class="btn" data-share-open>Met ${esc(who)} at a fair? Share your profile</button></p>`;
-    const list = FAIRS.filter((f) => (c.fairs || []).includes(f.id) || f.id === MET);
-    const opts = [...list.map((f) => `<option value="${esc(f.id)}"${f.id === MET ? " selected" : ""}>${esc(f.name)}${f.term ? " · " + esc(f.term) : ""}</option>`), `<option value=""${MET && list.some((f) => f.id === MET) ? "" : " selected"}>Not at a career fair</option>`].join("");
-    const on = SHARED && SHARED.includes($("#shareFair")?.value ?? MET);
-    return `<section class="share" id="shareBox"><h2>Share your profile with ${esc(who)}</h2>
-      <p class="sub">They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.</p>
-      <label>Where you met <select id="shareFair">${opts}</select></label>
-      <label><input type="checkbox" id="shareEmail" checked> Include my email</label>
-      <label><input type="checkbox" id="shareResume" checked> Include my resume link <span class="small muted">(only if your resume QR is on in Career Fair)</span></label>
-      <p style="margin:10px 0 0"><button class="btn pri" data-share>${on ? "Update what I shared" : `Share my profile`}</button> ${on ? `<button class="btn" data-unshare>Take it back</button>` : ""} <span class="done" id="shareMsg" role="status">${on ? "Shared" : ""}</span></p></section>`;
-  }
-  function wireShare(c){
-    document.querySelector("[data-share-open]")?.addEventListener("click", () => { SHOWSHARE = true; document.querySelector("[data-share-open]").parentElement.outerHTML = shareCard(c); wireShare(c); });
-    const box = $("#shareBox"); if (!box) return;
-    const msg = (t) => { const m = $("#shareMsg"); if (m) m.textContent = t; };
-    if (SHARED === null) signedIn().then(async (u) => { if (!u) return; try { SHARED = (await biz.api({ action: "lead_status", slug: c.slug })).fairs || []; } catch { SHARED = []; } refresh(); });
-    const refresh = () => { const f = $("#shareFair").value, e = $("#shareEmail").checked, r = $("#shareResume").checked; box.outerHTML = shareCard(c); $("#shareFair").value = f; $("#shareEmail").checked = e; $("#shareResume").checked = r; wireShare(c); };
-    $("#shareFair").onchange = refresh;
-    box.querySelector("[data-share]").onclick = async (ev) => {
-      const b = ev.currentTarget; b.disabled = true;
-      const u = await signedIn();
-      if (!u) { b.disabled = false; location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search); return; }
-      try { const d = await biz.api({ action: "lead_share", slug: c.slug, fair: $("#shareFair").value, email: $("#shareEmail").checked, resume: $("#shareResume").checked });
-        SHARED = [...new Set([...(SHARED || []), d.fair])]; refresh();
-        msg(`Shared: ${[d.what.name, d.what.email && "email", d.what.resume && "resume link", d.what.profile && "profile link"].filter(Boolean).join(", ")}`);
-      } catch (e) { b.disabled = false; msg(e.message); }
-    };
-    box.querySelector("[data-unshare]")?.addEventListener("click", async () => {
-      try { const d = await biz.api({ action: "lead_unshare", slug: c.slug, fair: $("#shareFair").value }); SHARED = (SHARED || []).filter((x) => x !== d.fair); refresh(); msg("Taken back"); }
-      catch (e) { msg(e.message); }
-    });
-  }
-
   // ── public: /co/<slug> ──
   async function publicView(){
     try {
@@ -224,9 +177,9 @@
       if (r.status === 404) { $("main").innerHTML = `<div class="card center"><h1>No company page here</h1><p class="sub">This company hasn't set up a verified page on Beat the Pile yet.</p><a class="btn pri" href="/jobs/">Browse internships</a></div>`; return; }
       if (!r.ok) throw new Error(c.error || "Couldn't load this company");
       await fairsP;
-      if (c.kind === "recruiter") { document.title = `${c.person?.name || "Recruiter"} | Beat the Pile`; $("main").innerHTML = shareCard(c) + personPage(c, false); wireJoin(); wireFollow(); wireShare(c); return; }
+      if (c.kind === "recruiter") { document.title = `${c.person?.name || "Recruiter"} | Beat the Pile`; $("main").innerHTML = personPage(c, false); wireJoin(); wireFollow(); return; }
       document.title = `${c.company.company} | Beat the Pile`;
-      let tab = "about"; const draw = () => { $("main").innerHTML = shareCard(c) + page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); wireShare(c); };
+      let tab = "about"; const draw = () => { $("main").innerHTML = page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); };
       draw();
     } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
   }
