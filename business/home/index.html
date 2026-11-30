@@ -109,7 +109,7 @@
     const tabs = [["open", "Open", posts.filter((j) => j.status === "open").length], ["paused", "Paused", posts.filter((j) => j.status === "paused").length], ["closed", "Closed", posts.filter((j) => j.status === "closed").length]];
     const shown = posts.filter((j) => j.status === ST.tab).sort((a, b) => b.posted.localeCompare(a.posted));
     const fairName = (id) => (fairs.find((f) => f.id === id) || {}).name || "";
-    biz.head({ lead: biz.logo(p, 64), hi: hello() + (p.name ? ", " + p.name.split(" ")[0] : ""),
+    biz.head({ lead: biz.logo(p, 64), hi: hello() + (((d.you && d.you.name) || p.name) ? ", " + ((d.you && d.you.name) || p.name).split(" ")[0] : ""),
       title: `${esc(p.company || "Your company")} <span class="chip ${v ? "on" : ""}">${v ? "Verified" : d.status === "pending" ? "Verification pending" : d.status === "rejected" ? "Not verified" : "Setup not finished"}</span>`,
       acts: `<button class="btn lime" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a>` });
     $("main").innerHTML = `${biz.statusBanner(d)}

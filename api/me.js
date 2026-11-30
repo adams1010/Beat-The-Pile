@@ -592,7 +592,9 @@ export default async function handler(req, res) {
     if (action === "talent") {
       // Nov 16: company page accounts OR personal accounts with a verified Recruiter badge
       if (!(await isVerifiedEmployer(uid))) {
-        const mine = (await db.selectAsAdmin(`employers?select=status&clerk_user_id=eq.${encodeURIComponent(uid)}&limit=1`).catch(() => []))[0];
+        const mine = (await db.selectAsAdmin(`employers?select=status,reviewed_by&clerk_user_id=eq.${encodeURIComponent(uid)}&limit=1`).catch(() => []))[0];
+        if (mine && (mine.reviewed_by === "removed" || (mine.status === "rejected" && mine.reviewed_by !== "deleted")))   // Nov 30: rejected/removed by the owners
+          return res.status(403).json({ error: "This business account isn't active. Your personal account still works. Questions? Email support@beatthepile.com.", blocked: true });
         return res.status(403).json(mine ? { error: "Your Recruiter badge is still being verified. You can search students once it's approved.", pending: true }
           : { error: "Find talent is for recruiters. Add a Recruiter badge from your profile, or set up your company page.", badge: true });
       }

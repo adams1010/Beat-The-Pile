@@ -14,6 +14,9 @@
     const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || "Something went wrong. Try again in a minute."); e.status = r.status; e.data = j; throw e; }
+    // Nov 30 (owner): rejected or removed on /business/admin/ → no business pages at all, just a way back to the personal side.
+    // The page's own code never gets the answer (the promise stays open), so nothing else renders over this screen.
+    if (j && j.blocked && j.profile) { showBlocked(j); return new Promise(() => {}); }
     if (j && typeof j.status === "string" && j.profile) {   // remember verification so the top bar can show "Hiring" under your picture
       try { const was = localStorage.getItem("btp_hiring") === "1", now = j.status === "verified"; localStorage.setItem("btp_hiring", now ? "1" : "0"); if (was !== now) window.btpNavMe && window.btpNavMe(); } catch {}
       try { localStorage.setItem("btp_bizkind", j.profile.kind === "recruiter" ? "recruiter" : "company"); } catch {}   // menu: "View your profile" vs "View company page"
@@ -28,6 +31,23 @@
       }
     }
     return j;
+  }
+  function showBlocked(j) {
+    try { ["btp_hiring", "btp_bizname", "btp_bizlogo", "btp_bizkind"].forEach((k) => localStorage.removeItem(k)); localStorage.setItem("btp_hiring", "0"); } catch {}
+    head({ title: "This business account isn't active", sub: j.removed ? "Beat the Pile removed this business account." : "We couldn't verify this business account." });
+    const m = document.querySelector("main"); if (!m) return;
+    m.innerHTML = `<div class="card center"><h2>${j.removed ? "Business account removed" : "Not verified"}</h2>
+      <p class="sub">${esc(j.reviewNote || (j.removed ? "Removed by Beat the Pile." : "We couldn't confirm you work at this company."))} Business pages, messages to students and Find talent are off for this account. Your personal account still works.</p>
+      <button class="btn pri" type="button" id="bizLeave">Go to my personal account</button>
+      <p class="small muted" style="margin-top:14px">Think this is a mistake? Email <a href="mailto:support@beatthepile.com">support@beatthepile.com</a>.</p></div>`;
+    const b = document.getElementById("bizLeave");
+    if (b) b.onclick = async () => {
+      b.disabled = true;
+      const u = S.clerk && S.clerk.user;   // stop listing the business account in the account menu
+      if (u) { const md = { ...(u.unsafeMetadata || {}) }; delete md.biz; md.role = "student"; await u.update({ unsafeMetadata: md }).catch(() => {}); }
+      try { localStorage.setItem("btp_role", "student"); } catch {}
+      location.href = "/";
+    };
   }
   async function start(onUser) {
     try {
