@@ -48,7 +48,12 @@
   .fairsel.schoolsel{font-size:14px;padding:8px 12px}
   .fairmeta{font-size:13px;color:#5E6A80;margin:6px 0 0}
   /* Nov 29 (owner): school first. No school yet = only the picker shows on the fair tab. */
-  #tab-fair.noschool > :not(#schoolPick){display:none !important}
+  #tab-fair.picking > :not(#schoolPick){display:none !important}
+  .spk h3{margin:16px 0 8px;font-size:14px;color:var(--muted)}
+  .spk .fairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+  .spk .fairs button{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+  .spk .fairs button b{display:block;font-size:15px;color:var(--navy)}.spk .fairs button span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .spk .fairs button:hover{border-color:var(--green)}.spk .fairs button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .spk h2{margin:0 0 4px;font-size:19px;color:var(--navy)}
   .spk .why{margin:0 0 12px;color:var(--muted);font-size:14px}
   .spk .schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -336,29 +341,44 @@
     return [...at.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
       ...at.filter((f) => !(f.date && f.date >= today)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))];
   }
+  // Picking (a school, then a fair) = the fair tab shows only the picker card
+  function picking(on){ $("#tab-fair").classList.toggle("picking", on); $("#schoolPick").hidden = !on; $("#fairsel").hidden = on || !S.school; }
   function setSchool(uid, fairId){
     S.school = uid ? String(uid) : null;
-    $("#tab-fair").classList.toggle("noschool", !S.school);
-    $("#schoolsel").hidden = $("#fairsel").hidden = !S.school;
-    if (!S.school) { S.fair = null; $("#fairmeta").textContent = ""; renderSchoolPick(); return; }
-    store.set("btp_fair_school", S.school); $("#schoolPick").hidden = true;
+    $("#schoolsel").hidden = !S.school;
+    if (!S.school) { S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderSchoolPick(); return; }
+    store.set("btp_fair_school", S.school);
     $("#schoolsel").innerHTML = schoolsList().map((s) => `<option value="${esc(s.id)}" data-noi18n>${esc(s.name)}</option>`).join("");
     $("#schoolsel").value = S.school;
     // every option says its term ("Business Horizons Career Fair · Spring 2027")
     const fairs = fairsAt(S.school);
     $("#fairsel").innerHTML = fairs.map((f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`).join("");
+    // Then the fair: the one in the link, else the one you picked before at this school, else the only one; 2+ = you choose
     const lastId = store.get("iq_fair_v2");
-    pickFair((fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === lastId) || fairs[0]).id);
+    const pick = fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === lastId) || (fairs.length === 1 ? fairs[0] : null);
+    if (pick) { picking(false); pickFair(pick.id); return; }
+    S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderFairPick(fairs);
+  }
+  function renderFairPick(fairs){
+    const today = new Date().toISOString().slice(0, 10), up = fairs.filter((f) => f.date && f.date >= today), past = fairs.filter((f) => !(f.date && f.date >= today));
+    const card = (f) => `<button type="button" data-fair="${esc(f.id)}"><b data-noi18n>${esc(f.name)}</b><span>${esc([f.term, f.when, f.where,
+      f.companies.length ? `${f.companies.length} employers` : "employer list not posted yet"].filter(Boolean).join(" · "))}</span></button>`;
+    $("#schoolPick").innerHTML = `<div class="card spk"><h2>Which fair are you going to?</h2>
+      ${up.length ? `<div class="fairs">${up.map(card).join("")}</div>` : ""}
+      ${past.length ? `<h3>Past fairs</h3><div class="fairs">${past.map(card).join("")}</div>` : ""}</div>`;
   }
   function renderSchoolPick(){
-    const el = $("#schoolPick"); el.hidden = false;
+    const el = $("#schoolPick");
     const own = S.me?.profile?.schoolId || store.get("btp_school_id"), missing = own && !hasFairs(own);
     el.innerHTML = `<div class="card spk"><h2>Which school do you go to?</h2>
       <p class="why">${missing ? "We don't have your school's career fairs yet. Pick a school to look around." : "We'll show the career fairs at your school."}</p>
       <div class="schools">${schoolsList().map((s) => `<button type="button" data-school="${esc(s.id)}" data-noi18n>${esc(s.name)}</button>`).join("")}</div>
       <p class="foot"><span>Don't see your school? We're adding more.</span> <a href="/contact/?topic=other">Tell us which one</a></p></div>`;
   }
-  $("#schoolPick").addEventListener("click", (e) => { const b = e.target.closest("[data-school]"); if (b) { S.schoolPicked = true; setSchool(b.dataset.school); } });
+  $("#schoolPick").addEventListener("click", (e) => {
+    const s = e.target.closest("[data-school]"); if (s) { S.schoolPicked = true; setSchool(s.dataset.school); return; }
+    const f = e.target.closest("[data-fair]"); if (f) { S.schoolPicked = true; store.set("iq_fair_v2", f.dataset.fair); picking(false); pickFair(f.dataset.fair); window.scrollTo(0, 0); }
+  });
   $("#schoolsel").onchange = (e) => { if (e.target.value) { S.schoolPicked = true; setSchool(e.target.value); } };
   async function pickFair(id){
     S.fair = S.fairs.find((f) => f.id === id);

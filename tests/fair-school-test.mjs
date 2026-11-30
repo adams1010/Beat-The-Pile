@@ -37,7 +37,20 @@ assert.ok(firstPast === -1 || list.slice(firstPast).every((f) => !(f.date && f.d
 // the picker lists every school once, A to Z
 const names = r.schoolsList().map((s) => s.name);
 assert.equal(names.length, new Set(FAIRS.map((f) => String(f.unitid))).size); assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
-// page wiring: no school = only the picker; the fair dropdown is built per school (no all-schools optgroup list)
-assert.ok(page.includes("#tab-fair.noschool > :not(#schoolPick){display:none") && page.includes('id="schoolsel"') && page.includes('id="schoolPick"'));
+// Then the fair (owner: "school, then choose what career fair you want to go to"):
+// the fair in the link → the one you picked before at this school → the only one; 2+ and nothing picked = you choose
+const pickLine = grab(/const lastId = store\.get\("iq_fair_v2"\);\s*const pick = fairs\.find[^\n]*/);
+const pickFor = (uid, fairId, mem = {}) => new Function("fairs", "fairId", "store", `${pickLine}\nreturn pick ? pick.id : null;`)(r.fairsAt(uid), fairId, { get: (k) => mem[k] ?? null });
+const vtFairs = r.fairsAt(VT), oneFair = String(FAIRS.find((f) => r.fairsAt(f.unitid).length === 1).unitid);
+assert.ok(vtFairs.length > 1);
+assert.equal(pickFor(VT, null), null, "Virginia Tech has several fairs: the student chooses");
+assert.equal(pickFor(VT, null, { iq_fair_v2: vtFairs[1].id }), vtFairs[1].id, "the fair they picked before opens straight away");
+assert.equal(pickFor(VT, null, { iq_fair_v2: ncFair.id }), null, "a fair remembered from ANOTHER school doesn't count");
+assert.equal(pickFor(VT, vtFairs[2].id), vtFairs[2].id, "a link to a fair opens it");
+assert.equal(pickFor(oneFair, null), r.fairsAt(oneFair)[0].id, "a school with one fair skips the choice");
+// page wiring: while picking (a school or a fair) only the picker shows; the fair dropdown is built per school
+assert.ok(page.includes("#tab-fair.picking > :not(#schoolPick){display:none") && page.includes('id="schoolsel"') && page.includes('id="schoolPick"'));
+assert.ok(page.includes("Which fair are you going to?") && /closest\("\[data-fair\]"\)[\s\S]{0,120}store\.set\("iq_fair_v2"/.test(page), "the fair picker remembers the choice");
+assert.ok(!/bingo/i.test(page), "Fair Bingo is gone (owner, Nov 29)");
 assert.ok(!page.includes("<optgroup label=\"${esc(sc)}\">"), "the old every-school dropdown is gone");
-console.log(`✓ fair: school first (own school's fairs only, picker when unknown, links still open any fair); ${names.length} schools`);
+console.log(`✓ fair: school first, then choose the fair (own school's fairs only, pickers when unknown, links still open any fair, no Bingo); ${names.length} schools`);
