@@ -10,6 +10,8 @@ and how the owners like to work. This repo is PUBLIC: never put keys, emails or 
 | Dec 2 | Follow up with NLx about feed access. This is the real fix for Workday (its main clusters block GitHub + Vercel; we never route around it) | Adam |
 | Soon | Anthropic Console: confirm the new API key shows usage in your own org, then delete the old key in the other org | Adam |
 | Soon | Set `MAIL_ADDRESS` in Vercel env (postal address for email footers, CAN-SPAM) | Adam |
+| Soon | Let preview links sign in: `lib/auth.js` only trusts the old `intern-iq-…` preview names (previews are now `beat-the-pile-…-beatthepile.vercel.app`), and Clerk may block preview domains too. Owner decides (it's sign-in security) | Claude + Adam |
+| Next | Career Fair touch-up: make the route easy to find (now hidden behind ☆ then "★ My plan", and only useful once booth numbers are out) | Claude |
 | Dec 5 | Activation check: how many sign-ups actually used Jobs / Tracker | Claude |
 | Later | Decide what to do with Pay Guess (`/play/`, off every menu since Nov 29) | Adam + Maddox |
 | Later | Refresh docs/BOTS.md to match CLAUDE.md (it still says Vercel Hobby and the old 15-min finder schedule) | Claude |
@@ -29,6 +31,9 @@ per paused Workday cluster and reports. Bots run on GitHub Actions + Vercel as l
 - Adam: short bullets, honest pushback, visuals over walls of text, small targeted changes. Ask before rebuilding anything big.
 - Show mockups or a test copy BEFORE anything big goes live: push a branch → Vercel makes a preview link → owners click
   through → "ship it" → merge to main (main deploys).
+- **Nov 29 (Adam, VS Code):** don't hand him preview links to open. Show the change as a picture beside the chat (a
+  Design artifact canvas, one artboard per option, the site's real look, real numbers or labeled "Example"), and give
+  several ideas to pick from. Previews on branches are still fine for testing. Note: previews can't sign in yet.
 - Ask first before: sending messages as the owners, spending money, entering passwords, deleting data.
 - Never print or paste secrets. Keys live in Vercel env (and `CRON_SECRET`, `USAJOBS_*` in GitHub secrets).
 - Commit as `adams1010 <286508602+adams1010@users.noreply.github.com>` so commits count on his GitHub graph.
