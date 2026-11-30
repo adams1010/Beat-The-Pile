@@ -36,7 +36,7 @@
   /* Nov 24 (owner): Tools column on the right (filled by nav.js) */
   .fcols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}.fmain{min-width:0}
   @media (min-width:1000px){.fcols{grid-template-columns:minmax(0,1fr) 300px}.ftools{position:sticky;top:84px;margin-top:16px}}
-  @media (min-width:1100px){.wrap{max-width:1440px;padding:0 32px}#cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}#cos>.route,#cos>.empty,#cos>p{grid-column:1/-1}#cos .co{margin:0}}
+  @media (min-width:1100px){.wrap{max-width:1440px;padding:0 32px}#cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}#cos>.route,#cos>.walk,#cos>.empty,#cos>p{grid-column:1/-1}#cos .co{margin:0}}
   header{background:var(--navy);color:#fff;padding:18px 0 0}
   .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .brand{font-weight:800;font-size:15px;color:var(--green);text-decoration:none}
@@ -131,10 +131,43 @@
   .star{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:12px 6px 12px 12px;color:#CBD5E1}
   .star[aria-pressed="true"]{color:#F59E0B}
   .star:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-  .route{background:var(--navy);color:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
-  .route b{color:var(--green)}
-  .route .stops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .route .stops span{font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 9px}
+  /* Nov 30 (owner: "it should map it out for me"): your route = a drawn map + stops in walking order + "Start walking" */
+  .route{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+  .route .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .route .rh b{font-size:17px;color:var(--navy)}
+  .route .rh span{font-size:13.5px;color:var(--faint)}
+  .route .rcount::before{content:"· "}
+  .route .rmap{margin:10px 0 2px;max-width:560px}
+  .route .rmap svg{display:block;width:100%;height:auto}
+  .route .rcap{font-size:12.5px;color:var(--faint);margin:6px 0 0;line-height:1.45}
+  .route .bnote{background:#F5F7FA;border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:10px}
+  .route .bnote b{display:block;font-size:14px;color:var(--navy);margin-bottom:2px}
+  .route .bnote a{font-weight:600}
+  .bin{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF1F6}
+  .bin span{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bin label{flex:none;font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
+  .bin input{width:76px;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #C9D1DE;border-radius:8px;padding:6px 8px;text-align:center}
+  .stopn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--green);color:#fff;font-size:12px;font-weight:700;margin-right:6px;padding:0 4px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+  .co.talkedco .stopn{background:#9AA5B8}
+  #tab-fair.walking > :not(#cos){display:none !important}
+  .walk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;max-width:560px}
+  .walk .wt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .walk .wt b{font-size:14px;color:var(--faint);font-weight:600}
+  .walk .wt button{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--green)}
+  .walk .wbar{height:8px;border-radius:999px;background:#EEF1F6;overflow:hidden;margin:10px 0 4px}
+  .walk .wbar i{display:block;height:100%;background:var(--green)}
+  .walk .wprog{font-size:12.5px;color:var(--faint);margin:0 0 10px;font-variant-numeric:tabular-nums}
+  .walk .wbooth{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:4px 0;color:var(--navy);font-variant-numeric:tabular-nums}
+  .walk .wco{font-size:22px;font-weight:600;color:var(--navy);margin:0}
+  .walk .wwhere{font-size:14px;color:var(--faint);margin:4px 0 14px}
+  .walk .wgo{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;color:#fff;background:var(--green);border:0;border-radius:999px;padding:14px;min-height:48px;cursor:pointer}
+  .walk .wrow{display:flex;gap:8px;margin-top:8px}
+  .walk .wrow button{flex:1;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #C9D1DE;border-radius:999px;padding:11px;min-height:44px;cursor:pointer}
+  .walk .wthen{margin-top:14px;border-top:1px solid #EEF1F6;padding-top:6px}
+  .walk .wthen div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px}
+  .walk .wthen em{font-style:normal;color:var(--faint);font-variant-numeric:tabular-nums}
+  .walk .wthen .done{color:var(--faint);text-decoration:line-through}
+  .walk .wqr{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:600;color:var(--navy);background:#fff;border:1.5px solid var(--navy);border-radius:999px;padding:12px;min-height:48px;cursor:pointer}
   .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
   .fact{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
   .fact b{display:block;font-size:22px;color:var(--navy);line-height:1.1}
@@ -254,7 +287,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const S = { fairs: [], fair: null, listings: {}, q: "", filter: "all", open: new Set(), tab: "fair",
-              clerk: null, user: null, me: { resume: null, notes: [], starred: [] }, loaded: false, draft: null, briefs: {}, polished: {} };
+              clerk: null, user: null, me: { resume: null, notes: [], starred: [] }, loaded: false, draft: null, briefs: {}, polished: {},
+              walk: false, skip: new Set() };   // Nov 30: walking your route, one stop at a time (skips last this visit only)
   // Your major (shared with /jobs through localStorage "btp_major"): highlights matching internships at each booth
   function inMajor(j){
     if (S.major === "all") return false;
@@ -342,7 +376,7 @@
       ...at.filter((f) => !(f.date && f.date >= today)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))];
   }
   // Picking (a school, then a fair) = the fair tab shows only the picker card
-  function picking(on){ $("#tab-fair").classList.toggle("picking", on); $("#schoolPick").hidden = !on; $("#fairsel").hidden = on || !S.school; }
+  function picking(on){ if (on) { S.walk = false; $("#tab-fair").classList.remove("walking"); } $("#tab-fair").classList.toggle("picking", on); $("#schoolPick").hidden = !on; $("#fairsel").hidden = on || !S.school; }
   function setSchool(uid, fairId){
     S.school = uid ? String(uid) : null;
     $("#schoolsel").hidden = !S.school;
@@ -382,7 +416,7 @@
   $("#schoolsel").onchange = (e) => { if (e.target.value) { S.schoolPicked = true; setSchool(e.target.value); } };
   async function pickFair(id){
     S.fair = S.fairs.find((f) => f.id === id);
-    $("#fairsel").value = id; S.open.clear();
+    $("#fairsel").value = id; S.open.clear(); S.walk = false; S.skip = new Set();
     const booths = S.fair.companies.filter((c) => c.booth).length;
     $("#fairmeta").textContent = (S.fair.companies.length
       ? [S.fair.term, S.fair.when, S.fair.where, `${S.fair.companies.length} employers`, booths ? `booth numbers for ${booths}` : "booth numbers not published yet"]
@@ -428,10 +462,15 @@
           ${r.share ? `<button class="btn go" id="bigBtn">Show full screen</button>` : ""}
           <label class="switch"><input type="checkbox" id="share" ${r.share ? "checked" : ""}> QR link ${r.share ? "on" : '<span class="off">off</span>'}</label>
         </div></div></div>`;
-    const big = () => { if (!r.share) return; $("#bigqr").innerHTML = qrSvg(resumeUrl()); $("#fullname").textContent = S.user.fullName || "My resume"; $("#full").classList.add("on"); };
+    const big = showQR;
     $("#qrmini").onclick = big; $("#qrmini").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); big(); } };
     $("#bigBtn")?.addEventListener("click", big);
     $("#share").onchange = (e) => setShare(e.target.checked);
+  }
+  // the resume QR, full screen (the QR card and the walk view's "Show my QR resume"); false = nothing to show yet
+  function showQR(){
+    const r = S.me.resume; if (!S.user || !r || !r.share) return false;
+    $("#bigqr").innerHTML = qrSvg(resumeUrl()); $("#fullname").textContent = S.user.fullName || "My resume"; $("#full").classList.add("on"); return true;
   }
   async function setShare(on){
     try { S.me = await api("POST", { action: "share", on }); toast(on ? "QR link is on" : "QR link is off, scans show 'not shared'"); }
@@ -452,6 +491,86 @@
 
   // ── Companies at the fair ──
   const talked = () => new Set(S.me.notes.filter((n) => n.fair === S.fair?.name).map((n) => n.companyId || n.company));
+
+  // ── Your route (Nov 30, owner: "it doesn't actually give me the route… it should map it out for me") ──
+  // Booths come from the school's list (fairs.json); until a school publishes them, the student types them in
+  // (this phone only, never shared). Order = aisle by aisle, snaking so you never double back; no booth = last.
+  const boothKey = () => "btp_booths_" + (S.fair && S.fair.id);
+  function typedBooths(){ try { return JSON.parse(store.get(boothKey()) || "{}") || {}; } catch { return {}; } }
+  // "311" → aisle 3 spot 11 · "1002" → aisle 10 spot 2 · "A12" / "B-4" → aisle A · "12" → no aisle, spot 12
+  function boothParts(b){
+    const s = String(b || "").trim().toUpperCase(); let m;
+    if ((m = s.match(/^([A-Z]{1,2})\s*-?\s*(\d{1,3})$/))) return { aisle: m[1], spot: +m[2] };
+    if ((m = s.match(/^(\d{3,4})$/))) return { aisle: String(Math.floor(+m[1] / 100)), spot: +m[1] % 100 };
+    if ((m = s.match(/^(\d{1,2})$/))) return { aisle: null, spot: +m[1] };
+    return null;
+  }
+  const aisleCmp = (a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? a - b : String(a).localeCompare(String(b)));
+  function routeOrder(stops){
+    const known = [], unknown = [];
+    for (const s of stops) (boothParts(s.booth) ? known : unknown).push(s);
+    const aisleOf = (s) => boothParts(s.booth).aisle ?? "";
+    const aisles = [...new Set(known.map(aisleOf))].sort(aisleCmp), out = [];
+    aisles.forEach((a, i) => {
+      const row = known.filter((s) => aisleOf(s) === a).sort((x, y) => boothParts(x.booth).spot - boothParts(y.booth).spot);
+      out.push(...(i % 2 ? row.reverse() : row));
+    });
+    return [...out, ...unknown];
+  }
+  // The next stop while walking: the first one not talked to and not skipped (skipped ones come back at the end)
+  function nextStop(order, skip){
+    const left = order.filter((c) => !c.talked);
+    return left.find((c) => !skip.has(c.id || c.name)) || left[0] || null;
+  }
+  // The hall drawn from booth numbers: one lane per aisle the fair uses, your stops numbered, a dashed path between them
+  function routeMap(order, all){
+    const known = all.map((c) => boothParts(c.booth)).filter((p) => p && p.aisle != null);
+    const aisles = [...new Set(known.map((p) => p.aisle))].sort(aisleCmp);
+    const stops = order.map((c, i) => ({ c, i, p: boothParts(c.booth) })).filter((s) => s.p && s.p.aisle != null);
+    if (aisles.length < 2 || !stops.length) return "";
+    const maxSpot = Math.max(1, ...known.map((p) => p.spot)), per = Math.min(18, 400 / maxSpot);
+    const n = aisles.length, W = Math.max(330, n * 38), top = 24, H = top + 20 + Math.round(maxSpot * per) + 12, lw = 24, pad = 14;
+    const x = (a) => (pad + lw / 2 + aisles.indexOf(a) * ((W - 2 * pad - lw) / (n - 1))).toFixed(1);
+    const y = (spot) => (top + 10 + spot * per).toFixed(1);
+    const lanes = aisles.map((a) => `<rect x="${(+x(a) - lw / 2).toFixed(1)}" y="${top}" width="${lw}" height="${H - top - 6}" rx="6" fill="#EEF1F6"/><text x="${x(a)}" y="15" text-anchor="middle" font-size="11" fill="#5E6A80">${esc(a)}</text>`).join("");
+    const path = stops.length > 1 ? `<polyline points="${stops.map((s) => x(s.p.aisle) + "," + y(s.p.spot)).join(" ")}" fill="none" stroke="#4A7000" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    const dots = stops.map((s) => `<circle cx="${x(s.p.aisle)}" cy="${y(s.p.spot)}" r="8.5" fill="${s.c.talked ? "#9AA5B8" : "#4A7000"}" stroke="#fff" stroke-width="2"/><text x="${x(s.p.aisle)}" y="${y(s.p.spot)}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#fff">${s.i + 1}</text>`).join("");
+    const label = `Map of the aisles (${aisles.join(", ")}) with your stops: ` + stops.map((s) => `${s.i + 1}, booth ${s.c.booth}`).join("; ");
+    return `<div class="rmap" data-noi18n><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${lanes}${path}${dots}</svg></div>`;
+  }
+  const BOOTH_WHERE = "Schools post booth numbers in their fair app or on Handshake, and hand out a map at check-in.";
+  function routeHtml(list, all){
+    if (!list.length) return `<div class="route"><div class="rh"><b>Build your game plan.</b></div><p class="rcap">Tap ☆ on the companies you want to hit. We'll put them in booth order so you can walk the fair in one loop.</p></div>`;
+    const done = list.filter((c) => c.talked).length, left = list.length - done;
+    const map = routeMap(list, all), mapLink = S.fair.map ? `<a href="${esc(S.fair.map)}" target="_blank" rel="noopener">Official floor map ↗</a>` : "";
+    const need = list.filter((c) => !c.official), typedAll = need.length && need.every((c) => c.booth);
+    const none = list.every((c) => !c.official);
+    const inputs = need.map((c) => `<div class="bin"><span data-noi18n>${esc(c.name)}</span><label>Booth <input data-booth="${esc(c.id || c.name)}" value="${esc(c.booth || "")}" maxlength="6" autocomplete="off" aria-label="Booth number for ${esc(c.name)}"></label></div>`).join("")
+      + `<button class="btn go" type="button" data-boothsave style="margin-top:10px">Draw my route</button><p class="rcap">Saved on this phone for this fair. Only you see the booths you add.</p>`;
+    const boothBox = !need.length ? "" : typedAll
+      ? `<details style="margin-top:10px"><summary class="small">Booth numbers you added (${need.length})</summary>${inputs}</details>`
+      : `<div class="bnote"><b>${none ? "Booth numbers aren't public yet" : "A few booth numbers are missing"}</b><span>${esc(S.fair.boothNote || BOOTH_WHERE)}</span> <span>Type them in below and we'll draw your route.</span>${!map && mapLink ? `<br>${mapLink}` : ""}</div>${inputs}`;
+    return `<div class="route"><div class="rh"><span><b>Your route</b> <span class="rcount">${list.length} ${list.length === 1 ? "stop" : "stops"}${done ? ` · ${done} done` : ""}</span></span>${left ? `<button class="btn go" type="button" data-walk>Start walking</button>` : ""}</div>
+      ${map}${map ? `<p class="rcap">Drawn from booth numbers, not to scale. Use the map at the door if they differ.${mapLink ? " " + mapLink : ""}</p>` : ""}${boothBox}</div>`;
+  }
+  const QR_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>`;
+  // "At the fair" mode: one big next stop, one tap when you've talked to them (the note sheet, so it lands in Follow-ups)
+  function walkHtml(list){
+    const exit = `<button type="button" data-walk-exit>Back to the list</button>`;
+    const next = nextStop(list, S.skip);
+    if (!next) return `<div class="walk"><div class="wt"><b>Your route</b>${exit}</div><p class="wco" style="margin-top:10px">That's everyone on your plan.</p>
+      <p class="wwhere">Your notes are on the Follow-ups tab, with a reminder for each one.</p><button class="wgo" type="button" data-walk-follow>See your follow-ups</button></div>`;
+    const done = list.filter((c) => c.talked).length, p = boothParts(next.booth), aisle = (c) => { const q = boothParts(c.booth); return q && q.aisle != null ? "Aisle " + esc(q.aisle) : ""; };
+    return `<div class="walk" data-key="${esc(next.id || next.name)}">
+      <div class="wt"><b>Next stop · ${list.indexOf(next) + 1} of ${list.length}</b>${exit}</div>
+      <div class="wbar" aria-hidden="true"><i style="width:${Math.round((done / list.length) * 100)}%"></i></div><p class="wprog">${done} of ${list.length} done</p>
+      ${next.booth ? `<p class="wbooth" data-noi18n>#${esc(next.booth)}</p>` : `<p class="wwhere">Booth not known yet</p>`}
+      <p class="wco" data-noi18n>${esc(next.name)}</p><p class="wwhere">${p && p.aisle != null ? aisle(next) : ""}</p>
+      <button class="wgo" type="button" data-walk-talk>Talked to them ✓</button>
+      <div class="wrow"><button type="button" data-walk-skip>Skip for now</button><button type="button" data-walk-brief>Brief</button></div>
+      <div class="wthen">${list.filter((c) => c !== next).map((c) => `<div><span class="${c.talked ? "done" : ""}" data-noi18n>${c.booth ? "#" + esc(c.booth) + " " : ""}${esc(c.name)}</span><em>${c.talked ? "Talked ✓" : aisle(c)}</em></div>`).join("")}</div>
+      <button class="wqr" type="button" data-walk-qr>${QR_ICON}Show my QR resume</button></div>`;
+  }
   // Nov 18: paid placements. /fair/featured.json = [{slug, tier: featured|spotlight, fairs:[ids]} | {slug, tier, school (unitid), term}],
   // added by the owner after a business buys a package. Only verified company pages show (GET /api/me?co= answers verified only).
   const FEAT = { list: null, co: {} };
@@ -493,9 +612,10 @@
       return;
     }
     const t = talked();
-    const stars = new Set(S.me.starred || []);
+    const stars = new Set(S.me.starred || []), typed = typedBooths();
     const all = S.fair.companies.map((c) => { const jobs = ((c.id && S.listings[c.id]) || []).slice().sort((a, b) => inMajor(b) - inMajor(a));
-      return { ...c, jobs, mine: jobs.filter(inMajor).length, talked: t.has(c.id || c.name), star: !!c.id && stars.has(c.id) }; });
+      return { ...c, jobs, mine: jobs.filter(inMajor).length, talked: t.has(c.id || c.name), star: !!c.id && stars.has(c.id),
+        official: !!c.booth, booth: c.booth || typed[c.id || c.name] || "" }; });
     const hiring = all.filter((c) => c.jobs.length).length;
     $("#chips").innerHTML = [["all", `All ${all.length}`], ["plan", `★ My plan ${all.filter((c) => c.star).length}`], ["hiring", `Open internships ${hiring}`], ["talked", `Talked to ${all.filter((c) => c.talked).length}`]]
       .map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.filter === k}">${esc(l)}</button>`).join("");
@@ -503,21 +623,20 @@
     let list = all.filter((c) => !q || c.name.toLowerCase().includes(q) || (c.booth || "") === q);
     if (S.filter === "hiring") list = list.filter((c) => c.jobs.length);
     if (S.filter === "talked") list = list.filter((c) => c.talked);
-    const boothNum = (c) => c.booth ? parseInt(c.booth, 10) || 9999 : 99999;
-    if (S.filter === "plan") list = list.filter((c) => c.star).sort((a, b) => boothNum(a) - boothNum(b) || a.name.localeCompare(b.name));
+    const plan = S.filter === "plan";
+    if (plan) list = routeOrder(all.filter((c) => c.star));   // the whole plan in walking order (search doesn't hide stops)
     else list.sort((a, b) => (b.mine > 0) - (a.mine > 0) || (b.jobs.length > 0) - (a.jobs.length > 0) || a.name.localeCompare(b.name));
-    const left = list.filter((c) => !c.talked);
-    const route = S.filter !== "plan" ? "" : !list.length
-      ? `<div class="route"><b>Build your game plan.</b><div class="small" style="color:#CBD5E1;margin-top:4px">Tap ☆ on the companies you want to hit. We'll put them in booth order so you can walk the fair in one loop.</div></div>`
-      : `<div class="route"><b>Your route</b> · ${left.length} to go${list.length - left.length ? `, ${list.length - left.length} done ✓` : ""}
-          <div class="stops">${list.map((c) => `<span${c.talked ? ' style="opacity:.45;text-decoration:line-through"' : ""}>${c.booth ? "#" + esc(c.booth) + " " : ""}${esc(c.name.split(/[ (]/)[0])}</span>`).join("")}</div></div>`;
-    $("#cos").innerHTML = route + (list.length ? list.map((c) => {
+    const walking = plan && S.walk && list.length > 0;
+    $("#tab-fair").classList.toggle("walking", walking);
+    if (walking) { $("#cos").innerHTML = walkHtml(list); return; }
+    const route = plan ? routeHtml(list, all) : "";
+    $("#cos").innerHTML = route + (list.length ? list.map((c, i) => {
       const key = c.id || c.name;
       const pill = c.talked ? `<span class="pill talk">Talked ✓</span>` : c.jobs.length ? `<span class="pill hire">${c.jobs.length} open</span>`
         : S.listingsErr && c.id ? `<span class="pill none">Couldn't check</span>` : `<span class="pill none">No listings yet</span>`;
       const jobs = c.jobs.slice(0, 12).map((j) => `<div class="job"><div>${esc(j.title)}${inMajor(j) ? `<span class="tag mine">Your major</span>` : ""}<div class="muted small">${esc(j.location || j.state)}</div></div><a href="${esc(j.url)}" target="_blank" rel="noopener">Apply ↗</a></div>`).join("");
-      return `<div class="co${S.open.has(key) ? " open" : ""}" data-key="${esc(key)}">
-        <div class="cohead">${c.id ? `<button class="star" aria-pressed="${c.star}" aria-label="${c.star ? "Remove from" : "Add to"} my plan">${c.star ? "★" : "☆"}</button>` : `<span style="width:16px"></span>`}<button class="exp" aria-expanded="${S.open.has(key)}"><span class="coname">${esc(c.name)}${c.booth ? `<span class="booth">Booth ${esc(c.booth)}</span>` : ""}</span>${pill}
+      return `<div class="co${S.open.has(key) ? " open" : ""}${plan && c.talked ? " talkedco" : ""}" data-key="${esc(key)}">
+        <div class="cohead">${c.id ? `<button class="star" aria-pressed="${c.star}" aria-label="${c.star ? "Remove from" : "Add to"} my plan">${c.star ? "★" : "☆"}</button>` : `<span style="width:16px"></span>`}<button class="exp" aria-expanded="${S.open.has(key)}"><span class="coname">${plan ? `<span class="stopn" aria-label="Stop ${i + 1}">${i + 1}</span>` : ""}${esc(c.name)}${c.booth ? `<span class="booth">Booth ${esc(c.booth)}</span>` : ""}</span>${pill}
           <span class="cosub">${c.jobs.length ? `${c.jobs.length} internship${c.jobs.length > 1 ? "s" : ""}${c.mine ? ` · ${c.mine} in your major` : ""}` : (c.id ? "We'll show internships as soon as their board posts them" : "Not tracked yet")}</span></button></div>
         <div class="codetail">
           ${jobs || (S.listingsErr && c.id ? `<p class="muted small" style="margin:4px 0 10px">We couldn't load internships just now (our side or your connection), this doesn't mean they have none. Refresh to try again.</p>`
@@ -532,7 +651,33 @@
   $("#q").addEventListener("input", (e) => { S.q = e.target.value.trim(); renderCompanies(); });
   $("#majorSel").value = S.major;
   $("#majorSel").addEventListener("change", (e) => { S.major = e.target.value; store.set("btp_major", S.major); renderCompanies(); });
-  $("#chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.filter = b.dataset.f; renderCompanies(); });
+  $("#chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.filter = b.dataset.f; S.walk = false; renderCompanies(); });
+  // Your route + walking it (Nov 30)
+  const coByKey = (key) => S.fair.companies.find((x) => (x.id || x.name) === key);
+  function saveBooths(){
+    const map = typedBooths(); let bad = 0;
+    document.querySelectorAll("#cos [data-booth]").forEach((inp) => {
+      const v = inp.value.trim().toUpperCase().replace(/\s+/g, "").slice(0, 6);
+      if (!v) delete map[inp.dataset.booth]; else if (boothParts(v)) map[inp.dataset.booth] = v; else bad++;
+    });
+    store.set(boothKey(), JSON.stringify(map));
+    renderCompanies();
+    toast(bad ? "Booth numbers look like 214 or A12. Check the ones that didn't save." : "Route updated");
+  }
+  $("#cos").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-walk],[data-walk-exit],[data-walk-talk],[data-walk-skip],[data-walk-brief],[data-walk-qr],[data-walk-follow],[data-boothsave]");
+    if (!t) return;
+    const key = e.target.closest(".walk")?.dataset.key, c = key ? coByKey(key) : null;
+    if (t.matches("[data-boothsave]")) return saveBooths();
+    if (t.matches("[data-walk]")) { S.walk = true; S.skip = new Set(); renderCompanies(); window.scrollTo(0, 0); return; }
+    if (t.matches("[data-walk-exit]")) { S.walk = false; renderCompanies(); return; }
+    if (t.matches("[data-walk-talk]") && c) return openNote(c.name, c.id || null);
+    if (t.matches("[data-walk-skip]") && key) { S.skip.add(key); renderCompanies(); return; }
+    if (t.matches("[data-walk-brief]") && c) return openBrief(c);
+    if (t.matches("[data-walk-qr]") && !showQR()) return toast(S.me.resume ? "Your QR link is off. Go back to the list to turn it on." : "Add your resume first: go back to the list to upload it.");
+    if (t.matches("[data-walk-follow]")) { S.walk = false; document.querySelector('nav.tabs button[data-tab="follow"]')?.click(); }
+  });
+  $("#cos").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("[data-booth]")) { e.preventDefault(); saveBooths(); } });
   $("#cos").addEventListener("click", (e) => {
     const co = e.target.closest(".co"); if (!co) return;
     const key = co.dataset.key;
