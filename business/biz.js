@@ -51,5 +51,16 @@
     b.domainProblem ? `<div class="banner bad"><b>Your email and website don't match.</b> ${esc(b.domainProblem)} <a href="/business/setup/">Fix it</a></div>` :
     !b.profile?.company || !b.emailVerified ? `<div class="banner"><b>Finish setting up your company.</b> Add your company and confirm your work email so we can verify you. <a href="/business/setup/">Continue setup →</a></div>` :
     `<div class="banner"><b>Your company is being verified.</b> We check every company before it can contact students, usually within a day. Meanwhile, build your company page.</div>`;
-  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, $: (s) => document.querySelector(s), clerk: () => S.clerk };
+  // Nov 29: the navy page band (same as the student pages). head({title, sub, hi, lead, acts, extra, narrow: true|"mid"}) — title/acts/lead/extra
+  // are HTML (escape your own text), sub/hi are plain text. Pages put a static <header class="bhead" id="bhead"> above <main>
+  // so the title shows before sign-in loads; head() creates one if a page has none.
+  function head(o = {}) {
+    let h = document.getElementById("bhead");
+    if (!h) { h = document.createElement("header"); h.id = "bhead"; h.className = "bhead"; const m = document.querySelector("main"); m.parentNode.insertBefore(h, m); }
+    h.classList.toggle("narrow", o.narrow === true); h.classList.toggle("mid", o.narrow === "mid");
+    const m = document.querySelector("main"); if (m) { m.classList.toggle("narrow", o.narrow === true); m.classList.toggle("mid", o.narrow === "mid"); }
+    h.innerHTML = `<div class="in">${o.lead || ""}<div class="t">${o.hi ? `<div class="hi">${esc(o.hi)}</div>` : ""}<h1>${o.title || ""}</h1>${o.sub ? `<p>${esc(o.sub)}</p>` : ""}</div>${o.acts ? `<div class="acts">${o.acts}</div>` : ""}${o.extra ? `<div class="extra">${o.extra}</div>` : ""}</div>`;
+    return h;
+  }
+  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, $: (s) => document.querySelector(s), clerk: () => S.clerk };
 })();

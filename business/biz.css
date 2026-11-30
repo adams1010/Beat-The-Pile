@@ -47,3 +47,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-o
 .steps{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}.steps span{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
 .steps span.on{background:var(--navy);color:#fff;border-color:var(--navy)}.steps span.done{background:var(--tint);color:var(--green);border-color:var(--tint2)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-top:1px solid #EEF1F6;vertical-align:top}th{font-size:12.5px;color:var(--muted);font-weight:600;border-top:0}
+
+/* Nov 29 (owner: "match the student side look, super easy to use"). Every business page opens with the same full-width
+   navy band as the student pages (My Season, Career Fair): title, one plain line, the page's main buttons. biz.head() fills it. */
+:root{--r:10px}
+html,body{overflow-x:clip}
+main{max-width:1440px}
+main.narrow{max-width:780px}
+main.mid{max-width:1000px}
+.bhead{background:var(--navy);color:#fff;border-bottom:1px solid #1A2640}
+.bhead .in{max-width:1440px;margin:0 auto;padding:30px max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bhead.narrow .in{max-width:780px}.bhead.mid .in{max-width:1000px}
+.bhead .t{flex:1;min-width:min(100%,280px)}
+.bhead h1{color:#fff;font-size:32px;font-weight:650;letter-spacing:-.025em;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.15}
+.bhead p{color:#9FAAC0;margin:6px 0 0;max-width:70ch;font-size:15px}
+.bhead .hi{color:#9FAAC0;font-size:14px;margin:0 0 2px}
+.bhead .acts{display:flex;gap:8px;flex-wrap:wrap}
+.bhead .btn{border-color:#C9D1DE;background:transparent;color:#fff}
+.bhead .btn:hover{background:#0E1440}
+.bhead .btn.lime{background:var(--lime);border-color:var(--lime);color:var(--navy)}.bhead .btn.lime:hover{background:#C4FF3A}
+.bhead .chip{background:#0E1440;color:#C9D2E3;border:1px solid #2A3566;font-size:13px;font-weight:500;letter-spacing:0}
+.bhead .chip.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+.bhead .clogo{border-color:#2A3566}
+.bhead .steps{margin:14px 0 0;width:100%}.bhead .steps span{background:#0E1440;border-color:#2A3566;color:#9FAAC0}
+.bhead .steps span.on{background:var(--lime);color:var(--navy);border-color:var(--lime)}.bhead .steps span.done{background:#0E1440;color:#DDF3A8;border-color:#3A5A00}
+.bhead .extra{width:100%}
+@media (max-width:640px){.bhead .in{padding-top:22px;padding-bottom:20px}.bhead h1{font-size:26px}.bhead .acts{width:100%}}
+main > .card:first-child,main > .banner:first-child{margin-top:0}
+h1{font-weight:650}

@@ -38,6 +38,7 @@
 </head>
 <body>
 <script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fairs</h1><p>Pick a school, then tick the fairs you'll be at. Students who are going and open to employers show up in your Orbit.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -61,12 +62,16 @@
     let body;
     if (SCHOOL && bySchool.has(SCHOOL)) {
       const list = bySchool.get(SCHOOL);
-      body = `<section class="card"><div class="crumb"><button type="button" id="allSch">‹ All schools</button></div><h1>${esc(SCHOOL)}</h1><p class="sub">${list.length} upcoming fair${list.length === 1 ? "" : "s"}. Tick the ones you'll attend: they show on your company page, and students going who are open to employers appear in your Orbit.</p>${list.map(row).join("")}</section>`;
+      biz.head({ hi: "Career fairs", title: esc(SCHOOL), sub: `${list.length} upcoming fair${list.length === 1 ? "" : "s"}. Tick the ones you'll be at: they show on your company page.`,
+        acts: `<button type="button" class="btn" id="allSch">All schools</button><a class="btn lime" href="/business/packages/?fair=${encodeURIComponent(list[0].id)}">Get featured</a>` });
+      body = `<section class="card"><h2>Upcoming fairs</h2>${list.map(row).join("")}</section>`;
     } else {
       SCHOOL = "";
+      biz.head({ title: "Career fairs", sub: "Pick a school, then tick the fairs you'll be at. Students who are going and open to employers show up in your Orbit.",
+        acts: `<a class="btn lime" href="/business/packages/">Get featured at a fair</a>` });
       const q = SQ.toLowerCase(), names = [...bySchool.keys()].filter((n) => !q || n.toLowerCase().includes(q)).sort((a, b) => String(bySchool.get(a)[0].date || "9").localeCompare(String(bySchool.get(b)[0].date || "9")));
       body = `${mineUp.length ? `<section class="card"><h2>Your fairs</h2>${mineUp.map(row).join("")}</section>` : ""}
-        <section class="card"><h1>Career fairs</h1><p class="sub">Start with a school. ${bySchool.size} schools have upcoming fairs on Beat the Pile.</p>
+        <section class="card"><h2>Pick a school</h2><p class="sub">${bySchool.size} schools have upcoming fairs on Beat the Pile.</p>
         <input class="sfind" id="sfind" type="search" placeholder="Find a school" aria-label="Find a school" value="${esc(SQ)}">
         <div class="schools">${names.map((n) => { const L = bySchool.get(n), going = L.reduce((t, f) => t + (C.students[f.id] || 0), 0), mine = L.filter((f) => C.mine.includes(f.id)).length, dd = L.find((f) => f.date), d = dd ? new Date(dd.date + "T12:00:00") : null;
           return `<button type="button" class="sch" data-school="${esc(n)}"><b>${esc(n)}</b><small>${L.length} upcoming fair${L.length === 1 ? "" : "s"}${d ? ` · next ${MON[d.getMonth()]} ${d.getDate()}` : ""}</small><small>${going.toLocaleString()} student${going === 1 ? "" : "s"} going</small>${mine ? `<span class="mine">You're going to ${mine}</span>` : ""}</button>`; }).join("") || `<p class="empty">No school matches "${esc(SQ)}".</p>`}</div></section>`;

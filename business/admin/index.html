@@ -24,6 +24,7 @@
 </head>
 <body>
 <script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Owner tools</h1><p>Verify employers and faculty, read reports and feedback, see how people found us.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -33,7 +34,7 @@
   function render(){
     const rows = L.filter((r) => show === "all" || r.status === show);
     const n = (s) => L.filter((r) => r.status === s).length;
-    $("main").innerHTML = `<section class="card"><h1>Verify employers</h1>
+    $("main").innerHTML = `<section class="card"><h2>Verify employers</h2>
       <p class="sub">Approve only when the person clearly works there. Required: work email confirmed at the company's own domain, that domain matches their website and gets real email, and only one company page per domain (everyone else joins as a recruiter). Anything else needs a written "Override:" reason.</p>
       <div class="filters">${[["pending", `Waiting (${n("pending")})`], ["new", `Not finished (${n("new")})`], ["verified", `Verified (${n("verified")})`], ["rejected", `Rejected (${n("rejected")})`], ["all", "All"]]
         .map(([k, l]) => `<button data-show="${k}" aria-pressed="${k === show}">${esc(l)}</button>`).join("")}</div>
@@ -91,7 +92,7 @@
   // Nov 16: your duplicate sign-ins (accounts with your name). Delete the extras; never the one you're signed in with.
   async function loadAccounts(){
     let box = document.getElementById("myAccts");
-    if (!box) { document.getElementById("staffAdmin").insertAdjacentHTML("afterend", '<div id="myAccts" style="max-width:1100px;margin:0 auto 40px;padding:0 16px"></div>'); box = document.getElementById("myAccts"); }
+    if (!box) { document.getElementById("staffAdmin").insertAdjacentHTML("afterend", '<div id="myAccts" style="max-width:1440px;margin:0 auto 40px;padding:0 16px"></div>'); box = document.getElementById("myAccts"); }
     let A = []; try { A = (await biz.api({ action: "admin_my_accounts" })).accounts || []; } catch (e) { box.innerHTML = ""; return; }
     box.innerHTML = `<section class="card"><h2>Your accounts</h2><p class="sub">Every sign-in with your name. Keep the one you use; delete the extras (their profile, tracker, messages and the sign-in itself).</p>
       <div class="wrapt"><table><tr><th>Account</th><th>Email</th><th>Profile</th><th>Created</th><th></th></tr>
@@ -108,7 +109,7 @@
   // Nov 17: Reports & feedback — Report-a-problem notes and Orbit reports. Mark handled (undo-able); Suspend for Orbit reports.
   async function loadFeedback(){
     let box = document.getElementById("fbAdmin");
-    if (!box) { document.getElementById("staffAdmin").insertAdjacentHTML("beforebegin", '<div id="fbAdmin" style="max-width:1100px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("fbAdmin"); }
+    if (!box) { document.getElementById("staffAdmin").insertAdjacentHTML("beforebegin", '<div id="fbAdmin" style="max-width:1440px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("fbAdmin"); }
     let F = []; try { F = (await biz.api({ action: "admin_feedback" })).items || []; } catch (e) { box.innerHTML = ""; return; }
     const open = F.filter((f) => !f.handled_at), reports = open.filter((f) => f.kind === "orbit_report").length;
     const label = (k) => k === "orbit_report" ? "Orbit report" : k === "pulse" ? "Quick rating" : k === "community_report" ? "Community report" : (k || "Feedback");
@@ -131,7 +132,7 @@
   // Plus the one-time email to students who signed up before the dropdown: test to yourself first, then everyone (type SEND).
   async function loadHeard(){
     let box = document.getElementById("heardAdmin");
-    if (!box) { $("main").insertAdjacentHTML("afterend", '<div id="heardAdmin" style="max-width:1100px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("heardAdmin"); }
+    if (!box) { $("main").insertAdjacentHTML("afterend", '<div id="heardAdmin" style="max-width:1440px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("heardAdmin"); }
     let D; try { D = await biz.api({ action: "admin_heard" }); } catch (e) { box.innerHTML = `<section class="card"><h2>How people found us</h2><p class="small muted">${esc(e.message)}</p></section>`; return; }
     const table = (t, who) => `<div><h3 style="margin:0 0 6px">${who} <span class="small muted">${t.total} answer${t.total === 1 ? "" : "s"}</span></h3>
       ${t.total ? `<div class="wrapt"><table><tr><th>Answer</th><th class="n">7 days</th><th class="n">30 days</th><th class="n">All</th></tr>
@@ -157,7 +158,7 @@
     };
   }
   async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); if (!document.getElementById("heardAdmin")) loadHeard(); }
-  async function load(){ L = (await biz.api({ action: "biz_admin_list" })).employers; render(); if (!document.getElementById("staffAdmin")) $("main").insertAdjacentHTML("afterend", '<div id="staffAdmin" style="max-width:1100px;margin:0 auto 40px;padding:0 16px"></div>'); loadStaff(); }
+  async function load(){ L = (await biz.api({ action: "biz_admin_list" })).employers; render(); if (!document.getElementById("staffAdmin")) $("main").insertAdjacentHTML("afterend", '<div id="staffAdmin" style="max-width:1440px;margin:0 auto 40px;padding:0 16px"></div>'); loadStaff(); }
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Owners only", "Sign in with an owner account."); return; }

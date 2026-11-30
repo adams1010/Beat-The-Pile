@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/business/biz.css">
 <style>
   /* /business/setup/ (Nov 2026): 1 company → 2 confirm work email (6-digit code) → 3 waiting for our check. lib/employer.js */
-  main{max-width:760px}
+  .st{font-size:20px}
   .logo-row{display:flex;gap:14px;align-items:center;margin-top:12px}
   .code{font-size:26px;letter-spacing:8px;text-align:center;font-variant-numeric:tabular-nums;max-width:220px}
   .next li{margin:6px 0}
@@ -27,7 +27,8 @@
 </head>
 <body>
 <script src="/nav.js"></script>
-<main id="main"><div class="card center">Loading…</div></main>
+<header class="bhead narrow" id="bhead"><div class="in"><div class="t"><h1>Set up your company</h1><p>Three quick steps. We check every company before it can message students, usually within a day.</p></div></div></header>
+<main id="main" class="narrow"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
 (() => {
@@ -57,7 +58,7 @@
 
   // Nov 9: recruiter (a person, own profile + orbit) or company page — picked at sign-up (?kind=), saved as profile.kind
   const KIND = () => B?.profile?.kind === "recruiter" || (!B?.profile?.company && new URLSearchParams(location.search).get("kind") === "recruiter") ? "recruiter" : "company";
-  function steps(n){ return `<div class="steps">${[KIND() === "recruiter" ? "You" : "Your company", "Work email", "Verification"].map((t, i) => `<span class="${i + 1 === n ? "on" : i + 1 < n ? "done" : ""}">${i + 1} · ${t}</span>`).join("")}</div>`; }
+  function steps(n){ biz.head({ narrow: true, title: KIND() === "recruiter" ? "Set up your recruiter profile" : "Set up your company", sub: "Three quick steps. We check every company before it can message students, usually within a day.", extra: `<div class="steps">${[KIND() === "recruiter" ? "You" : "Your company", "Work email", "Verification"].map((t, i) => `<span class="${i + 1 === n ? "on" : i + 1 < n ? "done" : ""}">${i + 1} · ${t}</span>`).join("")}</div>` }); return ""; }
   function render(){
     const p = B.profile || {};
     const step = !p.company ? 1 : !B.emailVerified ? 2 : 3;
@@ -68,7 +69,7 @@
   const S = { edit: false, sentTo: null };
 
   function company(p){
-    $("main").innerHTML = `${steps(1)}<section class="card"><h1>Tell us about your company</h1>
+    $("main").innerHTML = `${steps(1)}<section class="card"><h2 class="st">Tell us about your company</h2>
       <p class="sub">This becomes your company page. Students see it when you message them or when they look you up.</p>
       <label for="c">Company name</label><input id="c" value="${esc(p.company || "")}" placeholder="Acme Aerospace" maxlength="100" autocomplete="organization">
       <div class="row"><div><label for="w">Website</label><input id="w" value="${esc(p.website || "")}" placeholder="acme.com" maxlength="200" inputmode="url"></div>
@@ -92,7 +93,7 @@
   }
   // Recruiter: you first (name, title, photo), then the company you recruit for.
   function recruiter(p){
-    $("main").innerHTML = `${steps(1)}<section class="card"><h1>Set up your recruiter profile</h1>
+    $("main").innerHTML = `${steps(1)}<section class="card"><h2 class="st">Set up your recruiter profile</h2>
       <p class="sub">This is you on Beat the Pile: your own profile and orbit. Students see your name, title and photo when you message them, and it links to your company's page.</p>
       <div class="logo-row">${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : `<div class="av" style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#060A2C;color:#B0F701;font-weight:700">${esc(biz.initials(p.name || "You"))}</div>`}
         <div><b style="font-size:14px">Your photo</b> <span class="small muted">(optional)</span><br>
@@ -132,7 +133,7 @@
   function email(){
     const p = B.profile || {};
     const guess = B.workEmail || "";
-    $("main").innerHTML = `${steps(2)}<section class="card"><h1>Confirm your work email</h1>
+    $("main").innerHTML = `${steps(2)}<section class="card"><h2 class="st">Confirm your work email</h2>
       <p class="sub">We'll send a 6-digit code to your email at ${esc(p.company)}. Personal Gmail, Outlook or Yahoo addresses can't be used. This is how we know you really work there.</p>
       <label for="em">Work email</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="em" type="email" value="${esc(guess)}" placeholder="you@${esc(hostOf(p.website) || "company.com")}" autocomplete="email" style="flex:1;min-width:220px">
@@ -164,7 +165,7 @@
     const p = B.profile || {};
     const verified = B.status === "verified";
     $("main").innerHTML = `${steps(3)}<section class="card">
-      <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${p.kind === "recruiter" && p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">` : biz.logo(p, 56)}<div><h1 style="margin:0">${esc(p.kind === "recruiter" ? (p.name || p.company) : p.company)}</h1>${p.kind === "recruiter" ? `<span class="small muted">${esc([p.title, p.company].filter(Boolean).join(" at "))}</span><br>` : ""}<span class="small muted">Work email confirmed · ${esc(B.domain || "")}</span></div></div>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${p.kind === "recruiter" && p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">` : biz.logo(p, 56)}<div><h2 class="st" style="margin:0">${esc(p.kind === "recruiter" ? (p.name || p.company) : p.company)}</h2>${p.kind === "recruiter" ? `<span class="small muted">${esc([p.title, p.company].filter(Boolean).join(" at "))}</span><br>` : ""}<span class="small muted">Work email confirmed · ${esc(B.domain || "")}</span></div></div>
       ${verified ? `<div class="banner ok"><b>You're verified.</b> You can search students, add them to your orbit and message them.</div>`
         : B.status === "rejected" ? `<div class="banner bad"><b>We couldn't verify your company.</b> ${esc(B.reviewNote || "Use Report a problem if you think this is a mistake.")}</div>`
         : `<div class="banner"><b>We're checking your company.</b> We look at every company before it can contact students, usually within a day.</div>`}

@@ -187,10 +187,10 @@
   function editor(){
     if (B.profile.kind === "recruiter") return recEditor();
     const p = B.profile, h = p.hiring || {}, v = B.status === "verified";
+    biz.head({ narrow: mode === "edit" ? "mid" : false, lead: biz.logo(p, 56), title: "Company page", sub: "What students see when they look you up: who you are, who you hire and your open roles. Save at the bottom.",
+      acts: `<button class="btn ${mode === "edit" ? "lime" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "lime" : ""}" data-mode="preview">Preview</button>
+        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}` });
     $("main").innerHTML = `${biz.statusBanner(B)}
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap"><h1 style="margin:0;flex:1">Company page</h1>
-        <button class="btn ${mode === "edit" ? "pri" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "pri" : ""}" data-mode="preview">Preview</button>
-        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}</div>
       ${mode === "preview" ? `<div id="pv"></div>` : `
       <section class="card"><h2>Basics</h2>
         <div style="display:flex;gap:14px;align-items:center">${biz.logo(p, 64)}<label class="btn" style="cursor:pointer;margin:0">Upload logo<input type="file" id="lg" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.logo ? `<button class="btn" id="rmlg">Remove</button>` : ""}</div>
@@ -226,10 +226,10 @@
   // Recruiter: edit your own profile (the company page is the company account's job)
   function recEditor(){
     const p = B.profile, h = p.hiring || {}, v = B.status === "verified";
+    biz.head({ narrow: mode === "edit" ? "mid" : false, title: "Your recruiter profile", sub: "What students see when they open your page: who you are and who you hire. Save at the bottom.",
+      acts: `<button class="btn ${mode === "edit" ? "lime" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "lime" : ""}" data-mode="preview">Preview</button>
+        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}` });
     $("main").innerHTML = `${biz.statusBanner(B)}
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap"><h1 style="margin:0;flex:1">Your recruiter profile</h1>
-        <button class="btn ${mode === "edit" ? "pri" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "pri" : ""}" data-mode="preview">Preview</button>
-        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}</div>
       ${mode === "preview" ? `<div id="pv"></div>` : `
       <section class="card"><h2>You</h2>
         <div style="display:flex;gap:14px;align-items:center">${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : ""}<label class="btn" style="cursor:pointer;margin:0">Upload photo<input type="file" id="ph" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.photo ? `<button class="btn" id="rmph">Remove</button>` : ""}</div>

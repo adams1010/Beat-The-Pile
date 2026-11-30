@@ -62,6 +62,7 @@
 </head>
 <body>
 <script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Home</h1><p>Your jobs, the students you can reach, and the fairs you're going to.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -108,10 +109,10 @@
     const tabs = [["open", "Open", posts.filter((j) => j.status === "open").length], ["paused", "Paused", posts.filter((j) => j.status === "paused").length], ["closed", "Closed", posts.filter((j) => j.status === "closed").length]];
     const shown = posts.filter((j) => j.status === ST.tab).sort((a, b) => b.posted.localeCompare(a.posted));
     const fairName = (id) => (fairs.find((f) => f.id === id) || {}).name || "";
+    biz.head({ lead: biz.logo(p, 64), hi: hello() + (p.name ? ", " + p.name.split(" ")[0] : ""),
+      title: `${esc(p.company || "Your company")} <span class="chip ${v ? "on" : ""}">${v ? "Verified" : d.status === "pending" ? "Verification pending" : d.status === "rejected" ? "Not verified" : "Setup not finished"}</span>`,
+      acts: `<button class="btn lime" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a>` });
     $("main").innerHTML = `${biz.statusBanner(d)}
-      <div class="head">${biz.logo(p, 64)}<div class="t"><div class="hi">${hello()}${p.name ? ", " + esc(p.name.split(" ")[0]) : ""}</div>
-        <h1>${esc(p.company || "Your company")} <span class="chip ${v ? "on" : ""}">${v ? "Verified" : d.status === "pending" ? "Verification pending" : d.status === "rejected" ? "Not verified" : "Setup not finished"}</span></h1></div>
-        <div class="bt"><button class="btn pri" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a></div></div>
       ${nextStep ? `<div class="setup"><div class="bar"><i style="width:${(done / todo.length) * 100}%"></i></div><div class="tx"><b>${done} of ${todo.length} done</b><span class="muted">Next: ${esc(nextStep[0])}</span></div><a class="btn pri" href="${nextStep[2]}">Continue</a></div>` : ""}
       <div class="tiles five">
         <a class="tile" href="#jobs"><b>${fmt(live.length)}</b><span>Open job posts</span></a>
@@ -142,7 +143,6 @@
             <p class="n"><b>${fmt(going)}</b> student${going === 1 ? "" : "s"} on Beat the Pile going</p>
             <p style="margin:12px 0 0"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a></p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
           <section class="card"><h2>Your company</h2>
-            <div class="mini"><span>Jobs you posted (open)</span><b>${fmt(live.length)}</b></div>
             <div class="mini"><span>Roles from your job board</span><b>${fmt(s.liveJobs)}</b></div>
             <div class="mini"><span>Former interns on Beat the Pile</span><b>${fmt(s.alumni)}</b></div>
             <div class="mini"><span>Your team on Beat the Pile</span><b>${fmt((s.team || 0) + 1)}</b></div></section>
