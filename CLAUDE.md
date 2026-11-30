@@ -380,6 +380,16 @@ Functions: `rate_take`, `ai_reserve` (service role only). Storage bucket `resume
 `/api/listings` extras: `?summary=1` (counts only), `?ids=` (your history incl. closed), `?limit=&offset=` (paging).
 `/api/discovery?bots=1` is public **switches only**; full control-room data needs an owner token or CRON_SECRET.
 
+## Two people, one repo (Nov 30 2026, after Maddox's local copy undid a day of work)
+Adam and Maddox (each with their own Claude) both push to `main`. GitHub `main` is the only source of truth; a laptop copy can be hours behind. Every Claude, every time:
+- **Before editing:** `git fetch origin && git status`. If `main` is behind, `git pull --rebase origin main` FIRST. Never edit an old copy.
+- **Before pushing:** `git pull --rebase origin main`, run `bash tests/run.sh`, then `git push`. If the push is rejected, pull again; **never `git push --force`** and never `git reset --hard` / `git checkout -- .` over someone else's commits.
+- **Conflicts:** keep BOTH sides. Never resolve by taking only your version of a file; if unsure, stop and ask the owner.
+- **Never "restore" a file from your own older copy** to fix something. Fix forward on top of the latest `main`.
+- Small commits, pushed soon (a long-lived local change is what goes stale). Big or overlapping work: a branch + pull request.
+- Say what you're touching in the HQ task before you start (e.g. "Maddox's Claude: /fair page") so the other side stays off it.
+- Commit with your own git name/email.
+
 ## Working on it
 - **Start here (Nov 29):** read `docs/HANDOFF.md` too: open to-dos, where things live, how the owners like to work (moved from the cloud chat to VS Code).
 - Clone on Adam's laptop: `C:\Users\adams10\Downloads\GIthub\Beat-The-Pile` (Windows, VS Code + Claude Code). Tests are bash: run from Git Bash.
