@@ -184,6 +184,7 @@
     tracker: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5V20"/><path d="m5.6 6.9.9.9 1.6-1.6"/><path d="M12 14.5h6"/><path d="M12 17.5h4"/>',   // Nov 12: Tracker — a sheet with a ticked box
     profile: '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.9-3.6 3.9-5.75 7.5-5.75s6.6 2.15 7.5 5.75"/>',
     msg: '<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+    scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',   // Nov 30: scan a student QR
     pkg: '<path d="M20.5 13.5 13.5 20.5a1.5 1.5 0 0 1-2.1 0L3.5 12.6V3.5h9.1l7.9 7.9a1.5 1.5 0 0 1 0 2.1z"/><circle cx="8" cy="8" r="1.4"/>',
     leads: '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h2M19 14v2"/>',
     talent: '<circle cx="9" cy="8.5" r="3.25"/><path d="M3 19.5c.6-3.1 3-5 6-5s5.4 1.9 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.6c2.6-.3 4.6 1.3 5 4.9"/>',
@@ -538,10 +539,10 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   // ("Edit bar" in More → tap to pin/unpin); saved on this device in localStorage btp_tabs[_biz]. Desktop is unchanged.
   const SHORT = { "Career Fairs": "Fairs", "Career Fair": "Fair", "My Season": "Season", "My Internship": "Internship", "Opening Radar": "Radar", "Match quiz": "Quiz", "Interview practice": "Interview", "Resume builder": "Resume", "Pay & trends": "Pay", "Resume check": "Resume check", "Community": "Community", "Try it": "Demo", "My profile": "Profile", "Company": "Company" };
   // Nov 21 (owner): your profile is the far-right tab (Instagram-style, your photo), so it's no longer a pick; 3 pins + More + you
-  const PICKS = [...MAIN, ...TOOLS.map(([h, t]) => [h, t, TOOL_ICON[h] || "tools"])];
+  const PICKS = [...MAIN, ...(BIZ ? [["/business/scan/", "Scan", "scan"]] : []), ...TOOLS.map(([h, t]) => [h, t, TOOL_ICON[h] || "tools"])];   // Nov 30: recruiters can pin Scan
   const MAXP = 4;
   const TKEY = BIZ ? "btp_tabs_biz" : "btp_tabs";
-  const DEF = BIZ ? ["/business/home/", "/business/talent/", "/orbit/", "/business/fairs/"] : ["/", "/jobs/", "/orbit/", "/tracker/"];
+  const DEF = BIZ ? ["/business/home/", "/business/scan/", "/business/leads/", "/business/fairs/"] : ["/", "/jobs/", "/orbit/", "/tracker/"];
   const readPins = () => { try { const v = JSON.parse(localStorage.getItem(TKEY) || "null"); const ok = Array.isArray(v) ? v.filter((h) => PICKS.some(([x]) => x === h)).slice(0, MAXP) : []; return ok.length ? ok : DEF; } catch { return DEF; } };
   let PINS = readPins(), editing = false;
   const tab = document.createElement("nav"); tab.className = "btptab"; tab.setAttribute("aria-label", "Main (phone)");

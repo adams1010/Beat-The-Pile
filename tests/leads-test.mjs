@@ -1,80 +1,143 @@
-// Booth QR + lead list + after-fair report (Nov 30 2026). Students choose what they share; employers (verified only) see
-// exactly that, plus real counts; groups under 3 students never show; Delete all my data removes every share.
+// Nov 30: fair leads + ATS. A verified company scans a student's QR → lead (one per company + student + fair, in the
+// fair_leads table the booth QR created; booth rows already there are kept as shared) → pushed to the connected ATS
+// (fake Greenhouse v3 / Lever / Ashby below, shaped like their docs) or exported as CSV. Plus the owners' interest lookup.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { installFake, makeKeys, invoke, env } from "./fakedb.mjs";
-env();
+env(); process.env.RESEND_API_KEY = "re_test";
 const { jwk, tok } = makeKeys();
 const f = installFake({ jwk, clerkUsers: {
-  u_emp: { email: "jane@boeing.com", role: "employer" }, u_new: { email: "raj@acme.com", role: "employer" },
-  u_ana: { email: "ana@vt.edu", role: "student" }, u_ben: { email: "ben@vt.edu", role: "student" } } });
+  u_emp: { email: "jane@acme.com", role: "employer", first_name: "Jane" },
+  u_pend: { email: "raj@acme2.com", role: "employer" },
+  u_ana: { email: "ana@vt.edu", role: "student", first_name: "Ana" },
+  u_ben: { email: "ben@vt.edu", role: "student" },
+  u_cat: { email: "cat@vt.edu", role: "student" } } });
+// fake ATS vendors + the signed resume file
+const ats = { calls: [] };
+const real = globalThis.fetch;
+globalThis.fetch = async (u, o = {}) => {
+  u = String(u); const m = (o.method || "GET").toUpperCase(), j = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
+  const rec = (x) => { ats.calls.push({ u, m, auth: (o.headers && (o.headers.Authorization || o.headers.authorization)) || "", body: o.body, ...x }); };
+  if (u.includes("token=SIGNED") && m === "GET") return new Response(new Uint8Array([37, 80, 68, 70]), { status: 200 });
+  if (u === "https://auth.greenhouse.io/token") { rec({}); return ats.ghBad ? j(401, { error: "invalid_client" }) : j(200, { token_type: "Bearer", access_token: "gh_tok", expires_in: 3600 }); }
+  if (u === "https://harvest.greenhouse.io/v3/candidates") { rec({ json: JSON.parse(o.body) }); return j(201, { candidate: { id: 9001 }, application: { id: 7001 } }); }
+  if (u === "https://harvest.greenhouse.io/v3/attachments") { rec({ json: JSON.parse(o.body) }); return j(201, { id: 1 }); }
+  if (u.startsWith("https://api.lever.co/v1/users/")) { rec({}); return u.endsWith("/nobody") ? j(404, {}) : j(200, { data: { id: "lev-user" } }); }
+  if (u.startsWith("https://api.lever.co/v1/opportunities")) { rec({ form: o.body instanceof FormData ? o.body : null }); return j(201, { data: { id: "opp-1" } }); }
+  if (u === "https://api.ashbyhq.com/candidate.create") { rec({ json: JSON.parse(o.body) }); return j(200, { success: true, results: { id: "ash-1" } }); }
+  if (u === "https://api.ashbyhq.com/candidate.uploadResume") { rec({ form: o.body }); return j(200, { success: true }); }
+  return real(u, o);
+};
 const me = (await import("../api/me.js")).default;
-const { snapshot, interestFrom, MIN_GROUP } = await import("../lib/leads.js");
+const L = await import("../lib/leads.js");
 const call = (sub, body) => invoke(me, { method: "POST", body, headers: { authorization: "Bearer " + tok(sub) } });
+const leadsOf = (key) => f.T("fair_leads").filter((x) => x.employer_key === key);
 
-// pure: what gets shared
-const row = { handle: "ana", profile_public: true, resume_path: "x.pdf", resume_share: true, resume_token: "tok123",
-  profile: { name: "Ana Diaz", school: "Virginia Tech", major: "Mechanical Engineering", gradTerm: "Spring", gradYear: 2028, contact: { email: "ana@vt.edu" } } };
-let s = snapshot(row, null, {});
-assert.equal(s.email, null, "email only when ticked"); assert.equal(s.resume, null, "resume only when ticked");
-assert.equal(s.grad, "Spring 2028"); assert.equal(s.profile, "https://www.beatthepile.com/u/ana");
-s = snapshot(row, null, { email: true, resume: true });
-assert.equal(s.email, "ana@vt.edu"); assert.equal(s.resume, "https://www.beatthepile.com/r/tok123");
-assert.equal(snapshot({ ...row, resume_share: false }, null, { resume: true }).resume, null, "resume link only while the student's QR is on");
-assert.equal(snapshot({ ...row, profile_public: false }, null, {}).profile, null, "private profile = no link");
-// counts: groups under 3 are hidden
-const many = (n, major) => Array.from({ length: n }, () => ({ starred: ["x-boeing"], saved: [], profile: { major, school: "VT" } }));
-const I = interestFrom([...many(3, "ME"), ...many(2, "Finance"), { starred: [], saved: ["x-boeing:9", "x-boeing:8"], profile: {} }], "x-boeing", ["x-boeing"]);
-assert.equal(I.followers, 5); assert.equal(I.savers, 1); assert.equal(I.savedRoles, 2);
-assert.deepEqual(I.majors.map((m) => m.name), ["ME"], `only groups of ${MIN_GROUP}+ show`);
-console.log("✓ leads: students share only what they tick; counts hide groups under 3");
+// a verified company (Acme) and a pending one
+f.T("employers").push({ clerk_user_id: "u_emp", slug: "acme", status: "verified", domain: "acme.com", email_verified_at: "2026-11-01T00:00:00Z", fairs: ["vt-x"], profile: { company: "Acme", website: "https://acme.com", name: "Jane" } });
+f.T("employers").push({ clerk_user_id: "u_pend", slug: "acme2", status: "pending", domain: "acme2.com", profile: { company: "Acme Two" } });
+// Ana shares her resume QR; Ben's profile is public but his resume isn't shared
+assert.equal((await call("u_ana", { action: "profile", handle: "ana", public: true, profile: { name: "Ana Lee", school: "Virginia Tech", major: "Mechanical Engineering", gradTerm: "Spring", gradYear: 2027, links: { linkedin: "https://linkedin.com/in/ana" } } })).code, 200);
+assert.equal((await call("u_ana", { action: "resume", name: "ana.pdf", data: Buffer.from("%PDF-1.4 test").toString("base64") })).code, 200);
+assert.equal((await call("u_ana", { action: "share", on: true })).code, 200);
+let anaTok = f.T("user_jobs").find((r) => r.clerk_user_id === "u_ana").resume_token;
+assert.equal((await call("u_ben", { action: "profile", handle: "ben", public: true, profile: { name: "Ben Ortiz", school: "Virginia Tech", major: "Finance" } })).code, 200);
+// an earlier booth-QR share (Cat chose name + school only): kept and shown exactly as shared
+f.T("fair_leads").push({ id: 50, employer_key: "u_emp", student_id: "u_cat", fair_id: "vt-x", shared: { name: "Cat Wu", school: "Virginia Tech", email: null, resume: null }, note: null, created_at: "2026-11-30T12:00:00Z" });
 
-// setup: a verified page + a student
-f.T("employers").push({ clerk_user_id: "u_emp", status: "verified", slug: "boeing", company_id: "x-boeing", fairs: ["vt-expo-s27"], profile: { company: "Boeing", kind: "company" } });
-f.T("employers").push({ clerk_user_id: "u_new", status: "pending", slug: "acme", profile: { company: "Acme", kind: "company" } });
-f.T("user_jobs").push({ clerk_user_id: "u_ana", ...row, starred: ["x-boeing"], saved: ["x-boeing:1"], apps: [], version: 0, orbit_fair: "vt-expo-s27", orbit_fair_on: true });
+// who can scan
+assert.equal((await call("u_ben", { action: "lead_scan", token: anaTok })).code, 403, "students can't scan");
+assert.equal((await call("u_pend", { action: "lead_scan", token: anaTok })).code, 403, "pending companies can't scan yet");
+assert.equal((await call("u_emp", { action: "lead_scan", token: "A".repeat(24) })).code, 404, "unknown QR");
 
-let r = await call("u_ana", { action: "lead_share", slug: "boeing", fair: "vt-expo-s27", email: true, resume: true });
-assert.equal(r.code, 200, JSON.stringify(r.body)); assert.equal(r.body.what.email, "ana@vt.edu"); assert.equal(r.body.company, "Boeing");
-r = await call("u_ana", { action: "lead_share", slug: "boeing", fair: "vt-expo-s27", email: false, resume: false });
-assert.equal(f.T("fair_leads").length, 1, "sharing again updates the same row"); assert.equal(f.T("fair_leads")[0].shared.email, null);
-r = await call("u_ana", { action: "lead_status", slug: "boeing" }); assert.deepEqual(r.body.fairs, ["vt-expo-s27"]);
-r = await call("u_ana", { action: "lead_share", slug: "acme", fair: "" }); assert.equal(r.code, 404, "unverified pages can't collect leads");
-r = await call("u_ben", { action: "lead_share", slug: "boeing" }); assert.equal(r.code, 400, "no name on the profile = nothing to share");
-console.log("✓ leads: share, update, status; unverified pages and nameless profiles refused");
+// scan → lead (no ATS yet)
+let r = await call("u_emp", { action: "lead_scan", token: anaTok, fair: "vt-x" });
+assert.equal(r.code, 200); assert.equal(r.body.lead.name, "Ana Lee"); assert.equal(r.body.lead.email, "ana@vt.edu", "account email when the profile shows none");
+assert.equal(r.body.lead.grad, "Spring 2027"); assert.equal(r.body.lead.via, "scan"); assert.equal(r.body.lead.ats, null); assert.equal(r.body.again, false);
+assert.match(r.body.lead.resume, /\/api\/me\?r=.+&go=1$/, "resume link goes straight to the file");
+assert.ok(!JSON.stringify(r.body).includes("u_ana"), "no Clerk ids to the browser");
+r = await call("u_emp", { action: "lead_scan", token: anaTok, fair: "vt-x" }); assert.equal(r.body.again, true);
+assert.equal(leadsOf("u_emp").filter((x) => x.student_id === "u_ana").length, 1, "one lead per company + student + fair");
+assert.equal(leadsOf("u_emp").find((x) => x.student_id === "u_ana").scans, 2);
+r = await call("u_emp", { action: "lead_scan", handle: "ben" }); assert.equal(r.code, 200); assert.equal(r.body.lead.resume, "", "private resume isn't in the lead");
+const anaId = leadsOf("u_emp").find((x) => x.student_id === "u_ana").id;
+assert.equal(typeof anaId, "number");
+assert.equal((await call("u_emp", { action: "lead_update", id: anaId, rating: 5, note: "Great project talk" })).body.lead.rating, 5);
+r = await call("u_emp", { action: "leads" }); assert.equal(r.body.leads.length, 3);
+assert.equal(r.body.leads.find((x) => x.name === "Ana Lee").note, "Great project talk");
+const cat = r.body.leads.find((x) => x.name === "Cat Wu");
+assert.deepEqual([cat.via, cat.email, cat.resume], ["booth", null, ""], "booth share stays exactly what the student chose");
+assert.equal((await call("u_pend", { action: "leads" })).code, 403, "another company never sees Acme's leads");
+assert.equal((await call("u_emp", { action: "lead_share", slug: "acme" })).code, 400, "the booth share action is gone");
+console.log("✓ fair leads: verified companies scan resume or profile QRs; one lead per student per fair; rating + notes; booth shares kept as shared");
 
-// employer side
-r = await call("u_emp", { action: "biz_leads" });
-assert.equal(r.code, 200); assert.equal(r.body.leads.length, 1); assert.equal(r.body.leads[0].name, "Ana Diaz");
-assert.ok(!JSON.stringify(r.body).includes("u_ana"), "the browser never sees student ids");
-const fr = r.body.report.fairs.find((x) => x.fair === "vt-expo-s27"); assert.equal(fr.going, 1); assert.equal(fr.met, 1);
-assert.equal(r.body.report.interest.followers, 1); assert.equal(r.body.report.interest.savers, 1);
-const id = r.body.leads[0].id;
-r = await call("u_emp", { action: "biz_lead_note", id, note: "Strong fit" }); assert.equal(r.code, 200); assert.equal(f.T("fair_leads")[0].note, "Strong fit");
-r = await call("u_new", { action: "biz_leads" }); assert.equal(r.code, 403, "verified pages only");
-r = await call("u_new", { action: "biz_lead_note", id, note: "x" }); assert.equal(r.code, 403);
-assert.equal(f.T("fair_leads")[0].note, "Strong fit", "nobody else can touch the note");
-console.log("✓ leads: verified employer sees the list + real report; others refused; no student ids leak");
+// connect Greenhouse (v3 OAuth client credentials): bad keys refused, good keys sealed (never sent back)
+ats.ghBad = true;
+assert.equal((await call("u_emp", { action: "ats_save", kind: "greenhouse", clientId: "cid", secret: "sec" })).code, 400, "Greenhouse refused → not saved");
+ats.ghBad = false;
+r = await call("u_emp", { action: "ats_save", kind: "greenhouse", clientId: "client-1234", secret: "s3cret-value", auto: true });
+assert.equal(r.code, 200); assert.deepEqual([r.body.ats.kind, r.body.ats.last4, r.body.ats.auto], ["greenhouse", "1234", true]);
+const stored = f.T("employers").find((e) => e.clerk_user_id === "u_emp").ats;
+assert.ok(stored.sealed && !JSON.stringify(stored).includes("s3cret-value"), "secret stored encrypted");
+assert.ok(!JSON.stringify((await call("u_emp", { action: "biz_get" })).body).includes("sealed"), "never sent to the browser");
+ats.calls.length = 0;
+r = await call("u_emp", { action: "leads_push" }); assert.equal(r.code, 200); assert.equal(r.body.sent, 3); assert.equal(r.body.left, 0);
+const cand = ats.calls.filter((c) => c.u.endsWith("/v3/candidates")).map((c) => c.json);
+const anaC = cand.find((c) => c.first_name === "Ana");
+assert.deepEqual([anaC.last_name, anaC.email_addresses[0].value, anaC.application.prospect], ["Lee", "ana@vt.edu", true], "a prospect with no job");
+assert.ok(anaC.tags.includes("Beat the Pile")); assert.equal(anaC.social_media_addresses[0].value, "https://linkedin.com/in/ana");
+assert.equal(cand.find((c) => c.first_name === "Cat").email_addresses.length, 0, "a booth share without email sends no email");
+assert.ok(ats.calls.find((c) => c.u.endsWith("/v3/candidates")).auth === "Bearer gh_tok", "OAuth bearer token");
+const att = ats.calls.filter((c) => c.u.endsWith("/v3/attachments")).map((c) => c.json);
+assert.equal(att.length, 1, "only Ana shares a resume"); assert.equal(att[0].application_id, 7001); assert.equal(att[0].type, "resume"); assert.match(att[0].url, /token=SIGNED/);
+r = await call("u_emp", { action: "leads_push" }); assert.equal(r.body.leads.length, 0, "each lead is sent once");
+// auto: a new scan goes straight in
+const fresh = async () => { f.T("fair_leads").splice(0); ats.calls.length = 0; };
+await fresh();
+r = await call("u_emp", { action: "lead_scan", token: anaTok, fair: "vt-x" });
+assert.equal(r.body.lead.ats.status, "sent", "Send every scan: in Greenhouse right away"); assert.ok(ats.calls.some((c) => c.u.endsWith("/v3/candidates")));
+console.log("✓ ATS Greenhouse v3: keys checked + sealed, prospects with resume, sent once, auto-send on scan");
 
-// the student can take it back, and Delete all my data removes everything
-r = await call("u_ana", { action: "lead_unshare", slug: "boeing", fair: "vt-expo-s27" }); assert.equal(f.T("fair_leads").length, 0);
-await call("u_ana", { action: "lead_share", slug: "boeing", fair: "vt-expo-s27" });
-r = await call("u_ana", { action: "delete_all", confirm: "DELETE" }); assert.equal(r.code, 200); assert.equal(f.T("fair_leads").length, 0, "delete all removes shares");
-console.log("✓ leads: take it back + Delete all my data");
+// Lever (key + user id, multipart with the resume) and Ashby (create + uploadResume)
+assert.equal((await call("u_emp", { action: "ats_save", kind: "lever", key: "lev_key_9999", userId: "nobody" })).code, 400, "unknown Lever user");
+assert.equal((await call("u_emp", { action: "ats_save", kind: "lever", key: "lev_key_9999", userId: "lev-user-1", auto: false })).code, 200);
+await fresh();
+r = await call("u_emp", { action: "lead_scan", token: anaTok }); assert.equal(r.body.lead.ats, null, "auto off: not sent");
+r = await call("u_emp", { action: "leads_push" }); assert.equal(r.body.sent, 1);
+const lev = ats.calls.find((c) => c.u.startsWith("https://api.lever.co/v1/opportunities"));
+assert.match(lev.u, /perform_as=lev-user-1/); assert.ok(lev.form, "multipart with the resume");
+assert.equal(lev.form.get("origin"), "university"); assert.deepEqual(lev.form.getAll("sources[]"), ["Beat the Pile"]); assert.ok(lev.form.get("resumeFile"));
+assert.equal(lev.auth, "Basic " + Buffer.from("lev_key_9999:").toString("base64"));
+assert.equal((await call("u_emp", { action: "ats_save", kind: "ashby", key: "ash_key_7777" })).code, 200);
+await fresh();
+r = await call("u_emp", { action: "lead_scan", token: anaTok }); assert.equal(r.body.lead.ats.status, "sent");
+assert.equal(ats.calls.find((c) => c.u.endsWith("candidate.create")).json.name, "Ana Lee");
+assert.equal(ats.calls.find((c) => c.u.endsWith("candidate.uploadResume")).form.get("candidateId"), "ash-1");
+// a failing push is recorded with a plain reason, not lost
+f.T("employers").find((e) => e.clerk_user_id === "u_emp").ats.sealed = "junk";
+await fresh();
+r = await call("u_emp", { action: "lead_scan", token: anaTok }); assert.equal(r.body.lead.ats.status, "failed"); assert.match(r.body.lead.ats.error, /Connect your ATS again/);
+assert.equal((await call("u_emp", { action: "ats_save", off: true })).body.ats, null);
+console.log("✓ ATS Lever (perform_as, multipart resume, source) + Ashby (create + uploadResume); failures kept with a reason");
 
-// pages
-const co = fs.readFileSync(new URL("../business/company/index.html", import.meta.url), "utf8"), lp = fs.readFileSync(new URL("../business/leads/index.html", import.meta.url), "utf8");
-assert.ok(co.includes('action: "lead_share"') && co.includes("data-unshare") && co.includes("Include my email"), "/co/ share card with choices + take back");
-assert.ok(lp.includes("Download CSV") && lp.includes("?met=") && lp.includes("qrcode(") && lp.includes('action: "biz_leads"'), "leads page: QR per fair, list, CSV");
-assert.ok(fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8").includes('["/business/leads/", "Leads", "leads"]'), "employer top bar has Leads");
-assert.ok(fs.readFileSync(new URL("../supabase/leads.sql", import.meta.url), "utf8").includes("enable row level security"));
-console.log("✓ leads: pages wired");
-
-// Nov 30: info sessions + events on company pages, and the business pitch
-const { cleanEvents, upcomingEvents } = await import("../lib/employer.js");
-const ev = cleanEvents([{ title: "Info session", date: "2099-01-10", time: "6 PM", link: "http://x.com" }, { title: "Old", date: "2000-01-01" }, { title: "", date: "2099-01-01" }, { title: "Bad date", date: "soon" }]);
-assert.equal(ev.length, 2); assert.equal(ev[0].link, "https://x.com", "links are upgraded to https");
-assert.deepEqual(upcomingEvents(ev).map((e) => e.title), ["Info session"], "past events hide");
-const bp = fs.readFileSync(new URL("../business/index.html", import.meta.url), "utf8");
-assert.ok(bp.includes("What does the booth QR do?") && bp.includes("25 new conversations a day") && !/\bfree\b|no fee/i.test(bp), "business pitch: booth QR, spam limits, no 'free' wording");
-console.log("✓ events: cleaned, https only, past ones hidden; business page pitch updated");
+// the QR hand-off: a shared resume QR opens the scanner on a business-side phone, the file for everyone else
+r = await invoke(me, { method: "GET", query: { r: anaTok } });
+assert.equal(r.code, 200); assert.ok(String(r.body).includes("/business/scan/?t=") && String(r.body).includes("go=1"));
+assert.equal((await invoke(me, { method: "GET", query: { r: anaTok, go: "1" } })).code, 302);
+// students who delete their data leave every lead list
+assert.equal((await call("u_ana", { action: "delete_all", confirm: "DELETE" })).code, 200);
+assert.equal(f.T("fair_leads").filter((x) => x.student_id === "u_ana").length, 0);
+// owners' interest lookup: only groups of 3+ (from the booth-QR version, kept)
+const many = (n, major) => Array.from({ length: n }, () => ({ starred: ["x-boeing"], saved: [], profile: { major } }));
+const I = L.interestFrom([...many(3, "ME"), ...many(2, "Finance"), { starred: [], saved: ["x-boeing:9", "x-boeing:8"], profile: {} }], "x-boeing", ["x-boeing"]);
+assert.equal(I.followers, 5); assert.equal(I.savers, 1); assert.deepEqual(I.majors.map((m) => m.name), ["ME"], `only groups of ${L.MIN_GROUP}+ show`);
+// pages: CSV columns match, formula cells escaped, profile QR carries ?qr=1, Scan pin
+const page = fs.readFileSync(new URL("../business/leads/index.html", import.meta.url), "utf8");
+assert.ok(page.includes(L.CSV_COLUMNS.map((c) => JSON.stringify(c)).join(", ").slice(0, 80)), "CSV columns on the page = lib/leads.js");
+assert.ok(/\^\[=\+\\-@/.test(page), "CSV cells that start like a formula are escaped");
+const u = fs.readFileSync(new URL("../u/index.html", import.meta.url), "utf8");
+assert.ok(u.includes('"/u/" + S.me.handle + "?qr=1"') && u.includes("/business/scan/?h="));
+assert.ok(!fs.readFileSync(new URL("../business/company/index.html", import.meta.url), "utf8").includes("lead_share"), "no booth share card");
+assert.ok(fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8").includes('["/business/scan/", "Scan", "scan"]'), "Scan phone pin");
+assert.deepEqual(L.unseal(L.seal({ a: 1 })), { a: 1 }); assert.equal(L.unseal("x.y.z"), null);
+console.log("✓ leads: QR hand-off; deleted students leave every list; interest groups of 3+; CSV columns + formula escaping; Scan pin");

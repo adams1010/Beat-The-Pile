@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scan students | Beat the Pile Business</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/scan/ (Nov 30 2026, owners: "when they scan the QR code, the student is in the system, and every scan goes to
+     their ATS"). A student's Career Fair QR (/r/<token>) opens here on a recruiter's phone (api/me.js hands off when this
+     browser is on the business side: btp_role employer or btp_scanner). lead_scan saves them (lib/leads.js) and, with
+     "Send every scan" on, pushes them to the company's ATS right away. */
+  main{max-width:780px}
+  .fairpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.fairpick label{color:#C9D2E3;font-weight:500;margin:0;font-size:14px}
+  .fairpick select{max-width:440px;background:#0E1440;color:#fff;border-color:#2A3566}
+  .who{display:flex;gap:14px;align-items:center}
+  .who .av{width:64px;height:64px;font-size:20px}
+  .who h2{font-size:22px;margin:0}.who .m{color:var(--muted);font-size:14px}
+  .ok2{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--green);margin:14px 0 4px;font-size:15px}
+  .atsline{font-size:14px;margin:0 0 12px}.atsline.bad{color:#A3261A}
+  .stars{display:flex;gap:6px;margin:6px 0 4px}
+  .stars button{font:inherit;font-size:22px;line-height:1;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:#B9C3D3}
+  .stars button[aria-pressed=true]{color:var(--green);border-color:var(--green);background:var(--tint)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .cam{position:relative;border-radius:10px;overflow:hidden;background:#000;margin-top:12px}.cam video{width:100%;display:block;max-height:60vh;object-fit:cover}
+  .cam .frame{position:absolute;inset:18%;border:3px solid var(--lime);border-radius:12px}
+  .today .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F6}.today .it:first-child{border-top:0}
+  .today .av{width:40px;height:40px;font-size:13px}.today .t{flex:1;min-width:0}.today small{color:var(--muted);display:block;font-size:13px}
+  .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
+  .howto{font-size:14px;color:#2B3850}.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead narrow" id="bhead"><div class="in"><div class="t"><h1>Scan students</h1><p>Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads.</p></div></div></header>
+<main id="main" class="narrow"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  const qs = new URLSearchParams(location.search);
+  try { localStorage.setItem("btp_scanner", "1"); } catch {}   // this phone now opens student QRs here
+  const ST = { fairs: [], mine: [], ats: null, leads: [], last: null, company: "" };
+  const today = new Date().toISOString().slice(0, 10);
+  const fairNow = () => { try { return localStorage.getItem("btp_scan_fair") || ""; } catch { return ""; } };
+  const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
+  const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
+  const atsTag = (l) => !l.ats ? (ST.ats ? `<span class="tag2">Not sent</span>` : "") : l.ats.status === "sent" ? `<span class="tag2 ok">In ${esc(ST.ats ? ST.ats.name : "ATS")}</span>` : `<span class="tag2 no">Not sent</span>`;
+
+  function head(){
+    const up = ST.fairs.filter((f) => f.date && f.date >= today).sort((a, b) => (ST.mine.includes(b.id) - ST.mine.includes(a.id)) || a.date.localeCompare(b.date)).slice(0, 60);
+    let cur = fairNow(); if (!up.some((f) => f.id === cur)) { const t = up.find((f) => f.date === today && ST.mine.includes(f.id)) || up.find((f) => f.date === today); cur = t ? t.id : ""; }
+    biz.head({ narrow: true, title: "Scan students",
+      sub: ST.ats && ST.ats.auto ? `Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads and sent to ${ST.ats.name}.` : "Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads.",
+      acts: `<a class="btn" href="/business/leads/">All leads</a>`,
+      extra: `<div class="fairpick"><label for="fairSel">Which fair are you at?</label><select id="fairSel"><option value="">Not at a fair</option>${up.map((f) => `<option value="${esc(f.id)}"${f.id === cur ? " selected" : ""}>${esc(f.name)} · ${esc(f.school)} · ${esc(f.when || f.date)}</option>`).join("")}</select></div>` });
+    $("#fairSel").onchange = (e) => { try { localStorage.setItem("btp_scan_fair", e.target.value); } catch {} };
+    try { localStorage.setItem("btp_scan_fair", cur); } catch {}
+  }
+  const canCam = () => "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  function render(){
+    const l = ST.last, todays = ST.leads.filter((x) => x.via === "scan" && String(x.updated || x.at).slice(0, 10) === today);
+    $("main").innerHTML = `${l && l.error ? `<section class="card"><h2>Couldn't save that one</h2><p class="sub">${esc(l.error)}</p><div class="acts">${canCam() ? `<button class="btn pri" type="button" data-cam>Scan next</button>` : ""}</div></section>` : ""}
+      ${l && !l.error ? `<section class="card" id="lastCard"><div class="who">${av(l.lead)}<div><h2>${esc(l.lead.name)}</h2><div class="m">${esc(sub(l.lead))}</div>${l.lead.email ? `<div class="m">${esc(l.lead.email)}</div>` : ""}</div></div>
+        <div class="ok2">${l.again ? "Already in your leads (scanned again)" : "Saved to your leads"}</div>
+        ${l.lead.ats ? (l.lead.ats.status === "sent" ? `<p class="atsline">Sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}.</p>` : `<p class="atsline bad">Not sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}: ${esc(l.lead.ats.error || "")} You can send it again from <a href="/business/leads/">Leads</a>.</p>`)
+          : ST.ats ? `<p class="atsline">${ST.ats.auto ? "" : `Send it to ${esc(ST.ats.name)} from <a href="/business/leads/">Leads</a>.`}</p>` : `<p class="atsline"><a href="/business/leads/#ats">Connect your ATS</a> to send every scan there automatically.</p>`}
+        <label>How was it?</label><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${n <= (l.lead.rating || 0)}" aria-label="${n} of 5">★</button>`).join("")}</div>
+        <label for="note">Note <span class="hint">(only your team sees it)</span></label><textarea id="note" maxlength="1000" placeholder="What stood out? Role they want, follow-up, anything to remember.">${esc(l.lead.note || "")}</textarea>
+        <div class="acts">${canCam() ? `<button class="btn pri" type="button" data-cam>Scan next</button>` : ""}${l.lead.resume ? `<a class="btn" href="${esc(l.lead.resume)}" target="_blank" rel="noopener">Open resume</a>` : ""}${l.lead.profile ? `<a class="btn" href="${esc(l.lead.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<span class="msg" id="saved"></span></div></section>` : ""}
+      ${!l ? `<section class="card"><h2>Ready to scan</h2>
+        <div class="howto"><ol><li>Pick the fair you're at (top of this page).</li><li>Open your phone's camera and point it at the student's QR in their Beat the Pile app.</li><li>Tap the link that pops up. They're saved here${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}.</li></ol></div>
+        ${canCam() ? `<div class="acts"><button class="btn pri" type="button" data-cam>Scan in this page</button></div>` : ""}</section>` : ""}
+      <div id="camBox"></div>
+      <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
+        <p class="small" style="margin:12px 0 0"><a href="/business/leads/">See every lead, export or send to your ATS</a></p></section>`;
+    document.querySelectorAll("[data-cam]").forEach((b) => b.onclick = startCam);
+    document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => save({ rating: +b.dataset.rate === l.lead.rating ? 0 : +b.dataset.rate }));
+    const n = $("#note"); if (n) n.onblur = () => { if (n.value !== (l.lead.note || "")) save({ note: n.value }); };
+  }
+  async function save(patch){
+    try { const r = await biz.api({ action: "lead_update", id: ST.last.lead.id, ...patch }); ST.last.lead = { ...ST.last.lead, ...r.lead }; ST.leads = ST.leads.map((x) => x.id === r.lead.id ? r.lead : x);
+      const keep = $("#note") && $("#note").value; render(); if (keep !== false && $("#note") && patch.rating !== undefined) $("#note").value = keep; const s = $("#saved"); if (s) s.textContent = "Saved"; }
+    catch (e) { alert(e.message); }
+  }
+  async function scan(ref){
+    stopCam();
+    try {
+      const r = await biz.api({ action: "lead_scan", ...ref, fair: fairNow() || undefined });
+      ST.last = r; ST.ats = r.ats; ST.leads = [r.lead, ...ST.leads.filter((x) => x.id !== r.lead.id)];
+    } catch (e) { ST.last = { error: e.message }; if (e.data && e.data.pending) ST.last.error = e.message; }
+    render(); scrollTo({ top: 0 });
+  }
+  // in-page scanning where the browser can read QR codes (Chrome on Android); iPhones use the camera app (opens /r/ → here)
+  let stream = null, timer = null;
+  function stopCam(){ if (timer) clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; const c = $("#camBox"); if (c) c.innerHTML = ""; }
+  async function startCam(){
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      $("#camBox").innerHTML = `<section class="card"><div class="cam"><video id="vid" playsinline muted></video><div class="frame"></div></div><div class="acts"><button class="btn" type="button" id="camOff">Stop</button></div></section>`;
+      const v = $("#vid"); v.srcObject = stream; await v.play(); $("#camOff").onclick = stopCam;
+      const det = new BarcodeDetector({ formats: ["qr_code"] });
+      timer = setInterval(async () => { try { const hits = await det.detect(v); for (const h of hits) { const ref = refOf(h.rawValue); if (ref) return scan(ref); } } catch {} }, 300);
+      $("#camBox").scrollIntoView({ behavior: "smooth" });
+    } catch { alert("Couldn't open the camera. Use your phone's camera app instead: the QR link opens this page."); }
+  }
+  function refOf(text){
+    try { const u = new URL(text, location.origin); if (!/(^|\.)beatthepile\.com$|^localhost$|vercel\.app$/.test(u.hostname) && u.origin !== location.origin) return null;
+      let m = u.pathname.match(/^\/r\/([A-Za-z0-9_-]{16,40})\/?$/); if (m) return { token: m[1] };
+      m = u.pathname.match(/^\/u\/([a-z0-9][a-z0-9-]{1,28}[a-z0-9])\/?$/i); if (m) return { handle: m[1].toLowerCase() };
+      if (u.pathname.startsWith("/api/me") && u.searchParams.get("r")) return { token: u.searchParams.get("r") }; } catch {}
+    return null;
+  }
+  biz.start(async (u) => {
+    if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Scan students", "Sign in to your company account to save the students you meet."); return; }
+    const [fj, list] = await Promise.all([fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({ fairs: [] })), biz.api({ action: "leads" }).catch((e) => ({ error: e }))]);
+    ST.fairs = fj.fairs || [];
+    if (list.error) {
+      const e = list.error; head();
+      $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Scanning isn't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; return;
+    }
+    ST.leads = list.leads || []; ST.ats = list.ats; ST.mine = list.fairs || []; ST.company = list.company;
+    head();
+    const t = qs.get("t"), h = qs.get("h");
+    if (t || h) { history.replaceState(null, "", location.pathname); await scan(t ? { token: t } : { handle: h }); } else render();
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

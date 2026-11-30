@@ -3,113 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Booth and leads | Beat the Pile Business</title>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Beat the Pile">
-<meta property="og:title" content="Booth and leads | Beat the Pile Business">
-<meta property="og:description" content="Internships and entry-level jobs for every major, straight from each company's own job board.">
-<meta property="og:url" content="https://www.beatthepile.com/business/leads/">
-<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<title>Fair leads | Beat the Pile Business</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <meta name="theme-color" content="#060A2C">
 <link rel="stylesheet" href="/business/biz.css">
 <style>
-  /* /business/leads/ (Nov 30 2026): the booth QR for each fair, the students who shared their profile with you (lib/leads.js),
-     and the after-fair report. Every number is a real count; groups under 3 students are never shown. */
-  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
-  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 6px}
-  @media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .tile{background:#EEF1F6;border-radius:10px;padding:12px 14px}.tile small{display:block;font-size:12.5px;color:var(--muted)}
-  .tile b{font-size:24px;font-variant-numeric:tabular-nums}
-  .qr{text-align:center}.qr svg{width:220px;height:220px;display:block;margin:8px auto}
-  .qr .url{font-size:12px;color:var(--muted);word-break:break-all}
-  table.l{width:100%;border-collapse:collapse;font-size:13.5px}
-  table.l th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px 8px;border-bottom:1px solid var(--line)}
-  table.l td{padding:9px 8px;border-bottom:1px solid #EEF1F6;vertical-align:top}
-  table.l input{font:inherit;font-size:13px;width:100%;min-width:140px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
-  .wrapt{overflow-x:auto}
-  .bars .r{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
-  .fsel{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
-  @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:absolute;left:0;top:0;width:100%}#printQR .btn{display:none}}
+  /* /business/leads/ (Nov 30 2026, owners): every student the company scanned at a fair (lib/leads.js), their rating + notes,
+     and the way into the company's ATS: Send to Greenhouse / Lever / Ashby (connected here, keys sealed on the server) or
+     Export CSV (columns every ATS import can map: CSV_COLUMNS in lib/leads.js, same list below). */
+  .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .bar input[type=search]{flex:1;min-width:200px;border-radius:999px}.bar select{width:auto;min-width:150px}
+  .row2{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1.1fr) 120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF1F6}
+  .row2.hd{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding-top:0}
+  .row2 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}
+  .row2 .who{display:flex;gap:10px;align-items:center;min-width:0}.row2 .av{width:40px;height:40px;font-size:13px}
+  .row2 b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row2 small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st{font-size:16px;color:#B9C3D3;letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--green)}
+  .st button{all:unset;cursor:pointer;padding:0 1px}
+  .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap;display:inline-block}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
+  .ra{display:flex;gap:6px;justify-content:flex-end}.ra .btn{padding:5px 12px;font-size:13px}
+  .note2{grid-column:2/-1;font-size:13.5px;color:#2B3850;background:#F6F8FB;border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+  .err2{grid-column:2/-1;font-size:13px;color:#A3261A}
+  @media (max-width:860px){.row2{grid-template-columns:28px minmax(0,1fr) auto}.row2 .c3,.row2 .c4,.row2 .c5{grid-column:2/-1}.row2.hd{display:none}.ra{justify-content:flex-start}}
+  .ats .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}@media (max-width:640px){.ats .opts{grid-template-columns:1fr}}
+  .ats .opt{font:inherit;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;cursor:pointer}
+  .ats .opt b{display:block;font-size:15px}.ats .opt small{color:var(--muted)}.ats .opt[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
+  .ats ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#2B3850}
+  .check2{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0 0}.check2 input{width:auto}
+  .conn{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.conn .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.flow{grid-template-columns:1fr}}
+  .flow div{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}.flow b{display:block;font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Booth and leads</h1><p>Put your QR on your table. Students scan it and share their profile with you, so you leave the fair with a clean list instead of a stack of paper.</p></div></div></header>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Fair leads</h1><p>Everyone you scanned at a career fair, ready for your ATS.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
-<script src="/fair/qrcode.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
-  let D = null, FAIRS = [], pick = "";
-  const fairName = (id) => id ? ((FAIRS.find((f) => f.id === id) || {}).name || id) : "Not at a fair";
-  const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent(D.slug)}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
-  const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
-  const when = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; } };
-  const csv = (rows) => rows.map((r) => r.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  function download(){
-    const rows = [["Name", "School", "Major", "Graduation", "Email", "Resume link", "Profile link", "Where you met", "Shared on", "Your note"],
-      ...D.leads.filter((l) => !pick || l.fair === pick).map((l) => [l.name, l.school, l.major, l.grad, l.email, l.resume, l.profile, fairName(l.fair), (l.at || "").slice(0, 10), l.note])];
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv(rows)], { type: "text/csv" }));
-    a.download = `beat-the-pile-leads${pick ? "-" + pick : ""}.csv`; a.click();
-  }
+  // same columns as CSV_COLUMNS in lib/leads.js (tests/leads-test.mjs checks they match)
+  const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
+  const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
+  const S = { leads: [], ats: null, company: "", fairs: [], q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
+  const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
+  const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
+  const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
+  const shown = () => S.leads.filter((l) => (!S.fair || l.fair === S.fair) && (l.rating || 0) >= S.min
+    && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
+    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName].join(" ").toLowerCase().includes(S.q.toLowerCase())));
+
   function render(){
-    const R = D.report, I = R.interest, f = R.fairs.find((x) => x.fair === pick);
-    const leads = D.leads.filter((l) => !pick || l.fair === pick);
-    const opts = [`<option value="">All fairs</option>`, ...R.fairs.map((x) => `<option value="${esc(x.fair)}"${x.fair === pick ? " selected" : ""}>${esc(fairName(x.fair))}</option>`)].join("");
-    $("main").innerHTML = `<div class="grid2"><div>
-      <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 class="h3" style="margin:0">After-fair report</h2>${R.fairs.length ? `<select class="fsel" id="fpick">${opts}</select>` : ""}</div>
-        <p class="sub">Real counts, updated live. ${pick ? "For " + esc(fairName(pick)) + "." : "Across all your fairs."}</p>
-        <div class="tiles">
-          <div class="tile"><small>Students going</small><b>${pick ? (f?.going || 0) : R.fairs.reduce((n, x) => n + x.going, 0)}</b></div>
-          <div class="tile"><small>Met at your booth</small><b>${leads.length}</b></div>
-          <div class="tile"><small>Follow your company</small><b>${I.followers}</b></div>
-          <div class="tile"><small>Saved your roles</small><b>${I.savers}</b></div>
-        </div>
-        <p class="small muted" style="margin:6px 0 0">"Students going" counts students who marked themselves going in Career Fair Mode. Follows and saved roles count every student on Beat the Pile.</p></section>
-      <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 class="h3" style="margin:0">Students who shared their profile</h2>
-        ${leads.length ? `<button class="btn pri" id="dl">Download CSV</button>` : ""}</div>
-        <p class="sub">Only what each student chose to share. The CSV opens in Excel and imports into Greenhouse, Workday or any hiring system.</p>
-        ${leads.length ? `<div class="wrapt"><table class="l"><thead><tr><th>Student</th><th>Contact</th><th>Where you met</th><th>Your note</th></tr></thead><tbody>
-          ${leads.map((l) => `<tr><td><b>${esc(l.name)}</b><div class="small muted">${esc([l.major, l.school].filter(Boolean).join(" · "))}${l.grad ? " · " + esc(l.grad) : ""}</div></td>
-            <td>${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a><br>` : ""}${l.resume ? `<a href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a> ` : ""}${l.profile ? `<a href="${esc(l.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}${!l.email && !l.resume && !l.profile ? `<span class="small muted">Name only</span>` : ""}</td>
-            <td>${esc(fairName(l.fair))}<div class="small muted">${esc(when(l.at))}</div></td>
-            <td><input data-note="${l.id}" value="${esc(l.note)}" maxlength="300" placeholder="Strong fit for the summer role"></td></tr>`).join("")}</tbody></table></div>`
-          : `<p class="empty">No one yet. Put your QR on your table and students who scan it show up here.</p>`}</section>
-      ${I.majors.length || I.schools.length ? `<section class="card"><h2 class="h3">Who's interested</h2><p class="sub">Students who follow you or saved your roles. Only groups of 3 or more are shown.</p><div class="grid2" style="grid-template-columns:1fr 1fr">
-        <div class="bars"><b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div>
-        <div class="bars"><b class="small">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div></div></section>` : ""}
-    </div><aside><section class="card qr" id="printQR"><h2 class="h3" style="margin:0">Your booth QR</h2>
-        <p class="sub">${pick ? esc(fairName(pick)) : "General (not tied to one fair)"}. Print it or show it on a tablet.</p>
-        ${qrSvg(qrUrl(pick))}<p class="url">${esc(qrUrl(pick))}</p>
-        <p class="small" style="margin:8px 0 12px"><b>Scan to share your profile with ${esc(D.company)}</b></p>
-        <button class="btn" onclick="print()">Print QR</button>
-        ${R.fairs.length ? "" : `<p class="small muted" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section></aside></div>`;
-    $("#fpick")?.addEventListener("change", (e) => { pick = e.target.value; render(); });
-    $("#dl")?.addEventListener("click", download);
-    document.querySelectorAll("[data-note]").forEach((i) => i.onchange = async () => {
-      const l = D.leads.find((x) => String(x.id) === i.dataset.note); if (l) l.note = i.value;
-      try { await biz.api({ action: "biz_lead_note", id: Number(i.dataset.note), note: i.value }); } catch (e) { alert(e.message); }
-    });
+    const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
+    const fairs = [...new Map(S.leads.filter((l) => l.fair).map((l) => [l.fair, l.fairName || l.fair])).entries()];
+    biz.head({ title: "Fair leads", sub: a ? `Everyone you scanned at a career fair. ${a.auto ? `Every new scan goes straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`}` : "Everyone you scanned at a career fair. Connect your ATS and every scan lands there.",
+      acts: `<a class="btn lime" href="/business/scan/">Scan students</a><button class="btn" type="button" data-csv>Export CSV</button>${a ? `<button class="btn" type="button" data-push>Send to ${esc(a.name)}</button>` : ""}` });
+    $("main").innerHTML = `${S.msg ? `<div class="banner ok">${esc(S.msg)}</div>` : ""}
+      <div class="tiles four">
+        <div class="tile"><b>${S.leads.length.toLocaleString()}</b><span>Leads</span></div>
+        <div class="tile"><b>${S.leads.filter((l) => Date.parse(l.at) > week).length.toLocaleString()}</b><span>Scanned this week</span></div>
+        <div class="tile"><b>${S.leads.filter((l) => (l.rating || 0) >= 4).length.toLocaleString()}</b><span>Rated 4 or 5</span></div>
+        <div class="tile"><b>${S.leads.filter((l) => l.ats?.status === "sent").length.toLocaleString()}</b><span>${a ? "In " + esc(a.name) : "In your ATS"}</span></div>
+      </div>
+      <section class="card">
+        ${S.leads.length ? `<div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
+          <select id="fairF" aria-label="Fair"><option value="">Every fair</option>${fairs.map(([id, n]) => `<option value="${esc(id)}"${S.fair === id ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
+          ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
+          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b>${a ? `<button class="btn pri" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
+          <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Fair</span><span>Rating</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
+          ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
+            <div class="who">${av(l)}<div style="min-width:0"><b>${esc(l.name)}</b><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}</div></div>
+            <div class="c3"><small>${esc(l.fairName || "No fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.scans > 1 ? ` · scanned ${l.scans}×` : "") : " · shared with you"}</small></div>
+            <div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>
+            <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
+            <div class="ra">${l.resume ? `<a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a>` : ""}<button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
+            ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
+        : `<h2>No leads yet</h2><p class="sub">At the fair, open <a href="/business/scan/">Scan students</a> on your phone and point the camera at a student's Beat the Pile QR. Each one lands here with their school, major, graduation, email and resume.</p>
+          <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Rate and add a note</b>Stars and a line while you still remember them.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
+      </section>
+      ${atsCard()}`;
+    wire();
+  }
+  function atsCard(){
+    const a = S.ats;
+    if (a && !S.changing) return `<section class="card ats" id="ats"><h2>Your ATS</h2><div class="conn"><span class="dot" aria-hidden="true"></span><b>Connected to ${esc(a.name)}</b><span class="small muted">key ending ${esc(a.last4)}${a.at ? ` · since ${esc(shortD(a.at))}` : ""}</span></div>
+      <label class="check2"><input type="checkbox" id="auto" ${a.auto ? "checked" : ""}> Send every scan to ${esc(a.name)} as it happens</label>
+      <p class="small muted" style="margin:8px 0 0">Students arrive as ${a.kind === "greenhouse" ? "prospects (no job yet), tagged Beat the Pile and the fair, with their resume" : a.kind === "lever" ? "university leads with source Beat the Pile, tagged with the fair, with their resume" : "candidates with their resume"}. Each student is sent once.</p>
+      <div class="acts" style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="atsChange">Change</button><button class="btn" type="button" id="atsOff">Disconnect</button></div></section>`;
+    const p = S.pick;
+    const how = { greenhouse: `<ol><li>In Greenhouse: Configure → Dev Center → API Credentials → Create new API credentials.</li><li>Pick <b>Harvest V3 (OAuth)</b>, then give it permission to create candidates and attachments.</li><li>Paste the Client ID and Client Secret here.</li></ol>`,
+      lever: `<ol><li>In Lever: Settings → Integrations and API → API Credentials → Generate new key.</li><li>Allow it to create opportunities (and upload files for resumes).</li><li>Paste the key and your Lever user ID (new leads are created as you).</li></ol>`,
+      ashby: `<ol><li>In Ashby: Admin → API Keys → New API key.</li><li>Give it Candidates write permission.</li><li>Paste the key here.</li></ol>` };
+    return `<section class="card ats" id="ats"><h2>Connect your ATS</h2><p class="sub" style="margin:0">Then every student you scan shows up in your ATS on its own, resume attached. Your key is stored encrypted and only used to add the students you scan.</p>
+      <div class="opts">${Object.entries(ATSN).map(([k, n]) => `<button type="button" class="opt" data-pick="${k}" aria-pressed="${p === k}"><b>${n}</b><small>${k === "greenhouse" ? "Harvest API v3" : k === "lever" ? "API key" : "API key"}</small></button>`).join("")}</div>
+      ${p ? `<form id="atsForm">${how[p]}
+        ${p === "greenhouse" ? `<div class="row"><div><label for="ci">Client ID</label><input id="ci" autocomplete="off" required></div><div><label for="cs">Client Secret</label><input id="cs" type="password" autocomplete="off" required></div></div>
+          <label for="gu">Greenhouse user ID <span class="hint">(optional: who the students are added as)</span></label><input id="gu" inputmode="numeric" autocomplete="off">`
+        : `<label for="ak">${ATSN[p]} API key</label><input id="ak" type="password" autocomplete="off" required>${p === "lever" ? `<label for="lu">Your Lever user ID</label><input id="lu" autocomplete="off" required>` : ""}`}
+        <label class="check2"><input type="checkbox" id="auto0" checked> Send every scan as it happens</label>
+        <p class="err small" id="atsErr" hidden style="color:#A3261A"></p>
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="atsGo">Connect ${ATSN[p]}</button></div></form>` : ""}
+      <p class="small muted" style="margin:14px 0 0">Workday, iCIMS, SuccessFactors, Taleo or another ATS? Use <b>Export CSV</b>: every ATS can import a spreadsheet of candidates.</p></section>`;
+  }
+  function wire(){
+    const re = () => { S.msg = ""; render(); };
+    const q = $("#q"); if (q) q.oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
+    $("#fairF") && ($("#fairF").onchange = (e) => { S.fair = e.target.value; re(); });
+    $("#minF") && ($("#minF").onchange = (e) => { S.min = +e.target.value; re(); });
+    $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
+    $("#all") && ($("#all").onchange = (e) => { for (const l of shown()) e.target.checked ? S.sel.add(String(l.id)) : S.sel.delete(String(l.id)); re(); });
+    document.querySelectorAll("[data-sel]").forEach((c) => c.onchange = () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); re(); });
+    document.querySelectorAll("[data-clear]").forEach((b) => b.onclick = () => { S.sel.clear(); re(); });
+    document.querySelectorAll("[data-csv]").forEach((b) => b.onclick = () => csv(shown()));
+    document.querySelectorAll("[data-csv-sel]").forEach((b) => b.onclick = () => csv(S.leads.filter((l) => S.sel.has(String(l.id)))));
+    document.querySelectorAll("[data-push]").forEach((b) => b.onclick = () => push([]));
+    document.querySelectorAll("[data-push-sel]").forEach((b) => b.onclick = () => push([...S.sel], true));
+    document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rate); upd(l.id, { rating: +b.dataset.n === l.rating ? 0 : +b.dataset.n }); });
+    document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, { note: n }); });
+    document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rm); if (!confirm(`Remove ${l.name} from your leads? (It doesn't remove them from your ATS.)`)) return;
+      try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); re(); } catch (e) { alert(e.message); } });
+    document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { S.pick = b.dataset.pick; render(); $("#ats").scrollIntoView({ block: "start" }); });
+    $("#atsChange") && ($("#atsChange").onclick = () => { S.changing = true; S.pick = S.ats.kind; render(); $("#ats").scrollIntoView({ block: "start" }); });
+    $("#atsOff") && ($("#atsOff").onclick = async () => { if (!confirm(`Disconnect ${S.ats.name}? Scans stay in your leads; nothing is removed from ${S.ats.name}.`)) return; try { await biz.api({ action: "ats_save", off: true }); S.ats = S._ats = null; S.msg = "ATS disconnected."; render(); } catch (e) { alert(e.message); } });
+    $("#auto") && ($("#auto").onchange = async (e) => { try { const r = await biz.api({ action: "ats_save", auto: e.target.checked }); S.ats = S._ats = r.ats; render(); } catch (er) { e.target.checked = !e.target.checked; alert(er.message); } });
+    const f = $("#atsForm"); if (f) f.onsubmit = async (e) => {
+      e.preventDefault(); const btn = $("#atsGo"), er = $("#atsErr"); btn.disabled = true; er.hidden = true;
+      const body = { action: "ats_save", kind: S.pick, auto: $("#auto0").checked };
+      if (S.pick === "greenhouse") Object.assign(body, { clientId: $("#ci").value, secret: $("#cs").value, userId: $("#gu").value }); else Object.assign(body, { key: $("#ak").value, userId: $("#lu") ? $("#lu").value : "" });
+      try { const r = await biz.api(body); S.ats = S._ats = r.ats; S.pick = ""; S.changing = false; S.msg = `Connected to ${r.ats.name}.${r.ats.auto ? " New scans go there on their own." : ""}`; render(); scrollTo({ top: 0 }); }
+      catch (x) { er.textContent = x.message; er.hidden = false; btn.disabled = false; }
+    };
+  }
+  async function upd(id, patch){ try { const r = await biz.api({ action: "lead_update", id, ...patch }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); S.msg = ""; render(); } catch (e) { alert(e.message); } }
+  async function push(ids, again){
+    if (S.busy) return; S.busy = true; S.msg = `Sending to ${S.ats.name}…`; render();
+    try { let left = 0, sent = 0, failed = 0;
+      for (let i = 0; i < 8; i++) {      // ~25 per call; keep going while there are more
+        const r = await biz.api({ action: "leads_push", ids, again: !!again });
+        for (const l of r.leads) S.leads = S.leads.map((x) => x.id === l.id ? { ...x, ats: l.ats } : x);
+        sent += r.sent; failed += r.failed; left = r.left; if (ids.length || !r.leads.length || !left) break;
+      }
+      S.msg = `${sent} sent to ${S.ats.name}${failed ? `, ${failed} couldn't be sent (reason under each one)` : ""}.${left && !ids.length ? ` ${left} still to send: press Send again.` : ""}`;
+    } catch (e) { S.msg = e.message; }
+    S.busy = false; S.sel.clear(); render();
+  }
+  function csv(rows){
+    if (!rows.length) return alert("No leads to export.");
+    const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };   // no formulas in spreadsheets
+    const split = (n) => { const w = String(n || "").trim().split(/\s+/); return [w[0] || "", w.slice(1).join(" ")]; };
+    const lines = [CSV_COLUMNS.map(cell).join(",")].concat(rows.map((l) => { const [fn, ln] = split(l.name);
+      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, l.fairName, l.rating || "", l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
-    if (!u) { $("main").innerHTML = biz.signInCard("Booth and leads", "Sign in to your company account to see your booth QR and leads."); return; }
-    try {
-      const [fj, d] = await Promise.all([fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({})), biz.api({ action: "biz_leads" })]);
-      FAIRS = fj.fairs || []; D = d;
-      const up = D.report.fairs.map((x) => FAIRS.find((f) => f.id === x.fair)).filter(Boolean).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
-      const today = new Date().toISOString().slice(0, 10);
-      pick = (up.find((f) => (f.date || "") >= today) || up[up.length - 1] || {}).id || "";
-      biz.head({ title: "Booth and leads", sub: "Put your QR on your table. Students scan it and share their profile with you, so you leave the fair with a clean list instead of a stack of paper." });
-      render();
-    } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}${/verified/.test(e.message) ? ` <a href="/business/home/">Back to home</a>` : ""}</div>`; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
+    try { const r = await biz.api({ action: "leads" }); S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || [];
+      if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
+    catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });
 })();
 </script>

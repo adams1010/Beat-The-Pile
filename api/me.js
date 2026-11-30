@@ -28,6 +28,7 @@
 //   POST /api/me { action:"orbit_inbox" } / { action:"orbit_thread", to } / { action:"orbit_send", to, body }  → messages
 //   POST /api/me { action:"orbit_fair", fair, on }  → "going to the same fair" (opt-in)
 //   POST /api/me { action:"talent", q, major, school, gradYear } → employers only: opted-in student profiles
+//   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" / "leads_push" / "ats_save" → fair leads + ATS (lib/leads.js)
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
 //   GET|POST /api/me?heard=<token> (no sign-in)    → the one-time "How did you find us?" email link (/heard/): GET = valid?, POST {src, detail} records it
@@ -50,7 +51,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
-import { leadAction, bizLeadAction, adminInterest, deleteLeads } from "../lib/leads.js";
+import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads } from "../lib/leads.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor } from "../lib/founding.js";
@@ -355,6 +356,16 @@ async function resumeRedirect(req, res) {
   const rows = await db.selectAsAdmin(`user_jobs?select=resume_path,resume_share&resume_token=eq.${encodeURIComponent(t)}&limit=1`);
   const row = rows[0];
   if (!row?.resume_path || row.resume_share !== true) return notShared();
+  // Nov 30 (fair leads): a recruiter's phone that uses the business side opens the Beat the Pile scanner, which saves the
+  // student to their leads (and their ATS). Everyone else goes straight on to the resume (?go=1), as before.
+  if (req.query?.go !== "1") {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    const go = `/api/me?r=${encodeURIComponent(t)}&go=1`, scan = `/business/scan/?t=${encodeURIComponent(t)}`;
+    return res.status(200).send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Resume</title>
+<noscript><meta http-equiv="refresh" content="0;url=${go}"></noscript><body style="margin:0;background:#060A2C">
+<script>try{var b=localStorage.getItem("btp_role")==="employer"||localStorage.getItem("btp_scanner")==="1";location.replace(b?${JSON.stringify(scan)}:${JSON.stringify(go)});}catch(e){location.replace(${JSON.stringify(go)});}</script>`);
+  }
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Location", await signedLink(row.resume_path));
@@ -585,16 +596,16 @@ export default async function handler(req, res) {
       return res.status(out.status).json(out.body);
     }
 
-    // ── Booth QR + leads (Nov 30, lib/leads.js): students share their profile with a company they met; employers see the
-    // list + an after-fair report (verified pages only); owners look up interest in any company (counts only) ──
-    if (action === "lead_share" || action === "lead_unshare" || action === "lead_status") {
-      const out = await leadAction(uid, action, body || {}, { rateOk, loadRow });
-      return res.status(out.status).json(out.body);
-    }
-    if (action === "biz_leads" || action === "biz_lead_note") {
-      if (!(await rateOk(`biz:${uid}`, 60, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
-      const out = await bizLeadAction(uid, action, body || {});
-      return res.status(out.status).json(out.body);
+    // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
+    // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save") {
+      if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
+      try {
+        const deps = { clerkUser, signedLink, rateOk };
+        const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
+          : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps) : await atsSave(uid, body || {});
+        return res.status(out.status).json(out.body);
+      } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }
     if (action === "admin_interest") {
       const out = await adminInterest(uid, body || {}, { clerkUser });
