@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booth and leads | Beat the Pile Business</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beat the Pile">
+<meta property="og:title" content="Booth and leads | Beat the Pile Business">
+<meta property="og:description" content="Internships and entry-level jobs for every major, straight from each company's own job board.">
+<meta property="og:url" content="https://www.beatthepile.com/business/leads/">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/leads/ (Nov 30 2026): the booth QR for each fair, the students who shared their profile with you (lib/leads.js),
+     and the after-fair report. Every number is a real count; groups under 3 students are never shown. */
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 6px}
+  @media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tile{background:#EEF1F6;border-radius:10px;padding:12px 14px}.tile small{display:block;font-size:12.5px;color:var(--muted)}
+  .tile b{font-size:24px;font-variant-numeric:tabular-nums}
+  .qr{text-align:center}.qr svg{width:220px;height:220px;display:block;margin:8px auto}
+  .qr .url{font-size:12px;color:var(--muted);word-break:break-all}
+  table.l{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.l th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px 8px;border-bottom:1px solid var(--line)}
+  table.l td{padding:9px 8px;border-bottom:1px solid #EEF1F6;vertical-align:top}
+  table.l input{font:inherit;font-size:13px;width:100%;min-width:140px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .wrapt{overflow-x:auto}
+  .bars .r{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
+  .fsel{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+  @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:absolute;left:0;top:0;width:100%}#printQR .btn{display:none}}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Booth and leads</h1><p>Put your QR on your table. Students scan it and share their profile with you, so you leave the fair with a clean list instead of a stack of paper.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script src="/fair/qrcode.js"></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  let D = null, FAIRS = [], pick = "";
+  const fairName = (id) => id ? ((FAIRS.find((f) => f.id === id) || {}).name || id) : "Not at a fair";
+  const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent(D.slug)}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
+  const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
+  const when = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; } };
+  const csv = (rows) => rows.map((r) => r.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  function download(){
+    const rows = [["Name", "School", "Major", "Graduation", "Email", "Resume link", "Profile link", "Where you met", "Shared on", "Your note"],
+      ...D.leads.filter((l) => !pick || l.fair === pick).map((l) => [l.name, l.school, l.major, l.grad, l.email, l.resume, l.profile, fairName(l.fair), (l.at || "").slice(0, 10), l.note])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv(rows)], { type: "text/csv" }));
+    a.download = `beat-the-pile-leads${pick ? "-" + pick : ""}.csv`; a.click();
+  }
+  function render(){
+    const R = D.report, I = R.interest, f = R.fairs.find((x) => x.fair === pick);
+    const leads = D.leads.filter((l) => !pick || l.fair === pick);
+    const opts = [`<option value="">All fairs</option>`, ...R.fairs.map((x) => `<option value="${esc(x.fair)}"${x.fair === pick ? " selected" : ""}>${esc(fairName(x.fair))}</option>`)].join("");
+    $("main").innerHTML = `<div class="grid2"><div>
+      <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 class="h3" style="margin:0">After-fair report</h2>${R.fairs.length ? `<select class="fsel" id="fpick">${opts}</select>` : ""}</div>
+        <p class="sub">Real counts, updated live. ${pick ? "For " + esc(fairName(pick)) + "." : "Across all your fairs."}</p>
+        <div class="tiles">
+          <div class="tile"><small>Students going</small><b>${pick ? (f?.going || 0) : R.fairs.reduce((n, x) => n + x.going, 0)}</b></div>
+          <div class="tile"><small>Met at your booth</small><b>${leads.length}</b></div>
+          <div class="tile"><small>Follow your company</small><b>${I.followers}</b></div>
+          <div class="tile"><small>Saved your roles</small><b>${I.savers}</b></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">"Students going" counts students who marked themselves going in Career Fair Mode. Follows and saved roles count every student on Beat the Pile.</p></section>
+      <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 class="h3" style="margin:0">Students who shared their profile</h2>
+        ${leads.length ? `<button class="btn pri" id="dl">Download CSV</button>` : ""}</div>
+        <p class="sub">Only what each student chose to share. The CSV opens in Excel and imports into Greenhouse, Workday or any hiring system.</p>
+        ${leads.length ? `<div class="wrapt"><table class="l"><thead><tr><th>Student</th><th>Contact</th><th>Where you met</th><th>Your note</th></tr></thead><tbody>
+          ${leads.map((l) => `<tr><td><b>${esc(l.name)}</b><div class="small muted">${esc([l.major, l.school].filter(Boolean).join(" · "))}${l.grad ? " · " + esc(l.grad) : ""}</div></td>
+            <td>${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a><br>` : ""}${l.resume ? `<a href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a> ` : ""}${l.profile ? `<a href="${esc(l.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}${!l.email && !l.resume && !l.profile ? `<span class="small muted">Name only</span>` : ""}</td>
+            <td>${esc(fairName(l.fair))}<div class="small muted">${esc(when(l.at))}</div></td>
+            <td><input data-note="${l.id}" value="${esc(l.note)}" maxlength="300" placeholder="Strong fit for the summer role"></td></tr>`).join("")}</tbody></table></div>`
+          : `<p class="empty">No one yet. Put your QR on your table and students who scan it show up here.</p>`}</section>
+      ${I.majors.length || I.schools.length ? `<section class="card"><h2 class="h3">Who's interested</h2><p class="sub">Students who follow you or saved your roles. Only groups of 3 or more are shown.</p><div class="grid2" style="grid-template-columns:1fr 1fr">
+        <div class="bars"><b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div>
+        <div class="bars"><b class="small">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div></div></section>` : ""}
+    </div><aside><section class="card qr" id="printQR"><h2 class="h3" style="margin:0">Your booth QR</h2>
+        <p class="sub">${pick ? esc(fairName(pick)) : "General (not tied to one fair)"}. Print it or show it on a tablet.</p>
+        ${qrSvg(qrUrl(pick))}<p class="url">${esc(qrUrl(pick))}</p>
+        <p class="small" style="margin:8px 0 12px"><b>Scan to share your profile with ${esc(D.company)}</b></p>
+        <button class="btn" onclick="print()">Print QR</button>
+        ${R.fairs.length ? "" : `<p class="small muted" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section></aside></div>`;
+    $("#fpick")?.addEventListener("change", (e) => { pick = e.target.value; render(); });
+    $("#dl")?.addEventListener("click", download);
+    document.querySelectorAll("[data-note]").forEach((i) => i.onchange = async () => {
+      const l = D.leads.find((x) => String(x.id) === i.dataset.note); if (l) l.note = i.value;
+      try { await biz.api({ action: "biz_lead_note", id: Number(i.dataset.note), note: i.value }); } catch (e) { alert(e.message); }
+    });
+  }
+  biz.start(async (u) => {
+    if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Booth and leads", "Sign in to your company account to see your booth QR and leads."); return; }
+    try {
+      const [fj, d] = await Promise.all([fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({})), biz.api({ action: "biz_leads" })]);
+      FAIRS = fj.fairs || []; D = d;
+      const up = D.report.fairs.map((x) => FAIRS.find((f) => f.id === x.fair)).filter(Boolean).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      const today = new Date().toISOString().slice(0, 10);
+      pick = (up.find((f) => (f.date || "") >= today) || up[up.length - 1] || {}).id || "";
+      biz.head({ title: "Booth and leads", sub: "Put your QR on your table. Students scan it and share their profile with you, so you leave the fair with a clean list instead of a stack of paper." });
+      render();
+    } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}${/verified/.test(e.message) ? ` <a href="/business/home/">Back to home</a>` : ""}</div>`; }
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

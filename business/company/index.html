@@ -21,6 +21,13 @@
   /* Company pages (Nov 2026). /co/<slug> = public page of a VERIFIED company (GET /api/me?co=); /business/company/ = the employer edits it.
      Jobs = live listings we already pull from the company's own board (company_id match). "Interned here" = students who are public AND open to employers. */
   .hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+  /* Nov 30: booth share card (the company's booth QR opens /co/<slug>?met=<fair>) */
+  .share{background:#fff;border:2px solid #4A7000;border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+  .share h2{margin:0 0 4px;font-size:18px}.share .sub{margin:0 0 10px}
+  .share label{display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:wrap;font-size:14px;margin:6px 0;font-weight:500}
+  .share input[type=checkbox]{width:auto;margin:0;flex:none;accent-color:#4A7000}.share select{width:auto;flex:0 1 420px}
+  .share select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+  .share .done{font-size:14px;color:#4A7000;font-weight:600}
   .hero .ban{height:110px;background:var(--navy);border-bottom:4px solid var(--lime)}
   .hero .bd{padding:0 24px 18px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
   .hero .clogo{margin-top:-46px;border:4px solid #fff;border-radius:10px}
@@ -51,6 +58,8 @@
 <script>
 (() => {
   const { esc, $ } = biz;
+  const upcoming = (ev) => { const today = new Date().toISOString().slice(0, 10); return (ev || []).filter((e) => e.title && e.date >= today).sort((a, b) => a.date.localeCompare(b.date)); };
+  const niceDate = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); } catch { return d; } };
   const slug = (location.pathname.match(/^\/co\/([a-z0-9-]{1,60})\/?$/) || [])[1] || null;
   let FAIRS = [];
   const fairsP = fetch("/fair/fairs.json").then((r) => r.json()).then((d) => (FAIRS = d.fairs || [])).catch(() => []);
@@ -83,6 +92,7 @@
             ${h.when ? `<dt>When we recruit</dt><dd>${esc(h.when)}</dd>` : ""}
             ${h.roles ? `<dt>Roles</dt><dd class="about">${esc(h.roles)}</dd>` : ""}</dl>` : `<p class="empty">Not listed yet.</p>`}</section>
         ${(p.perks || []).length ? `<section class="card"><h2>Perks</h2><div class="chips">${p.perks.map((x) => `<span>${esc(x)}</span>`).join("")}</div></section>` : ""}
+        ${upcoming(p.events).length ? `<section class="card"><h2>Info sessions and events</h2>${upcoming(p.events).map((e) => `<div class="job"><div><b>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener nofollow">${esc(e.title)}</a>` : esc(e.title)}</b><div class="small muted">${esc([niceDate(e.date), e.time, e.place].filter(Boolean).join(" · "))}</div></div></div>`).join("")}</section>` : ""}
       </div><aside>
         <section class="card"><h2>At a glance</h2><dl class="kv" style="grid-template-columns:110px 1fr">
           ${p.website ? `<dt>Website</dt><dd><a href="${esc(p.website)}" target="_blank" rel="noopener nofollow">${esc(host(p.website))}</a></dd>` : ""}
@@ -167,6 +177,46 @@
     });
   }
 
+  // ── Nov 30: "Share my profile" (booth QR). Shown when the QR link says ?met=<fair>, or folded under a small button.
+  // The student chooses: name, school, major, grad and profile link always; email + resume link only if ticked.
+  const MET = (new URLSearchParams(location.search).get("met") || "").replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  let SHARED = null, SHOWSHARE = !!MET;
+  function shareCard(c){
+    if (isBiz()) return "";
+    const who = c.kind === "recruiter" ? (c.person?.name || "this recruiter") : (c.company?.company || "this company");
+    if (!SHOWSHARE) return `<p style="margin:0 0 12px"><button class="btn" data-share-open>Met ${esc(who)} at a fair? Share your profile</button></p>`;
+    const list = FAIRS.filter((f) => (c.fairs || []).includes(f.id) || f.id === MET);
+    const opts = [...list.map((f) => `<option value="${esc(f.id)}"${f.id === MET ? " selected" : ""}>${esc(f.name)}${f.term ? " · " + esc(f.term) : ""}</option>`), `<option value=""${MET && list.some((f) => f.id === MET) ? "" : " selected"}>Not at a career fair</option>`].join("");
+    const on = SHARED && SHARED.includes($("#shareFair")?.value ?? MET);
+    return `<section class="share" id="shareBox"><h2>Share your profile with ${esc(who)}</h2>
+      <p class="sub">They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.</p>
+      <label>Where you met <select id="shareFair">${opts}</select></label>
+      <label><input type="checkbox" id="shareEmail" checked> Include my email</label>
+      <label><input type="checkbox" id="shareResume" checked> Include my resume link <span class="small muted">(only if your resume QR is on in Career Fair)</span></label>
+      <p style="margin:10px 0 0"><button class="btn pri" data-share>${on ? "Update what I shared" : `Share my profile`}</button> ${on ? `<button class="btn" data-unshare>Take it back</button>` : ""} <span class="done" id="shareMsg" role="status">${on ? "Shared" : ""}</span></p></section>`;
+  }
+  function wireShare(c){
+    document.querySelector("[data-share-open]")?.addEventListener("click", () => { SHOWSHARE = true; document.querySelector("[data-share-open]").parentElement.outerHTML = shareCard(c); wireShare(c); });
+    const box = $("#shareBox"); if (!box) return;
+    const msg = (t) => { const m = $("#shareMsg"); if (m) m.textContent = t; };
+    if (SHARED === null) signedIn().then(async (u) => { if (!u) return; try { SHARED = (await biz.api({ action: "lead_status", slug: c.slug })).fairs || []; } catch { SHARED = []; } refresh(); });
+    const refresh = () => { const f = $("#shareFair").value, e = $("#shareEmail").checked, r = $("#shareResume").checked; box.outerHTML = shareCard(c); $("#shareFair").value = f; $("#shareEmail").checked = e; $("#shareResume").checked = r; wireShare(c); };
+    $("#shareFair").onchange = refresh;
+    box.querySelector("[data-share]").onclick = async (ev) => {
+      const b = ev.currentTarget; b.disabled = true;
+      const u = await signedIn();
+      if (!u) { b.disabled = false; location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search); return; }
+      try { const d = await biz.api({ action: "lead_share", slug: c.slug, fair: $("#shareFair").value, email: $("#shareEmail").checked, resume: $("#shareResume").checked });
+        SHARED = [...new Set([...(SHARED || []), d.fair])]; refresh();
+        msg(`Shared: ${[d.what.name, d.what.email && "email", d.what.resume && "resume link", d.what.profile && "profile link"].filter(Boolean).join(", ")}`);
+      } catch (e) { b.disabled = false; msg(e.message); }
+    };
+    box.querySelector("[data-unshare]")?.addEventListener("click", async () => {
+      try { const d = await biz.api({ action: "lead_unshare", slug: c.slug, fair: $("#shareFair").value }); SHARED = (SHARED || []).filter((x) => x !== d.fair); refresh(); msg("Taken back"); }
+      catch (e) { msg(e.message); }
+    });
+  }
+
   // ── public: /co/<slug> ──
   async function publicView(){
     try {
@@ -174,9 +224,9 @@
       if (r.status === 404) { $("main").innerHTML = `<div class="card center"><h1>No company page here</h1><p class="sub">This company hasn't set up a verified page on Beat the Pile yet.</p><a class="btn pri" href="/jobs/">Browse internships</a></div>`; return; }
       if (!r.ok) throw new Error(c.error || "Couldn't load this company");
       await fairsP;
-      if (c.kind === "recruiter") { document.title = `${c.person?.name || "Recruiter"} | Beat the Pile`; $("main").innerHTML = personPage(c, false); wireJoin(); wireFollow(); return; }
+      if (c.kind === "recruiter") { document.title = `${c.person?.name || "Recruiter"} | Beat the Pile`; $("main").innerHTML = shareCard(c) + personPage(c, false); wireJoin(); wireFollow(); wireShare(c); return; }
       document.title = `${c.company.company} | Beat the Pile`;
-      let tab = "about"; const draw = () => { $("main").innerHTML = page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); };
+      let tab = "about"; const draw = () => { $("main").innerHTML = shareCard(c) + page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); wireShare(c); };
       draw();
     } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
   }
@@ -184,6 +234,13 @@
   // ── owner: edit + preview ──
   let B = null, mode = "edit", ptab = "about";
   const csv = (v) => String(v || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+  // Nov 30: info sessions and events (up to 8; only upcoming ones show publicly)
+  const EV_ROWS = 4;
+  function eventsEditor(list){ const ev = [...(list || [])]; while (ev.length < EV_ROWS) ev.push({});
+    return `<section class="card" id="events"><h2>Info sessions and events</h2><p class="sub">Shown on your page until the date passes. Leave a row empty to skip it.</p>
+      ${ev.slice(0, 8).map((e, i) => `<div class="row" data-ev="${i}" style="margin-bottom:8px"><div><label>Title</label><input data-k="title" value="${esc(e.title || "")}" maxlength="100" placeholder="Info session: summer internships"></div>
+        <div><label>Date</label><input data-k="date" type="date" value="${esc(e.date || "")}"></div><div><label>Time</label><input data-k="time" value="${esc(e.time || "")}" maxlength="30" placeholder="6:00 PM"></div>
+        <div><label>Where</label><input data-k="place" value="${esc(e.place || "")}" maxlength="120" placeholder="Goodwin Hall 135 or Zoom"></div><div><label>Link</label><input data-k="link" value="${esc(e.link || "")}" maxlength="300" placeholder="https://"></div></div>`).join("")}</section>`; }
   function editor(){
     if (B.profile.kind === "recruiter") return recEditor();
     const p = B.profile, h = p.hiring || {}, v = B.status === "verified";
@@ -209,6 +266,7 @@
           <div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80" placeholder="Summer internships: Sept–Dec"></div></div>
         <label for="rl">Typical roles</label><textarea id="rl" maxlength="600" placeholder="Design, test and manufacturing internships on aircraft structures…">${esc(h.roles)}</textarea>
         <label for="pk">Perks <span class="hint">· separate with commas</span></label><input id="pk" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></section>
+      ${eventsEditor(p.events)}
       <section class="card"><h2>You</h2><p class="sub">Students see your name and title when you message them. It isn't company data.</p>
         <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name)}" maxlength="80"></div><div><label for="tt">Your title</label><input id="tt" value="${esc(p.title)}" maxlength="80"></div></div></section>
       <div class="edbar"><button class="btn pri" id="save">Save company page</button><span class="msg" id="msg" role="status"></span></div>`}`;
@@ -258,6 +316,7 @@
     Object.assign(p, { company: $("#c").value, tagline: $("#tg").value, website: $("#w").value, careers: $("#cr").value, linkedin: $("#li").value, industry: $("#ind").value,
       size: $("#sz").value, hq: $("#hq").value, founded: $("#fd").value, about: $("#ab").value, name: $("#nm").value, title: $("#tt").value, perks: csv($("#pk").value) });
     p.hiring = { types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value, roles: $("#rl").value };
+    if ($("#events")) p.events = [...document.querySelectorAll("[data-ev]")].map((r) => Object.fromEntries([...r.querySelectorAll("[data-k]")].map((i) => [i.dataset.k, i.value.trim()]))).filter((e) => e.title && e.date);
   }
   async function save(){
     collect(); const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";

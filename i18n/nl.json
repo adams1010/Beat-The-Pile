@@ -1,6 +1,18 @@
 {
  "lang": "nl",
  "strings": {
+"They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.":"Ze krijgen je naam, school, studie, afstudeerdatum en je profiellink, zodat ze na de beurs contact kunnen opnemen. De rest kies jij, en je kunt het altijd terugnemen.",
+"Where you met":"Waar jullie elkaar ontmoetten",
+"Include my email":"Mijn e-mail meesturen",
+"Include my resume link":"Link naar mijn cv meesturen",
+"(only if your resume QR is on in Career Fair)":"(alleen als je cv-QR aan staat in Carrièrebeurs)",
+"Share my profile":"Mijn profiel delen",
+"Update what I shared":"Bijwerken wat ik deelde",
+"Take it back":"Terugnemen",
+"Shared":"Gedeeld",
+"Taken back":"Teruggenomen",
+"Not at a career fair":"Niet op een carrièrebeurs",
+"Info sessions and events":"Infosessies en evenementen",
 "Sponsored at this fair":"Gesponsord op deze beurs",
 "Spotlight":"In de schijnwerpers",
 "Featured":"Uitgelicht",
@@ -2290,6 +2302,8 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^Share your profile with (.+)$", "Deel je profiel met $1"],
+["^Met (.+) at a fair\\? Share your profile$", "$1 op een beurs ontmoet? Deel je profiel"],
 ["^Show all (\\d+) Featured companies$", "Alle $1 uitgelichte bedrijven tonen"],
 ["^\\+(\\d+) more places$", "+$1 meer plaatsen"],
 ["^Avg \\$(\\d+)/hr$", "Gem. $$1/u"],

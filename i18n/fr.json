@@ -1,6 +1,18 @@
 {
  "lang": "fr",
  "strings": {
+"They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.":"Ils reçoivent ton nom, ton école, ta filière, ta date de diplôme et le lien vers ton profil pour te recontacter après le salon. Tu choisis le reste et tu peux le retirer à tout moment.",
+"Where you met":"Où vous vous êtes rencontrés",
+"Include my email":"Inclure mon e-mail",
+"Include my resume link":"Inclure le lien vers mon CV",
+"(only if your resume QR is on in Career Fair)":"(seulement si ton QR de CV est activé dans Salon)",
+"Share my profile":"Partager mon profil",
+"Update what I shared":"Mettre à jour ce que j'ai partagé",
+"Take it back":"Le retirer",
+"Shared":"Partagé",
+"Taken back":"Retiré",
+"Not at a career fair":"Pas lors d'un salon",
+"Info sessions and events":"Séances d'information et événements",
 "Sponsored at this fair":"Sponsorisé à ce salon",
 "Spotlight":"À la une",
 "Featured":"En vedette",
@@ -2290,6 +2302,8 @@
     "Connect with someone you met": "Connecte-toi avec quelqu'un rencontré"
  },
  "patterns": [
+["^Share your profile with (.+)$", "Partage ton profil avec $1"],
+["^Met (.+) at a fair\\? Share your profile$", "Tu as rencontré $1 à un salon ? Partage ton profil"],
 ["^Show all (\\d+) Featured companies$", "Voir les $1 entreprises en vedette"],
 ["^\\+(\\d+) more places$", "+$1 autres lieux"],
 ["^Avg \\$(\\d+)/hr$", "Moy. $$1/h"],

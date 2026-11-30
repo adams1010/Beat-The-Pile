@@ -50,6 +50,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
+import { leadAction, bizLeadAction, adminInterest, deleteLeads } from "../lib/leads.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor } from "../lib/founding.js";
@@ -469,6 +470,7 @@ export default async function handler(req, res) {
       const row = await loadRow(uid);
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(uid);
+      await deleteLeads(uid);
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       return res.status(200).json({ ok: true, deleted: true });
@@ -482,6 +484,7 @@ export default async function handler(req, res) {
       const row = await loadRow(uid);
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(uid);
+      await deleteLeads(uid);
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(uid)}`).catch(() => {});
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
@@ -524,6 +527,7 @@ export default async function handler(req, res) {
       const row = await loadRow(hit.id);
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(hit.id);
+      await deleteLeads(hit.id);
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(hit.id)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(hit.id)}`);
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(hit.id)}`).catch(() => {});
@@ -578,6 +582,22 @@ export default async function handler(req, res) {
         loadProfile: async (id) => (await loadRow(id))?.profile || null,
         setVerified: async (id, v) => { await mutate(id, (r) => { const p = { ...(r.profile || {}) }; if (v) p.staffVerified = v; else delete p.staffVerified; return { profile: p }; }); } };
       const out = action.startsWith("staff_admin") ? await staffAdmin(uid, action, body || {}, deps) : await staffAction(uid, action, body || {}, deps);
+      return res.status(out.status).json(out.body);
+    }
+
+    // ── Booth QR + leads (Nov 30, lib/leads.js): students share their profile with a company they met; employers see the
+    // list + an after-fair report (verified pages only); owners look up interest in any company (counts only) ──
+    if (action === "lead_share" || action === "lead_unshare" || action === "lead_status") {
+      const out = await leadAction(uid, action, body || {}, { rateOk, loadRow });
+      return res.status(out.status).json(out.body);
+    }
+    if (action === "biz_leads" || action === "biz_lead_note") {
+      if (!(await rateOk(`biz:${uid}`, 60, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
+      const out = await bizLeadAction(uid, action, body || {});
+      return res.status(out.status).json(out.body);
+    }
+    if (action === "admin_interest") {
+      const out = await adminInterest(uid, body || {}, { clerkUser });
       return res.status(out.status).json(out.body);
     }
 

@@ -164,7 +164,21 @@
       catch (e) { sb.disabled = false; say(e.message); }
     };
   }
-  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); if (!document.getElementById("heardAdmin")) loadHeard(); }
+  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); if (!document.getElementById("heardAdmin")) loadHeard(); if (!document.getElementById("interestAdmin")) loadInterest(); }
+  // Nov 30: student interest in ANY company we track (claimed or not), for outreach emails ("X students saved your roles").
+  // Counts only; majors/schools only for groups of 3+.
+  function loadInterest(){
+    const box = document.createElement("div"); box.id = "interestAdmin"; box.style.cssText = "max-width:1440px;margin:0 auto 24px;padding:0 16px";
+    (document.getElementById("heardAdmin") || $("main")).insertAdjacentElement("afterend", box);
+    box.innerHTML = `<section class="card"><h2>Student interest in a company</h2><p class="small muted">For outreach emails. Students who follow a company or saved one of its roles. Counts only, real numbers.</p>
+      <form id="intF" style="display:flex;gap:8px;max-width:520px;margin:8px 0"><input id="intQ" placeholder="Company name, like HITT" style="flex:1"><button class="btn pri">Look up</button></form><div id="intR"></div></section>`;
+    document.getElementById("intF").onsubmit = async (e) => { e.preventDefault(); const out = document.getElementById("intR"); out.textContent = "Looking…";
+      try { const d = await biz.api({ action: "admin_interest", q: document.getElementById("intQ").value });
+        out.innerHTML = d.companies.length ? d.companies.map((c) => `<div style="padding:10px 0;border-top:1px solid #EEF1F6"><b>${esc(c.company)}</b><div class="small">${c.followers} follow · ${c.savers} saved a role (${c.savedRoles} roles saved)</div>
+          ${c.majors.length ? `<div class="small muted">Majors: ${c.majors.map((m) => `${esc(m.name)} ${m.n}`).join(" · ")}</div>` : ""}${c.schools.length ? `<div class="small muted">Schools: ${c.schools.map((m) => `${esc(m.name)} ${m.n}`).join(" · ")}</div>` : ""}</div>`).join("")
+          + `<p class="small muted">Out of ${d.students} students with saved data. Groups under 3 are hidden.</p>` : "<p class=\"small muted\">No live company by that name.</p>";
+      } catch (er) { out.textContent = er.message; } };
+  }
   async function load(){ L = (await biz.api({ action: "biz_admin_list" })).employers; render(); if (!document.getElementById("staffAdmin")) $("main").insertAdjacentHTML("afterend", '<div id="staffAdmin" style="max-width:1440px;margin:0 auto 40px;padding:0 16px"></div>'); loadStaff(); }
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable.</div>'; return; }

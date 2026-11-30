@@ -1,6 +1,18 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+"They get your name, school, major, graduation and your profile link, so they can follow up after the fair. You choose the rest, and you can take it back anytime.":"Reciben tu nombre, universidad, carrera, graduación y el enlace a tu perfil para darte seguimiento después de la feria. Tú eliges lo demás y puedes retirarlo cuando quieras.",
+"Where you met":"Dónde se conocieron",
+"Include my email":"Incluir mi correo",
+"Include my resume link":"Incluir el enlace a mi currículum",
+"(only if your resume QR is on in Career Fair)":"(solo si tu QR de currículum está activado en Feria de empleo)",
+"Share my profile":"Compartir mi perfil",
+"Update what I shared":"Actualizar lo que compartí",
+"Take it back":"Retirarlo",
+"Shared":"Compartido",
+"Taken back":"Retirado",
+"Not at a career fair":"No fue en una feria de empleo",
+"Info sessions and events":"Sesiones informativas y eventos",
 "Sponsored at this fair":"Patrocinado en esta feria",
 "Spotlight":"Destacado principal",
 "Featured":"Destacado",
@@ -2290,6 +2302,8 @@
     "Connect with someone you met": "Conecta con alguien que conociste"
  },
  "patterns": [
+["^Share your profile with (.+)$", "Comparte tu perfil con $1"],
+["^Met (.+) at a fair\\? Share your profile$", "¿Conociste a $1 en una feria? Comparte tu perfil"],
 ["^Show all (\\d+) Featured companies$", "Ver las $1 empresas destacadas"],
 ["^\\+(\\d+) more places$", "+$1 más lugares"],
 ["^Avg \\$(\\d+)/hr$", "Prom. $$1/h"],
