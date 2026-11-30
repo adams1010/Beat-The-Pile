@@ -36,7 +36,7 @@
   .tier .tag{position:absolute;top:-13px;left:22px;font-size:12.5px;font-weight:600;background:var(--tint);color:var(--green);border-radius:999px;padding:3px 10px;margin-bottom:10px}
   .tier h2{font-size:19px}.tier .pitch{color:var(--muted);font-size:14px;margin:2px 0 14px}
   .price{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}.price small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
-  .tier ul{margin:16px 0 18px;padding-left:18px;font-size:14px;line-height:1.55;flex:1}.tier li{margin:6px 0}
+  .tier ul{margin:4px 0 18px;padding-left:18px;font-size:14px;line-height:1.55;flex:1}.tier li{margin:6px 0}
   .tier .for{font-size:13px;color:var(--muted);margin:0 0 10px;min-height:20px}
   .tier .best{font-size:13.5px;margin:0 0 14px;padding:8px 10px;background:#F4F6FA;border-radius:8px;color:#2B3850}.tier .best b{color:var(--ink,#060A2C)}
   .tier .math{font-size:13.5px;margin:10px 0 0;color:#2B3850;line-height:1.45}.tier .math b{color:var(--green);font-variant-numeric:tabular-nums}
@@ -48,20 +48,31 @@
   .cmp thead th{border-top:0;font-size:15px}.cmp tbody th{font-weight:500;color:var(--muted);width:22%}
   .cmp td{font-variant-numeric:tabular-nums}.cmp .rec{background:#FBFEF4}
   .tier .btn{width:100%}
+  .tier .job{font-size:13px;font-weight:600;color:var(--green);margin:0 0 2px}
+  .tier .lbl{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+  .tier .txt{font-size:14px;line-height:1.55;margin:0;color:#2B3850}
+  .tier .left{font-size:13.5px;font-weight:600;margin:10px 0 0;color:var(--green)}.tier .left.out{color:#A32D2D}
+  .tier .btn.off{pointer-events:none;opacity:.55}
+  .prev{background:#EEF1F6;border-radius:10px;padding:10px;margin:14px 0 0;display:flex;flex-direction:column;gap:5px}
+  .prev .ph{font-size:11.5px;color:var(--muted);margin:0 0 2px}
+  .prev .bg{height:30px;border-radius:6px;background:#D3D9E4}.prev .bar{height:8px;border-radius:3px;background:#D3D9E4}
+  .prev .rw{display:flex;gap:5px}.prev .rw span{flex:1;height:16px;border-radius:4px;background:#D3D9E4}
+  .prev .on{background:#B0F701 !important;outline:1.5px solid #4A7000}
+  .prev .sp{display:flex;gap:5px}.prev .sp span{flex:1;height:30px;border-radius:6px;background:#D3D9E4}
   .faq h3{margin-top:14px}.faq p{margin:4px 0 0;font-size:14px;color:#2B3850}
   .paid{background:var(--tint);border:1px solid var(--tint2);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;font-size:14.5px}
 </style>
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fair packages</h1><p>Students open Career Fair Mode before a fair to pick who they'll visit. A package puts your company at the top of that list.</p></div></div></header>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fair packages</h1><p>Students open Career Fair Mode before a fair to plan which booths to visit. A package is your digital booth: students find you before the fair and reach you after it.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
   const qs = new URLSearchParams(location.search);
-  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, sel = qs.get("fair") || "";
+  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], sel = qs.get("fair") || "";
   const today = new Date().toISOString().slice(0, 10);
   const money = (n) => "$" + Number(n).toLocaleString();
   const upcoming = () => FAIRS.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -87,39 +98,59 @@
     const goingSchool = sf.reduce((s, x) => s + (COUNTS.students[x.id] || 0), 0);
     // Nov 29 (owner): companies go to 2-3 of a school's fairs, not all of them. Campus season is priced under 2 Spotlights, so the
     // math compares it with going to 2 fairs, never "per fair across all N". Recommended only when the school has 2+ fairs this term.
-    const n = Math.max(1, sf.length), spot = P.tiers.find((t) => t.id === "spotlight"), season = P.tiers.find((t) => t.scope === "school");
-    const rec = season && spot && n >= 2 && season.price < spot.price * 2 ? season.id : ((P.tiers.find((t) => t.pick) || {}).id || "");
+    // Nov 30 (owner): Featured = the digital booth, no limit. Spotlight = only `limit` (3) per fair: the 3 main cards on top; sold
+    // spots are counted from fair/featured.json. Campus season = Featured at every fair at one school this semester, no limit,
+    // priced under 2 Featured fairs so it pays for itself at 2.
+    const n = Math.max(1, sf.length), feat = P.tiers.find((t) => t.id === "featured"), season = P.tiers.find((t) => t.scope === "school");
+    const rec = season && feat && n >= 2 && season.price < feat.price * 2 ? season.id : ((P.tiers.find((t) => t.pick) || {}).id || "");
+    const live = (x) => x && (!x.until || x.until >= today);
+    const spotTaken = f ? SOLD.filter((x) => live(x) && x.tier === "spotlight" && (x.fairs || []).includes(f.id)).length : 0;
+    const left = (t) => t.limit ? Math.max(0, t.limit - spotTaken) : null;
     const seasonMath = (t) => {
-      if (!spot || n < 2) return `${sf.length ? "1 fair" : "No fairs"} listed at ${esc(f.school)} this term so far. Fairs the school adds later in the term are included.`;
-      return `<b>Pays for itself at 2 fairs.</b> Spotlight at 2 fairs: <s>${money(spot.price * 2)}</s><br>Covers all ${n} ${esc(f.school)} fairs this term, including the ones you skip.`;
+      if (!feat || n < 2) return `${sf.length ? "1 fair" : "No fairs"} listed at ${esc(f.school)} this term so far. Fairs the school adds later in the term are included.`;
+      return `<b>Pays for itself at 2 fairs.</b> Featured at 2 fairs: <s>${money(feat.price * 2)}</s><br>Covers all ${n} ${esc(f.school)} fairs listed this term, plus any added later.`;
     };
-    biz.head({ title: "Career fair packages", sub: "Students open Career Fair Mode before a fair to pick who they'll visit. A package puts your company at the top of that list. Pick a school and a fair, then a package.",
+    const perStudent = (t) => t.scope === "fair" && going >= 50 ? `<p class="math"><b>$${(t.price / going).toFixed(2)}</b> per student going (${going.toLocaleString()} said they're going, live count)</p>` : "";
+    const prev = (t) => t.id === "spotlight"
+      ? `<div class="prev" aria-hidden="true"><p class="ph">What students see</p><div class="sp"><span class="on"></span><span></span><span></span></div><div class="rw"><span></span><span></span><span></span><span></span></div><div class="bar"></div><div class="bar"></div></div>`
+      : t.scope === "school"
+      ? `<div class="prev" aria-hidden="true"><p class="ph">Every fair at this school</p><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div></div>`
+      : `<div class="prev" aria-hidden="true"><p class="ph">What students see</p><div class="sp"><span></span><span></span><span></span></div><div class="rw"><span class="on"></span><span></span><span></span><span></span></div><div class="bar"></div><div class="bar"></div></div>`;
+    biz.head({ title: "Career fair packages", sub: "Students open Career Fair Mode before a fair to plan which booths to visit. A package is your digital booth: students find you before the fair and reach you after it. Pick a school and a fair, then a package.",
       extra: `<div class="step"><span class="lb">1. School</span><div class="chips2" id="schChips">${schools.map((n) => `<button type="button" data-sch="${esc(n)}" aria-pressed="${f && f.school === n}">${esc(n)}</button>`).join("")}</div></div>
         ${f ? `<div class="step"><span class="lb">2. Career fair at ${esc(f.school)}</span><div class="chips2 fairs">${up.filter((x) => x.school === f.school).map((x) => `<button type="button" data-fair="${esc(x.id)}" aria-pressed="${x.id === f.id}">${esc(x.name)}<small>${esc(x.when || x.date)}${x.term ? " · " + esc(x.term) : ""}</small></button>`).join("")}</div></div>
         <div class="what"><b>${esc(f.name)}</b> · ${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}<br>${going ? `<b>${going.toLocaleString()}</b> student${going === 1 ? "" : "s"} on Beat the Pile already said they're going (live count). ` : "Students say they're going in their Orbit; counts update live. "}${(f.companies || []).length ? `${f.companies.length} employers are on the school's list. ` : "The school hasn't posted its employer list yet, so featured companies are the first students see. "}${f.source ? `<a href="${esc(f.source)}" target="_blank" rel="noopener" style="color:var(--lime)">School's fair page</a>` : ""}</div>` : ""}` });
     $("main").innerHTML = `${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
       ${B ? biz.statusBanner(B) : ""}
       ${!v ? `<div class="banner">Packages are for verified company pages, since they link students to yours. <a href="/business/setup/">Finish verification</a> first, then come back.</div>` : ""}
-      ${f ? `<div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : ""}
-        <h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
-        ${t.bestFor ? `<p class="best"><b>Best for:</b> ${esc(t.bestFor)}</p>` : ""}
+      ${f ? `<div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : t.limit ? `<span class="tag">Only ${t.limit} per fair</span>` : ""}
+        ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
         <div class="price">${money(t.price)}<small>${esc(t.per)}</small></div>
-        ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : ""}
-        <ul>${t.features.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : perStudent(t)}
+        ${t.limit ? `<p class="left${left(t) ? "" : " out"}">${left(t) ? `${left(t)} of ${t.limit} Spotlight spots left at this fair` : `Sold out at this fair`}</p>` : `<p class="left">No limit: every company can have one</p>`}
+        ${prev(t)}
+        ${t.sees ? `<p class="lbl">What students see</p><p class="txt">${esc(t.sees)}</p>` : ""}
+        ${t.value ? `<p class="lbl">Why it's worth it</p><p class="txt">${esc(t.value)}</p>` : ""}
+        ${t.bestFor ? `<p class="lbl">Best for</p><p class="txt">${esc(t.bestFor)}</p>` : ""}
+        <p class="lbl">What's included</p><ul>${t.features.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <p class="for">${t.scope === "school" ? `${esc(f.school)}, ${esc(f.term || "this term")}${goingSchool ? ` · ${goingSchool.toLocaleString()} students going` : ""}` : `For ${esc(f.name)}`}</p>
-        ${v ? `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>` : `<a class="btn" href="/business/setup/">Verify to buy</a>`}
+        ${t.limit && !left(t) ? `<span class="btn off">Sold out</span>` : v ? `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>` : `<a class="btn" href="/business/setup/">Verify to buy</a>`}
       </div>`; }).join("")}</div>
       <section class="card"><h2 class="h3">Side by side</h2><p class="sub">For ${esc(f.school)}, ${esc(f.term || "this term")}: ${n} fair${n === 1 ? "" : "s"} listed so far.</p>
         <div class="cmpwrap"><table class="cmp"><thead><tr><td></td>${P.tiers.map((t) => `<th scope="col"${t.id === rec ? ' class="rec"' : ""}>${esc(t.name)}</th>`).join("")}</tr></thead><tbody>
           ${[["Where students see you", (t) => esc(t.where || "")],
-             ["About line on the card", (t) => t.id === "featured" ? "No" : "Yes"],
+             ["How many per fair", (t) => t.limit ? `Only ${t.limit} (${left(t)} left)` : "No limit"],
+             ["About line on the card", (t) => t.id === "spotlight" ? "Yes" : "No"],
              ["Roles on the card", (t) => String(t.roles || "")],
+             ["Students follow, join your orbit and message you", () => "Yes"],
              ["Fairs covered", (t) => t.scope === "school" ? `Every ${esc(f.school)} fair this term (${n} listed), including ones you skip` : "The one you pick"],
              ["If you go to 1 fair", (t) => money(t.price)],
              ["If you go to 2 fairs", (t) => money(t.scope === "school" ? t.price : t.price * 2)]]
             .map(([h, fn]) => `<tr><th scope="row">${h}</th>${P.tiers.map((t) => `<td${t.id === rec ? ' class="rec"' : ""}>${fn(t)}</td>`).join("")}</tr>`).join("")}
         </tbody></table></div></section>` : `<div class="card"><p class="empty">No upcoming fairs listed right now. Missing yours? Email <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a>.</p></div>`}
       <section class="card faq"><h2>Questions</h2>
+        <h3>Why only 3 Spotlights?</h3><p>So Spotlight keeps meaning something. If every company could buy the top of the page, no one would stand out and students would scroll past all of it. Featured has no limit, so every company that wants a digital booth gets one.</p>
+        <h3>How do students reach me after the fair?</h3><p>From your card they open your verified company page, follow you, join your company's orbit and message you. Students who turned on "Let employers find me" also show up in your Business Orbit under At your fairs, and you can message them.</p>
         <h3>Where do students see it?</h3><p>In Career Fair Mode on Beat the Pile, the page students use to plan which companies to visit, build their route and take notes at the fair.</p>
         <h3>When does it start?</h3><p>Within one business day of payment, and it stays up through the fair. Campus season covers every fair at that school in that semester.</p>
         <h3>Is this the same as registering for the fair?</h3><p>No. Booths and registration are run by each school's career center. A package is your placement on Beat the Pile for that fair, so register with the school too.</p>
@@ -136,7 +167,9 @@
     try {
       const [p, fj, c, b] = await Promise.all([fetch("/business/packages.json").then((r) => r.json()), fetch("/fair/fairs.json").then((r) => r.json()),
         biz.api({ action: "biz_fair_counts" }).catch(() => ({ students: {} })), biz.api({ action: "biz_get" }).catch(() => null)]);
-      P = p; FAIRS = fj.fairs || []; COUNTS = { students: {}, ...c }; B = b; render();
+      P = p; FAIRS = fj.fairs || []; COUNTS = { students: {}, ...c }; B = b;
+      try { SOLD = (await fetch("/fair/featured.json").then((r) => r.json())).featured || []; } catch { SOLD = []; }
+      render();
     } catch (e) { $("main").innerHTML = `<div class="card center">Couldn't load packages. Refresh to try again.</div>`; }
   });
 })();

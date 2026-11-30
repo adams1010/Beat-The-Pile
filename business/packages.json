@@ -1,57 +1,68 @@
 {
-  "_about": "Career fair packages (Nov 18 2026; ladder redone Nov 29: each tier has its own job; companies go to 2-3 fairs a term, not all, so Campus season is priced to pay for itself at 2 fairs: < 2x Spotlight). Prices are the owner's call; change them here (tests/packages-test.mjs keeps season < 2x spotlight). `roles` = jobs shown on the card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page.",
+  "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = only 3 per fair (`limit`), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does.",
   "contact": "support@beatthepile.com",
   "tiers": [
     {
       "id": "featured",
       "name": "Featured",
+      "job": "Your digital booth",
       "price": 149,
       "per": "per fair",
       "scope": "fair",
       "roles": 2,
-      "pitch": "Get more students to stop by your booth.",
-      "bestFor": "You're going to this fair and want to be on more students' lists.",
-      "where": "The Featured row at the top of this fair's page",
+      "pitch": "Every student planning this fair can find you, and reach you after it.",
+      "bestFor": "Any company going to this fair.",
+      "where": "The Featured list on this fair's page, majors you hire first",
+      "sees": "Your logo, who you hire and 2 open roles in the Featured list at the top of this fair's page. Students in the majors you hire see you near the top of that list.",
+      "value": "Students open Career Fair Mode the night before a fair to decide which booths to visit. The school's employer list is just names; your Featured card tells them who you are and what you're hiring for. And the fair doesn't end at your table: students you meet follow your company page, join your company's orbit and message you, so the people you talked to can reach back out after the fair instead of losing your card in a pile of flyers.",
       "features": [
-        "Your logo at the top of this fair's page, above the school's employer list",
-        "Who you hire and 2 open roles, so students know why to stop by",
-        "Students tap through to your company page and follow you"
+        "Your card on this fair's page: logo, who you hire, 2 open roles",
+        "Shown first to students in the majors you hire",
+        "Students follow you, join your orbit and message you after the fair",
+        "Your verified company page with every open role, linked from the card"
       ],
       "stripe": ""
     },
     {
       "id": "spotlight",
       "name": "Spotlight",
+      "job": "One of 3 main cards",
       "price": 349,
       "per": "per fair",
       "scope": "fair",
+      "limit": 3,
       "roles": 4,
       "pick": true,
-      "pitch": "Be the booth students plan their day around.",
-      "bestFor": "This is a big fair for you and you have roles to fill.",
-      "where": "The biggest card on this fair's page, above every Featured company",
+      "pitch": "One of only 3 companies on top of this fair's page.",
+      "bestFor": "A big fair for you, with roles you need to fill.",
+      "where": "One of the 3 main cards on top of this fair's page, above every Featured company",
+      "sees": "A large card at the very top of this fair's page with your About line, who you hire and up to 4 roles you pick for this fair. Only 3 companies per fair get one.",
+      "value": "Only 3 companies at each fair get Spotlight, so it never turns into a wall of ads. It's the first thing every student sees when they plan their day, before the Featured list and the school's full employer list. Students read your About line and the roles you picked, then walk up to your booth already knowing what you do and which role fits them, so you spend the fair on real conversations instead of explaining who you are over and over. Includes everything in Featured.",
       "features": [
-        "The biggest card on this fair's page, above every Featured company",
-        "Your About line, who you hire and 4 roles you pick for this fair",
-        "Students read up on you before they walk in, so they show up ready"
+        "One of only 3 main cards on top of this fair's page",
+        "Your About line and up to 4 roles you pick for this fair",
+        "Everything in Featured: follows, orbit and messages after the fair"
       ],
       "stripe": ""
     },
     {
       "id": "season",
       "name": "Campus season",
-      "price": 599,
+      "job": "Your digital booth all semester",
+      "price": 249,
       "per": "per school, per semester",
       "scope": "school",
-      "roles": 4,
-      "pitch": "Stay in front of one school's students all semester.",
+      "roles": 2,
+      "pitch": "Featured at every fair at one school, all semester.",
       "bestFor": "You hire from this school and go to 2 or more of its fairs.",
-      "where": "The top card on every fair page at that school this semester",
+      "where": "The Featured list on every fair page at that school this semester",
+      "sees": "Your Featured card on every fair page at that school this semester, including fairs the school adds later and fairs you don't attend.",
+      "value": "Most companies go to 2 or 3 of a school's fairs each semester. Campus season puts your digital booth on all of them for one price, so students who miss your table, or go to a fair you skip, still find you, see your roles and reach out. One payment and one setup for the whole semester.",
       "features": [
-        "Spotlight at the fairs you go to",
-        "Also on top at the fairs you skip, so students who miss you still find you",
-        "Covers fairs the school adds later in the term",
-        "One payment and one setup for the whole semester"
+        "Featured at every fair at that school this semester",
+        "Also on the fairs you skip and fairs added later in the term",
+        "Students follow you, join your orbit and message you all semester",
+        "One payment, one setup"
       ],
       "stripe": ""
     }

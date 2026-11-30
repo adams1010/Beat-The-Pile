@@ -1,4 +1,4 @@
 {
-  "_about": "Paid career fair placements (Nov 18 2026). After a company pays for a package (Stripe reference = <slug>__<tier>__<fair or school-term>), add a row: {\"slug\": \"<their /co/ slug>\", \"tier\": \"featured\"|\"spotlight\", \"fairs\": [\"<fair id>\"]} or for Campus season {\"slug\", \"tier\": \"spotlight\", \"school\": <IPEDS unitid>, \"term\": \"Spring 2027\"}. Optional \"until\": \"YYYY-MM-DD\". Only verified company pages show.",
+  "_about": "Paid career fair placements (Nov 18 2026; Nov 30 owner: Featured no limit, Spotlight 3 per fair, Campus season = Featured at every fair at one school). After a company pays (Stripe reference = <slug>__<tier>__<fair or school-term>), add a row: {\"slug\": \"<their /co/ slug>\", \"tier\": \"featured\"|\"spotlight\", \"fairs\": [\"<fair id>\"]} or for Campus season {\"slug\", \"tier\": \"season\", \"school\": <IPEDS unitid>, \"term\": \"Spring 2027\"}. Optional \"until\": \"YYYY-MM-DD\". Never add a 4th Spotlight to a fair (the packages page shows Sold out at 3; /fair shows only the first 3). Only verified company pages show.",
   "featured": []
 }

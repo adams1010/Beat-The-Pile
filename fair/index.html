@@ -95,12 +95,14 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
   .chip{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-  /* Nov 18: "Featured at this fair" = verified companies with a paid package (/fair/featured.json, labeled Featured) */
+  /* Nov 18 / Nov 30: "Sponsored at this fair" = verified companies with a paid package (/fair/featured.json): up to 3 Spotlight cards, then Featured */
   #featured:empty{display:none}#featured{margin-bottom:12px}
   #featured .fh{font-size:13px;color:var(--muted);margin:0 0 6px}
   #featured .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
   #featured .fc{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:inherit}
-  #featured .fc.big{grid-column:1/-1;border:2px solid #4A7000;align-items:flex-start}
+  #featured .fspot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:8px}
+  #featured .fc.big{border:2px solid #4A7000;align-items:flex-start}
+  #featured .fmore{margin-top:8px;font:inherit;font-size:13.5px;font-weight:600;color:#4A7000;background:none;border:0;padding:4px 0;cursor:pointer}
   #featured .fl{width:44px;height:44px;border-radius:10px;background:#060A2C;color:#B0F701;display:grid;place-items:center;font-weight:700;overflow:hidden;flex-shrink:0}
   #featured .fl img{width:100%;height:100%;object-fit:contain;background:#fff}
   #featured .fc b{display:block}#featured .fc small{display:block;color:var(--muted);font-size:12.5px}
@@ -573,7 +575,7 @@
   }
   // Nov 18: paid placements. /fair/featured.json = [{slug, tier: featured|spotlight, fairs:[ids]} | {slug, tier, school (unitid), term}],
   // added by the owner after a business buys a package. Only verified company pages show (GET /api/me?co= answers verified only).
-  const FEAT = { list: null, co: {} };
+  const FEAT = { list: null, co: {}, all: "" }, FEAT_SPOT_MAX = 3, FEAT_SHOW = 9;
   async function renderFeatured(){
     const box = $("#featured"); if (!box || !S.fair) return;
     const fair = S.fair;
@@ -583,21 +585,31 @@
     if (!hits.length) { box.innerHTML = ""; return; }
     const cos = await Promise.all(hits.map(async (x) => { try { FEAT.co[x.slug] ||= await fetch("/api/me?co=" + encodeURIComponent(x.slug)).then((r) => r.ok ? r.json() : null); } catch {} return FEAT.co[x.slug] ? { x, c: FEAT.co[x.slug] } : null; }));
     if (S.fair !== fair) return;
-    // Nov 29: Campus season (a school + term row) first, then single-fair Spotlights, then Featured.
-    const rank = (x) => x.school && x.term ? 2 : x.tier === "spotlight" ? 1 : 0;
-    const ok = cos.filter(Boolean).sort((a, b) => rank(b.x) - rank(a.x));
+    // Nov 30 (owner): Spotlight = at most 3 main cards on top (business/packages.json `limit`); Featured and Campus season
+    // (a school + term row) = no limit, one Featured list, the majors this student picked first. Paid placement is labeled Sponsored.
+    const ok = cos.filter(Boolean);
     if (!ok.length) { box.innerHTML = ""; return; }
+    const mlab = ((document.querySelector("#majorSel option:checked") || {}).textContent || "").toLowerCase();
+    const mwords = S.major && S.major !== "all" ? [...new Set([S.major.replace(/_/g, " "), ...mlab.split(/[^a-z]+/)])].filter((w) => w.length > 3) : [];
+    const fit = (c) => { const h = (((c.company || {}).hiring || {}).majors || []).join(" ").toLowerCase(); return mwords.some((w) => h.includes(w)) ? 1 : 0; };
+    const spots = ok.filter(({ x }) => x.tier === "spotlight" && !(x.school && x.term)).slice(0, FEAT_SPOT_MAX).sort((a, b) => fit(b.c) - fit(a.c));
+    const feats = ok.filter((o) => !spots.includes(o)).sort((a, b) => fit(b.c) - fit(a.c) || String((a.c.company || {}).company || "").localeCompare(String((b.c.company || {}).company || "")));
     const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-    box.innerHTML = `<p class="fh">Featured at this fair</p><div class="fgrid">${ok.map(({ x, c }) => { const co = c.company || {}, big = x.tier === "spotlight";
+    const card = ({ c }, big) => { const co = c.company || {};
       const logo = /^data:image\/(jpeg|png|webp);base64,/.test(co.logo || "") ? `<img alt="" src="${esc(co.logo)}">` : esc(ini(co.company));
       const hires = [...((co.hiring && co.hiring.types) || []).map((t) => t === "intern" ? "Internships" : "New grads"), ...((co.hiring && co.hiring.majors) || []).slice(0, 4)].join(", ");
       const posts = (co.posts || []), atFair = posts.filter((j) => (j.fairs || []).includes(fair.id)), show = (atFair.length ? atFair : posts).slice(0, big ? 4 : 2);
       const jobs = (c.jobs || []).length + posts.length;
       return `<a class="fc${big ? " big" : ""}" href="/co/${encodeURIComponent(c.slug)}"><span class="fl">${logo}</span><span style="min-width:0">
-        <b>${esc(co.company || "")}<span class="ft">Featured</span></b>
+        <b>${esc(co.company || "")}<span class="ft">${big ? "Spotlight" : "Featured"}</span></b>
         ${big && co.about ? `<span class="fa">${esc(String(co.about).slice(0, 180))}${String(co.about).length > 180 ? "…" : ""}</span>` : ""}
         <small>${[hires && "Hires: " + esc(hires), jobs ? `${jobs} open role${jobs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "See company page"}</small>
-        ${show.length ? `<span class="fj">${atFair.length ? "Hiring at this fair: " : "Open now: "}${show.map((j) => esc(j.title)).join(" · ")}</span>` : ""}</span></a>`; }).join("")}</div>`;
+        ${show.length ? `<span class="fj">${atFair.length ? "Hiring at this fair: " : "Open now: "}${show.map((j) => esc(j.title)).join(" · ")}</span>` : ""}</span></a>`; };
+    const all = FEAT.all === fair.id, shown = all ? feats : feats.slice(0, FEAT_SHOW);
+    box.innerHTML = `<p class="fh">Sponsored at this fair</p>
+      ${spots.length ? `<div class="fspot">${spots.map((o) => card(o, true)).join("")}</div>` : ""}
+      ${feats.length ? `<div class="fgrid">${shown.map((o) => card(o, false)).join("")}</div>${feats.length > FEAT_SHOW ? `<button type="button" class="fmore" data-feat-all>${all ? "Show fewer" : `Show all ${feats.length} Featured companies`}</button>` : ""}` : ""}`;
+    const more = box.querySelector("[data-feat-all]"); if (more) more.onclick = () => { FEAT.all = all ? "" : fair.id; renderFeatured(); };
   }
   function renderCompanies(){
     if (!S.fair) return;

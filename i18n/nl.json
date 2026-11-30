@@ -1,6 +1,10 @@
 {
  "lang": "nl",
- "strings": {"Build one, check it against a job, tailor it": "Maak er een, vergelijk met een vacature, stem af","Look up companies and when they open internships": "Zoek bedrijven en wanneer ze stages openen","Pay & trends": "Salaris & trends","What jobs really pay and what opened this week": "Wat banen echt betalen en wat deze week openging","Try the demo": "Probeer de demo","Build": "Maken","Check against a job": "Vergelijk met een vacature","Tailor to a job: open it on Jobs →": "Afstemmen op een vacature: open die bij Vacatures →","Not sure what you want yet?": "Weet je nog niet wat je wilt?","Take the 7-tap Work Vibe quiz first →": "Doe eerst de Work Vibe-quiz in 7 tikken →","Community: tips from other students →": "Community: tips van andere studenten →",
+ "strings": {
+"Sponsored at this fair":"Gesponsord op deze beurs",
+"Spotlight":"In de schijnwerpers",
+"Featured":"Uitgelicht",
+"Show fewer":"Minder tonen","Build one, check it against a job, tailor it": "Maak er een, vergelijk met een vacature, stem af","Look up companies and when they open internships": "Zoek bedrijven en wanneer ze stages openen","Pay & trends": "Salaris & trends","What jobs really pay and what opened this week": "Wat banen echt betalen en wat deze week openging","Try the demo": "Probeer de demo","Build": "Maken","Check against a job": "Vergelijk met een vacature","Tailor to a job: open it on Jobs →": "Afstemmen op een vacature: open die bij Vacatures →","Not sure what you want yet?": "Weet je nog niet wat je wilt?","Take the 7-tap Work Vibe quiz first →": "Doe eerst de Work Vibe-quiz in 7 tikken →","Community: tips from other students →": "Community: tips van andere studenten →",
 "Where (any of these)":"Waar (een van deze)",
 "Summary":"Samenvatting",
 "Written by AI from the job posting":"Door AI geschreven op basis van de vacature",
@@ -2286,6 +2290,7 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^Show all (\\d+) Featured companies$", "Alle $1 uitgelichte bedrijven tonen"],
 ["^\\+(\\d+) more places$", "+$1 meer plaatsen"],
 ["^Avg \\$(\\d+)/hr$", "Gem. $$1/u"],
 ["^Newest posted (.+)$", "Nieuwste: $1"],
