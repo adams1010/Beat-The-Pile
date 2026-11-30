@@ -1,4 +1,4 @@
-/* built from src/home.jsx 9b93603c71ec3e6b — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 594b54540e34614d — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -316,7 +316,7 @@ const JobPreview = () => {
       fontSize: 12,
       color: "#6B7280"
     }
-  }, String(j.location || j.state || "").split("|")[0], " \xB7 from ", host(j.url), " \xB7 found ", ago(j.first_seen)))), React.createElement("a", {
+  }, D_loc(j.location || j.state), " \xB7 from ", host(j.url), " \xB7 found ", ago(j.first_seen)))), React.createElement("a", {
     href: "/jobs/",
     style: {
       fontSize: 13,
@@ -412,6 +412,14 @@ function dAgoLong(t) {
 const DM = {
   fontVariantNumeric: "tabular-nums"
 };
+function D_loc(s) {
+  const raw = String(s || "").trim();
+  if (!raw) return "";
+  const P = window.btpPlace,
+    list = P ? P.placeList(raw) : [raw.split("|")[0].trim()];
+  if (!list.length) return "";
+  return list[0] + (list.length > 1 ? ` · +${list.length - 1} more` : "");
+}
 const FEATURES = [{
   k: "tailor",
   name: "Resume builder",
@@ -1133,13 +1141,14 @@ function HomeMore({
       fontWeight: 600
     }
   }, j.title), React.createElement("span", {
-    "data-noi18n": true,
     style: {
       ...line,
       fontSize: 13.5,
       color: "#55627A"
     }
-  }, j.company, j.location || j.state ? ` · ${String(j.location || j.state).split("|")[0]}` : "")), React.createElement("span", {
+  }, React.createElement("span", {
+    "data-noi18n": true
+  }, j.company), D_loc(j.location || j.state) ? ` · ${D_loc(j.location || j.state)}` : "")), React.createElement("span", {
     style: {
       ...DM,
       fontSize: 13,
@@ -10251,7 +10260,7 @@ function App() {
         fontWeight: 600,
         color: "#060A2C"
       }
-    }, c.name), c.location ? ` · ${c.location}` : "")), React.createElement("button", {
+    }, c.name), c.location ? ` · ${D_loc(c.location)}` : "")), React.createElement("button", {
       onClick: () => openApply(c),
       style: {
         background: `${G}`,
@@ -10506,7 +10515,7 @@ function App() {
           color: "#6B7280",
           fontSize: 12
         }
-      }, [hasRealLocation ? displayLocation : c.location, c.industry].filter(Boolean).join(" · ")), typeof c.distanceMiles === "number" && c.distanceMiles > 0 ? React.createElement("span", {
+      }, [hasRealLocation ? D_loc(displayLocation) : c.location, c.industry].filter(Boolean).join(" · ")), typeof c.distanceMiles === "number" && c.distanceMiles > 0 ? React.createElement("span", {
         style: {
           fontSize: 10.5,
           color: "#5E6A80",

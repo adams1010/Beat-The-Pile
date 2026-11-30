@@ -90,7 +90,7 @@ const JobPreview=()=>{
     {jobs.map(j=>(<a key={j.id} href={j.url} target="_blank" rel="noopener noreferrer" style={{display:"block",background:"#fff",border:"1px solid #E3E7ED",borderRadius:10,padding:"12px 14px",textDecoration:"none",color:"#060A2C"}}>
       <div style={{fontSize:12,fontWeight:700,color:"#3A5A00"}}>{j.company}</div>
       <div style={{fontSize:15,fontWeight:700,lineHeight:1.3,margin:"2px 0 3px"}}>{j.title}</div>
-      <div style={{fontSize:12,color:"#6B7280"}}>{String(j.location||j.state||"").split("|")[0]} · from {host(j.url)} · found {ago(j.first_seen)}</div>
+      <div style={{fontSize:12,color:"#6B7280"}}>{D_loc(j.location||j.state)} · from {host(j.url)} · found {ago(j.first_seen)}</div>
     </a>))}
     <a href="/jobs/" style={{fontSize:13,fontWeight:700,color:"#3A5A00",textAlign:"center",marginTop:4}}>See all of them →</a>
   </div>);
@@ -102,6 +102,14 @@ const D_STATES={alabama:"AL",alaska:"AK",arizona:"AZ",arkansas:"AR",california:"
 function dAgo(t){const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<60?`${m||1}m`:m<1440?`${Math.round(m/60)}h`:`${Math.round(m/1440)}d`;}
 function dAgoLong(t){const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<60?`${m||1} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;}
 const DM={fontVariantNumeric:"tabular-nums"};   // numbers line up; no "terminal" font
+// Nov 29: a listing's location as students read it, from lib/place.js (loaded before home.js; same cleaner as /jobs):
+// "FSB Plaza, Rochester, NY, US | Buffalo, NY" → "Rochester, NY · +1 more". Display only.
+function D_loc(s){
+  const raw=String(s||"").trim(); if(!raw)return "";
+  const P=window.btpPlace, list=P?P.placeList(raw):[raw.split("|")[0].trim()];
+  if(!list.length)return "";
+  return list[0]+(list.length>1?` · +${list.length-1} more`:"");
+}
 
 // Homepage feature cards: each gets a small drawn preview of the real screen. Content is illustrative → labeled "Example".
 const FEATURES=[
@@ -242,7 +250,7 @@ function HomeMore({fresh}){
       <h3 style={h3}>New internships</h3>
       {jobs.map(j=>(<a key={j.id} href={j.url} target="_blank" rel="noopener noreferrer" style={row}>
         <span style={{minWidth:0}}><b data-noi18n style={{...line,fontSize:15,fontWeight:600}}>{j.title}</b>
-          <span data-noi18n style={{...line,fontSize:13.5,color:"#55627A"}}>{j.company}{(j.location||j.state)?` · ${String(j.location||j.state).split("|")[0]}`:""}</span></span>
+          <span style={{...line,fontSize:13.5,color:"#55627A"}}><span data-noi18n>{j.company}</span>{D_loc(j.location||j.state)?` · ${D_loc(j.location||j.state)}`:""}</span></span>
         <span style={{...DM,fontSize:13,color:"#55627A",flexShrink:0}}>{dAgo(j.first_seen)}</span></a>))}
       <a href="/jobs/" style={more}>See all new internships →</a></div>}
     {showFairs&&<div style={{...box,...solo}}>
@@ -3764,7 +3772,7 @@ function App(){
                             {c.personalized&&<span style={{flexShrink:0,fontSize:9.5,fontWeight:700,color:GD,background:GL,padding:"2px 7px",borderRadius:99,letterSpacing:"0.3px"}}>Personalized</span>}
                             {(()=>{const b=bandLabel(c.locationBand,c.mi);return b?<span style={{flexShrink:0,fontSize:9.5,fontWeight:700,color:b.color,background:b.bg,padding:"2px 7px",borderRadius:99,letterSpacing:"0.3px"}}>{b.text}</span>:null;})()}
                           </div>
-                          <p style={{fontSize:12,color:"#4A5568",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${c.location}`:""}</p>
+                          <p style={{fontSize:12,color:"#4A5568",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}</p>
                         </div>
                         <button onClick={()=>openApply(c)} style={{background:`${G}`,border:"none",color:"#fff",padding:"8px 16px",borderRadius:var_r,cursor:"pointer",fontFamily:"var(--font)",fontSize:12.5,fontWeight:700,flexShrink:0}}>Apply ↗</button>
                       </div>
@@ -3829,7 +3837,7 @@ function App(){
                                 {locationBadge}
                               </div>
                               <div style={{display:"flex",alignItems:"center",gap:6,marginTop:2,flexWrap:"wrap"}}>
-                                <p style={{color:"#6B7280",fontSize:12}}>{[hasRealLocation?displayLocation:c.location,c.industry].filter(Boolean).join(" · ")}</p>
+                                <p style={{color:"#6B7280",fontSize:12}}>{[hasRealLocation?D_loc(displayLocation):c.location,c.industry].filter(Boolean).join(" · ")}</p>
                                 {typeof c.distanceMiles==="number"&&c.distanceMiles>0
                                   ?<span style={{fontSize:10.5,color:"#5E6A80",background:"#F1F5F9",padding:"1px 7px",borderRadius:99,fontWeight:600,whiteSpace:"nowrap"}}>{c.distanceMiles} mi</span>
                                   :c.source==="ai"

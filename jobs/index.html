@@ -437,6 +437,7 @@
 <script src="/nav.js"></script>
 <script src="/jobs/search.js"></script>
 <script src="/pick.js"></script>
+<script src="/lib/place.js"></script>
 <script type="module">import * as C from "/lib/categories.js"; window.btpCats = C; dispatchEvent(new Event("btpcats"));</script>
 <script src="/resume-file.js"></script>
 <header>
@@ -570,26 +571,14 @@
   }
   const majorParam = () => state.major === "eng" ? "" : `field=${encodeURIComponent(state.major)}`;
 
-  function cleanOne(s){
-    // "Salem, VA, US, 24153" → "Salem, VA"; "Newport News, Virginia, United States" → "Newport News, VA"
-    // "USA - Pennsylvania - West Point" → "West Point, PA"; "US-VA-STERLING-291 ~ 22640 Davis Dr" → "Sterling, VA"
-    s = String(s || "").split("~")[0].trim();
-    let m = s.match(/^USA?\s*-\s*([A-Z]{2})\s*-\s*([A-Za-z .'-]+?)(?:-\d+)?\s*$/);
-    if (m) return m[2].toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) + ", " + m[1];
-    m = s.match(/^(?:USA?|United States)\s*-\s*([A-Za-z ]+?)\s*-\s*(.+)$/);
-    if (m) { const code = Object.keys(NAMES).find((k) => NAMES[k].toLowerCase() === m[1].trim().toLowerCase()); if (code) return m[2].trim() + ", " + code; }
-    for (const [code, name] of Object.entries(NAMES).sort((a, b) => b[1].length - a[1].length)) {
-      s = s.replace(new RegExp("\\b" + name + "\\b", "i"), code);
-    }
-    s = s.replace(/^USA?\s*-\s*/i, "").replace(/,\s*(US|USA|United States( of America)?)\b.*$/i, "").trim();
-    // Nov 28 (owner: "Pittsburgh, PA, PA"): "Pittsburgh, PA, Pennsylvania" → the state turned into "PA" twice; keep each part once
-    const parts = []; s.replace(/\s*,\s*$/, "").split(/\s*,\s*/).forEach((x) => { if (x && !parts.some((y) => y.toLowerCase() === x.toLowerCase())) parts.push(x); });
-    return parts.join(", ");
-  }
+  // Nov 29: one shared cleaner, lib/place.js (also on the homepage). The old one here turned "Virginia Beach" into "VA Beach",
+  // "Washington, DC" into "WA, DC", "Oklahoma City" into "OK City", and left "(USA) TX SAN ANTONIO 04939 SAM'S CLUB" as is.
+  function cleanOne(s){ return (window.btpPlace && window.btpPlace.cleanPlace(s)) || String(s || "").split("~")[0].trim(); }
   // Nov 14: work-mode words ("Hybrid", "In-Office") aren't places; the card shows them as a Remote/Hybrid/In person tag
   const MODE_ONLY = /^(hybrid|in[- ]?office|on[- ]?site|onsite|in[- ]?person|remote|flexible|field|virtual)$/i;
   const placesOf = (j) => String(j.location || "").split("|").map((x) => x.trim()).filter((x) => x && !MODE_ONLY.test(x));
   function cleanLocation(j){
+    if (state.near && j.at) return cleanOne(j.at);   // Nov 29: a near search shows the site the distance is to, not the first one
     const sites = placesOf(j);
     if (!sites.length) return j.state === "US" ? "Remote, US" : NAMES[String(j.state || "").split(",")[0]] || "United States";
     if (sites.length === 1) return cleanOne(sites[0]);
