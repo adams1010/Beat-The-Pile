@@ -1,5 +1,5 @@
 {
-  "_about": "Career fair packages (Nov 18 2026). Prices are the owner's call; change them here. Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page.",
+  "_about": "Career fair packages (Nov 18 2026; ladder redone Nov 29: each tier has its own job; companies go to 2-3 fairs a term, not all, so Campus season is priced to pay for itself at 2 fairs: < 2x Spotlight). Prices are the owner's call; change them here (tests/packages-test.mjs keeps season < 2x spotlight). `roles` = jobs shown on the card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page.",
   "contact": "support@beatthepile.com",
   "tiers": [
     {
@@ -8,11 +8,14 @@
       "price": 149,
       "per": "per fair",
       "scope": "fair",
-      "pitch": "Get on students' radar before they walk in.",
+      "roles": 2,
+      "pitch": "Get more students to stop by your booth.",
+      "bestFor": "You're going to this fair and want to be on more students' lists.",
+      "where": "The Featured row at the top of this fair's page",
       "features": [
-        "Your logo in \"Featured at this fair\" at the top of that fair in Career Fair Mode",
-        "Live from the day you buy through fair day, even before the school posts its employer list",
-        "Your posted jobs on the card, so students see them before the fair"
+        "Your logo at the top of this fair's page, above the school's employer list",
+        "Who you hire and 2 open roles, so students know why to stop by",
+        "Students tap through to your company page and follow you"
       ],
       "stripe": ""
     },
@@ -22,27 +25,33 @@
       "price": 349,
       "per": "per fair",
       "scope": "fair",
+      "roles": 4,
       "pick": true,
-      "pitch": "The first company students see at the fair.",
+      "pitch": "Be the booth students plan their day around.",
+      "bestFor": "This is a big fair for you and you have roles to fill.",
+      "where": "The biggest card on this fair's page, above every Featured company",
       "features": [
-        "Everything in Featured",
-        "Listed first, in a large card with your About line and who you hire",
-        "Up to 4 of your jobs on the card, the ones you tagged for that fair first",
-        "Links to your company page, where students follow you or join your orbit"
+        "The biggest card on this fair's page, above every Featured company",
+        "Your About line, who you hire and 4 roles you pick for this fair",
+        "Students read up on you before they walk in, so they show up ready"
       ],
       "stripe": ""
     },
     {
       "id": "season",
       "name": "Campus season",
-      "price": 899,
+      "price": 599,
       "per": "per school, per semester",
       "scope": "school",
-      "pitch": "Own a whole recruiting season at one school.",
+      "roles": 4,
+      "pitch": "Stay in front of one school's students all semester.",
+      "bestFor": "You hire from this school and go to 2 or more of its fairs.",
+      "where": "The top card on every fair page at that school this semester",
       "features": [
-        "Spotlight at every fair at that school that semester",
-        "Starts the day you buy and covers fairs added later in the term",
-        "One payment, no per-fair setup"
+        "Spotlight at the fairs you go to",
+        "Also on top at the fairs you skip, so students who miss you still find you",
+        "Covers fairs the school adds later in the term",
+        "One payment and one setup for the whole semester"
       ],
       "stripe": ""
     }

@@ -464,7 +464,9 @@
     if (!hits.length) { box.innerHTML = ""; return; }
     const cos = await Promise.all(hits.map(async (x) => { try { FEAT.co[x.slug] ||= await fetch("/api/me?co=" + encodeURIComponent(x.slug)).then((r) => r.ok ? r.json() : null); } catch {} return FEAT.co[x.slug] ? { x, c: FEAT.co[x.slug] } : null; }));
     if (S.fair !== fair) return;
-    const ok = cos.filter(Boolean).sort((a, b) => (b.x.tier === "spotlight") - (a.x.tier === "spotlight"));
+    // Nov 29: Campus season (a school + term row) first, then single-fair Spotlights, then Featured.
+    const rank = (x) => x.school && x.term ? 2 : x.tier === "spotlight" ? 1 : 0;
+    const ok = cos.filter(Boolean).sort((a, b) => rank(b.x) - rank(a.x));
     if (!ok.length) { box.innerHTML = ""; return; }
     const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
     box.innerHTML = `<p class="fh">Featured at this fair</p><div class="fgrid">${ok.map(({ x, c }) => { const co = c.company || {}, big = x.tier === "spotlight";
