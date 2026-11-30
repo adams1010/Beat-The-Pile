@@ -255,18 +255,18 @@
         <div class="row"><div><label for="c">Company name ${v ? `<span class="hint">· verified, contact us to change</span>` : ""}</label><input id="c" value="${esc(p.company)}" ${v ? "readonly" : ""} maxlength="100"></div>
           <div><label for="tg">Tagline <span class="hint">· one line</span></label><input id="tg" value="${esc(p.tagline)}" maxlength="140" placeholder="We build the satellites that keep you connected"></div></div>
         <div class="row"><div><label for="w">Website</label><input id="w" value="${esc(p.website)}" placeholder="acme.com"></div><div><label for="cr">Careers site</label><input id="cr" value="${esc(p.careers)}" placeholder="acme.com/careers"></div></div>
-        <div class="row"><div><label for="li">LinkedIn page</label><input id="li" value="${esc(p.linkedin)}" placeholder="linkedin.com/company/acme"></div><div><label for="ind">Industry</label><input id="ind" value="${esc(p.industry)}" maxlength="80"></div></div>
+        <div class="row"><div><label for="li">LinkedIn page</label><input id="li" value="${esc(p.linkedin)}" placeholder="linkedin.com/company/acme"></div><div><label for="ind">Industry</label><select id="ind">${biz.industryOptions(p.industry)}</select></div></div>
         <div class="row"><div><label for="sz">Company size</label><select id="sz"><option value="">Choose</option>${["1–10", "11–50", "51–200", "201–1,000", "1,001–5,000", "5,001–10,000", "10,000+"].map((x) => `<option value="${x}" ${p.size === x ? "selected" : ""}>${x} employees</option>`).join("")}</select></div>
           <div class="row" style="gap:0 10px"><div><label for="hq">Headquarters</label><input id="hq" value="${esc(p.hq)}" maxlength="80"></div><div><label for="fd">Founded</label><input id="fd" value="${esc(p.founded || "")}" inputmode="numeric" maxlength="4"></div></div></div>
         <label for="ab">About <span class="hint">· what you do, and what an intern or new grad would work on</span></label><textarea id="ab" maxlength="2500" style="min-height:150px">${esc(p.about)}</textarea></section>
       <section class="card" id="hiring"><h2>Who you hire</h2><p class="sub">Shown on your page. Students see whether they fit before you reach out.</p>
         <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}> Internships and co-ops</label>
           <label class="check"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}> New-grad / full-time</label></div>
-        <label for="mj">Majors <span class="hint">· separate with commas</span></label><input id="mj" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Computer Science, Finance">
+        <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Computer Science, Finance">
         <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Seattle, WA · Remote"></div>
           <div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80" placeholder="Summer internships: Sept–Dec"></div></div>
         <label for="rl">Typical roles</label><textarea id="rl" maxlength="600" placeholder="Design, test and manufacturing internships on aircraft structures…">${esc(h.roles)}</textarea>
-        <label for="pk">Perks <span class="hint">· separate with commas</span></label><input id="pk" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></section>
+        <label for="pk">Perks <span class="hint">· pick or type your own</span></label><input id="pk" data-perks="10" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></section>
       ${eventsEditor(p.events)}
       <section class="card"><h2>You</h2><p class="sub">Students see your name and title when you message them. It isn't company data.</p>
         <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name)}" maxlength="80"></div><div><label for="tt">Your title</label><input id="tt" value="${esc(p.title)}" maxlength="80"></div></div></section>
@@ -298,7 +298,7 @@
       <section class="card"><h2>Who you hire</h2>
         <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}> Internships and co-ops</label>
           <label class="check"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}> New-grad / full-time</label></div>
-        <label for="mj">Majors <span class="hint">· separate with commas</span></label><input id="mj" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Finance">
+        <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Finance">
         <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Remote"></div><div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80"></div></div></section>
       <div class="edbar"><button class="btn pri" id="save">Save profile</button><span class="msg" id="msg" role="status"></span></div>`}`;
     const grab = () => { if (!$("#nm")) return; Object.assign(p, { name: $("#nm").value, title: $("#tt").value, company: $("#c").value, website: $("#w").value, bio: $("#bio").value });

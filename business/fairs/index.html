@@ -54,7 +54,8 @@
     const row = (f) => { const d = f.date ? new Date(f.date + "T12:00:00") : null, on = C.mine.includes(f.id), s = C.students[f.id] || 0, co = (C.companies[f.id] || 0) - (on ? 1 : 0);
       return `<div class="fair"><div class="date">${d ? `<span>${MON[d.getMonth()]}</span><b>${d.getDate()}</b>` : "<span>TBA</span>"}</div>
         <div><h3>${esc(f.name)}${f.term ? ` <span class="small muted" style="font-weight:500">· ${esc(f.term)}</span>` : ""}</h3><div class="m">${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}</div>
-          <div class="nums"><b>${s.toLocaleString()}</b> student${s === 1 ? "" : "s"} on Beat the Pile going · <b>${Math.max(0, co).toLocaleString()}</b> other compan${co === 1 ? "y" : "ies"}${(f.companies || []).length ? ` · <b>${f.companies.length}</b> employers on the school's list` : ""}</div>
+          ${(() => { const bits = [s ? `<b>${s.toLocaleString()}</b> student${s === 1 ? "" : "s"} on Beat the Pile going` : "", co > 0 ? `<b>${co.toLocaleString()}</b> other compan${co === 1 ? "y" : "ies"} on Beat the Pile going` : "", (f.companies || []).length ? `<b>${f.companies.length}</b> employers on the school's list` : ""].filter(Boolean);
+            return bits.length ? `<div class="nums">${bits.join(" · ")}</div>` : ""; })()}
           <div class="small" style="margin-top:6px"><a href="/business/packages/?fair=${encodeURIComponent(f.id)}">Get featured at this fair</a>${f.source ? ` · <a href="${esc(f.source)}" target="_blank" rel="noopener">School's fair page</a>` : ""}</div></div>
         <label class="go ${on ? "on" : ""}"><input type="checkbox" data-fair="${esc(f.id)}" ${on ? "checked" : ""}> We'll be there</label></div>`; };
     const bySchool = new Map(); for (const f of up) { const k = f.school || "Other"; if (!bySchool.has(k)) bySchool.set(k, []); bySchool.get(k).push(f); }
@@ -69,12 +70,12 @@
       SCHOOL = "";
       biz.head({ title: "Career fairs", sub: "Pick a school, then tick the fairs you'll be at. Students who are going and open to employers show up in your Orbit.",
         acts: `<a class="btn lime" href="/business/packages/">Get featured at a fair</a>` });
-      const q = SQ.toLowerCase(), names = [...bySchool.keys()].filter((n) => !q || n.toLowerCase().includes(q)).sort((a, b) => String(bySchool.get(a)[0].date || "9").localeCompare(String(bySchool.get(b)[0].date || "9")));
+      const q = SQ.toLowerCase(), names = [...bySchool.keys()].filter((n) => !q || n.toLowerCase().includes(q)).sort((a, b) => (bySchool.get(b).some((f) => C.mine.includes(f.id)) - bySchool.get(a).some((f) => C.mine.includes(f.id))) || a.localeCompare(b));   // Nov 30: your schools first, then A–Z
       body = `${mineUp.length ? `<section class="card"><h2>Your fairs</h2>${mineUp.map(row).join("")}</section>` : ""}
         <section class="card"><h2>Pick a school</h2><p class="sub">${bySchool.size} schools have upcoming fairs on Beat the Pile.</p>
         <input class="sfind" id="sfind" type="search" placeholder="Find a school" aria-label="Find a school" value="${esc(SQ)}">
         <div class="schools">${names.map((n) => { const L = bySchool.get(n), going = L.reduce((t, f) => t + (C.students[f.id] || 0), 0), mine = L.filter((f) => C.mine.includes(f.id)).length, dd = L.find((f) => f.date), d = dd ? new Date(dd.date + "T12:00:00") : null;
-          return `<button type="button" class="sch" data-school="${esc(n)}"><b>${esc(n)}</b><small>${L.length} upcoming fair${L.length === 1 ? "" : "s"}${d ? ` · next ${MON[d.getMonth()]} ${d.getDate()}` : ""}</small><small>${going.toLocaleString()} student${going === 1 ? "" : "s"} going</small>${mine ? `<span class="mine">You're going to ${mine}</span>` : ""}</button>`; }).join("") || `<p class="empty">No school matches "${esc(SQ)}".</p>`}</div></section>`;
+          return `<button type="button" class="sch" data-school="${esc(n)}"><b>${esc(n)}</b><small>${L.length} upcoming fair${L.length === 1 ? "" : "s"}${d ? ` · next ${MON[d.getMonth()]} ${d.getDate()}` : ""}</small>${going ? `<small>${going.toLocaleString()} student${going === 1 ? "" : "s"} on Beat the Pile going</small>` : ""}${mine ? `<span class="mine">You're going to ${mine}</span>` : ""}</button>`; }).join("") || `<p class="empty">No school matches "${esc(SQ)}".</p>`}</div></section>`;
     }
     $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}<div class="grid"><div>${body}
       ${past.length && !SCHOOL ? `<section class="card"><h2>Past fairs you went to</h2>${past.map(row).join("")}</section>` : ""}

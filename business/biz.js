@@ -82,5 +82,63 @@
     h.innerHTML = `<div class="in">${o.lead || ""}<div class="t">${o.hi ? `<div class="hi">${esc(o.hi)}</div>` : ""}<h1>${o.title || ""}</h1>${o.sub ? `<p>${esc(o.sub)}</p>` : ""}</div>${o.acts ? `<div class="acts">${o.acts}</div>` : ""}${o.extra ? `<div class="extra">${o.extra}</div>` : ""}</div>`;
     return h;
   }
-  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, $: (s) => document.querySelector(s), clerk: () => S.clerk };
+  // ── Nov 30 (owner: "these lists have to be perfect and organized very cleanly"): one way to show career fairs in every
+  // employer picker. Upcoming only, "Your fairs" first (the ones the company picked), then one group per school A–Z,
+  // each fair by date as "Fair name · Feb 4". Used by Scan, Fair leads, the job-post dialog and anything else that lists fairs.
+  const fairDay = (f) => String(f.when || "").replace(/\s*\(.*?\)/g, "").replace(/,?\s*20\d\d/g, "").trim() || (f.date ? new Date(f.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+  const today = () => new Date().toISOString().slice(0, 10);
+  /** { mine: [fair], schools: [[school, [fair]]] } — upcoming fairs, grouped. keep = ids to keep even if past (e.g. the saved choice). */
+  function fairGroups(fairs, mine = [], keep = []){
+    const t = today(), list = (fairs || []).filter((f) => (f.date && f.date >= t) || keep.includes(f.id)).sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.name.localeCompare(b.name));
+    const own = list.filter((f) => mine.includes(f.id)), by = new Map();
+    for (const f of list) { if (own.includes(f)) continue; const k = f.school || "Other"; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
+    return { mine: own, schools: [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])) };
+  }
+  /** <option>s for a fair <select>, grouped by school. none = label of the empty choice (or "" for none). */
+  function fairOptions(fairs, { mine = [], selected = "", none = "", keep = [] } = {}){
+    const g = fairGroups(fairs, mine, [...keep, selected].filter(Boolean)), sel = (f) => f.id === selected ? " selected" : "";
+    return (none ? `<option value="">${esc(none)}</option>` : "")
+      + (g.mine.length ? `<optgroup label="Your fairs">${g.mine.map((f) => `<option value="${esc(f.id)}"${sel(f)}>${esc(f.name)} · ${esc(fairDay(f))} · ${esc(f.school)}</option>`).join("")}</optgroup>` : "")
+      + g.schools.map(([s, L]) => `<optgroup label="${esc(s)}">${L.map((f) => `<option value="${esc(f.id)}"${sel(f)}>${esc(f.name)} · ${esc(fairDay(f))}</option>`).join("")}</optgroup>`).join("");
+  }
+  /** "Fair name · Feb 4 · School" for one fair id (labels in lists and tables). */
+  const fairLabel = (fairs, id, withSchool = true) => { const f = (fairs || []).find((x) => x.id === id); return f ? [f.name, fairDay(f), withSchool ? f.school : ""].filter(Boolean).join(" · ") : ""; };
+  // ── Majors as picked chips, not comma text (Nov 30): the same major names students pick (jobs/majors.json: school
+  // official names + every federal program name), so "who you hire" matches students' majors. The original <input> stays
+  // (hidden) and holds "A, B, C", so the page's save code doesn't change. "Not listed, use …" keeps anything else.
+  const loadPick = () => window.btpPick ? Promise.resolve() : (loadPick.p ||= new Promise((ok) => { const sc = document.createElement("script"); sc.src = "/pick.js"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }));
+  let MAJORS = null;
+  const majorList = () => MAJORS ||= fetch("/jobs/majors.json").then((r) => r.ok ? r.json() : []).then((a) => a.map((x) => ({ label: Array.isArray(x) ? x[0] : x })) ).catch(() => []);
+  async function majorChips(input, max = 8, src = majorList, what = "major"){
+    if (!input || input.dataset.chips) return; input.dataset.chips = "1";
+    if (!document.getElementById("bmcCss")) { const st = document.createElement("style"); st.id = "bmcCss"; st.textContent = `.bmc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line,#DCE2EC);border-radius:10px;background:#fff;padding:6px 8px;min-height:44px}
+.bmc:focus-within{outline:2px solid var(--green,#4A7000);outline-offset:1px}.bmc .c{display:inline-flex;align-items:center;gap:4px;background:var(--tint,#F2FADF);color:var(--green,#4A7000);font-size:13px;font-weight:600;border-radius:999px;padding:3px 4px 3px 10px}
+.bmc .c button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1}.bmc .c button:hover{background:#DDF3A8}
+.bmc input{flex:1;min-width:180px;border:0!important;outline:0!important;padding:4px!important;margin:0;font-size:14.5px;background:transparent}.bmc .n{font-size:12px;color:var(--muted,#55627A)}`; document.head.appendChild(st); }
+    const list = () => input.value.split(",").map((x) => x.trim()).filter(Boolean);
+    const box = document.createElement("div"); box.className = "bmc"; input.type = "hidden"; input.after(box);
+    const typed = document.createElement("input"); typed.placeholder = input.placeholder ? `Type a ${what}, for example ${input.placeholder.split(",")[0].trim()}` : `Type a ${what}`; typed.setAttribute("aria-label", `Add a ${what}`);
+    const set = (arr) => { input.value = [...new Set(arr)].slice(0, max).join(", "); paint(); };
+    function paint(){
+      box.querySelectorAll(".c,.n").forEach((x) => x.remove());
+      for (const m of list()) { const c = document.createElement("span"); c.className = "c"; c.textContent = m; const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + m); x.onclick = () => set(list().filter((y) => y !== m)); c.append(x); box.insertBefore(c, typed); }
+      typed.hidden = list().length >= max; if (typed.hidden) { const n = document.createElement("span"); n.className = "n"; n.textContent = `Up to ${max}`; box.append(n); }
+    }
+    box.append(typed); paint();
+    typed.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !typed.value && list().length) set(list().slice(0, -1)); });
+    await loadPick(); if (!window.btpPick) return;
+    const h = window.btpPick.attach(typed, { load: src, other: true, otherLabel: "Not listed, add", anchor: box, onPick: (it) => { if (it && it.label) { set([...list(), it.label]); setTimeout(() => { h.set(""); typed.focus(); }, 0); } } });
+  }
+  // any <input data-majors="N"> on an employer page becomes the chip picker, whenever the page draws it
+  const PERKS = ["Paid internship", "Housing stipend", "Relocation help", "Mentorship program", "Return offers", "Intern events", "Hybrid or remote options",
+    "Flexible hours", "Tuition help", "401(k) match", "Health insurance", "Paid time off", "Rotational program", "Training program", "Company equipment"].map((label) => ({ label }));
+  const chipUp = () => { document.querySelectorAll("input[data-majors]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.majors || 8));
+    document.querySelectorAll("input[data-perks]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.perks || 10, async () => PERKS, "perk")); };
+  new MutationObserver(chipUp).observe(document.documentElement, { childList: true, subtree: true });
+  // one industry list for setup and the company editor (was a dropdown in setup and free text in the editor)
+  const INDUSTRIES = ["Aerospace & Defense", "Automotive", "Banking & Financial Services", "Biotech & Pharma", "Construction & Real Estate", "Consulting",
+    "Consumer Goods & Retail", "Education", "Energy & Utilities", "Engineering Services", "Government & Public Sector", "Healthcare", "Insurance",
+    "Manufacturing", "Media & Entertainment", "Nonprofit", "Software & Internet", "Telecommunications", "Transportation & Logistics", "Other"];
+  const industryOptions = (cur) => `<option value="">Choose</option>${INDUSTRIES.map((x) => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("")}${cur && !INDUSTRIES.includes(cur) ? `<option selected>${esc(cur)}</option>` : ""}`;
+  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, $: (s) => document.querySelector(s), clerk: () => S.clerk };
 })();
