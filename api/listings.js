@@ -20,7 +20,7 @@ import { db } from "../lib/db.js";
 import { FIELDS, kindOf } from "../lib/fields.js";
 import { COMPANIES } from "../lib/companies.js";
 import { companyPage, radarFor, sitemap } from "../lib/companypage.js";
-import { resolvePlace, geocodeOne, miles } from "../lib/geocode.js";
+import { resolvePlace, geocodeOne, miles, siteNear } from "../lib/geocode.js";
 import { geoAlbersUsa } from "d3-geo";
 // Same projection as map/us.json (scripts/build-map.mjs): d3 Albers USA, scale 1300, 975×610.
 const PROJ = geoAlbersUsa().scale(1300).translate([487.5, 305]);
@@ -154,9 +154,15 @@ async function nearby(p, res) {
   for (let off = 0; off < 20000; off += 1000) { const page = await db.select(`${q}&limit=1000&offset=${off}`); cand.push(...page); if (page.length < 1000) break; }
   const hits = [];
   for (const l of cand) {
-    let d = Infinity, from = null;
-    for (const pl of places) for (const pt of l.geo_pts || []) { const m = miles(pl.center, pt); if (m < d) { d = m; from = pl.q; } }
-    if (d <= p.mi) { const { geo_pts, ...rest } = l; hits.push({ ...rest, mi: Math.round(d), ...(multi ? { from } : {}) }); }
+    let d = Infinity, from = null, near = null;
+    for (const pl of places) for (const pt of l.geo_pts || []) { const m = miles(pl.center, pt); if (m < d) { d = m; from = pl.q; near = pt; } }
+    if (d <= p.mi) {
+      const { geo_pts, ...rest } = l;
+      // Nov 29: a posting open in several places says which one the distance is to (`at`); the card shows that place,
+      // not the first one ("Peraton · Herndon, VA · 2 mi" near Blacksburg was its Blacksburg-area site)
+      const at = (geo_pts || []).length > 1 ? siteNear(l.location, near) : null;
+      hits.push({ ...rest, mi: Math.round(d), ...(multi ? { from } : {}), ...(at ? { at } : {}) });
+    }
   }
   hits.sort((a, b) => a.mi - b.mi || (a.first_seen < b.first_seen ? 1 : -1));
   const states = [...new Set(places.map((x) => x.state).filter(Boolean))];

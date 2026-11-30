@@ -1,4 +1,4 @@
-/* built from src/home.jsx 0ae8479df4dccdda — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 594b54540e34614d — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -316,7 +316,7 @@ const JobPreview = () => {
       fontSize: 12,
       color: "#6B7280"
     }
-  }, String(j.location || j.state || "").split("|")[0], " \xB7 from ", host(j.url), " \xB7 found ", ago(j.first_seen)))), React.createElement("a", {
+  }, D_loc(j.location || j.state), " \xB7 from ", host(j.url), " \xB7 found ", ago(j.first_seen)))), React.createElement("a", {
     href: "/jobs/",
     style: {
       fontSize: 13,
@@ -412,6 +412,14 @@ function dAgoLong(t) {
 const DM = {
   fontVariantNumeric: "tabular-nums"
 };
+function D_loc(s) {
+  const raw = String(s || "").trim();
+  if (!raw) return "";
+  const P = window.btpPlace,
+    list = P ? P.placeList(raw) : [raw.split("|")[0].trim()];
+  if (!list.length) return "";
+  return list[0] + (list.length > 1 ? ` · +${list.length - 1} more` : "");
+}
 const FEATURES = [{
   k: "tailor",
   name: "Resume builder",
@@ -1035,6 +1043,160 @@ const D_ISSTATE = v => {
   return /^[a-z]{2}$/.test(w) && Object.values(D_STATES).includes(w.toUpperCase()) || !!D_STATES[w];
 };
 const D_NEAR = v => /^\d{5}$/.test(v) || /^[A-Za-z .'-]{2,30},\s*[A-Za-z]{2}$/.test(v) || /^[A-Za-z .'-]{3,30}$/.test(v) && !D_ISSTATE(v) && !/^remote$/i.test(v.trim());
+function D_upcomingFairs(fairs, own, today) {
+  const up = (fairs || []).filter(f => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const mine = own ? up.filter(f => String(f.unitid) === String(own)) : [];
+  return {
+    list: (mine.length ? mine : up).slice(0, 4),
+    mine: mine.length > 0
+  };
+}
+function HomeMore({
+  fresh
+}) {
+  const [fairs, setFairs] = React.useState(null);
+  React.useEffect(() => {
+    let own = null;
+    try {
+      own = localStorage.getItem("btp_school_id");
+    } catch (e) {}
+    fetch("/fair/fairs.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => setFairs(D_upcomingFairs(d.fairs, own, new Date().toISOString().slice(0, 10)))).catch(() => setFairs({
+      list: [],
+      mine: false
+    }));
+  }, []);
+  const jobs = (fresh || []).slice(3, 9),
+    showJobs = jobs.length > 0,
+    showFairs = !!fairs && fairs.list.length > 0;
+  if (!showJobs && !showFairs) return null;
+  const box = {
+    background: "#fff",
+    border: "1px solid #DCE2EC",
+    borderRadius: 10,
+    padding: "18px 20px 16px",
+    minWidth: 0
+  };
+  const h3 = {
+    fontSize: 18,
+    fontWeight: 600,
+    letterSpacing: "-0.01em",
+    margin: "0 0 6px",
+    color: "#060A2C"
+  };
+  const row = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+    padding: "10px 0",
+    borderTop: "1px solid #EEF1F6",
+    textDecoration: "none",
+    color: "#060A2C"
+  };
+  const line = {
+    display: "block",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap"
+  };
+  const more = {
+    display: "inline-block",
+    marginTop: 8,
+    fontSize: 14,
+    fontWeight: 500,
+    color: "#4A7000",
+    textDecoration: "none"
+  };
+  const day = s => new Date(s + "T12:00:00").toLocaleDateString([], {
+    month: "short",
+    day: "numeric"
+  });
+  const solo = showJobs !== showFairs ? {
+    gridColumn: "1/-1"
+  } : {};
+  return React.createElement("section", {
+    className: "d-two"
+  }, showJobs && React.createElement("div", {
+    style: {
+      ...box,
+      ...solo
+    }
+  }, React.createElement("h3", {
+    style: h3
+  }, "New internships"), jobs.map(j => React.createElement("a", {
+    key: j.id,
+    href: j.url,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    style: row
+  }, React.createElement("span", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("b", {
+    "data-noi18n": true,
+    style: {
+      ...line,
+      fontSize: 15,
+      fontWeight: 600
+    }
+  }, j.title), React.createElement("span", {
+    style: {
+      ...line,
+      fontSize: 13.5,
+      color: "#55627A"
+    }
+  }, React.createElement("span", {
+    "data-noi18n": true
+  }, j.company), D_loc(j.location || j.state) ? ` · ${D_loc(j.location || j.state)}` : "")), React.createElement("span", {
+    style: {
+      ...DM,
+      fontSize: 13,
+      color: "#55627A",
+      flexShrink: 0
+    }
+  }, dAgo(j.first_seen)))), React.createElement("a", {
+    href: "/jobs/",
+    style: more
+  }, "See all new internships \u2192")), showFairs && React.createElement("div", {
+    style: {
+      ...box,
+      ...solo
+    }
+  }, React.createElement("h3", {
+    style: h3
+  }, "Career fairs coming up"), fairs.list.map(f => React.createElement("a", {
+    key: f.id,
+    href: `/fair/?fair=${encodeURIComponent(f.id)}`,
+    style: row
+  }, React.createElement("span", {
+    style: {
+      minWidth: 0
+    }
+  }, React.createElement("b", {
+    style: {
+      ...line,
+      fontSize: 15,
+      fontWeight: 600
+    }
+  }, f.name), React.createElement("span", {
+    style: {
+      ...line,
+      fontSize: 13.5,
+      color: "#55627A"
+    }
+  }, [fairs.mine ? null : f.school, f.term].filter(Boolean).join(" · "))), React.createElement("span", {
+    style: {
+      ...DM,
+      fontSize: 13,
+      color: "#55627A",
+      flexShrink: 0
+    }
+  }, day(f.date)))), React.createElement("a", {
+    href: "/fair/",
+    style: more
+  }, "All career fairs \u2192")));
+}
 function LandingD({
   onQuiz,
   onPage
@@ -1089,7 +1251,7 @@ function LandingD({
         if (co.has(l.company)) continue;
         co.add(l.company);
         out.push(l);
-        if (out.length === 5) break;
+        if (out.length === 9) break;
       }
       setFresh(out);
     }).catch(() => setFresh([]));
@@ -1431,7 +1593,9 @@ function LandingD({
       fontSize: 15,
       color: "#55627A"
     }
-  }, n == null ? "" : fmt(n))))))), React.createElement("aside", {
+  }, n == null ? "" : fmt(n)))))), React.createElement(HomeMore, {
+    fresh: fresh
+  })), React.createElement("aside", {
     className: "d-tools",
     "data-btp-tools": ""
   })), React.createElement("footer", {
@@ -10096,7 +10260,7 @@ function App() {
         fontWeight: 600,
         color: "#060A2C"
       }
-    }, c.name), c.location ? ` · ${c.location}` : "")), React.createElement("button", {
+    }, c.name), c.location ? ` · ${D_loc(c.location)}` : "")), React.createElement("button", {
       onClick: () => openApply(c),
       style: {
         background: `${G}`,
@@ -10351,7 +10515,7 @@ function App() {
           color: "#6B7280",
           fontSize: 12
         }
-      }, [hasRealLocation ? displayLocation : c.location, c.industry].filter(Boolean).join(" · ")), typeof c.distanceMiles === "number" && c.distanceMiles > 0 ? React.createElement("span", {
+      }, [hasRealLocation ? D_loc(displayLocation) : c.location, c.industry].filter(Boolean).join(" · ")), typeof c.distanceMiles === "number" && c.distanceMiles > 0 ? React.createElement("span", {
         style: {
           fontSize: 10.5,
           color: "#5E6A80",

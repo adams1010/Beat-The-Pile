@@ -63,6 +63,12 @@ assert.equal(r.code, 200);
 assert.deepEqual(r.body.listings.map((l) => l.id), ["e:1", "a:1"], "Christiansburg site (~8 mi) and Roanoke (~25 mi) — nearest first; Beckley WV (54 mi) and Richmond (162 mi) out");
 assert.ok(r.body.listings[0].mi <= 10 && r.body.listings[1].mi >= 22 && r.body.listings[1].mi <= 28);
 assert.ok(!("geo_pts" in r.body.listings[0]), "points stay server-side");
+// Nov 29: a posting with several sites says which one the distance is to; the card shows it instead of the first ("Austin")
+assert.equal(r.body.listings[0].at, "Christiansburg, Virginia", "near Blacksburg, the two-site posting is at its Christiansburg site");
+assert.ok(!("at" in r.body.listings[1]), "one-site postings don't need it");
+assert.equal(g.siteNear("Herndon, VA | Blacksburg, VA", g.lookupPlace("Blacksburg, VA")), "Blacksburg, VA", "Peraton, Nov 29");
+assert.equal(g.siteNear("Herndon, VA | Blacksburg, VA", g.lookupPlace("Herndon, VA")), "Herndon, VA");
+assert.equal(g.siteNear("Herndon, VA | Blacksburg, VA", g.lookupPlace("Austin, TX")), null, "a point that isn't one of its sites: no guess");
 assert.equal(r.body.meta.near.state, "VA"); assert.equal(r.body.meta.remote, 1); assert.equal(r.body.meta.unplacedInState, 1, "the '4 Locations' VA posting is counted, not hidden");
 r = await call({ near: "24060", mi: "100", field: "mechanical" });
 assert.deepEqual(r.body.listings.map((l) => l.id), ["e:1", "a:1", "c:1"], "100 mi adds Beckley, WV (radius crosses state lines)");
