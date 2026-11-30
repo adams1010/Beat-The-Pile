@@ -30,6 +30,10 @@
   .today .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F6}.today .it:first-child{border-top:0}
   .today .av{width:40px;height:40px;font-size:13px}.today .t{flex:1;min-width:0}.today small{color:var(--muted);display:block;font-size:13px}
   .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
+  .live{background:#060A2C;color:#fff;border-color:#060A2C}.live h2{color:#fff;margin:0;font-size:15px;font-weight:600}
+  .live .big{font-size:40px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
+  .live .ppl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.live .ppl span{background:#121A4A;border-radius:999px;padding:4px 12px;font-size:13.5px}.live .ppl b{color:var(--lime);margin-left:4px;font-variant-numeric:tabular-nums}
+  .live small{color:#C9D2E3;font-size:12.5px}
   .howto{font-size:14px;color:#2B3850}.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
 </style>
 </head>
@@ -57,7 +61,7 @@
       sub: ST.ats && ST.ats.auto ? `Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads and sent to ${ST.ats.name}.` : "Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads.",
       acts: `<a class="btn" href="/business/leads/">All leads</a>`,
       extra: `<div class="fairpick"><label for="fairSel">Which fair are you at?</label><select id="fairSel">${biz.fairOptions(ST.fairs, { mine: ST.mine, selected: cur, none: "Not at a fair" })}</select></div>` });
-    $("#fairSel").onchange = (e) => { try { localStorage.setItem("btp_scan_fair", e.target.value); } catch {} };
+    $("#fairSel").onchange = (e) => { try { localStorage.setItem("btp_scan_fair", e.target.value); } catch {} pollLive(); };
     try { localStorage.setItem("btp_scan_fair", cur); } catch {}
   }
   const canCam = () => "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
@@ -75,11 +79,24 @@
         <div class="howto"><ol><li>Pick the fair you're at (top of this page).</li><li>Open your phone's camera and point it at the student's QR in their Beat the Pile app.</li><li>Tap the link that pops up. They're saved here${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}.</li></ol></div>
         ${canCam() ? `<div class="acts"><button class="btn pri" type="button" data-cam>Scan in this page</button></div>` : ""}</section>` : ""}
       <div id="camBox"></div>
-      <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
+      <section class="card live" id="live" aria-live="polite">${liveHtml()}</section>
+      <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><b>${esc(x.name)}</b><small>${esc(sub(x))}${x.by && !x.mine ? " · " + esc(x.by) : ""}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
         <p class="small" style="margin:12px 0 0"><a href="/business/leads/">See every lead, export or send to your ATS</a></p></section>`;
     document.querySelectorAll("[data-cam]").forEach((b) => b.onclick = startCam);
     document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => save({ rating: +b.dataset.rate === l.lead.rating ? 0 : +b.dataset.rate }));
     const n = $("#note"); if (n) n.onblur = () => { if (n.value !== (l.lead.note || "")) save({ note: n.value }); };
+  }
+  // Nov 30: live fair-day counter: scans today at this fair, per teammate (leads_today, every 30 s while the page is open)
+  let LIVE = null;
+  function liveHtml(){
+    if (!LIVE) return `<h2>At this fair today</h2><small>Counting…</small>`;
+    return `<h2>${fairNow() ? "At this fair today" : "Scanned today"}</h2><div class="big">${LIVE.total.toLocaleString()}</div><small>student${LIVE.total === 1 ? "" : "s"} scanned by your team${fairNow() ? "" : ". Pick your fair at the top to count just that one."}</small>
+      ${LIVE.people.length > 1 || (LIVE.people[0] && !LIVE.people[0].you) ? `<div class="ppl">${LIVE.people.map((p) => `<span>${p.you ? "You" : esc(p.name)}<b>${p.n}</b></span>`).join("")}</div>` : ""}`;
+  }
+  async function pollLive(){
+    if (document.hidden) return;
+    const mid = new Date(); mid.setHours(0, 0, 0, 0);
+    try { LIVE = await biz.api({ action: "leads_today", fair: fairNow() || undefined, since: mid.toISOString() }); const el = $("#live"); if (el) el.innerHTML = liveHtml(); } catch {}
   }
   async function save(patch){
     try { const r = await biz.api({ action: "lead_update", id: ST.last.lead.id, ...patch }); ST.last.lead = { ...ST.last.lead, ...r.lead }; ST.leads = ST.leads.map((x) => x.id === r.lead.id ? r.lead : x);
@@ -92,7 +109,7 @@
       const r = await biz.api({ action: "lead_scan", ...ref, fair: fairNow() || undefined });
       ST.last = r; ST.ats = r.ats; ST.leads = [r.lead, ...ST.leads.filter((x) => x.id !== r.lead.id)];
     } catch (e) { ST.last = { error: e.message }; if (e.data && e.data.pending) ST.last.error = e.message; }
-    render(); scrollTo({ top: 0 });
+    render(); scrollTo({ top: 0 }); pollLive();
   }
   // in-page scanning where the browser can read QR codes (Chrome on Android); iPhones use the camera app (opens /r/ → here)
   let stream = null, timer = null;
@@ -127,6 +144,7 @@
     head();
     const t = qs.get("t"), h = qs.get("h");
     if (t || h) { history.replaceState(null, "", location.pathname); await scan(t ? { token: t } : { handle: h }); } else render();
+    pollLive(); setInterval(pollLive, 30000); document.addEventListener("visibilitychange", pollLive);
   });
 })();
 </script>

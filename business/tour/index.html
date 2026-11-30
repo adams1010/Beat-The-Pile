@@ -202,7 +202,7 @@
 
 <section class="ch" id="leads" data-t="Your lead list">
   <span class="num"></span><h2>Your lead list</h2>
-  <p class="lead">Everyone you met, in one list your whole team shares: sorted by fair, searchable, with stars and notes. Students who shared from your booth QR show exactly what they chose to share.</p>
+  <p class="lead">Everyone you met, in one list your whole team shares: sorted by fair, searchable, with stars, notes, who met them and a stage (New, Contacted, Interviewing, Offer, Hired). Students who shared from your booth QR show exactly what they chose to share. Pick a group and send them one follow-up message. At the booth, the scan page shows a live count of today's scans for your whole team.</p>
   <div class="shot"><span class="ex">Example</span><p class="cap">Fair leads</p>
     <div class="scr">
       <div class="ln"><div class="row1"><span class="av2">AL</span><div><b>Example student A</b><small>Construction Mgmt · Spring 2028 · scanned at Spring Career Fair</small></div></div><div><span class="stars">★★★★<i>★</i></span> <span class="pill g">Sent to Greenhouse</span></div></div>
@@ -242,7 +242,9 @@
     <div class="know"><ul>
       <li><b>Find talent:</b> search students who turned on "Let employers find me" by major, school, graduation year and skills.</li>
       <li><b>Messages:</b> write to those students in the app. Employer accounts can start up to 25 new conversations a day.</li>
-      <li><b>Followers:</b> students who follow you get your new internships in their weekly job email.</li>
+      <li><b>Source tag:</b> every Apply link we send carries utm_source=beatthepile, so our applicants show up in your own source reports.</li>
+      <li><b>Followers:</b> the day your internships open, every student following you gets an email about it. New roles also go in their weekly job email.</li>
+      <li><b>Info sessions:</b> students RSVP on your page, you see who's coming in your lead list, and we remind them the day before.</li>
       <li><b>Your team:</b> recruiters at your company share one page and one lead list.</li></ul></div>
     <div class="shot"><span class="ex">Example</span><p class="cap">Find talent</p>
       <div class="scr"><div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--muted);font-size:13px;margin-bottom:8px">Scheduling, estimating, Procore</div>
@@ -306,7 +308,7 @@
   const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // same columns as CSV_COLUMNS in lib/leads.js (tests/tour-test.mjs checks they match)
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
-    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Source", "Scanned"];
   $("#csvCols").innerHTML = CSV_COLUMNS.map((c) => `<span class="pill">${esc(c)}</span>`).join("");
   const box = $("#chs"), ORDER = { emp: ["jobs", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"],
     school: ["schools", "control", "jobs", "fair", "booth", "leads", "ats", "report", "touch", "page", "start"] };

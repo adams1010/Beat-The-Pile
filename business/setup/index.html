@@ -34,7 +34,9 @@
 (() => {
   const { esc, $ } = biz;
   const SIZES = ["1–10", "11–50", "51–200", "201–1,000", "1,001–5,000", "5,001–10,000", "10,000+"];
-  const INDUSTRIES = biz.INDUSTRIES;   // one list (business/biz.js), same as the company editor
+  const INDUSTRIES = biz.INDUSTRIES;
+  // Nov 30: "Claim your page" links carry ?company=<name> so the name is already filled in
+  const QCO = (new URLSearchParams(location.search).get("company") || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 100);   // one list (business/biz.js), same as the company editor
   let B = null;
   // Nov 23 (owner): "How did you hear about Beat the Pile?" (lib/heard.js, business list), optional, asked until answered.
   // Not on the recruiter-badge flow (/business/setup/?kind=recruiter&badge=1): those are students who answered at sign-up.
@@ -69,7 +71,7 @@
   function company(p){
     $("main").innerHTML = `${steps(1)}<section class="card"><h2 class="st">Tell us about your company</h2>
       <p class="sub">This becomes your company page. Students see it when you message them or when they look you up.</p>
-      <label for="c">Company name</label><input id="c" value="${esc(p.company || "")}" placeholder="Acme Aerospace" maxlength="100" autocomplete="organization">
+      <label for="c">Company name</label><input id="c" value="${esc(p.company || QCO)}" placeholder="Acme Aerospace" maxlength="100" autocomplete="organization">
       <div class="row"><div><label for="w">Website</label><input id="w" value="${esc(p.website || "")}" placeholder="acme.com" maxlength="200" inputmode="url"></div>
         <div><label for="ind">Industry</label><select id="ind"><option value="">Choose</option>${INDUSTRIES.map((x) => `<option ${p.industry === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div></div>
       <div class="row"><div><label for="sz">Company size</label><select id="sz"><option value="">Choose</option>${SIZES.map((x) => `<option ${p.size === x ? "selected" : ""}>${esc(x)} employees</option>`).join("")}</select></div>
@@ -98,7 +100,7 @@
         <label class="btn" style="margin:6px 0 0;display:inline-flex;cursor:pointer;font-size:13px;padding:6px 14px">Upload photo<input type="file" id="ph" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label></div></div>
       <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name || "")}" placeholder="Jane Smith" maxlength="80" autocomplete="name"></div>
         <div><label for="ti">Your title</label><input id="ti" value="${esc(p.title || "")}" placeholder="University Recruiter" maxlength="80" autocomplete="organization-title"></div></div>
-      <div class="row"><div><label for="c">Company you recruit for</label><input id="c" value="${esc(p.company || "")}" placeholder="Acme Aerospace" maxlength="100" autocomplete="organization"></div>
+      <div class="row"><div><label for="c">Company you recruit for</label><input id="c" value="${esc(p.company || QCO)}" placeholder="Acme Aerospace" maxlength="100" autocomplete="organization"></div>
         <div><label for="w">Company website</label><input id="w" value="${esc(p.website || "")}" placeholder="acme.com" maxlength="200" inputmode="url"></div></div>
       <label for="bio">About you <span class="small muted">(optional)</span></label><textarea id="bio" rows="3" maxlength="600" placeholder="I hire engineering interns for our Arlington and Huntsville sites.">${esc(p.bio || "")}</textarea>
       ${heardBox()}

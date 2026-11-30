@@ -24,6 +24,7 @@ const DEFAULTS = {
   listings: () => ({ closed_at: null, link_ok: null, link_fails: 0 }),
   orbit_links: () => ({ created_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
   orbit_messages: () => ({ created_at: new Date(Date.now() + (++tick)).toISOString(), read_at: null }),
+  fair_leads: () => ({ created_at: new Date().toISOString(), note: null }),   // like the real table's defaults
 };
 let tick = 0;
 const KEY = { user_jobs: "clerk_user_id", user_home: "clerk_user_id", employers: "clerk_user_id", bot_settings: "bot", company_briefs: "company_id" };
@@ -45,6 +46,7 @@ function test(row, col, expr) {
   if (op === "imatch" || op === "match") {   // Postgres regex ≈ JS here (\y = word boundary in Postgres)
     let src = decodeURIComponent(arg); if (src.startsWith('"') && src.endsWith('"')) src = src.slice(1, -1).replace(/\\(["\\])/g, "$1");
     return new RegExp(src.replace(/\\y/g, "\\b"), op === "imatch" ? "i" : "").test(String(v ?? "")); }
+  if (op === "like") { const pat = decodeURIComponent(arg).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*"); return new RegExp("^" + pat + "$").test(String(v ?? "")); }
   if (op === "ilike") { const pat = decodeURIComponent(arg).toLowerCase().replace(/\*/g, ""); return String(v ?? "").toLowerCase().includes(pat); }
   return true;
 }

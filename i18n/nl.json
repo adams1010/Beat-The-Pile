@@ -1,6 +1,11 @@
 {
  "lang": "nl",
  "strings": {
+ "RSVP": "Aanmelden",
+ "Going · Cancel": "Aangemeld · Annuleren",
+ "RSVP canceled.": "Aanmelding geannuleerd.",
+ "You're going. We'll remind you the day before.": "Je bent aangemeld. We herinneren je de dag ervoor.",
+ "Claim this company's page": "Claim de pagina van dit bedrijf",
 "They already scanned your QR at this fair, so they have you.":"Ze hebben je QR-code op deze beurs al gescand, dus ze hebben je al.",
 "After-fair report":"Verslag na de beurs",
 "All fairs":"Alle beurzen",

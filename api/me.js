@@ -30,6 +30,9 @@
 //   POST /api/me { action:"talent", q, major, school, gradYear } → employers only: opted-in student profiles
 //   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" / "leads_push" / "ats_save" → fair leads + ATS (lib/leads.js)
 //   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
+//   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
+//   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
+//   GET  /api/me?claim=<company id> (no sign-in)    → "Claim your page": jobs + student interest, counts only
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
 //   GET|POST /api/me?heard=<token> (no sign-in)    → the one-time "How did you find us?" email link (/heard/): GET = valid?, POST {src, detail} records it
@@ -52,7 +55,8 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
-import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction } from "../lib/leads.js";
+import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders } from "../lib/leads.js";
+import { runOpenings } from "../lib/opened.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor } from "../lib/founding.js";
@@ -385,6 +389,16 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, max-age=120"); return res.status(200).json(c);
     } catch { return res.status(503).json({ error: "Company pages are temporarily unavailable" }); }
   }
+  // Nov 30: "Claim your page" (/business/claim/?c=<company id>): what a company already has here. Public, counts only.
+  if (req.method === "GET" && req.query?.claim !== undefined) {
+    try {
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+      if (!(await rateOk(`claim:${ip}`, 600, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
+      const c = await claimInfo(String(req.query.claim || ""));
+      if (!c) return res.status(404).json({ error: "We don't track that company yet" });
+      res.setHeader("Cache-Control", "public, max-age=300, s-maxage=900"); return res.status(200).json(c);
+    } catch { return res.status(503).json({ error: "This page is temporarily unavailable" }); }
+  }
   // Nov 15: company search (any company: tracked, business pages, or new to us) + names for followed keys (/companies/)
   if (req.method === "GET" && (req.query?.cosearch !== undefined || req.query?.cokeys !== undefined || req.query?.conames !== undefined)) {
     try {
@@ -408,11 +422,14 @@ export default async function handler(req, res) {
     if (!(await botOn("remind"))) { await logRun("remind", true, "Switched off"); return res.status(200).json({ off: true }); }
     try {
       const st = await runReminders();
-      let al = { sent: 0, optedIn: 0 };
+      let al = { sent: 0, optedIn: 0 }, op = { sent: 0, openings: 0 }, rv = { sent: 0, events: 0 };
       try { al = await runAlerts(); } catch (e) { al = { sent: 0, optedIn: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
-      const ok = !st.failed && !al.failed;
-      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in`, { ...st, alerts: al });
-      return res.status(200).json({ ...st, alerts: al });
+      // Nov 30: "<Company> just opened internships" to its followers, and RSVP reminders the day before an info session
+      try { op = await runOpenings(Date.now(), { rateOk }); } catch (e) { op = { sent: 0, openings: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      try { rv = await runRsvpReminders(Date.now(), { rateOk }); } catch (e) { rv = { sent: 0, events: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      const ok = !st.failed && !al.failed && !op.failed && !rv.failed;
+      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}`, { ...st, alerts: al, opened: op, rsvp: rv });
+      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
   if (req.query?.heard !== undefined) {
@@ -599,17 +616,18 @@ export default async function handler(req, res) {
 
     // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
     // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
-    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save") {
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "leads_message" || action === "leads_today") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
         const deps = { clerkUser, signedLink, rateOk };
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
-          : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps) : await atsSave(uid, body || {});
+          : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
+          : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {}) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }
     // booth QR (student side): share / take back / which fairs I shared with this page. Only booth rows, never scans.
-    if (action === "lead_share" || action === "lead_unshare" || action === "lead_status") {
+    if (action === "lead_share" || action === "lead_unshare" || action === "lead_status" || action === "event_rsvp") {
       try {
         const out = await leadAction(uid, action, body || {}, { rateOk, loadRow });
         return res.status(out.status).json(out.body);
