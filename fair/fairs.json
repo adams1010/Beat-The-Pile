@@ -1043,7 +1043,9 @@
     }
    ],
    "term": "Fall 2026",
-   "unitid": 233921
+   "unitid": 233921,
+   "map": "https://sec.vt.edu/expo/resources/exhibitor/booth-specs-maps.html",
+   "boothNote": "The Expo posts booth numbers in its event app (Swapcard) and on the map at check-in."
   },
   {
    "id": "vt-aero-defense",
@@ -1858,7 +1860,8 @@
     }
    ],
    "term": "Spring 2026",
-   "unitid": 233921
+   "unitid": 233921,
+   "boothNote": "Booth numbers are on the fair's Handshake page and on the map at check-in."
   },
   {
    "id": "psu-spring-career-days-s27",

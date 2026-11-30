@@ -11,7 +11,7 @@ and how the owners like to work. This repo is PUBLIC: never put keys, emails or 
 | Soon | Anthropic Console: confirm the new API key shows usage in your own org, then delete the old key in the other org | Adam |
 | Soon | Set `MAIL_ADDRESS` in Vercel env (postal address for email footers, CAN-SPAM) | Adam |
 | Soon | Let preview links sign in: `lib/auth.js` only trusts the old `intern-iq-…` preview names (previews are now `beat-the-pile-…-beatthepile.vercel.app`), and Clerk may block preview domains too. Owner decides (it's sign-in security) | Claude + Adam |
-| Next | Career Fair touch-up: make the route easy to find (now hidden behind ☆ then "★ My plan", and only useful once booth numbers are out) | Claude |
+| Before Feb 4 | Get booth numbers for VT's spring fairs early (owners: from companies / the career center / secexpo@vt.edu) and add them to `fair/fairs.json` (`booth` per company, plus `map`/`boothNote` per fair). The route map (built Nov 30) draws itself once they're in | Adam + Maddox, Claude adds the data |
 | Dec 5 | Activation check: how many sign-ups actually used Jobs / Tracker | Claude |
 | Later | Decide what to do with Pay Guess (`/play/`, off every menu since Nov 29) | Adam + Maddox |
 | Later | Refresh docs/BOTS.md to match CLAUDE.md (it still says Vercel Hobby and the old 15-min finder schedule) | Claude |
