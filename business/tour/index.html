@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it works for employers | Beat the Pile</title>
+<meta name="description" content="A step-by-step look at what employers see on Beat the Pile: your jobs, your company page, Career Fair Mode, scanning students at your booth, your lead list, your ATS and the after-fair report.">
+<link rel="canonical" href="https://www.beatthepile.com/business/tour/">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<meta property="og:title" content="How Beat the Pile works for employers">
+<meta property="og:description" content="What employers see, step by step: from your jobs to your booth to your ATS.">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/tour/ (Nov 30 2026, owner: "a way to easily show employers or professors what the employers will see, in an
+     organized way and exactly how it works"). One page, 12 chapters, a Present mode for meetings (one chapter at a time,
+     arrow keys) and print. Live parts: the company lookup (/api/listings?names=1 + ?companies=), the package prices
+     (business/packages.json), the CSV columns (same list as lib/leads.js CSV_COLUMNS), the fair count (fair/fairs.json).
+     Every screen picture is labeled Example and uses made-up people. ?for=school puts the school chapters first. */
+  body{background:var(--bg)}
+  .thead{background:var(--navy);color:#fff}
+  .thead .in{max-width:1440px;margin:0 auto;padding:34px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+  .thead h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.1;margin:0 0 8px;color:#fff}
+  .thead h1 em{font-style:normal;color:var(--lime)}
+  .thead p{color:#C9D2E3;font-size:16px;max-width:60em;margin:0 0 18px}
+  .thead .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .thead .btn{border-color:rgba(255,255,255,.3);background:transparent;color:#fff}.thead .btn:hover{background:#141B4D}
+  .thead .btn.lime{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+  .aud{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px;margin-right:6px}
+  .aud button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:#C9D2E3;border-radius:999px;padding:7px 14px;cursor:pointer}
+  .aud button[aria-pressed=true]{background:#fff;color:var(--navy)}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+  @media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+  .toc{position:sticky;top:84px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .toc a{display:flex;gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.3}
+  .toc a span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px;min-width:18px}
+  .toc a:hover{background:#F4F6FA}.toc a.on{background:var(--tint);color:var(--green);font-weight:600}
+  .ch{background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px;margin-bottom:18px;scroll-margin-top:84px}
+  .ch .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--lime);font-weight:700;font-size:13.5px;margin-bottom:10px}
+  .ch h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+  .ch .lead{font-size:16px;color:#2B3850;max-width:62em;margin:0 0 18px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+  .know h3{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 8px}
+  .know ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;color:#2B3850}.know li{margin:0 0 6px}
+  .stepsx{list-style:none;counter-reset:k;padding:0;margin:0 0 16px}
+  .stepsx li{counter-increment:k;display:flex;gap:12px;margin:0 0 12px;font-size:14.5px;line-height:1.5}
+  .stepsx li::before{content:counter(k);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .stepsx b{display:block;font-size:15px}
+  /* screen pictures */
+  .shot{position:relative;border:1px solid var(--line);border-radius:10px;background:#F7F8FB;padding:16px;font-size:14px}
+  .shot .ex{position:absolute;top:-11px;right:14px;background:#FFF4E6;color:#8A4B08;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;border:1px solid #F3D3A8}
+  .shot .cap{font-size:12.5px;color:var(--muted);margin:0 0 10px;font-weight:600}
+  .scr{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:hidden}
+  .scr+.scr{margin-top:10px}
+  .navy{background:var(--navy);color:#fff;border-radius:8px;padding:12px 14px}
+  .navy small{color:#C9D2E3}
+  .row1{display:flex;gap:10px;align-items:center}
+  .tile2{width:40px;height:40px;border-radius:8px;background:var(--navy);color:var(--lime);display:grid;place-items:center;font-weight:700;flex:none;font-size:13px}
+  .av2{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600;flex:none;font-size:12.5px}
+  .pill{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}
+  .pill.g{background:var(--tint);color:var(--green);font-weight:600}.pill.n{background:var(--navy);color:var(--lime)}
+  .ln{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEF1F6}.ln:first-child{border-top:0}
+  .ln b{font-size:14px}.ln small{display:block;color:var(--muted);font-size:12.5px}
+  .stars{color:var(--green);letter-spacing:1px}.stars i{font-style:normal;color:#C4CCDA}
+  .fakebtn{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px;border:1px solid var(--green);color:var(--green);background:#fff}
+  .fakebtn.p{background:var(--green);color:#fff}.fakebtn.l{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+  .phones{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.phones{grid-template-columns:1fr}}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0}
+  .phone .top{font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
+  .ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 0}.ck i{width:15px;height:15px;border-radius:4px;background:var(--green);display:inline-block;flex:none}.ck i.o{background:#fff;border:1.5px solid #9AA6BA}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpis div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}.kpis b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpis span{font-size:12px;color:var(--muted)}
+  .bars .b{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #EEF1F6}
+  .cols{display:flex;flex-wrap:wrap;gap:6px}
+  .ats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.ats3 div{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}.ats3 b{display:block}
+  /* live lookup */
+  .look{background:var(--tint);border:1px solid var(--tint2);border-radius:10px;padding:16px;margin:0 0 16px}
+  .look label{margin:0 0 6px;font-size:14px}
+  .look .lk{display:flex;gap:8px;flex-wrap:wrap}.look input{flex:1;min-width:220px}
+  .look .res{margin-top:10px;font-size:14.5px}.look .res a{font-weight:600}
+  .look ul{list-style:none;padding:0;margin:8px 0 0}.look li button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:8px}.look li button:hover,.look li button:focus{background:#fff}
+  /* prices */
+  .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:820px){.tiers{grid-template-columns:1fr}}
+  .tier{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.tier.sp{border:2px solid var(--green)}
+  .tier b{font-size:17px}.tier .pr{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:6px 0 0;font-variant-numeric:tabular-nums}.tier .pr small{font-size:13px;color:var(--muted);font-weight:500}
+  .tier p{font-size:13.5px;color:#2B3850;margin:8px 0 0}
+  .cta2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .forschool .onlyemp{display:none}.onlyschool{display:none}.forschool .onlyschool{display:block}
+  /* Present mode: one chapter at a time, big, for meetings */
+  .pbar{display:none}
+  body.present{overflow:hidden}
+  body.present .btpnav,body.present .btptab,body.present .thead,body.present .toc,body.present footer,body.present #btpFoot,body.present .btp-foot{display:none!important}
+  body.present main{max-width:none;padding:0}
+  body.present .layout{display:block}
+  body.present .ch{display:none;position:fixed;inset:0 0 64px 0;margin:0;border:0;border-radius:0;overflow:auto;padding:40px max(24px,calc((100vw - 1240px) / 2));font-size:17px;z-index:90}
+  body.present .ch.cur{display:block}
+  body.present .ch h2{font-size:clamp(28px,3.4vw,42px)}
+  body.present .ch .lead{font-size:clamp(17px,1.6vw,21px)}
+  body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--navy);color:#fff;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;z-index:91}
+  .pbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}.pbar .btn.lime{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+  .pbar .dots{display:flex;gap:6px}.pbar .dots i{width:8px;height:8px;border-radius:50%;background:#2A3566}.pbar .dots i.on{background:var(--lime)}
+  @media print{.btpnav,.btptab,.toc,.thead .acts,.look .lk,.pbar,#btp-feedback,.btp-fb{display:none!important}
+    body{background:#fff}.layout{display:block}.ch{break-inside:avoid;page-break-inside:avoid;border:0;padding:12px 0;margin:0 0 12px}
+    .thead{background:#fff;color:var(--ink)}.thead h1,.thead p{color:var(--ink)}}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="thead"><div class="in">
+  <h1 id="ttl">How Beat the Pile works <em>for employers</em></h1>
+  <p id="intro">Exactly what a recruiter sees, step by step: your jobs, your company page, the career fair, scanning students at your booth, your lead list, your ATS and the report after the fair. Every screen below is an example with made-up students.</p>
+  <div class="acts">
+    <div class="aud" role="group" aria-label="Who is this for"><button type="button" data-aud="emp" aria-pressed="true">I recruit</button><button type="button" data-aud="school" aria-pressed="false">I work at a school</button></div>
+    <button class="btn lime" type="button" id="present">Present</button>
+    <button class="btn" type="button" id="copy">Copy link</button>
+    <button class="btn" type="button" onclick="print()">Print or save as PDF</button>
+  </div>
+</div></header>
+<main id="main"><div class="layout"><nav class="toc" id="toc" aria-label="Chapters"></nav><div id="chs">
+
+<section class="ch" id="jobs" data-t="Your jobs are already here">
+  <span class="num"></span><h2>Your jobs are already here</h2>
+  <p class="lead">We read each company's own careers site several times a day. Your internships, entry-level and part-time roles show up for students, and every Apply button goes straight to your own posting, so applications land in the ATS you already use. You don't post anything.</p>
+  <div class="look" id="look">
+    <label for="lq">Look up a company (live)</label>
+    <div class="lk"><input id="lq" placeholder="Company name, for example HITT or Boeing" autocomplete="off"><button class="btn pri" type="button" id="lgo">Look up</button></div>
+    <div class="res" id="lres" role="status"></div>
+  </div>
+  <div class="two">
+    <div class="know"><h3>Good to know</h3><ul>
+      <li>We only show a job board once we've proven it belongs to that company: it's linked from their website, or the board is named for them.</li>
+      <li>Students search by major, place and job type, and see your roles next to everyone else's.</li>
+      <li>A role missing? Send your careers page link from <a href="/contact/">Contact us</a> and we add it.</li></ul></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">What a student sees in Jobs</p>
+      <div class="scr"><div class="ln"><div><b>Project Engineering Intern, Summer 2027</b><small>Your company · Washington, DC · Posted 3 days ago</small></div><span class="fakebtn p">Apply</span></div>
+        <div class="ln"><div><b>Field Engineer Intern</b><small>Your company · Richmond, VA · New this week</small></div><span class="fakebtn p">Apply</span></div>
+        <div class="ln"><div><b>Assistant Project Manager (new grad)</b><small>Your company · Baltimore, MD · Entry-level</small></div><span class="fakebtn p">Apply</span></div></div></div>
+  </div>
+</section>
+
+<section class="ch" id="page" data-t="Claim your company page">
+  <span class="num"></span><h2>Claim your company page</h2>
+  <p class="lead">A verified page is how students follow you, how you get into Career Fair Mode, and what unlocks scanning, Find talent and messages.</p>
+  <div class="two">
+    <div><ol class="stepsx">
+      <li><div><b>Add your company</b>Name, website, who you hire (majors, internships or full-time), perks.</div></li>
+      <li><div><b>Confirm a work email</b>We send a 6-digit code to an address at your company's domain. Personal email addresses aren't accepted.</div></li>
+      <li><div><b>We check it</b>A person on our team approves every company, usually within a day. Then your page shows Verified.</div></li></ol>
+      <div class="know"><ul><li>Pick the majors you hire from the same list students choose from, so your page matches the right students.</li><li>One company page per email domain. Teammates join it as recruiters with their own profile.</li><li>Add info sessions and events (they show until the date passes) and post jobs that aren't on your careers site.</li></ul></div></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">Your public company page</p>
+      <div class="scr" style="padding:0"><div style="height:46px;background:var(--navy);border-bottom:3px solid var(--lime)"></div>
+        <div style="padding:0 14px 12px"><div class="row1" style="margin-top:-18px"><span class="tile2" style="width:48px;height:48px;border:3px solid #fff">YC</span></div>
+          <div class="row1" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px"><div><b style="font-size:17px">Your company</b> <span class="pill g">Verified</span><br><small class="muted">Construction · Washington, DC</small></div><div><span class="fakebtn p">Join orbit</span> <span class="fakebtn">Follow</span></div></div>
+          <div style="display:flex;gap:14px;font-size:13px;margin-top:10px;border-top:1px solid #EEF1F6;padding-top:8px"><b>About</b><span class="muted">Jobs (12)</span><span class="muted">People</span><span class="muted">Career fairs</span></div>
+          <div class="ln" style="margin-top:6px"><div><b>Info session: summer internships</b><small>Feb 10 · 6:00 PM · Goodwin Hall</small></div></div></div></div></div>
+  </div>
+</section>
+
+<section class="ch" id="fair" data-t="Students plan the fair around you">
+  <span class="num"></span><h2>Students plan the fair around you</h2>
+  <p class="lead">In Career Fair Mode, students pick their school's fair, star the companies they want to meet and get a walking route by booth number. Your card shows your open roles, so they walk up already knowing what you hire for.</p>
+  <div class="two">
+    <div class="know"><h3>Good to know</h3><ul>
+      <li>Fair lists come from each school's public fair page. We're not affiliated with any school.</li>
+      <li>Featured puts your company's card on the fair page with the majors you hire. Spotlight is one of only 3 main cards at the top of a fair.</li>
+      <li>Students can follow you or join your orbit from your card, and that's how you reach them after the fair.</li></ul></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">A student's fair page</p>
+      <div class="scr"><div class="navy"><b>Spring Career Fair</b><br><small>Example University · Feb 17 · 4 companies starred · route ready</small></div>
+        <p class="small muted" style="margin:10px 0 6px;font-weight:600">Sponsored at this fair</p>
+        <div class="ln" style="border:2px solid var(--green);border-radius:8px;padding:10px"><div class="row1"><span class="tile2">YC</span><div><b>Your company</b> <span class="pill">Booth 214</span><small>Hiring: Construction Mgmt, Civil, Mechanical · 12 open roles</small></div></div><span class="stars">★</span></div>
+        <div class="ln"><div class="row1"><span class="tile2" style="background:#EEF1F6;color:#55627A">AB</span><div><b>Example Builders</b><small>Booth 108 · 5 open roles</small></div></div><span class="stars">★</span></div>
+        <div class="ln"><div class="row1"><span class="tile2" style="background:#EEF1F6;color:#55627A">CD</span><div><b>Example Engineering</b><small>Booth 311 · 3 open roles</small></div></div><span class="stars"><i>★</i></span></div></div></div>
+  </div>
+</section>
+
+<section class="ch" id="booth" data-t="At the booth: two ways in">
+  <span class="num"></span><h2>At the booth: two ways in</h2>
+  <p class="lead">Use either one, or both. Everyone ends up in the same lead list, so you leave the fair with a clean list instead of a stack of paper.</p>
+  <div class="two">
+    <div><ol class="stepsx">
+      <li><div><b>You scan their QR</b>Students carry a Beat the Pile QR on their phone. Open Scan students on your phone, point the camera, and they're saved with name, school, major, graduation, email and resume. Add stars and a note right there. Scanning someone twice never makes a duplicate.</div></li>
+      <li><div><b>They scan your booth QR</b>Print the QR for each fair from your Fair leads page. A student scans it, sees your page and taps Share my profile. Name, school, major, graduation and profile link always go. Email and resume only if they tick them.</div></li></ol>
+      <div class="know"><ul><li>No app to install on either side: it's the phone's camera and a web page.</li><li>A student's resume QR is off until they turn it on, and they can turn it off any time.</li></ul></div></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">Left: your phone after a scan · Right: a student who scanned your booth QR</p>
+      <div class="phones">
+        <div class="phone"><div class="top">Scan students</div><div class="row1"><span class="av2">AL</span><div><b>Example student A</b><br><small class="muted">Example University · Construction Mgmt · Spring 2028</small></div></div>
+          <p style="margin:10px 0 4px;font-weight:600;color:var(--green);font-size:13px">Saved · Sent to Greenhouse</p>
+          <div class="stars" style="font-size:20px">★★★★<i>★</i></div>
+          <div style="font-size:12.5px;background:#F6F8FB;border-radius:8px;padding:6px 8px;margin-top:6px">Great site-visit story. Follow up in March.</div>
+          <p style="margin:10px 0 0"><span class="fakebtn">Resume</span> <span class="fakebtn l">Scan next</span></p></div>
+        <div class="phone"><div class="top">beatthepile.com/co/your-company</div><b style="font-size:14px">Share your profile with Your company</b>
+          <p class="small muted" style="margin:4px 0 8px">They get your name, school, major, graduation and profile link. You choose the rest.</p>
+          <div class="ck"><i></i>Include my email</div><div class="ck"><i class="o"></i>Include my resume link</div>
+          <p style="margin:10px 0 0"><span class="fakebtn p">Share my profile</span></p><p class="small muted" style="margin:6px 0 0">They can take it back any time.</p></div>
+      </div></div>
+  </div>
+</section>
+
+<section class="ch" id="leads" data-t="Your lead list">
+  <span class="num"></span><h2>Your lead list</h2>
+  <p class="lead">Everyone you met, in one list your whole team shares: sorted by fair, searchable, with stars and notes. Students who shared from your booth QR show exactly what they chose to share.</p>
+  <div class="shot"><span class="ex">Example</span><p class="cap">Fair leads</p>
+    <div class="scr">
+      <div class="ln"><div class="row1"><span class="av2">AL</span><div><b>Example student A</b><small>Construction Mgmt · Spring 2028 · scanned at Spring Career Fair</small></div></div><div><span class="stars">★★★★<i>★</i></span> <span class="pill g">Sent to Greenhouse</span></div></div>
+      <div class="ln"><div class="row1"><span class="av2">BK</span><div><b>Example student B</b><small>Civil Engineering · Fall 2027 · shared with you from your booth QR</small></div></div><div><span class="stars">★★★<i>★★</i></span> <span class="pill">Not sent yet</span></div></div>
+      <div class="ln"><div class="row1"><span class="av2">CT</span><div><b>Example student C</b><small>Mechanical Engineering · Spring 2027 · scanned 2 times</small></div></div><div><span class="stars">★★★★★</span> <span class="pill g">Sent to Greenhouse</span></div></div>
+      <p style="margin:10px 0 0"><span class="fakebtn p">Send to your ATS</span> <span class="fakebtn">Export CSV</span> <span class="fakebtn">Note</span></p></div></div>
+</section>
+
+<section class="ch" id="ats" data-t="Into your ATS">
+  <span class="num"></span><h2>Into your ATS</h2>
+  <p class="lead">Your applicant tracking system is where hiring happens, so that's where your leads go. Connect once and every scan arrives as a candidate with the resume attached, tagged Beat the Pile and the fair.</p>
+  <div class="two">
+    <div><div class="ats3"><div><b>Greenhouse</b><small class="muted">Harvest API</small></div><div><b>Lever</b><small class="muted">API key</small></div><div><b>Ashby</b><small class="muted">API key</small></div></div>
+      <div class="know"><ul>
+        <li>Every scan goes in as it happens, or you send them when you're ready. Each student is sent once.</li>
+        <li>Your key is stored encrypted and only used to add the students you collect.</li>
+        <li>Direct connections are new, so we set up the first one with you on a call.</li></ul></div></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">Workday, iCIMS, SuccessFactors, Taleo or another system? Export CSV. Every ATS can import a spreadsheet of candidates with these columns:</p>
+      <div class="scr"><div class="cols" id="csvCols"></div></div></div>
+  </div>
+</section>
+
+<section class="ch" id="report" data-t="After the fair">
+  <span class="num"></span><h2>After the fair</h2>
+  <p class="lead">A short report built only from real counts: how many students planned to come, how many you met, who follows you and who saved your roles. The numbers below are made up.</p>
+  <div class="shot"><span class="ex">Example</span><p class="cap">After-fair report</p>
+    <div class="kpis"><div><b>212</b><span>Students going</span></div><div><b>38</b><span>Met at your booth</span></div><div><b>64</b><span>Follow your company</span></div><div><b>27</b><span>Saved your roles</span></div></div>
+    <div class="two" style="margin-top:12px;gap:14px"><div class="bars"><b class="small">By major</b><div class="b"><span>Construction Mgmt</span><b>14</b></div><div class="b"><span>Civil Engineering</span><b>9</b></div><div class="b"><span>Mechanical Engineering</span><b>6</b></div></div>
+      <div class="bars"><b class="small">By school</b><div class="b"><span>Example University</span><b>31</b></div><div class="b"><span>Example State</span><b>5</b></div></div></div></div>
+  <div class="know" style="margin-top:14px"><ul><li>Breakdowns only show groups of 3 or more students, so nobody can be picked out.</li><li>"Students going" counts students who marked themselves going in Career Fair Mode.</li></ul></div>
+</section>
+
+<section class="ch" id="touch" data-t="Stay in touch all year">
+  <span class="num"></span><h2>Stay in touch all year</h2>
+  <p class="lead">The fair is one day. The rest of the year you can find students by major and school, message them, and post roles and info sessions on your page.</p>
+  <div class="two">
+    <div class="know"><ul>
+      <li><b>Find talent:</b> search students who turned on "Let employers find me" by major, school, graduation year and skills.</li>
+      <li><b>Messages:</b> write to those students in the app. Employer accounts can start up to 25 new conversations a day.</li>
+      <li><b>Followers:</b> students who follow you get your new internships in their weekly job email.</li>
+      <li><b>Your team:</b> recruiters at your company share one page and one lead list.</li></ul></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">Find talent</p>
+      <div class="scr"><div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--muted);font-size:13px;margin-bottom:8px">Scheduling, estimating, Procore</div>
+        <p style="margin:0 0 6px"><span class="pill g">Construction Mgmt</span> <span class="pill">Example University</span> <span class="pill">Class of 2028</span></p>
+        <div class="ln"><div class="row1"><span class="av2">DR</span><div><b>Example student D</b><small>Construction Mgmt · Class of 2028 · Procore, Bluebeam</small></div></div><span class="fakebtn">Message</span></div>
+        <div class="ln"><div class="row1"><span class="av2">EM</span><div><b>Example student E</b><small>Civil Engineering · Class of 2027 · AutoCAD, estimating</small></div></div><span class="fakebtn">Message</span></div></div></div>
+  </div>
+</section>
+
+<section class="ch" id="control" data-t="What students control">
+  <span class="num"></span><h2>What students control</h2>
+  <p class="lead">Students choose what each company gets. These rules are built into the product, and they're the same for every company.</p>
+  <div class="two">
+    <div class="know"><ul>
+      <li>Only companies we've verified can scan, search or message students.</li>
+      <li>A student shows up in Find talent only if their profile is public and they turned on "Let employers find me."</li>
+      <li>From a booth QR, students choose whether their email and resume go, and can take a share back.</li>
+      <li>The resume QR is off until the student turns it on. Turning it off, or getting a new QR, makes the old link stop working.</li></ul></div>
+    <div class="know"><ul>
+      <li>Every message has Block and Report. Reported accounts are reviewed by our team.</li>
+      <li>"Delete all my data" removes a student from every company's lead list.</li>
+      <li>We don't sell student data or share it for ads. Details are on our <a href="/privacy/">privacy page</a>.</li>
+      <li>Students must be 16 or older to have an account.</li></ul></div>
+  </div>
+</section>
+
+<section class="ch onlyemp" id="cost" data-t="What it costs">
+  <span class="num"></span><h2>What it costs</h2>
+  <p class="lead">Your company page, scanning, your lead list and the ATS connection come with a verified account. You pay only to stand out at a fair, priced per fair with no annual contract.</p>
+  <div class="tiers" id="tiers"><p class="muted">Loading prices…</p></div>
+  <p class="small muted" style="margin:10px 0 0">Packages are refundable before they go live, or if the fair is canceled. Details on the <a href="/business/packages/">packages page</a>.</p>
+</section>
+
+<section class="ch" id="schools" data-t="For career centers and professors">
+  <span class="num"></span><h2>For career centers and professors</h2>
+  <p class="lead">Beat the Pile gives your students every internship and entry-level job we can prove, from company job boards, for every major, plus tools for your career fairs. Students don't pay to search or apply.</p>
+  <div class="two">
+    <div class="know"><h3>What your students get</h3><ul>
+      <li>Jobs pulled straight from each company's own careers site, searchable by major, place and job type.</li>
+      <li>Career Fair Mode for your school's fairs: company lists, a walking route, their QR resume and follow-up reminders.</li>
+      <li>A tracker for applications, interview practice about the company, and alerts when companies they follow post new roles.</li></ul></div>
+    <div class="know"><h3>How you can help</h3><ul>
+      <li>Share it before a fair: <b id="fairLine">your fair can be in Career Fair Mode</b> once your school posts its employer list publicly.</li>
+      <li>Point the employers you work with to this page, so they know exactly what students share with them and what they don't.</li>
+      <li>We're independent and student-built. We never say a school endorses us.</li></ul>
+      <p class="cta2"><a class="btn pri" href="mailto:support@beatthepile.com?subject=Beat%20the%20Pile%20for%20our%20students">Email us</a><a class="btn" href="/fair/">See Career Fair Mode</a></p></div>
+  </div>
+</section>
+
+<section class="ch" id="start" data-t="Get started">
+  <span class="num"></span><h2>Get started</h2>
+  <p class="lead onlyemp" style="display:block">Set up your company before your next fair: about five minutes, then we verify you, usually within a day.</p>
+  <p class="lead onlyschool">Questions, or want your next fair set up in Career Fair Mode? Email us and we'll reply within a day.</p>
+  <p class="cta2"><a class="btn pri onlyemp" style="display:inline-flex" href="/start/?role=employer">Set up your company</a><a class="btn" href="mailto:support@beatthepile.com">support@beatthepile.com</a><button class="btn" type="button" data-copy>Copy link to this page</button></p>
+</section>
+
+</div></div></main>
+<div class="pbar" id="pbar" aria-live="polite"><button class="btn" type="button" data-pv>Back</button><div class="dots" id="pdots"></div><span id="pnum" class="small"></span><div><button class="btn lime" type="button" data-pn>Next</button> <button class="btn" type="button" data-px>Exit</button></div></div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // same columns as CSV_COLUMNS in lib/leads.js (tests/tour-test.mjs checks they match)
+  const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
+  $("#csvCols").innerHTML = CSV_COLUMNS.map((c) => `<span class="pill">${esc(c)}</span>`).join("");
+  const box = $("#chs"), ORDER = { emp: ["jobs", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"],
+    school: ["schools", "control", "jobs", "fair", "booth", "leads", "ats", "report", "touch", "page", "start"] };
+  let aud = new URLSearchParams(location.search).get("for") === "school" ? "school" : "emp";
+  const shown = () => ORDER[aud].map((id) => document.getElementById(id));
+  function layout(){
+    document.body.classList.toggle("forschool", aud === "school");
+    document.querySelectorAll("[data-aud]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aud === aud)));
+    $("#ttl").innerHTML = aud === "school" ? "How Beat the Pile works <em>with employers</em>" : "How Beat the Pile works <em>for employers</em>";
+    $("#intro").textContent = aud === "school"
+      ? "For career centers and professors: what your students get, what employers see, and exactly what a student shares with a company. Every screen below is an example with made-up students."
+      : "Exactly what a recruiter sees, step by step: your jobs, your company page, the career fair, scanning students at your booth, your lead list, your ATS and the report after the fair. Every screen below is an example with made-up students.";
+    const list = shown();
+    for (const el of box.children) el.hidden = !list.includes(el);
+    list.forEach((el, i) => { box.appendChild(el); el.querySelector(".num").textContent = i + 1; });
+    $("#toc").innerHTML = list.map((el, i) => `<a href="#${el.id}" data-go="${el.id}"><span>${i + 1}</span>${esc(el.dataset.t)}</a>`).join("");
+  }
+  document.querySelectorAll("[data-aud]").forEach((b) => b.onclick = () => { aud = b.dataset.aud; const u = new URL(location.href);
+    aud === "school" ? u.searchParams.set("for", "school") : u.searchParams.delete("for"); history.replaceState(null, "", u); layout(); });
+  layout();
+  // table of contents: highlight the chapter on screen
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.querySelectorAll("#toc a").forEach((a) => a.classList.toggle("on", a.dataset.go === e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll(".ch").forEach((c) => io.observe(c));
+  // copy link (keeps ?for=school)
+  const copy = async (b) => { try { await navigator.clipboard.writeText(location.origin + location.pathname + location.search); const t = b.textContent; b.textContent = "Link copied"; setTimeout(() => b.textContent = t, 1800); } catch { prompt("Copy this link:", location.href); } };
+  $("#copy").onclick = (e) => copy(e.currentTarget); document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => copy(b));
+  // Present mode: one chapter at a time
+  let at = 0;
+  const paint = () => { const list = shown(); at = Math.max(0, Math.min(at, list.length - 1));
+    document.querySelectorAll(".ch").forEach((c) => c.classList.remove("cur")); list[at].classList.add("cur"); list[at].scrollTop = 0;
+    $("#pdots").innerHTML = list.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join(""); $("#pnum").textContent = `${at + 1} of ${list.length}`;
+    $("[data-pn]").textContent = at === list.length - 1 ? "Done" : "Next"; };
+  const start = () => { const list = shown(), top = list.findIndex((c) => c.getBoundingClientRect().bottom > 120); at = top < 0 ? 0 : top; document.body.classList.add("present"); paint(); };
+  const stop = () => { const cur = shown()[at]; document.body.classList.remove("present"); document.querySelectorAll(".ch").forEach((c) => c.classList.remove("cur")); cur?.scrollIntoView({ block: "start" }); };
+  $("#present").onclick = start;
+  $("[data-pn]").onclick = () => { if (at >= shown().length - 1) return stop(); at++; paint(); };
+  $("[data-pv]").onclick = () => { at--; paint(); };
+  $("[data-px]").onclick = stop;
+  addEventListener("keydown", (e) => { if (!document.body.classList.contains("present") || /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); if (at < shown().length - 1) { at++; paint(); } }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); at--; paint(); }
+    else if (e.key === "Escape") stop(); });
+  if (new URLSearchParams(location.search).get("present") === "1") start();
+  // live: package prices (business/packages.json)
+  fetch("/business/packages.json").then((r) => r.json()).then((p) => {
+    $("#tiers").innerHTML = (p.tiers || []).map((t) => `<div class="tier${t.id === "spotlight" ? " sp" : ""}"><b>${esc(t.name)}</b> <span class="pill">${esc(t.job || "")}</span>
+      <div class="pr">$${Number(t.price).toLocaleString()} <small>${esc(t.per || "")}</small></div>${t.limit ? `<p><b>Only ${t.limit} per fair.</b></p>` : `<p>No limit on how many companies.</p>`}<p>${esc(t.bestFor || "")}</p></div>`).join("");
+  }).catch(() => { $("#tiers").innerHTML = `<p>See the <a href="/business/packages/">packages page</a> for prices.</p>`; });
+  // live: how many fairs we list
+  fetch("/fair/fairs.json").then((r) => r.json()).then((d) => { const f = d.fairs || [], s = new Set(f.map((x) => x.unitid || x.school).filter(Boolean)).size;
+    if (f.length) $("#fairLine").textContent = `we list ${f.length.toLocaleString()} fairs at ${s} schools so far, and yours can be added`; }).catch(() => {});
+  // live: look up a company's open roles right now
+  let NAMES = null;
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const names = () => NAMES ||= fetch("/api/listings?names=1").then((r) => r.ok ? r.json() : Promise.reject()).then((d) => d.companies || []);
+  const KIND = { intern: "internships", fulltime: "entry-level jobs", hourly: "part-time & hourly jobs", shadow: "shadowing programs" };
+  async function show(c){
+    const res = $("#lres"); res.textContent = "Counting…";
+    try { const r = await fetch(`/api/listings?companies=${encodeURIComponent(c.id)}&field=all&kind=all&limit=1000`); if (!r.ok) throw 0;
+      const rows = (await r.json()).listings || [], n = {}; rows.forEach((x) => n[x.kind || "intern"] = (n[x.kind || "intern"] || 0) + 1);
+      const parts = Object.keys(KIND).filter((k) => n[k]).map((k) => `<b>${n[k].toLocaleString()}</b> ${KIND[k]}`);
+      res.innerHTML = rows.length ? `<b>${esc(c.company)}</b> has ${parts.join(", ")} on Beat the Pile right now, read from their own job board. <a href="/jobs/?company=${encodeURIComponent(c.id)}&kind=all">See them the way students do</a>`
+        : `${esc(c.company)} has nothing open on Beat the Pile right now.`;
+    } catch { res.textContent = "Couldn't count right now. Try again in a minute."; }
+  }
+  async function look(){
+    const q = norm($("#lq").value), res = $("#lres"); if (q.length < 2) { res.textContent = "Type at least 2 letters."; return; }
+    res.textContent = "Looking…";
+    let list; try { list = await names(); } catch { NAMES = null; res.textContent = "Couldn't look that up right now. Try again in a minute."; return; }
+    const hits = list.filter((c) => norm(c.company).includes(q)).sort((a, b) => (norm(a.company).startsWith(q) ? 0 : 1) - (norm(b.company).startsWith(q) ? 0 : 1) || a.company.length - b.company.length).slice(0, 6);
+    if (!hits.length) { res.innerHTML = `We don't have internships open for "${esc($("#lq").value)}" right now. If they have a careers page, <a href="/contact/">send us the link</a> and we'll add it.`; return; }
+    if (hits.length === 1 || norm(hits[0].company) === q) return show(hits[0]);
+    res.innerHTML = `Which one?<ul>${hits.map((c, i) => `<li><button type="button" data-pick="${i}">${esc(c.company)}</button></li>`).join("")}</ul>`;
+    res.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => show(hits[+b.dataset.pick]));
+  }
+  $("#lgo").onclick = look; $("#lq").onkeydown = (e) => { if (e.key === "Enter") look(); };
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
