@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#060A2C">
 <link rel="stylesheet" href="/business/biz.css">
 <style>
-  /* /business/leads/ (Nov 30 2026, owners): every student the company scanned at a fair (lib/leads.js), their rating + notes,
+  /* /business/leads/ (Nov 30 2026, owners): every student the company scanned at a fair or who shared from its booth QR (lib/leads.js), their rating + notes,
      and the way into the company's ATS: Send to Greenhouse / Lever / Ashby (connected here, keys sealed on the server) or
      Export CSV (columns every ATS import can map: CSV_COLUMNS in lib/leads.js, same list below). */
   .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -35,6 +35,13 @@
   .conn{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.conn .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
   .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.flow{grid-template-columns:1fr}}
   .flow div{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}.flow b{display:block;font-size:15px;margin-bottom:2px}
+  /* booth QR + after-fair report (restored Nov 30 next to scanning): students scan the company's QR and choose to share */
+  .booth{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}@media (max-width:860px){.booth{grid-template-columns:1fr}}
+  .booth .hrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.booth .hrow select{width:auto;max-width:100%}
+  .qr{text-align:center}.qr svg{width:220px;height:220px;display:block;margin:8px auto}.qr .url{font-size:12px;color:var(--muted);word-break:break-all}
+  .bars2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}@media (max-width:640px){.bars2{grid-template-columns:1fr}}
+  .bars2 .r{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
+  @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:absolute;left:0;top:0;width:100%;border:0}#printQR .btn,#printQR .noprint{display:none}}
 </style>
 </head>
 <body>
@@ -42,6 +49,7 @@
 <header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Fair leads</h1><p>Everyone you scanned at a career fair, ready for your ATS.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
+<script src="/fair/qrcode.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
@@ -49,7 +57,7 @@
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
     "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
-  const S = { leads: [], ats: null, company: "", fairs: [], q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
+  const S = { leads: [], ats: null, company: "", fairs: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
@@ -83,11 +91,37 @@
             <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
             <div class="ra">${l.resume ? `<a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a>` : ""}<button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
             ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
-        : `<h2>No leads yet</h2><p class="sub">At the fair, open <a href="/business/scan/">Scan students</a> on your phone and point the camera at a student's Beat the Pile QR. Each one lands here with their school, major, graduation, email and resume.</p>
+        : `<h2>No leads yet</h2><p class="sub">At the fair, open <a href="/business/scan/">Scan students</a> on your phone and point the camera at a student's Beat the Pile QR. Each one lands here with their school, major, graduation, email and resume.</p><p class="sub">Students who scan your booth QR (below) and choose to share show up here too.</p>
           <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Rate and add a note</b>Stars and a line while you still remember them.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
       </section>
+      ${boothCard()}
       ${atsCard()}`;
     wire();
+  }
+  // ── booth QR + after-fair report: students scan the company's QR (/co/<slug>?met=<fair>) and choose to share ──
+  const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent(S.slug)}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
+  const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
+  function boothCard(){
+    const R = S.report; if (!R) return "";
+    const pick = S.rfair, f = R.fairs.find((x) => x.fair === pick), I = R.interest;
+    const sum = (k) => pick ? (f?.[k] || 0) : R.fairs.reduce((n, x) => n + (x[k] || 0), 0) + (k === "met" ? R.metElsewhere || 0 : 0);
+    const opts = [`<option value="">All fairs</option>`, ...R.fairs.map((x) => `<option value="${esc(x.fair)}"${x.fair === pick ? " selected" : ""}>${esc(x.name || x.fair)}</option>`)].join("");
+    return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2>${R.fairs.length ? `<select id="rfair" aria-label="Fair">${opts}</select>` : ""}</div>
+        <div class="tiles four" style="margin-top:12px">
+          <div class="tile"><b>${sum("going").toLocaleString()}</b><span>Students going</span></div>
+          <div class="tile"><b>${sum("met").toLocaleString()}</b><span>Met at your booth</span></div>
+          <div class="tile"><b>${I.followers.toLocaleString()}</b><span>Follow your company</span></div>
+          <div class="tile"><b>${I.savers.toLocaleString()}</b><span>Saved your roles</span></div>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">"Students going" counts students who marked themselves going in Career Fair Mode. "Met at your booth" counts students you scanned plus students who shared their profile from your booth QR. Follows and saved roles count every student on Beat the Pile.</p>
+        ${I.majors.length || I.schools.length ? `<h3 style="margin:16px 0 0;font-size:15px">Who's interested</h3><p class="small muted" style="margin:2px 0 0">Students who follow you or saved your roles. Only groups of 3 or more are shown.</p>
+          <div class="bars2"><div><b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div>
+          <div><b class="small">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div></div>` : ""}</section>
+      ${S.slug ? `<section class="card qr" id="printQR"><h2 style="margin:0">Your booth QR</h2>
+        <p class="sub" style="margin:4px 0 0"><b>${pick ? `<span data-noi18n>${esc(f?.name || pick)}</span>` : "General (not tied to one fair)"}</b><br>Put it on your table: students scan it and choose to share their profile with you.</p>
+        ${qrSvg(qrUrl(pick))}<p class="url">${esc(qrUrl(pick))}</p>
+        <button class="btn" type="button" data-print>Print QR</button>
+        ${R.fairs.length ? "" : `<p class="small muted noprint" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section>` : ""}</div>`;
   }
   function atsCard(){
     const a = S.ats;
@@ -127,6 +161,8 @@
     document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, { note: n }); });
     document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rm); if (!confirm(`Remove ${l.name} from your leads? (It doesn't remove them from your ATS.)`)) return;
       try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); re(); } catch (e) { alert(e.message); } });
+    $("#rfair") && ($("#rfair").onchange = (e) => { S.rfair = e.target.value; re(); });
+    document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => print());
     document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { S.pick = b.dataset.pick; render(); $("#ats").scrollIntoView({ block: "start" }); });
     $("#atsChange") && ($("#atsChange").onclick = () => { S.changing = true; S.pick = S.ats.kind; render(); $("#ats").scrollIntoView({ block: "start" }); });
     $("#atsOff") && ($("#atsOff").onclick = async () => { if (!confirm(`Disconnect ${S.ats.name}? Scans stay in your leads; nothing is removed from ${S.ats.name}.`)) return; try { await biz.api({ action: "ats_save", off: true }); S.ats = S._ats = null; S.msg = "ATS disconnected."; render(); } catch (e) { alert(e.message); } });
@@ -165,7 +201,7 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
-    try { const r = await biz.api({ action: "leads" }); S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || [];
+    try { const r = await biz.api({ action: "leads" }); S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null;
       if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });

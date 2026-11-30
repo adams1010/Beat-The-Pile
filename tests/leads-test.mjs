@@ -68,7 +68,7 @@ assert.equal(r.body.leads.find((x) => x.name === "Ana Lee").note, "Great project
 const cat = r.body.leads.find((x) => x.name === "Cat Wu");
 assert.deepEqual([cat.via, cat.email, cat.resume], ["booth", null, ""], "booth share stays exactly what the student chose");
 assert.equal((await call("u_pend", { action: "leads" })).code, 403, "another company never sees Acme's leads");
-assert.equal((await call("u_emp", { action: "lead_share", slug: "acme" })).code, 400, "the booth share action is gone");
+assert.equal((await call("u_emp", { action: "lead_share", slug: "acme" })).code, 400, "a company can't share with its own page");
 console.log("✓ fair leads: verified companies scan resume or profile QRs; one lead per student per fair; rating + notes; booth shares kept as shared");
 
 // connect Greenhouse (v3 OAuth client credentials): bad keys refused, good keys sealed (never sent back)
@@ -137,7 +137,52 @@ assert.ok(page.includes(L.CSV_COLUMNS.map((c) => JSON.stringify(c)).join(", ").s
 assert.ok(/\^\[=\+\\-@/.test(page), "CSV cells that start like a formula are escaped");
 const u = fs.readFileSync(new URL("../u/index.html", import.meta.url), "utf8");
 assert.ok(u.includes('"/u/" + S.me.handle + "?qr=1"') && u.includes("/business/scan/?h="));
-assert.ok(!fs.readFileSync(new URL("../business/company/index.html", import.meta.url), "utf8").includes("lead_share"), "no booth share card");
+const coPage = fs.readFileSync(new URL("../business/company/index.html", import.meta.url), "utf8");
+assert.ok(coPage.includes('action: "lead_share"') && coPage.includes("data-unshare") && coPage.includes("Include my email"), "booth share card back on /co/ (choices + take it back)");
+assert.ok(page.includes("?met=") && page.includes("qrcode(") && page.includes("After-fair report"), "leads page: booth QR per fair + after-fair report");
 assert.ok(fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8").includes('["/business/scan/", "Scan", "scan"]'), "Scan phone pin");
 assert.deepEqual(L.unseal(L.seal({ a: 1 })), { a: 1 }); assert.equal(L.unseal("x.y.z"), null);
 console.log("✓ leads: QR hand-off; deleted students leave every list; interest groups of 3+; CSV columns + formula escaping; Scan pin");
+
+// ── booth QR, restored Nov 30 next to scanning ("we want both") ──
+// pure: what a student shares
+const row = { handle: "ana", profile_public: true, resume_path: "x.pdf", resume_share: true, resume_token: "tok12345678901234567",
+  profile: { name: "Ana Diaz", school: "Virginia Tech", major: "Mechanical Engineering", gradTerm: "Spring", gradYear: 2028, contact: { email: "ana@vt.edu" } } };
+let sn = L.snapshot(row, null, {});
+assert.equal(sn.email, null, "email only when ticked"); assert.equal(sn.resume, null, "resume only when ticked");
+assert.equal(sn.grad, "Spring 2028"); assert.equal(sn.profile, "https://www.beatthepile.com/u/ana");
+sn = L.snapshot(row, null, { email: true, resume: true });
+assert.equal(sn.email, "ana@vt.edu"); assert.equal(sn.resume, "https://www.beatthepile.com/api/me?r=tok12345678901234567&go=1", "straight to the file, never the /r/ scanner link");
+assert.equal(L.snapshot({ ...row, resume_share: false }, null, { resume: true }).resume, null, "resume link only while the student's QR is on");
+assert.equal(L.snapshot({ ...row, profile_public: false }, null, {}).profile, null, "private profile = no link");
+// share, update, status
+f.T("fair_leads").splice(0);
+r = await call("u_ben", { action: "lead_share", slug: "acme", fair: "vt-x", email: true, resume: true });
+assert.equal(r.code, 200, JSON.stringify(r.body)); assert.equal(r.body.what.name, "Ben Ortiz"); assert.equal(r.body.what.resume, null, "Ben's resume QR is off"); assert.equal(r.body.company, "Acme");
+assert.equal(leadsOf("u_emp")[0].via, "booth", "booth rows are marked");
+await call("u_ben", { action: "lead_share", slug: "acme", fair: "vt-x", email: false, resume: false });
+assert.equal(leadsOf("u_emp").length, 1, "sharing again updates the same row"); assert.equal(leadsOf("u_emp")[0].shared.email, null);
+assert.equal((await call("u_ben", { action: "lead_share", slug: "acme2", fair: "vt-x" })).code, 404, "unverified pages can't collect shares");
+assert.equal((await call("u_cat", { action: "lead_share", slug: "acme", fair: "vt-x" })).code, 400, "no name on the profile = nothing to share");
+// a recruiter scanned Ben at another fair: his share there doesn't overwrite the scan, and take-back never deletes it
+assert.equal((await call("u_emp", { action: "lead_scan", handle: "ben", fair: "vt-y" })).code, 200);
+r = await call("u_ben", { action: "lead_share", slug: "acme", fair: "vt-y", email: true }); assert.equal(r.body.scanned, true);
+assert.equal(leadsOf("u_emp").find((x) => x.fair_id === "vt-y").via, "scan");
+await call("u_ben", { action: "lead_unshare", slug: "acme", fair: "vt-y" });
+assert.equal(leadsOf("u_emp").filter((x) => x.fair_id === "vt-y").length, 1, "take it back never removes a scanned lead");
+assert.deepEqual((await call("u_ben", { action: "lead_status", slug: "acme" })).body.fairs, ["vt-x"], "status = booth shares only");
+// the company's list + after-fair report (real counts, no student ids)
+r = await call("u_emp", { action: "leads" });
+assert.equal(r.body.slug, "acme"); assert.equal(r.body.leads.find((x) => x.fair === "vt-x").via, "booth");
+const rx = r.body.report.fairs.find((x) => x.fair === "vt-x"), ry = r.body.report.fairs.find((x) => x.fair === "vt-y");
+assert.deepEqual([rx.met, rx.booth, rx.scanned, ry.met, ry.booth, ry.scanned], [1, 1, 0, 1, 0, 1]);
+assert.ok("followers" in r.body.report.interest && Array.isArray(r.body.report.interest.majors));
+assert.ok(!JSON.stringify(r.body).includes("u_ben"), "no student ids to the browser");
+// take it back (booth row) + Delete all my data (everything)
+await call("u_ben", { action: "lead_unshare", slug: "acme", fair: "vt-x" });
+assert.equal(leadsOf("u_emp").filter((x) => x.fair_id === "vt-x").length, 0, "booth share taken back");
+await call("u_ben", { action: "delete_all", confirm: "DELETE" });
+assert.equal(leadsOf("u_emp").filter((x) => x.student_id === "u_ben").length, 0, "Delete all my data removes scans too");
+const bp = fs.readFileSync(new URL("../business/index.html", import.meta.url), "utf8");
+assert.ok(bp.includes("What does the booth QR do?") && bp.includes("No more paper at your booth") && bp.includes("Which ATS does it work with?") && !/\bfree\b|no fee/i.test(bp), "business page: booth + ATS copy side by side, no 'free'");
+console.log("✓ booth QR back next to scanning: student chooses what to share, booth rows marked, take-back never touches scans, after-fair report");

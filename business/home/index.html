@@ -150,7 +150,7 @@
             ${from > 0 ? `<p class="from" style="margin:0 0 14px">From $${fmt(from)} per fair</p>` : ""}<a class="btn lime" href="/business/packages/?fair=${encodeURIComponent(next.id)}">See packages</a></section>` : ""}
           <section class="card fair"><h2>${mine.length ? "Your next fair" : "Next fair"}</h2>${next ? `<div class="d"><div class="cal"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b></div><div><b>${esc(next.name)}</b><div class="small muted">${esc([next.school, next.term].filter(Boolean).join(" · "))}</div></div></div>
             <p class="n"><b>${fmt(going)}</b> student${going === 1 ? "" : "s"} on Beat the Pile going</p>
-            <p style="margin:12px 0 0"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? ` · <a href="/business/leads/">Your leads</a>` : ""}</p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
+            <p style="margin:12px 0 0"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? ` · <a href="/business/leads/">Your booth QR and leads</a>` : ""}</p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
           <section class="card"><h2>Your company</h2>
             <div class="mini"><span>Roles from your job board</span><b>${fmt(s.liveJobs)}</b></div>
             <div class="mini"><span>Former interns on Beat the Pile</span><b>${fmt(s.alumni)}</b></div>

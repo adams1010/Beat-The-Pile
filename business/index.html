@@ -66,7 +66,7 @@
   .feat h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}.feat p{margin:0;color:var(--muted)}
 
   .how{background:var(--bg)}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}@media (max-width:1100px){.steps{grid-template-columns:repeat(2,1fr)}}
   .step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;position:relative}
   .step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;display:grid;place-items:center;margin-bottom:14px}
   .step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--muted)}
@@ -133,6 +133,8 @@
           <h3>Rate and note as you go</h3><p>Give each student stars and a line while you still remember the conversation. Your whole team shares one lead list, sorted by fair.</p></div>
         <div class="feat">
           <h3>Students arrive prepared</h3><p>Before the fair, students see your open roles, pulled straight from your careers site. They walk up knowing what you hire for, across every major.</p></div>
+        <div class="feat" style="grid-column:1/-1">
+          <h3>No more paper at your booth</h3><p>Put your booth QR on the table too. Students scan it and share their profile, email and resume link with you, so the students you didn't get to scan still end up in your lead list. Download it as a CSV, and see an after-fair report of who stopped by and who's interested.</p></div>
       </div>
     </div>
   </section>
@@ -145,6 +147,7 @@
       <div class="steps">
         <div class="step"><h3>Set up your company</h3><p>Add your company, then confirm a work email at your company's domain. We check every company, usually within a day.</p></div>
         <div class="step"><h3>Connect your ATS</h3><p>Paste an API key from Greenhouse, Lever or Ashby. Using another ATS? Skip this and export a CSV after the fair.</p></div>
+        <div class="step"><h3>Print your booth QR</h3><p>Each fair you attend gets its own QR on your Fair leads page. Students who scan it can share their profile with you.</p></div>
         <div class="step"><h3>Scan at the fair</h3><p>Open Scan students on your phone and point the camera at each student's QR. They're in your leads, and in your ATS.</p></div>
       </div>
     </div>
@@ -160,6 +163,7 @@
         <tr><td>Majors</td><td>Everything, mixed together</td><td>Varies by school</td><td class="us">Every major, sorted for students</td></tr>
         <tr><td>Finding students</td><td>Paid recruiter seats</td><td>School by school</td><td class="us">Students and new grads who opted in</td></tr>
         <tr><td>After the career fair</td><td>Paper resumes to type in</td><td>Registration only</td><td class="us">Every scan already in your ATS</td></tr>
+        <tr><td>Students who stop by</td><td>Not covered</td><td>Stacks of paper resumes</td><td class="us">A lead list from your booth QR, with a CSV for your hiring system</td></tr>
         <tr><td>How you pay</td><td>Per job or per recruiter seat</td><td>Annual contracts for the extras</td><td class="us">No annual contract. Fair packages are priced per fair</td></tr>
       </table></div>
     </div>
@@ -175,6 +179,7 @@
       <details><summary>Do I need to post my internships?</summary><p>No. We read your careers site directly. If your openings aren't showing up, use Feedback (bottom right) and send us your careers page link.</p></details>
       <details><summary>Which students can I see?</summary><p>Only students who made their profile public and turned on "Let employers find me." In Find talent you see what they chose to show: name, school, major, graduation year, skills, experience and projects, never their email, phone or private application details. Students you scan at a fair share their email and resume with you, because they showed you their QR.</p></details>
       <details><summary>How do I contact a student?</summary><p>Once your company is verified, message them in the app or ask them to join your orbit. They can reply, accept or ignore. You can also meet them at career fairs.</p></details>
+      <details><summary>What does the booth QR do?</summary><p>Each fair you attend gets its own QR on your Fair leads page. A student scans it, sees your company page and taps "Share my profile." You get their name, school, major and graduation, plus their email and resume link if they choose to include them. They show up in the same lead list as the students you scan, and you can download it as a CSV for Greenhouse, Workday or any hiring system.</p></details>
       <details><summary>Will students get spammed?</summary><p>No. Employer accounts can start up to 25 new conversations a day, and students can block or report any message. Only verified companies can message students, and only students who turned on "Let employers find me."</p></details>
       <details><summary>Are you affiliated with a university?</summary><p>No. Beat the Pile is an independent, student-built product. Career fair dates come from each school's public calendar.</p></details>
     </div>
