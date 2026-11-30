@@ -1,4 +1,4 @@
-/* built from src/home.jsx 594b54540e34614d — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx b9a8849f987343a0 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -1213,6 +1213,25 @@ function LandingD({
       if (d && typeof d.left === "number") setFound(d);
     }).catch(() => {});
   }, []);
+  const hasAcct = () => {
+    try {
+      return !!(localStorage.getItem("btp_me") || localStorage.getItem("btp_role") || window.Clerk && window.Clerk.user);
+    } catch (e) {
+      return false;
+    }
+  };
+  const [acct, setAcct] = React.useState(hasAcct);
+  React.useEffect(() => {
+    if (acct) return;
+    let n = 0;
+    const t = setInterval(() => {
+      if (hasAcct()) {
+        setAcct(true);
+        clearInterval(t);
+      } else if (++n >= 20) clearInterval(t);
+    }, 500);
+    return () => clearInterval(t);
+  }, [acct]);
   React.useEffect(() => {
     const z = where.trim();
     if (!D_NEAR(z)) {
@@ -1507,7 +1526,7 @@ function LandingD({
     }
   }, found.left, " of ", found.total, " founding spots left"), React.createElement("span", {
     className: "d-foundx"
-  }, "The first ", found.total, " students keep every Pro feature free, for life."), React.createElement("a", {
+  }, "The first ", found.total, " students keep every Pro feature free, for life."), !acct && React.createElement("a", {
     href: "/start/",
     style: {
       color: "#B0F701",
