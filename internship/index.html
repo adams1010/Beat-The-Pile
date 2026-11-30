@@ -24,6 +24,9 @@
   .hero{background:var(--navy);color:#fff;border-radius:10px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin-bottom:16px}
   .hero h1{color:#fff;font-size:26px;margin:0}.hero .sub{color:#C9D2E3;margin:4px 0 0}
   .hero .co{display:flex;gap:14px;align-items:center}
+  .hact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .hact button{font:inherit;font-size:13px;font-weight:600;border:1px solid #3B4A7A;background:transparent;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .hact button:hover{border-color:var(--lime)}.hact button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
   .lg{width:58px;height:58px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:19px;flex-shrink:0;overflow:hidden;border:0}
   .lg img{width:100%;height:100%;object-fit:contain}
   .count{text-align:right}.count b{display:block;font-size:40px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.count span{color:#C9D2E3;font-size:14px}
@@ -111,12 +114,24 @@
   const fmt = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "";
   const initials = (n) => String(n || "?").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
+  // Nov 29 (owner: "it says I have an internship I don't"): the account is the only copy once the server can save.
+  // A device copy exists only while the server isn't ready (_pending), so a copy left on another device can never
+  // bring back an internship you removed.
+  const keepLocal = () => { try { if (LOCAL && IX) localStorage.setItem("btp_internship", JSON.stringify({ ...IX, _pending: true })); else localStorage.removeItem("btp_internship"); } catch {} };
+  const unpend = (x) => { if (!x) return null; const { _pending, ...rest } = x; return rest; };
   async function save(next){
     IX = next;
-    try { localStorage.setItem("btp_internship", JSON.stringify(IX)); } catch {}
-    if (LOCAL) return;
-    try { const r = await biz.api({ action: "intern_save", internship: IX }); IX = r.internship || IX; }
-    catch (e) { if (e.data?.setup) { LOCAL = true; } else alert(e.message); }
+    if (!LOCAL) {
+      try { const r = await biz.api({ action: "intern_save", internship: IX }); IX = r.internship || IX; }
+      catch (e) { if (e.data?.setup) LOCAL = true; else { alert(e.message); return; } }
+    }
+    keepLocal();
+  }
+  async function removeIx(){
+    if (!confirm("Remove this internship and its checklist and log?")) return;
+    IX = null; keepLocal();
+    if (!LOCAL) await biz.api({ action: "intern_save", internship: null }).catch(() => {});
+    PEERS = null; VIEW = null; render();
   }
 
   // ── signed out ──
@@ -154,8 +169,7 @@
         checks: IX?.checks || {}, log: IX?.log || [], visible: IX?.visible === true, notes: IX?.notes || "" });
       PEERS = null; VIEW = null; render();
     };
-    if (edit) { $("#cancel").onclick = render; $("#del").onclick = async () => { if (!confirm("Remove this internship and its checklist and log?")) return; IX = null; try { localStorage.removeItem("btp_internship"); } catch {}
-      if (!LOCAL) await biz.api({ action: "intern_save", internship: null }).catch(() => {}); render(); }; }
+    if (edit) { $("#cancel").onclick = render; $("#del").onclick = removeIx; }
   }
   // match the company to one we track (exact name), so we can show its brief, logo and open roles
   async function companyIdFor(name){
@@ -176,7 +190,8 @@
     const ph = PHASES.find((p) => p[0] === view);
     $("main").innerHTML = `
       <div class="hero"><div class="co"><span class="lg" ${IX.companyId ? `data-logo-id="${esc(IX.companyId)}"` : ""}>${esc(initials(IX.company))}</span>
-        <div><h1 data-noi18n>${esc(IX.company)}</h1><p class="sub"><span data-noi18n>${esc([IX.role, IX.team, IX.location].filter(Boolean).join(" · "))}</span>${IX.start ? ` · ${esc(fmt(IX.start))}${IX.end ? " – " + esc(fmt(IX.end)) : ""}` : ""}</p></div></div>
+        <div><h1 data-noi18n>${esc(IX.company)}</h1><p class="sub"><span data-noi18n>${esc([IX.role, IX.team, IX.location].filter(Boolean).join(" · "))}</span>${IX.start ? ` · ${esc(fmt(IX.start))}${IX.end ? " – " + esc(fmt(IX.end)) : ""}` : ""}</p>
+          <div class="hact"><button type="button" id="hedit">Edit details</button><button type="button" id="hrm">Remove internship</button></div></div></div>
         <div class="count">${count}</div>${s && Date.now() >= s ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}</div>
       ${LOCAL ? `<div class="banner">My Internship is still being set up on our side, so this is saved on this device for now.</div>` : ""}
       <div class="grid"><div>
@@ -208,7 +223,8 @@
     document.querySelectorAll("[data-rmlog]").forEach((b) => b.onclick = async () => { if (!confirm("Remove this week?")) return; await save({ ...IX, log: (IX.log || []).filter((x) => x.id !== b.dataset.rmlog) }); render(); });
     const bul = $("#bul"); if (bul) bul.onclick = bullets;
     const br = $("#brief"); if (br) br.onclick = brief;
-    $("#edit").onclick = () => setup(true);
+    $("#edit").onclick = $("#hedit").onclick = () => setup(true);
+    $("#hrm").onclick = removeIx;
     $("#vis").onchange = async (ev) => { await save({ ...IX, visible: ev.target.checked }); PEERS = null; loadPeers(); };
     loadPeers();
   }
@@ -251,8 +267,9 @@
       const r = await fetch("/api/me", { headers: { Authorization: "Bearer " + (await biz.clerk().session.getToken()) } }); ME = await r.json();
       LOCAL = ME.internshipReady === false;
       let local = null; try { local = JSON.parse(localStorage.getItem("btp_internship") || "null"); } catch {}
-      IX = ME.internship || local || null;
-      if (!LOCAL && !ME.internship && local) save(local);   // the server is ready now: move this device's copy up
+      if (LOCAL) IX = ME.internship || unpend(local);                     // server not ready: this device's copy
+      else if (!ME.internship && local?._pending) save(unpend(local));    // saved here while the server wasn't ready: move it up once
+      else { IX = ME.internship || null; keepLocal(); }                   // the account wins; any old device copy is dropped
       render();
     } catch { $("main").innerHTML = `<div class="card center">Couldn't load your internship right now. Refresh in a minute.</div>`; }
   });
