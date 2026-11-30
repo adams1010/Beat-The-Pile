@@ -213,6 +213,47 @@ function HeroMap({near,fresh,sum,sumErr}){
 // = distance search (a city in several states → /jobs asks which one).
 const D_ISSTATE=(v)=>{const w=String(v).trim().toLowerCase();return (/^[a-z]{2}$/.test(w)&&Object.values(D_STATES).includes(w.toUpperCase()))||!!D_STATES[w];};
 const D_NEAR=(v)=>/^\d{5}$/.test(v)||/^[A-Za-z .'-]{2,30},\s*[A-Za-z]{2}$/.test(v)||(/^[A-Za-z .'-]{3,30}$/.test(v)&&!D_ISSTATE(v)&&!/^remote$/i.test(v.trim()));
+// Nov 29 (owner: "fill the empty space" under the majors). Real data only:
+// the NEXT 6 newest internships (the hero map already shows the first 3, same request) + the next career fairs
+// (only your school's when we know it and it has some coming up; else the next ones anywhere, with the school named).
+function D_upcomingFairs(fairs,own,today){
+  const up=(fairs||[]).filter(f=>f.date&&f.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const mine=own?up.filter(f=>String(f.unitid)===String(own)):[];
+  return {list:(mine.length?mine:up).slice(0,4),mine:mine.length>0};
+}
+function HomeMore({fresh}){
+  const [fairs,setFairs]=React.useState(null);
+  React.useEffect(()=>{
+    let own=null;try{own=localStorage.getItem("btp_school_id");}catch(e){}
+    fetch("/fair/fairs.json").then(r=>r.ok?r.json():Promise.reject(r.status))
+      .then(d=>setFairs(D_upcomingFairs(d.fairs,own,new Date().toISOString().slice(0,10)))).catch(()=>setFairs({list:[],mine:false}));
+  },[]);
+  const jobs=(fresh||[]).slice(3,9), showJobs=jobs.length>0, showFairs=!!fairs&&fairs.list.length>0;
+  if(!showJobs&&!showFairs)return null;
+  const box={background:"#fff",border:"1px solid #DCE2EC",borderRadius:10,padding:"18px 20px 16px",minWidth:0};
+  const h3={fontSize:18,fontWeight:600,letterSpacing:"-0.01em",margin:"0 0 6px",color:"#060A2C"};
+  const row={display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"10px 0",borderTop:"1px solid #EEF1F6",textDecoration:"none",color:"#060A2C"};
+  const line={display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"};
+  const more={display:"inline-block",marginTop:8,fontSize:14,fontWeight:500,color:"#4A7000",textDecoration:"none"};
+  const day=(s)=>new Date(s+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric"});
+  const solo=showJobs!==showFairs?{gridColumn:"1/-1"}:{};
+  return(<section className="d-two">
+    {showJobs&&<div style={{...box,...solo}}>
+      <h3 style={h3}>New internships</h3>
+      {jobs.map(j=>(<a key={j.id} href={j.url} target="_blank" rel="noopener noreferrer" style={row}>
+        <span style={{minWidth:0}}><b data-noi18n style={{...line,fontSize:15,fontWeight:600}}>{j.title}</b>
+          <span data-noi18n style={{...line,fontSize:13.5,color:"#55627A"}}>{j.company}{(j.location||j.state)?` · ${String(j.location||j.state).split("|")[0]}`:""}</span></span>
+        <span style={{...DM,fontSize:13,color:"#55627A",flexShrink:0}}>{dAgo(j.first_seen)}</span></a>))}
+      <a href="/jobs/" style={more}>See all new internships →</a></div>}
+    {showFairs&&<div style={{...box,...solo}}>
+      <h3 style={h3}>Career fairs coming up</h3>
+      {fairs.list.map(f=>(<a key={f.id} href={`/fair/?fair=${encodeURIComponent(f.id)}`} style={row}>
+        <span style={{minWidth:0}}><b style={{...line,fontSize:15,fontWeight:600}}>{f.name}</b>
+          <span style={{...line,fontSize:13.5,color:"#55627A"}}>{[fairs.mine?null:f.school,f.term].filter(Boolean).join(" · ")}</span></span>
+        <span style={{...DM,fontSize:13,color:"#55627A",flexShrink:0}}>{day(f.date)}</span></a>))}
+      <a href="/fair/" style={more}>All career fairs →</a></div>}
+  </section>);
+}
 function LandingD({onQuiz,onPage}){
   const [sum,setSum]=React.useState(null),[sumErr,setSumErr]=React.useState(false),[fresh,setFresh]=React.useState(null);
   const [q,setQ]=React.useState(""),[where,setWhere]=React.useState(""),[near,setNear]=React.useState(null);
@@ -229,7 +270,7 @@ function LandingD({onQuiz,onPage}){
     const pre=window.__btpPre||{};window.__btpPre=null;   // started in index.html's <head>; used once
     const get=(u)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();});
     (pre.sum||get("/api/listings?summary=1")).then(setSum).catch(()=>setSumErr(true));
-    (pre.fresh||get("/api/listings?field=all&limit=80")).then(d=>{const co=new Set(),out=[];for(const l of d.listings||[]){if(co.has(l.company))continue;co.add(l.company);out.push(l);if(out.length===5)break;}setFresh(out);}).catch(()=>setFresh([]));
+    (pre.fresh||get("/api/listings?field=all&limit=80")).then(d=>{const co=new Set(),out=[];for(const l of d.listings||[]){if(co.has(l.company))continue;co.add(l.company);out.push(l);if(out.length===9)break;}setFresh(out);}).catch(()=>setFresh([]));   // 3 for the hero map + 6 for "New internships"
   },[]);
   const go=(e)=>{e.preventDefault();analytics.track("home_search",{has_query:!!q.trim(),has_state:!!where.trim()});const p=new URLSearchParams();if(q.trim()){p.set("q",q.trim());p.set("major","all");}
     const w=where.trim().toLowerCase();
@@ -279,6 +320,8 @@ function LandingD({onQuiz,onPage}){
             <a key={k} className={i>=4?"d-more":undefined} href={`/jobs/?major=${k}&state=all`} style={{...card,borderRadius:10,textDecoration:"none",color:"#060A2C",padding:18,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}><span style={{fontWeight:600,fontSize:17.5}}>{D_FIELD[k]}</span><span style={{...DM,fontSize:15,color:"#55627A"}}>{n==null?"":fmt(n)}</span></a>))}
         </div>
       </section>
+
+      <HomeMore fresh={fresh}/>
 
       {/* Nov 24 (owner): no "Hiring the most interns right now" list */}
 
