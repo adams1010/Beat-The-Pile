@@ -269,6 +269,10 @@ function LandingD({onQuiz,onPage}){
   // Nov 19 (owner): no "founding spots left" pitch for people who already have an account (signed in on this device now or before)
   // Nov 19 night (owner): show the founding-spots line to everyone again, signed in or not
   React.useEffect(()=>{fetch("/api/me?founding=1").then(r=>r.ok?r.json():null).then(d=>{if(d&&typeof d.left==="number")setFound(d);}).catch(()=>{});},[]);
+  // Nov 30 (owner): but no "Claim yours" for students who already signed up (an account on this device now or before, or signed in)
+  const hasAcct=()=>{try{return !!(localStorage.getItem("btp_me")||localStorage.getItem("btp_role")||(window.Clerk&&window.Clerk.user));}catch(e){return false;}};
+  const [acct,setAcct]=React.useState(hasAcct);
+  React.useEffect(()=>{if(acct)return;let n=0;const t=setInterval(()=>{if(hasAcct()){setAcct(true);clearInterval(t);}else if(++n>=20)clearInterval(t);},500);return()=>clearInterval(t);},[acct]);
   React.useEffect(()=>{   // "City, ST" (or a 5-digit ZIP) in the location box → live "N within 50 mi" on the map
     const z=where.trim(); if(!D_NEAR(z)){setNear(null);return;}
     let live=true; const t=setTimeout(()=>{fetch(`/api/listings?near=${encodeURIComponent(z)}&mi=50&field=all&limit=1&offset=0`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(live)setNear({meta:d.meta});}).catch(()=>{if(live)setNear({bad:true});});},250);
@@ -310,7 +314,7 @@ function LandingD({onQuiz,onPage}){
             <button className="d-quizbtn" onClick={onQuiz} style={{font:"inherit",fontSize:15,fontWeight:600,background:"transparent",color:"#B0F701",border:"1.5px solid #B0F701",padding:"10px 18px",borderRadius:999,cursor:"pointer",minHeight:44}}>Not sure where to start? Take the 2-minute match quiz</button>
             <span style={{fontSize:13,color:"#8D9AB3"}}>Free · no account needed to browse · <a href="/demo/" style={{color:"#B0F701",fontWeight:600,textDecoration:"none"}}>90-second demo</a></span>
           </div>
-          {found&&found.left>0&&<p className="d-found" style={{fontSize:16.5,color:"#CFD7E6",marginTop:10,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span style={{fontWeight:600,color:"#B0F701",...DM}}>{found.left} of {found.total} founding spots left</span><span className="d-foundx">The first {found.total} students keep every Pro feature free, for life.</span><a href="/start/" style={{color:"#B0F701",fontWeight:600,textDecoration:"none"}}>Claim yours →</a></p>}
+          {found&&found.left>0&&<p className="d-found" style={{fontSize:16.5,color:"#CFD7E6",marginTop:10,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><span style={{fontWeight:600,color:"#B0F701",...DM}}>{found.left} of {found.total} founding spots left</span><span className="d-foundx">The first {found.total} students keep every Pro feature free, for life.</span>{!acct&&<a href="/start/" style={{color:"#B0F701",fontWeight:600,textDecoration:"none"}}>Claim yours →</a>}</p>}
         </div>
         <div style={{position:"relative",flex:"1 1 340px",maxWidth:560,minWidth:0,width:"100%"}}>
           <HeroMap near={near} fresh={fresh} sum={sum} sumErr={sumErr}/>

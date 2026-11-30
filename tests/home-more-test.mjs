@@ -26,3 +26,10 @@ assert.ok(src.includes("href={`/fair/?fair=${encodeURIComponent(f.id)}`}"), "fai
 assert.ok(built.includes("Career fairs coming up") && built.includes("New internships"), "home.js rebuilt");
 assert.ok(!/—/.test(src.match(/function HomeMore[\s\S]*?\n\}/)[0]), "no em dashes");
 console.log("✓ homepage: New internships (next 6, no repeats of the hero) + Career fairs coming up (your school only when known)");
+
+// Nov 30 (owner): "Claim yours" (founding spots) only for people without an account; the spots-left line still shows to everyone
+assert.ok(src.includes('const hasAcct=()=>{try{return !!(localStorage.getItem("btp_me")||localStorage.getItem("btp_role")||(window.Clerk&&window.Clerk.user));}'), "account on this device or signed in");
+assert.ok(src.includes('{!acct&&<a href="/start/"') && /Claim yours →<\/a>\}<\/p>\}/.test(src), "Claim yours hidden for existing accounts");
+assert.ok(/\{found&&found\.left>0&&<p className="d-found"/.test(src), "the founding-spots count itself still shows to everyone (Nov 19 night)");
+assert.ok(built.includes("Claim yours") && /acct && \/\*#__PURE__\*\/React\.createElement\("a"|acct && React\.createElement\("a"/.test(built), "home.js rebuilt");
+console.log("✓ homepage: no Claim yours for students who already signed up");
