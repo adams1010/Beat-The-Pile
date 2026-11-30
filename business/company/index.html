@@ -249,7 +249,7 @@
     $("#ph").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; grab(); try { const v = await btpCrop.pick(f, { shape: "circle", size: 320, title: "Crop your photo", hint: "Drag to move. Zoom to fit your face in the circle.", ok: "Use photo" }); if (v) { p.photo = v; recEditor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmph"); if (rm) rm.onclick = () => { grab(); p.photo = null; recEditor(); };
     $("#save").onclick = async () => { grab(); const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
-      try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: p }); B._jobs = keep; recEditor(); $("#msg").className = "msg"; $("#msg").textContent = "Saved."; }
+      try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: p }); B._jobs = keep; doneSaving("Profile saved"); }
       catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; } };
   }
   function collect(){
@@ -261,8 +261,14 @@
   }
   async function save(){
     collect(); const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
-    try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: B.profile }); B._jobs = keep; editor(); $("#msg").className = "msg"; $("#msg").textContent = "Saved."; }
+    try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: B.profile }); B._jobs = keep; doneSaving("Company page saved"); }
     catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+  }
+  // Nov 30 (owner): a saved page takes you back to Business home, which says it saved (once)
+  function doneSaving(msg){
+    $("#msg").className = "msg"; $("#msg").textContent = "Saved.";
+    try { sessionStorage.setItem("btp_biz_flash", msg); } catch {}
+    location.href = "/business/home/";
   }
   function squash(file, cover){
     return new Promise((ok, bad) => {

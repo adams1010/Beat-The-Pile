@@ -77,6 +77,9 @@
   // then Find talent. Job posts live on the employers row (biz_posts) and show on the company page + featured fair cards.
   const TYPES = { intern: "Internship", coop: "Co-op", fulltime: "Full-time", parttime: "Part-time" }, WORK = { onsite: "In person", hybrid: "Hybrid", remote: "Remote" };
   const ST = { D: null, F: [], C: { students: {} }, PK: null, tab: "open" };
+  // Nov 30 (owner): saving the company page / recruiter profile brings you here; say it saved (this visit only, fixed wording)
+  const FLASH = (() => { let m = null; try { m = sessionStorage.getItem("btp_biz_flash"); sessionStorage.removeItem("btp_biz_flash"); } catch {}
+    return ["Company page saved", "Profile saved"].includes(m) ? m : null; })();
   const shortD = (iso) => { const d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso); return isNaN(d) ? "" : MON[d.getMonth()] + " " + d.getDate(); };
   function render(d, fairs, counts, pk){
     if (d) { ST.D = d; ST.F = fairs; ST.C = counts; ST.PK = pk; } else { d = ST.D; fairs = ST.F; counts = ST.C; pk = ST.PK; }
@@ -112,7 +115,7 @@
     biz.head({ lead: biz.logo(p, 64), hi: hello() + (p.name ? ", " + p.name.split(" ")[0] : ""),
       title: `${esc(p.company || "Your company")} <span class="chip ${v ? "on" : ""}">${v ? "Verified" : d.status === "pending" ? "Verification pending" : d.status === "rejected" ? "Not verified" : "Setup not finished"}</span>`,
       acts: `<button class="btn lime" type="button" data-post>Post a job</button>${d.slug && v ? `<a class="btn" href="/co/${encodeURIComponent(d.slug)}">View company page</a>` : ""}<a class="btn" href="/business/company/">Edit page</a>` });
-    $("main").innerHTML = `${biz.statusBanner(d)}
+    $("main").innerHTML = `${FLASH ? `<div class="banner ok" role="status">${esc(FLASH)}</div>` : ""}${biz.statusBanner(d)}
       ${nextStep ? `<div class="setup"><div class="bar"><i style="width:${(done / todo.length) * 100}%"></i></div><div class="tx"><b>${done} of ${todo.length} done</b><span class="muted">Next: ${esc(nextStep[0])}</span></div><a class="btn pri" href="${nextStep[2]}">Continue</a></div>` : ""}
       <div class="tiles five">
         <a class="tile" href="#jobs"><b>${fmt(live.length)}</b><span>Open job posts</span></a>
