@@ -97,6 +97,10 @@
   .story{color:#8A97B0;font-size:13px}.story a{color:var(--mint)}
   @media (max-width:600px){.story{display:none}.cbtn{padding:10px 13px;font-size:13.5px}}
   @media (max-width:900px){.ctrls{position:sticky;bottom:0;z-index:40;background:rgba(5,11,22,.92);border-top:1px solid var(--line2);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}}
+  /* Dec 1 (owner: "the Next button isn't there unless you scroll all the way down"): on phones the site's bottom tab bar
+     (nav.js .btptab, fixed, 58px + safe area) covered the sticky controls, so they only showed at the very end of the page.
+     Stick them right above the tab bar instead. */
+  @media (max-width:640px){body.btp-has-nav .ctrls{bottom:calc(59px + max(8px, calc(env(safe-area-inset-bottom,0px) - 12px)));padding-bottom:10px}}
   /* in-app UI (light) */
   .h{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
   .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
