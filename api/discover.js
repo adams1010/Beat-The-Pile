@@ -3,7 +3,8 @@
 // prove it's theirs, and enable it. Results (good or bad, with reasons) go to company_candidates.
 import { CANDIDATES } from "../lib/candidates.js";
 import { COMPANIES, boardKey } from "../lib/companies.js";
-import { discoverOne } from "../lib/discover.js";
+import { discoverOne, findAltBoard } from "../lib/discover.js";
+import { isPaused } from "../lib/fetchers/workday.js";
 import { db, isAuthorizedCron } from "../lib/db.js";
 import { botOn, logRun } from "../lib/bots.js";
 import { mapLimit, get } from "../lib/http.js";
@@ -136,6 +137,8 @@ export default async function handler(req, res) {
   for (const r of liveRows) if (r.ats && r.config) taken.set(boardKey({ ats: r.ats, ...r.config }), r.id);
 
   if (mark("taken")) return res.status(200).json({ marks });
+  // 2b) Dec 1: live companies stuck on a paused Workday cluster → look for another board of theirs (runs beside step 3)
+  const altRun = altBoards(t0, taken).catch((e) => { marks.push("alt-error:" + String(e.message).slice(0, 80)); return []; });
   // 3) Next batch: never-tried first; failures get retried after RETRY_AFTER_DAYS (max MAX_TRIES tries)
   const cutoff = new Date(Date.now() - RETRY_AFTER_DAYS * 86400000).toISOString();
   const cutoffErr = new Date(Date.now() - BOARD_ERROR_RETRY_DAYS * 86400000).toISOString();
@@ -193,17 +196,60 @@ export default async function handler(req, res) {
   });
 
   mark("discover");
+  const alt = await altRun;
+  const altLive = alt.filter((r) => r.status === "live").map((r) => r.company);
+  const altMsg = alt.length ? ` · paused Workday: checked ${alt.length} for another board, ${altLive.length} found${altLive.length ? ` (${altLive.slice(0, 3).join(", ")})` : ""}` : "";
   const done = results.filter((r) => !r.skipped);
   const live = done.filter((r) => r.status === "live").map((r) => r.company);
-  if (done.length || promoted.length) await logRun("finder", true,
-    `Checked ${done.length} companies · ${live.length} went live${live.length ? ` (${live.slice(0, 4).join(", ")}${live.length > 4 ? "…" : ""})` : ""}${promoted.length ? ` · +${promoted.length} queued from backlog` : ""}`,
-    { tried: done.length, live: live.length, backlog: promoted.length, statuses: done.reduce((m, r) => (m[r.status] = (m[r.status] || 0) + 1, m), {}) });
+  if (done.length || promoted.length || alt.length) await logRun("finder", true,
+    `Checked ${done.length} companies · ${live.length} went live${live.length ? ` (${live.slice(0, 4).join(", ")}${live.length > 4 ? "…" : ""})` : ""}${promoted.length ? ` · +${promoted.length} queued from backlog` : ""}${altMsg}`,
+    { tried: done.length, live: live.length, backlog: promoted.length, altTried: alt.length, altLive: altLive.length, statuses: done.reduce((m, r) => (m[r.status] = (m[r.status] || 0) + 1, m), {}) });
   else await logRun("finder", true, "Queue empty, nothing to check", { tried: 0 });
   return res.status(200).json({
-    tried: done.length, marks, ms: Date.now() - t0, addedFromBacklog: promoted.length,
+    tried: done.length + alt.length, marks, alt, ms: Date.now() - t0, addedFromBacklog: promoted.length,
     wentLive: done.filter((r) => r.status === "live").map((r) => r.company),
     results: done,
   });
+}
+
+// ── Paused Workday → another board (Dec 1, owner: "be safe but get as many jobs/internships as we can") ──
+// Workday's main clusters block our servers (HTML 429 on the first request), so ~1,280 live companies read nothing.
+// Each run takes a few of them, biggest first, and looks on THEIR OWN website for a different board we can read
+// (Workday boards skipped, so the paused cluster is never asked). Same proof rules as any new company. A proven
+// board replaces the Workday one for reading; the Workday config is kept in config.wdOld so it can come back if
+// Workday ever lets us in again. Checked at most once per ALT_RETRY_DAYS per company.
+export const ALT_PER_RUN = 3, ALT_RETRY_DAYS = 14;
+export function pickAltRows(rows, now = Date.now(), n = ALT_PER_RUN) {
+  const cut = now - ALT_RETRY_DAYS * 864e5;
+  return rows.filter((r) => r.ats === "workday" && r.domain && isPaused(r.config || {}, now)
+      && !(Date.parse(r.config?.altAt || "") > cut))
+    .sort((a, b) => (b.intern_count || 0) - (a.intern_count || 0) || String(a.id).localeCompare(String(b.id)))
+    .slice(0, n);
+}
+async function altBoards(t0, taken) {
+  const rows = pickAltRows(await db.selectAllAsAdmin("company_candidates?select=id,company,domain,key,ats,config,intern_count&enabled=eq.true&ats=eq.workday&domain=not.is.null"));
+  return mapLimit(rows, 2, async (c) => {
+    if (Date.now() - t0 > START_BUDGET_MS) return { id: c.id, skipped: true };
+    const deadline = Math.min(Date.now() + 20000, t0 + HARD_STOP_MS - 12000), left = t0 + HARD_STOP_MS - Date.now();
+    let r;
+    try { r = await Promise.race([findAltBoard(c, { deadline }), new Promise((ok) => setTimeout(() => ok({ status: "no_board", detail: "Careers site too slow to check" }), left))]); }
+    catch (e) { r = { status: "error", detail: String(e.message || e).slice(0, 200) }; }
+    if (r.status === "live" && r.ats === "workday") r = { status: "no_board", detail: "Only found Workday" };   // never (skipped), belt and braces
+    if (r.status === "live") {
+      const k = boardKey({ ats: r.ats, ...r.config });
+      if (taken.has(k) && taken.get(k) !== c.id) r = { status: "duplicate", detail: `Same board as ${taken.get(k)}, already listed` };
+      else taken.set(k, c.id);
+    }
+    const now = new Date().toISOString();
+    const { altAt, altWhy, wdOld, ...wd } = c.config || {};
+    const patch = r.status === "live"
+      ? { ats: r.ats, config: { ...r.config, ...(wd.listAs && !r.config?.listAs ? { listAs: wd.listAs } : {}), wdOld: { ats: "workday", ...wd }, altAt: now },
+          intern_count: r.intern_count ?? c.intern_count ?? null, detail: `Workday board paused (Workday blocks our servers); reading their ${r.ats} board instead · ${r.detail || ""}`.slice(0, 300), verified_at: now }
+      : { config: { ...c.config, altAt: now, altWhy: String(r.detail || r.status).slice(0, 160) } };
+    try { await db.update(`company_candidates?id=eq.${encodeURIComponent(c.id)}`, patch); }
+    catch (e) { return { company: c.company, status: "save_failed", detail: String(e.message || e).slice(0, 120) }; }
+    return { company: c.company, status: r.status, ats: r.ats || null, detail: r.detail };
+  }).then((list) => list.filter((r) => !r.skipped));
 }
 
 // ── Backlog refill ──
