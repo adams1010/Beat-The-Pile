@@ -1,0 +1,511 @@
+{
+ "school": "Temple",
+ "unitid": 216339,
+ "updated": "2026-12-01",
+ "find": {
+  "label": "Temple Engineering student organizations",
+  "url": "https://engineering.temple.edu/students/our-students/student-organizations",
+  "note": "Temple's College of Engineering lists 19 student groups. Every other Temple club is in the university's student organization directory.",
+  "source": "https://engineering.temple.edu/students/our-students/student-organizations"
+ },
+ "clubs": [
+  {
+   "id": "tfr",
+   "name": "Temple Formula Racing",
+   "kind": "Design team",
+   "group": "vehicles",
+   "does": "Temple's Society of Automotive Engineers team. Students design and build a race car; engineers build the car while business majors handle budgeting, marketing, social media and team operations.",
+   "fields": [
+    "mechanical",
+    "electrical",
+    "engineering",
+    "marketing"
+   ],
+   "jobs": [
+    [
+     "Vehicle and motorsport roles",
+     "vehicle"
+    ],
+    [
+     "Automotive roles",
+     "automotive"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations",
+    "https://now.temple.edu/news/2021-08-26/12-student-organizations-youll-want-know-about"
+   ],
+   "who": "Every major. Temple says film majors make content and art majors help with carbon fiber molds, livery and graphic design.",
+   "skills": [
+    "Vehicle design and fabrication",
+    "Carbon fiber and composites",
+    "Team budgeting and sponsorships"
+   ]
+  },
+  {
+   "id": "robotics",
+   "name": "Temple Robotics",
+   "kind": "Design team",
+   "group": "aero",
+   "does": "Builds robots for competitions. In 2024 it built a new robot for the NASA Lunabotics Competition, its first new robot since 2019.",
+   "fields": [
+    "mechanical",
+    "electrical",
+    "software",
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Robotics roles",
+     "robotics"
+    ],
+    [
+     "Controls and automation roles",
+     "controls"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Engineering students; check the team for how to join.",
+   "skills": [
+    "Robot design and build",
+    "Controls and programming",
+    "Competition engineering"
+   ]
+  },
+  {
+   "id": "tempo",
+   "name": "Temple Prosthetics & Orthotics (TemPO)",
+   "kind": "Design team",
+   "group": "engineering",
+   "does": "Designs prosthetics and orthotics. The team built a prosthetic leg for a dog.",
+   "fields": [
+    "mechanical",
+    "science_health",
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Medical device roles",
+     "medical device"
+    ],
+    [
+     "Biomedical roles",
+     "biomedical"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Engineering students, especially bioengineering and mechanical.",
+   "skills": [
+    "Prosthetic and orthotic design",
+    "Prototyping",
+    "Working with real users"
+   ]
+  },
+  {
+   "id": "ewb",
+   "name": "Engineers Without Borders (EWB)",
+   "kind": "Service team",
+   "group": "civil",
+   "does": "Community engineering projects. Temple's chapter renovated a greenhouse space at a South Philadelphia school.",
+   "fields": [
+    "civil",
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Civil and environmental roles",
+     "civil"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Engineering students who want hands-on community projects.",
+   "skills": [
+    "Project planning",
+    "Community engineering",
+    "Hands-on construction"
+   ]
+  },
+  {
+   "id": "eca",
+   "name": "Engineers for Climate Action",
+   "kind": "Project club",
+   "group": "energy",
+   "does": "Climate-focused engineering projects. Members installed a hydroponic system for urban gardening on campus.",
+   "fields": [
+    "civil",
+    "engineering",
+    "science_health"
+   ],
+   "jobs": [
+    [
+     "Sustainability roles",
+     "sustainability"
+    ],
+    [
+     "Energy roles",
+     "energy"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Engineering and science students interested in climate work.",
+   "skills": [
+    "Sustainability projects",
+    "Hydroponics and urban farming systems",
+    "Project planning"
+   ]
+  },
+  {
+   "id": "asme",
+   "name": "American Society of Mechanical Engineers (ASME)",
+   "kind": "Professional society",
+   "group": "engineering",
+   "does": "Temple's student chapter of the American Society of Mechanical Engineers.",
+   "fields": [
+    "mechanical"
+   ],
+   "jobs": [
+    [
+     "Mechanical engineering roles",
+     "mechanical"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "asce",
+   "name": "American Society of Civil Engineers (ASCE)",
+   "kind": "Professional society",
+   "group": "civil",
+   "does": "Temple's student chapter of the American Society of Civil Engineers.",
+   "fields": [
+    "civil"
+   ],
+   "jobs": [
+    [
+     "Civil engineering roles",
+     "civil"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "ieee",
+   "name": "Institute of Electrical & Electronics Engineers (IEEE)",
+   "kind": "Professional society",
+   "group": "tech",
+   "does": "Temple's student branch of IEEE.",
+   "fields": [
+    "electrical",
+    "software"
+   ],
+   "jobs": [
+    [
+     "Electrical engineering roles",
+     "electrical"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "bmes",
+   "name": "Biomedical Engineering Society (BMES)",
+   "kind": "Professional society",
+   "group": "health",
+   "does": "Temple's student chapter of the Biomedical Engineering Society.",
+   "fields": [
+    "science_health",
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Biomedical roles",
+     "biomedical"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "cmaa",
+   "name": "Construction Management Association of America (CMAA)",
+   "kind": "Professional society",
+   "group": "civil",
+   "does": "Temple's student chapter of the Construction Management Association of America.",
+   "fields": [
+    "civil",
+    "industrial"
+   ],
+   "jobs": [
+    [
+     "Construction roles",
+     "construction"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "swe",
+   "name": "Society of Women Engineers (SWE)",
+   "kind": "Professional society",
+   "group": "engineering",
+   "does": "Temple's section of the Society of Women Engineers.",
+   "fields": [
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Engineering roles",
+     "engineer"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "nsbe",
+   "name": "National Society of Black Engineers (NSBE)",
+   "kind": "Professional society",
+   "group": "engineering",
+   "does": "Temple's chapter of the National Society of Black Engineers.",
+   "fields": [
+    "engineering"
+   ],
+   "jobs": [
+    [
+     "Engineering roles",
+     "engineer"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "sase",
+   "name": "Society of Asian Scientists and Engineers (SASE)",
+   "kind": "Professional society",
+   "group": "engineering",
+   "does": "Temple's chapter of the Society of Asian Scientists and Engineers.",
+   "fields": [
+    "engineering",
+    "science_health"
+   ],
+   "jobs": [
+    [
+     "Engineering roles",
+     "engineer"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "lis",
+   "name": "Latinos in STEM",
+   "kind": "Professional society",
+   "group": "science",
+   "does": "A Temple Engineering student organization for Latino students in STEM.",
+   "fields": [
+    "engineering",
+    "science_health"
+   ],
+   "jobs": [
+    [
+     "STEM roles",
+     "engineer"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  },
+  {
+   "id": "tuarc",
+   "name": "Temple University Amateur Radio Club (TUARC)",
+   "kind": "Project club",
+   "group": "tech",
+   "does": "Temple Engineering's amateur radio club.",
+   "fields": [
+    "electrical"
+   ],
+   "jobs": [
+    [
+     "RF and electronics roles",
+     "rf"
+    ]
+   ],
+   "links": [
+    [
+     "Temple Engineering student organizations",
+     "https://engineering.temple.edu/students/our-students/student-organizations"
+    ]
+   ],
+   "sources": [
+    "https://engineering.temple.edu/students/our-students/student-organizations"
+   ],
+   "who": "Temple engineering students in or near this field.",
+   "skills": [
+    "Networking with professionals in the field",
+    "Career events and company visits",
+    "Leadership roles in the chapter"
+   ]
+  }
+ ]
+}
