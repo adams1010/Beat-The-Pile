@@ -19,6 +19,7 @@ const slug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, 
 const cleanUrl = (u) => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.toString() : null; } catch { return null; } };
 const cleanDomain = (d) => String(d || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
 const WEEK = { at: 0, data: null };   // /bots "This week" cache (per server, 10 min)
+const AUD = { at: 0, data: null };    // /bots "Audience" cache (per server, 10 min)
 
 async function adminEmail(req) {
   const uid = await verifyClerkJWT(bearer(req));
@@ -261,6 +262,13 @@ export default async function handler(req, res) {
         console.error("[discovery week]", e?.message);
         return res.status(503).json({ error: missing ? "Run supabase/week_stats.sql in Supabase first." : "Couldn't count this week's numbers. Try again in a minute." });
       }
+    }
+    // Dec 1 (Maddox): "Audience" on /bots: students, reach, engagement, apply clicks, business side (lib/audience.js).
+    // Counts only. Its own request (Clerk paging can take a few seconds); kept 10 min per server.
+    if (req.query.audience !== undefined) {
+      if (AUD.at && Date.now() - AUD.at < 10 * 6e4) return res.status(200).json(AUD.data);
+      try { const { audience } = await import("../lib/audience.js"); AUD.data = await audience(); AUD.at = Date.now(); return res.status(200).json(AUD.data); }
+      catch (e) { console.error("[discovery audience]", e?.message); return res.status(503).json({ error: "Couldn't count the audience numbers. Try again in a minute." }); }
     }
     try {
       const [settings, runs, cands, ai, listings, users, feedback] = await Promise.all([

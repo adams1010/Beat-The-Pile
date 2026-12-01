@@ -254,6 +254,23 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const q0 = req.query || {};
   if (q0.page != null) return companyHtml(String(q0.page).toLowerCase(), res);
+  // Dec 1: an Apply click on /jobs (keepalive GET from the page). Adds 1 to that day's total for the job's company + type
+  // (supabase/apply_clicks.sql, click_add). Totals only, never who; ≤120 per visitor per hour; always answers 204 so Apply never waits.
+  if (q0.click != null) {
+    res.setHeader("Cache-Control", "no-store");
+    const id = String(q0.click);
+    if (/^[a-z0-9-]{2,80}:[^,()\s]{1,200}$/.test(id)) {
+      try {
+        const ip = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+        const { rateOk } = await import("../lib/aiusage.js");
+        if (await rateOk(`click:${ip}`, 3600, 120)) {
+          const r = (await db.select(`listings?select=company_id,kind&id=eq.${encodeURIComponent(id)}&limit=1`))[0];
+          if (r && r.company_id) await db.rpc("click_add", { p_company: r.company_id, p_kind: r.kind || "intern" });
+        }
+      } catch (e) { console.error("[click]", e?.message); }   // not set up yet / busy: never matters to the student
+    }
+    return res.status(204).end();
+  }
   if (q0.logos === "1") {                                  // company id → proven logo (Logo Finder). Small, cached.
     try {
       const rows = await db.selectAllAsAdmin("company_candidates?select=id,domain,logo&status=eq.live&logo=not.is.null&logo=neq.none&domain=not.is.null");

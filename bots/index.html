@@ -120,6 +120,15 @@
   .wk tr:last-child td{border-bottom:0}
   .wk .up{color:var(--green)} .wk .down{color:#FCA5A5}
   .wkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+  /* Dec 1: Audience (lib/audience.js) */
+  .au{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .au div{background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .au b{display:block;font-size:24px;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.au span{font-size:12px;color:var(--muted)}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}
+  .bars i{flex:1;background:#B0F701;border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+  .bars i.z{background:var(--line);opacity:1}
+  .bax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .nlx td:nth-child(2){color:#fff;font-weight:700}
   /* Nov 25: Insights (Gap Finder + Unlock Finder, lib/insights.js) */
   .ikinds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .ikinds button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--navy2);color:var(--muted);cursor:pointer}
@@ -290,6 +299,56 @@
     render();
   }
 
+  // Dec 1 (Maddox): "Audience" = who uses Beat the Pile and what they do (?bots=1&audience=1, owners only, lib/audience.js).
+  // Counts only. The NLx card puts the numbers for a partner ask next to OUR rough targets (labeled as our guess).
+  const AKIND = { intern: "Internships", fulltime: "Entry-level", hourly: "Part-time & hourly", shadow: "Shadowing" };
+  async function loadAudience(t){
+    try { const r = await fetch("/api/discovery?bots=1&audience=1", { cache: "no-store", headers: { Authorization: "Bearer " + t } });
+      const j = await r.json().catch(() => ({})); S.aud = r.ok ? j : { error: j.error || "Couldn't load the audience numbers." }; }
+    catch { S.aud = { error: "Couldn't load the audience numbers." }; }
+    render();
+  }
+  function bars(vals, o){
+    const mx = Math.max(1, ...vals);
+    return `<div class="bars" role="img" aria-label="${esc(o.aria)}">${vals.map((v, i) => `<i class="${v ? "" : "z"}" style="height:${Math.max(3, Math.round((v / mx) * 100))}%" title="${esc((o.names || [])[i] || "")}: ${v.toLocaleString()}"></i>`).join("")}</div>
+      <div class="bax"><span>${esc(o.from)}</span><span>${esc(o.to)}</span></div>`;
+  }
+  function audienceHtml(){
+    const a = S.aud;
+    if (!a) return `<section class="card" style="margin-top:12px"><div class="name">Audience</div><p class="how" style="margin-top:6px">Counting…</p></section>`;
+    if (a.error) return `<section class="card" style="margin-top:12px"><div class="name">Audience</div><p class="how" style="margin-top:6px">${esc(a.error)}</p></section>`;
+    const n = (x) => (x == null ? "?" : Number(x).toLocaleString()), s = a.students, p = a.profiles, c = a.clicks, e = a.employers, g = a.engagement || {};
+    const tiles = (arr) => `<div class="au">${arr.map(([v, l]) => `<div><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
+    const tbl = (rows) => rows && rows.length ? `<table class="wk">${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(typeof x === "number" ? x.toLocaleString() : x)}</td>`).join("")}</tr>`).join("")}</table>` : `<p class="how">None yet.</p>`;
+    const wkNames = s ? s.weeks.map((_, i) => `${11 - i === 0 ? "this week" : (11 - i) + " weeks ago"}`) : [];
+    // our rough targets for an NLx partner ask (not NLx's rule; they don't publish one)
+    const nlx = [["Students signed up", s && s.students, "500", "2,000"], ["Schools with students", p && p.schools, "3 to 5", "10+"],
+      ["Active in the last 30 days", s && s.active30, "300", "1,000+"], ["Apply clicks, last 30 days", c && c.d30, "2,000", "20,000+"],
+      ["A school vouching for us", null, "1 letter", "several"]];
+    return `<section class="card" style="margin-top:12px"><div class="row"><div class="name">Audience</div><span class="how">Counts only, owners only · counted ${esc(ago(a.at))}</span></div>
+      ${(a.missing || []).length ? `<p class="how" style="margin-top:6px">Couldn't read: ${esc(a.missing.join(", "))}.${a.missing.includes("apply clicks") ? " Apply clicks need supabase/apply_clicks.sql run once in Supabase." : ""}</p>` : ""}
+      <h3 style="margin-top:14px">Students</h3>
+      ${s ? tiles([[n(s.students), "students signed up"], [n(s.new7), "new this week"], [n(s.new30), "new in 30 days"], [n(s.active7), "active in the last 7 days"], [n(s.active30), "active in the last 30 days"], [n(s.educators), "faculty and staff accounts"], [n(s.businessAccounts), "business accounts"]])
+        + `<div class="how" style="margin-top:10px">Sign-ups per week, last 12 weeks</div>` + bars(s.weeks, { aria: "Student sign-ups per week", names: wkNames, from: "12 weeks ago", to: "this week" })
+        : `<p class="how">Sign-up numbers unavailable.</p>`}
+      <div class="how" style="margin-top:6px">From the sign-in system. The two owners are left out. "Active" = used the site while signed in.</div>
+      ${p ? `<h3 style="margin-top:16px">Profiles and reach</h3>` + tiles([[n(p.profiles), "filled-in profiles"], [n(p.publicProfiles), "public profiles"], [n(p.openToEmployers), "let employers find them"], [n(p.resumes), "resumes uploaded"], [n(p.qrOn), "resume QR turned on"], [n(p.schools), "schools"], [n(p.majors), "majors"], [n(p.alertsOn), "weekly job alerts on"], [n(p.remindersOn), "follow-up reminders on"]])
+        + `<div class="wkgrid"><div><h3>Top schools</h3>${tbl(p.topSchools)}</div><div><h3>Top majors</h3>${tbl(p.topMajors)}</div><div><h3>Graduation year</h3>${tbl(p.gradYears)}</div></div>
+        <div class="wkgrid"><div><h3>Going to upcoming fairs</h3>${tbl((p.fairsGoing || []).map(([f, v]) => [f, v]))}</div><div><h3>How they heard about us</h3>${tbl(p.heard)}</div></div>` : ""}
+      <h3 style="margin-top:16px">What students do</h3>
+      ${tiles([[n(p && p.saved), `saved jobs (${n(p && p.savers)} students)`], [n(p && p.apps), `tracked applications (${n(p && p.trackers)} students)`], [n(p && p.follows), `company follows (${n(p && p.followers)} students)`], [n(g.connections), "Orbit connections"], [n(g.messages30), "messages, last 30 days"], [n(g.messages), "messages, all time"]])}
+      <h3 style="margin-top:16px">Apply clicks</h3>
+      ${c ? tiles([[n(c.today), "today"], [n(c.d7), "last 7 days"], [n(c.d30), "last 30 days"], [n(c.all), "since we started counting"]])
+        + `<div class="how" style="margin-top:10px">Per day, last 30 days</div>` + bars(c.days.map((d) => d[1]), { aria: "Apply clicks per day", names: c.days.map((d) => d[0]), from: c.days[0][0], to: "today" })
+        + `<div class="wkgrid"><div><h3>By job type (30 days)</h3>${tbl(c.byKind.map(([k, v]) => [AKIND[k] || k, v]))}</div><div><h3>Top companies (30 days)</h3>${tbl(c.topCompanies)}</div></div>`
+        : `<p class="how">Not counting yet: run supabase/apply_clicks.sql once in Supabase. From then on every Apply on Jobs adds 1 (totals only, never who).</p>`}
+      ${e ? `<h3 style="margin-top:16px">Business side</h3>` + tiles([[n(e.companies.verified), "verified company pages"], [n(e.companies.pending), "waiting for approval"], [n(e.companies.unfinished), "setup not finished"], [n(e.recruiters.verified), "verified recruiters"], [n(e.leads), "fair leads"], [n(e.leads30), "leads, last 30 days"], [n(e.companiesWithLeads), "companies with leads"], [n(e.sentToAts), "leads sent to an ATS"], [n(e.atsConnected), "ATS connected"], [n(e.placements), "paid fair placements"]]) : ""}
+      <h3 style="margin-top:16px">Ready to ask NLx?</h3>
+      <table class="wk nlx"><tr><th>Number</th><th>Now</th><th>Worth asking</th><th>Strong ask</th></tr>${nlx.map(([l, v, a1, a2]) => `<tr><td>${esc(l)}</td><td>${v == null ? "?" : Number(v).toLocaleString()}</td><td>${esc(a1)}</td><td>${esc(a2)}</td></tr>`).join("")}</table>
+      <div class="how" style="margin-top:6px">The targets are our own rough guess, not NLx's rule; they don't publish one.</div>
+    </section>`;
+  }
+
   // Nov 25 (owner): Insights = the newest report of the two analyst bots (lib/insights.js, scripts/insights.mjs, daily on GitHub).
   // US tile map: one square per state, colored by jobs per 10,000 people (one hue: dim = few, bright lime = many).
   const TILE = { AK:[0,0],ME:[11,0],VT:[10,1],NH:[11,1],WA:[1,2],ID:[2,2],MT:[3,2],ND:[4,2],MN:[5,2],IL:[6,2],WI:[7,2],MI:[8,2],NY:[9,2],RI:[10,2],MA:[11,2],
@@ -383,7 +442,7 @@
     const liveToday = fruns.reduce((n, r) => n + (r.stats?.live || 0), 0), checkedToday = fruns.reduce((n, r) => n + (r.stats?.tried || 0), 0);
     const used = f.backlogTotal - f.backlogLeft;
     const others = d.bots.filter((b) => !b.main);
-    $("#app").innerHTML = mapHtml(d) + weekHtml() + insightsHtml(d) + focusHtml(d) + `
+    $("#app").innerHTML = mapHtml(d) + audienceHtml() + weekHtml() + insightsHtml(d) + focusHtml(d) + `
       <h3 style="margin:22px 0 10px">Main bot</h3>
       <section class="card main ${finder.enabled ? "" : "off"}">
         <div class="row"><div><div class="name">🤖 ${esc(finder.name)} <span class="badge">MAIN BOT</span></div><p class="what">${esc(finder.what)}</p></div>${sw(finder)}</div>
@@ -449,7 +508,7 @@
       const t = S.user ? await S.clerk.session?.getToken().catch(() => null) : null;
       S.d = await fetch("/api/discovery?bots=1", { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} }).then((r) => r.json());
       if (!S.d.bots) throw 0; render();
-      if (!S.d.public && t) loadWeek(t);
+      if (!S.d.public && t) { loadWeek(t); loadAudience(t); }
     }
     catch { $("#app").innerHTML = `<div class="card">Couldn't load the bots. Refresh in a minute.</div>`; }
   }

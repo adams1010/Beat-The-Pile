@@ -135,6 +135,11 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
         const id = (seq.get("ai_usage") || 0) + 1; seq.set("ai_usage", id);
         T("ai_usage").push({ ...DEFAULTS.ai_usage(), id, feature: a.p_feature, model: a.p_model, cost_usd: Number(a.p_est), reserved: true });
         return resp(200, id); }
+      if (fn === "click_add") {        // supabase/apply_clicks.sql: +1 for today + company + job type
+        const day = new Date().toISOString().slice(0, 10), rows = T("apply_clicks");
+        const r = rows.find((x) => x.day === day && x.company_id === a.p_company && x.kind === a.p_kind);
+        if (r) r.n++; else rows.push({ day, company_id: a.p_company, kind: a.p_kind, n: 1 });
+        return resp(200, null); }
       if (fn === "listing_groups") {   // same grouping as the Postgres function (supabase/listing_groups.sql)
         const g = new Map(), day = Date.now() - 864e5;
         for (const l of T("listings")) { if (l.closed_at || l.link_ok === false) continue;
@@ -163,7 +168,11 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
         for (const ch of sel) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { cols.push(cur); cur = ""; } else cur += ch; }
         if (cur) cols.push(cur);
         const keep = cols.map((x) => x.replace(/\(.*\)$/, ""));
-        out = out.map((r) => Object.fromEntries(keep.filter((k) => k in r).map((k) => [k, r[k]])));
+        // Dec 1: JSON fields like PostgREST: "school:profile->>school" or "profile->>kind" (as text, key name when no alias)
+        const jp = (k) => /^(?:(\w+):)?(\w+)->>(\w+)$/.exec(k);
+        out = out.map((r) => Object.fromEntries(keep.map((k) => { const m = jp(k);
+          if (m) { const v = r[m[2]]?.[m[3]]; return [m[1] || m[3], v == null ? null : typeof v === "object" ? JSON.stringify(v) : String(v)]; }
+          return k in r ? [k, r[k]] : null; }).filter(Boolean)));
       }
       return resp(prefer.includes("count=exact") ? 206 : 200, out, { "content-range": `0-0/${total}` });
     }
