@@ -21,11 +21,13 @@ console.log("✓ audience students: owners + business accounts out; new/active 7
 const fairs = new Map([["vt-x", { name: "Expo", school: "Virginia Tech", date: "2027-02-01" }], ["old", { name: "Old fair", date: "2025-01-01" }]]);
 const P = A.profileStats([
   { name: "Ana", school: "Virginia Tech", major: "Mechanical Engineering", gradYear: "2027", profile_public: true, open: "true", resume_path: "x", resume_share: true, saved: ["a", "b"], apps: [{}], starred: ["c"], orbit_fair: "vt-x", orbit_fair_on: true, alert_on: true, heard_from: { src: "friend" } },
-  { name: "Ben", school: "Virginia Tech ", major: "Finance", gradYear: "2026", saved: [], apps: [], starred: [], orbit_fair: "old", orbit_fair_on: true, heard_from: { src: "friend" } },
+  { name: "Ben", school: "Virginia Polytechnic Institute and State University", major: "Finance", gradYear: "2026", saved: [], apps: [], starred: [], orbit_fair: "old", orbit_fair_on: true, heard_from: { src: "friend" } },
   { name: "Prof", school: "Virginia Tech", major: "", staff: "Professor" },
 ], fairs, "2026-12-01");
 assert.deepEqual([P.profiles, P.publicProfiles, P.openToEmployers, P.resumes, P.qrOn, P.schools, P.majors], [2, 1, 1, 1, 1, 1, 2]);
-assert.deepEqual(P.topSchools, [["Virginia Tech", 2]], "same school even with a stray space; staff left out");
+assert.deepEqual(P.topSchools, [["Virginia Polytechnic Institute and State University", 2]], "Virginia Tech + the official name = one school (official name); staff left out");
+const { officialSchool } = await import("../lib/schools.js");
+assert.equal(officialSchool("Virginia Tech "), "Virginia Polytechnic Institute and State University"); assert.equal(officialSchool("VT"), "Virginia Polytechnic Institute and State University"); assert.equal(officialSchool("Some Club"), null);
 assert.deepEqual([P.saved, P.savers, P.apps, P.trackers, P.follows, P.followers, P.alertsOn], [2, 1, 1, 1, 1, 1, 1]);
 assert.deepEqual(P.fairsGoing.map((x) => x[0]), ["Expo · Virginia Tech"], "past fairs drop off");
 assert.deepEqual(P.heard, [["friend", 2]]);

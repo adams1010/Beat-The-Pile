@@ -14,6 +14,7 @@ let r = await call("u_a", { action: "profile", handle: "ana", public: true, prof
 assert.equal(r.code, 200);
 const p = r.body.profile;
 assert.equal(p.gradTerm, "Winter"); assert.equal(p.schoolId, 233921);
+assert.equal(p.school, "Virginia Polytechnic Institute and State University", "Dec 1: a typed alias is saved as the official name (one school, one name)");
 assert.equal(p.education.length, 5, "up to 5 extra schools; empty ones dropped");
 assert.deepEqual(p.education[0], { school: "NOVA", degree: "Associate", major: "Engineering", when: "2022 – 2024", minor: "", gpa: "", honors: "", activities: "" });
 r = await call("u_b", { action: "profile", handle: "ben", public: true, profile: { name: "Ben", school: "Virginia Polytechnic Institute and State University", schoolId: "233921", major: "Mechanical Engineering", gradTerm: "Autumn", schoolIdx: 1 } });

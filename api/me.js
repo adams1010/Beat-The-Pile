@@ -60,7 +60,7 @@ import { runOpenings } from "../lib/opened.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor } from "../lib/founding.js";
-import { schoolIdFor, shortSchool } from "../lib/schools.js";
+import { schoolIdFor, shortSchool, officialSchool } from "../lib/schools.js";
 import { talentFor, roleOf } from "../lib/talent.js";
 import { staffAction, staffAdmin, keepStaffVerified, shownStaff } from "../lib/staffcheck.js";
 import { loadRecruiters, badgesOf } from "../lib/badges.js";
@@ -248,8 +248,10 @@ function cleanProfile(p) {
   const arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n);
   const tags = (a, n, len) => { const seen = new Set(); return arr(a, n * 2).map((x) => txt(x, len)).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, n); };
   const year = Number(p.gradYear); 
+  // Dec 1: a typed alias ("Virginia Tech", "VT") is saved as the official name, so one school is one name everywhere
+  const typedId = schoolIdFor(p.school), official = typedId && (!p.schoolId || +p.schoolId === typedId) ? officialSchool(typedId) : null;
   return {
-    name: txt(p.name, 80), headline: txt(p.headline, 140), school: txt(p.school, 100), major: txt(p.major, 80),
+    name: txt(p.name, 80), headline: txt(p.headline, 140), school: txt(official || p.school, 100), major: txt(p.major, 80),
     gradYear: Number.isInteger(year) && year >= 2020 && year <= 2040 ? year : null,
     gradTerm: ["Spring", "Summer", "Fall", "Winter"].includes(p.gradTerm) ? p.gradTerm : null,    // Nov 9: December grads pick Winter/Fall
     schoolId: Number.isInteger(+p.schoolId) && +p.schoolId >= 100000 && +p.schoolId <= 999999 ? +p.schoolId : schoolIdFor(p.school),   // IPEDS id (schools/index.json); typed names/aliases resolve too
