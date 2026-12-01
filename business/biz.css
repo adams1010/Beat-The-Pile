@@ -75,3 +75,4 @@ main.mid{max-width:1000px}
 @media (max-width:640px){.bhead .in{padding-top:22px;padding-bottom:20px}.bhead h1{font-size:26px}.bhead .acts{width:100%}}
 main > .card:first-child,main > .banner:first-child{margin-top:0}
 h1{font-weight:650}
+.linkbtn{all:unset;cursor:pointer;color:var(--green);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}.linkbtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}

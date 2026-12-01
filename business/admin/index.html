@@ -175,8 +175,10 @@
     document.getElementById("intF").onsubmit = async (e) => { e.preventDefault(); const out = document.getElementById("intR"); out.textContent = "Looking…";
       try { const d = await biz.api({ action: "admin_interest", q: document.getElementById("intQ").value });
         out.innerHTML = d.companies.length ? d.companies.map((c) => `<div style="padding:10px 0;border-top:1px solid #EEF1F6"><b>${esc(c.company)}</b><div class="small">${c.followers} follow · ${c.savers} saved a role (${c.savedRoles} roles saved)</div>
+          <div class="small" style="margin-top:4px">Claim link for your email: <a href="/business/claim/?c=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">beatthepile.com/business/claim/?c=${esc(c.id)}</a> <button class="btn" type="button" style="padding:3px 10px;font-size:12px" data-copyclaim="https://www.beatthepile.com/business/claim/?c=${encodeURIComponent(c.id)}">Copy</button></div>
           ${c.majors.length ? `<div class="small muted">Majors: ${c.majors.map((m) => `${esc(m.name)} ${m.n}`).join(" · ")}</div>` : ""}${c.schools.length ? `<div class="small muted">Schools: ${c.schools.map((m) => `${esc(m.name)} ${m.n}`).join(" · ")}</div>` : ""}</div>`).join("")
           + `<p class="small muted">Out of ${d.students} students with saved data. Groups under 3 are hidden.</p>` : "<p class=\"small muted\">No live company by that name.</p>";
+        out.querySelectorAll("[data-copyclaim]").forEach((b) => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copyclaim).then(() => { b.textContent = "Copied"; }).catch(() => prompt("Copy this link:", b.dataset.copyclaim)); });
       } catch (er) { out.textContent = er.message; } };
   }
   async function load(){ L = (await biz.api({ action: "biz_admin_list" })).employers; render(); if (!document.getElementById("staffAdmin")) $("main").insertAdjacentHTML("afterend", '<div id="staffAdmin" style="max-width:1440px;margin:0 auto 40px;padding:0 16px"></div>'); loadStaff(); }

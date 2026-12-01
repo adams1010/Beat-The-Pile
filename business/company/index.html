@@ -78,7 +78,7 @@
     const TY = { intern: "Internship", coop: "Co-op", fulltime: "Full-time", parttime: "Part-time" }, WK = { onsite: "In person", hybrid: "Hybrid", remote: "Remote" };
     const applyHref = (a) => /^https:\/\//.test(a || "") ? a : /@/.test(a || "") ? "mailto:" + a : "";
     const postHtml = (j) => `<div class="post"><div class="ph"><div><b>${esc(j.title)}</b><div class="small muted">${esc([TY[j.type], WK[j.workplace], j.location, j.pay].filter(Boolean).join(" · "))}</div></div>
-        ${applyHref(j.apply) ? `<a class="btn pri" href="${esc(applyHref(j.apply))}" ${/^https/.test(j.apply) ? 'target="_blank" rel="noopener nofollow"' : ""}>Apply</a>` : ""}</div>
+        ${applyHref(j.apply) ? `<a class="btn pri" href="${esc(applyHref(j.apply))}" ${/^https/.test(j.apply) ? 'target="_blank" rel="noopener nofollow" data-apply' : ""}>Apply</a>` : ""}</div>
         ${j.about ? `<p class="pa">${esc(j.about)}</p>` : ""}
         <div class="small muted">${[j.deadline ? "Apply by " + esc(new Date(j.deadline + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })) : "", (j.majors || []).length ? "Majors: " + esc(j.majors.join(", ")) : "", "Posted " + esc(biz.when(j.posted))].filter(Boolean).join(" · ")}</div></div>`;
     let body = "";
@@ -92,7 +92,10 @@
             ${h.when ? `<dt>When we recruit</dt><dd>${esc(h.when)}</dd>` : ""}
             ${h.roles ? `<dt>Roles</dt><dd class="about">${esc(h.roles)}</dd>` : ""}</dl>` : `<p class="empty">Not listed yet.</p>`}</section>
         ${(p.perks || []).length ? `<section class="card"><h2>Perks</h2><div class="chips">${p.perks.map((x) => `<span>${esc(x)}</span>`).join("")}</div></section>` : ""}
-        ${upcoming(p.events).length ? `<section class="card"><h2>Info sessions and events</h2>${upcoming(p.events).map((e) => `<div class="job"><div><b>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener nofollow">${esc(e.title)}</a>` : esc(e.title)}</b><div class="small muted">${esc([niceDate(e.date), e.time, e.place].filter(Boolean).join(" · "))}</div></div></div>`).join("")}</section>` : ""}
+        ${upcoming(p.events).length ? `<section class="card" id="evc"><h2>Info sessions and events</h2>${upcoming(p.events).map((e) => { const n = (c.rsvps || {})[e.id] || 0, go = RSVPS && RSVPS.has(e.id);
+            return `<div class="job"><div><b>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener nofollow">${esc(e.title)}</a>` : esc(e.title)}</b><div class="small muted">${esc([niceDate(e.date), e.time, e.place].filter(Boolean).join(" · "))}${n ? ` · ${n} going` : ""}</div></div>
+            ${!preview && !isBiz() && e.id ? `<button class="btn${go ? "" : " pri"}" type="button" data-rsvp="${esc(e.id)}" aria-pressed="${go}">${go ? "Going · Cancel" : "RSVP"}</button>` : ""}</div>`; }).join("")}
+          ${!preview && !isBiz() ? `<p class="small muted" style="margin:10px 0 0">RSVP and ${esc(p.company || "they")} see your name, school, major and email. We email you a reminder the day before.</p><p class="small" id="rsvpMsg" role="status" style="margin:4px 0 0"></p>` : ""}</section>` : ""}
       </div><aside>
         <section class="card"><h2>At a glance</h2><dl class="kv" style="grid-template-columns:110px 1fr">
           ${p.website ? `<dt>Website</dt><dd><a href="${esc(p.website)}" target="_blank" rel="noopener nofollow">${esc(host(p.website))}</a></dd>` : ""}
@@ -179,6 +182,20 @@
 
   // ── Nov 30: "Share my profile" (booth QR). Shown when the QR link says ?met=<fair>, or folded under a small button.
   // The student chooses: name, school, major, grad and profile link always; email + resume link only if ticked.
+  // Nov 30: RSVP to an info session (lib/leads.js event_rsvp). RSVPS = event ids this student is going to (null = not loaded).
+  let RSVPS = null, REDRAW = () => {};
+  function wireRsvp(c){
+    if (RSVPS === null && !isBiz()) { RSVPS = new Set(); signedIn().then(async (u) => { if (!u) return; try { RSVPS = new Set((await biz.api({ action: "lead_status", slug: c.slug })).rsvps || []); REDRAW(); } catch {} }); }
+    document.querySelectorAll("[data-rsvp]").forEach((b) => b.onclick = async () => {
+      const id = b.dataset.rsvp, going = RSVPS && RSVPS.has(id), msg = (t) => { const m = $("#rsvpMsg"); if (m) m.textContent = t; };
+      const u = await signedIn(); if (!u) { location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search); return; }
+      b.disabled = true;
+      try { await biz.api({ action: "event_rsvp", slug: c.slug, event: id, ...(going ? { off: true } : { email: true }) });
+        c.rsvps = c.rsvps || {}; c.rsvps[id] = Math.max(0, (c.rsvps[id] || 0) + (going ? -1 : 1)); going ? RSVPS.delete(id) : RSVPS.add(id);
+        REDRAW(); msg(going ? "RSVP canceled." : "You're going. We'll remind you the day before.");
+      } catch (e) { b.disabled = false; msg(e.message); }
+    });
+  }
   const MET = (new URLSearchParams(location.search).get("met") || "").replace(/[^a-z0-9-]/g, "").slice(0, 80);
   let SHARED = null, SHOWSHARE = !!MET;
   function shareCard(c){
@@ -227,7 +244,8 @@
       await fairsP;
       if (c.kind === "recruiter") { document.title = `${c.person?.name || "Recruiter"} | Beat the Pile`; $("main").innerHTML = shareCard(c) + personPage(c, false); wireJoin(); wireFollow(); wireShare(c); return; }
       document.title = `${c.company.company} | Beat the Pile`;
-      let tab = "about"; const draw = () => { $("main").innerHTML = shareCard(c) + page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); wireShare(c); };
+      let tab = "about"; const draw = () => { $("main").innerHTML = shareCard(c) + page(c, tab, false); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { tab = b.dataset.ctab; draw(); }); wireJoin(); wireFollow(); wireShare(c); wireRsvp(c); };
+      REDRAW = () => { const y = scrollY; draw(); scrollTo(0, y); };
       draw();
     } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
   }
@@ -238,8 +256,8 @@
   // Nov 30: info sessions and events (up to 8; only upcoming ones show publicly)
   const EV_ROWS = 4;
   function eventsEditor(list){ const ev = [...(list || [])]; while (ev.length < EV_ROWS) ev.push({});
-    return `<section class="card" id="events"><h2>Info sessions and events</h2><p class="sub">Shown on your page until the date passes. Leave a row empty to skip it.</p>
-      ${ev.slice(0, 8).map((e, i) => `<div class="row" data-ev="${i}" style="margin-bottom:8px"><div><label>Title</label><input data-k="title" value="${esc(e.title || "")}" maxlength="100" placeholder="Info session: summer internships"></div>
+    return `<section class="card" id="events"><h2>Info sessions and events</h2><p class="sub">Shown on your page until the date passes. Students can RSVP: you see who's coming in <a href="/business/leads/">Fair leads</a>, and we email them a reminder the day before. Leave a row empty to skip it.</p>
+      ${ev.slice(0, 8).map((e, i) => `<div class="row" data-ev="${i}" style="margin-bottom:8px"><input type="hidden" data-k="id" value="${esc(e.id || "")}"><div><label>Title</label><input data-k="title" value="${esc(e.title || "")}" maxlength="100" placeholder="Info session: summer internships"></div>
         <div><label>Date</label><input data-k="date" type="date" value="${esc(e.date || "")}"></div><div><label>Time</label><input data-k="time" value="${esc(e.time || "")}" maxlength="30" placeholder="6:00 PM"></div>
         <div><label>Where</label><input data-k="place" value="${esc(e.place || "")}" maxlength="120" placeholder="Goodwin Hall 135 or Zoom"></div><div><label>Link</label><input data-k="link" value="${esc(e.link || "")}" maxlength="300" placeholder="https://"></div></div>`).join("")}</section>`; }
   function editor(){

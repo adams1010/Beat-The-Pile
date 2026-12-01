@@ -422,6 +422,8 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   // Nov 12: cookie choice + legal footer (Privacy · Terms · Cookies · Refunds · Accessibility) on every page
   if (!document.querySelector('script[src="/consent.js"]')) { const c = document.createElement("script"); c.src = "/consent.js"; document.head.appendChild(c); }
   if (!document.querySelector('script[src="/i18n.js"]')) { const i = document.createElement("script"); i.src = "/i18n.js"; document.head.appendChild(i); }
+  // Nov 30: Apply links to company job boards carry ?utm_source=beatthepile, so employers see us in their own source reports
+  if (!document.querySelector('script[src="/lib/srctag.js"]')) { const g = document.createElement("script"); g.src = "/lib/srctag.js"; document.head.appendChild(g); }
   const LANGS = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["nl", "Nederlands"]];
   let LANG = "en"; try { const l = localStorage.getItem("btp_lang"); if (LANGS.some(([k]) => k === l)) LANG = l; } catch {}
   if (!document.querySelector('link[href*="geist.css"]')) {

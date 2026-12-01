@@ -15,7 +15,7 @@
   .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .bar input[type=search]{flex:1;min-width:200px;border-radius:999px}.bar select{width:auto;min-width:150px}
-  .row2{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1.1fr) 120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF1F6}
+  .row2{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1.1fr) 120px 140px minmax(0,.8fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF1F6}
   .row2.hd{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding-top:0}
   .row2 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}
   .row2 .who{display:flex;gap:10px;align-items:center;min-width:0}.row2 .av{width:40px;height:40px;font-size:13px}
@@ -27,7 +27,13 @@
   .ra{display:flex;gap:6px;justify-content:flex-end}.ra .btn{padding:5px 12px;font-size:13px}
   .note2{grid-column:2/-1;font-size:13.5px;color:#2B3850;background:#F6F8FB;border-radius:8px;padding:8px 10px;white-space:pre-wrap}
   .err2{grid-column:2/-1;font-size:13px;color:#A3261A}
-  @media (max-width:860px){.row2{grid-template-columns:28px minmax(0,1fr) auto}.row2 .c3,.row2 .c4,.row2 .c5{grid-column:2/-1}.row2.hd{display:none}.ra{justify-content:flex-start}}
+  .row2 .c6 select{width:100%;padding:6px 8px;font-size:13px;border-radius:8px}
+  .pipe{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.pipe button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#2B3850}
+  .pipe button b{font-variant-numeric:tabular-nums;margin-left:4px}.pipe button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
+  dialog.msgd{border:0;border-radius:12px;padding:0;max-width:560px;width:calc(100% - 24px)}dialog.msgd::backdrop{background:rgba(6,10,44,.55)}
+  dialog.msgd form{padding:22px}dialog.msgd textarea{min-height:150px}
+  .evs .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid #EEF1F6}.evs .r:first-of-type{border-top:0}
+  @media (max-width:860px){.row2{grid-template-columns:28px minmax(0,1fr) auto}.row2 .c3,.row2 .c4,.row2 .c5,.row2 .c6{grid-column:2/-1}.row2.hd{display:none}.ra{justify-content:flex-start}}
   .ats .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}@media (max-width:640px){.ats .opts{grid-template-columns:1fr}}
   .ats .opt{font:inherit;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;cursor:pointer}
   .ats .opt b{display:block;font-size:15px}.ats .opt small{color:var(--muted)}.ats .opt[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
@@ -56,21 +62,22 @@
   const { esc, $ } = biz;
   // same columns as CSV_COLUMNS in lib/leads.js (tests/leads-test.mjs checks they match)
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
-    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Notes", "Source", "Scanned"];
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
-  const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, sel: new Set(), pick: "", busy: false, msg: "" };
+  const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
+    STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" } };
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
-  const shown = () => S.leads.filter((l) => (!S.fair || (S.fair === "none" ? !l.fair : l.fair === S.fair)) && (l.rating || 0) >= S.min
+  const shown = () => S.leads.filter((l) => (!S.fair || (S.fair === "none" ? !l.fair : l.fair === S.fair)) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
-    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName].join(" ").toLowerCase().includes(S.q.toLowerCase())));
+    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by].join(" ").toLowerCase().includes(S.q.toLowerCase())));
 
   function render(){
     const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
     // fairs you have leads from, newest fair first, each as "Fair name · Feb 4 · School" (same labels everywhere on the business side)
     const fairs = fairList(S.leads.map((l) => l.fair));
-    biz.head({ title: "Fair leads", sub: `Everyone you met at a career fair: students you scanned and students who shared from your booth QR. ${a ? (a.auto ? `New scans go straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`) : "Connect your ATS and every scan lands there."}`,
+    biz.head({ title: "Fair leads", sub: `Everyone you met at a career fair: students you scanned, students who shared from your booth QR and students who RSVP'd to your info sessions.${S.team > 1 ? ` Your whole team (${S.team} people) shares this list.` : ""} ${a ? (a.auto ? `New scans go straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`) : "Connect your ATS and every scan lands there."}`,
       acts: `<a class="btn lime" href="/business/scan/">Scan students</a><button class="btn" type="button" data-csv>Export CSV</button>${a ? `<button class="btn" type="button" data-push>Send to ${esc(a.name)}</button>` : ""}` });
     $("main").innerHTML = `${S.msg ? `<div class="banner ok">${esc(S.msg)}</div>` : ""}
       <div class="tiles four">
@@ -80,16 +87,18 @@
         <div class="tile"><b>${S.leads.filter((l) => l.ats?.status === "sent").length.toLocaleString()}</b><span>${a ? "In " + esc(a.name) : "In your ATS"}</span></div>
       </div>
       <section class="card">
-        ${S.leads.length ? `<div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
+        ${S.leads.length ? `<div class="pipe" role="group" aria-label="Pipeline">${[["", "Everyone", S.leads.length], ...Object.entries(S.STAGES).map(([k, n]) => [k, n, S.leads.filter((l) => (l.stage || "new") === k).length])].map(([k, n, c]) => `<button type="button" data-stage-f="${k}" aria-pressed="${S.stage === k}">${esc(n)}<b>${c}</b></button>`).join("")}</div>
+          <div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
           <select id="fairF" aria-label="Fair"><option value="">Every fair</option>${fairs.map(([id, n]) => `<option value="${esc(id)}"${S.fair === id ? " selected" : ""}>${esc(n)}</option>`).join("")}${S.leads.some((l) => !l.fair) && fairs.length ? `<option value="none"${S.fair === "none" ? " selected" : ""}>Not at a fair</option>` : ""}</select>
           <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
-          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b>${a ? `<button class="btn pri" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
-          <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Fair</span><span>Rating</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
+          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
+          <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Where you met</span><span>Rating</span><span>Stage</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
           ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
             <div class="who">${av(l)}<div style="min-width:0"><b>${esc(l.name)}</b><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}</div></div>
-            <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.scans > 1 ? ` · scanned ${l.scans}×` : "") : " · shared with you"}</small></div>
+            <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.by && S.team > 1 ? ` · ${l.mine ? "you scanned" : "scanned by " + esc(l.by)}` : "") + (l.scans > 1 ? ` · ${l.scans} scans` : "") : l.via === "rsvp" ? " · RSVP'd" : " · shared with you"}</small></div>
             <div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>
+            <div class="c6"><select data-stage="${esc(l.id)}" aria-label="Stage for ${esc(l.name)}">${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}"${(l.stage || "new") === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
             <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
             <div class="ra">${l.resume ? `<a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Resume</a>` : ""}<button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
             ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
@@ -97,7 +106,13 @@
           <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Rate and add a note</b>Stars and a line while you still remember them.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
       </section>
       ${boothCard()}
-      ${atsCard()}`;
+      ${eventsCard()}
+      ${atsCard()}
+      <dialog class="msgd" id="msgD"><form method="dialog" id="msgF"><h2 style="margin:0 0 4px">Message <span id="msgN"></span></h2>
+        <p class="sub" style="margin:0 0 10px">It lands in their Beat the Pile Messages and they can reply to you there. <b>{first}</b> becomes each student's first name. Your team can send 3 of these a day.</p>
+        <label for="msgT">Message</label><textarea id="msgT" maxlength="2000"></textarea>
+        <p class="small" id="msgE" style="color:#A3261A" hidden></p>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="msgGo" value="send">Send</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div></form></dialog>`;
     wire();
   }
   // ── booth QR + after-fair report: students scan the company's QR (/co/<slug>?met=<fair>) and choose to share ──
@@ -132,6 +147,15 @@
         <button class="btn" type="button" data-print>Print QR</button>
         ${R.fairs.length ? "" : `<p class="small muted noprint" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section>` : ""}</div>`;
   }
+  // Nov 30: info sessions: RSVPs land in this list too (Where you met = the event)
+  function eventsCard(){
+    const E = (S.report && S.report.events) || []; if (!E.length) return "";
+    const day = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); } catch { return d; } };
+    const today = new Date().toISOString().slice(0, 10);
+    return `<section class="card evs"><div class="hrow" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Info session RSVPs</h2><a class="btn" href="/business/company/#events">Edit events</a></div>
+      <p class="sub" style="margin:4px 0 8px">Students RSVP on your company page. We email each one a reminder the day before.</p>
+      ${E.map((e) => `<div class="r"><span><b>${esc(e.title)}</b><br><small class="muted">${esc([day(e.date), e.time, e.place].filter(Boolean).join(" · "))}${e.date < today ? " · past" : ""}</small></span><span style="text-align:right"><b style="font-size:18px">${e.rsvps}</b><br><small class="muted">going</small>${e.rsvps ? `<br><button class="linkbtn" type="button" data-evf="${esc(e.id)}">See them</button>` : ""}</span></div>`).join("")}</section>`;
+  }
   function atsCard(){
     const a = S.ats;
     if (a && !S.changing) return `<section class="card ats" id="ats"><h2>Your ATS</h2><div class="conn"><span class="dot" aria-hidden="true"></span><b>Connected to ${esc(a.name)}</b><span class="small muted">key ending ${esc(a.last4)}${a.at ? ` · since ${esc(shortD(a.at))}` : ""}</span></div>
@@ -159,6 +183,12 @@
     $("#fairF") && ($("#fairF").onchange = (e) => { S.fair = e.target.value; re(); });
     $("#minF") && ($("#minF").onchange = (e) => { S.min = +e.target.value; re(); });
     $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
+    document.querySelectorAll("[data-stage-f]").forEach((b) => b.onclick = () => { S.stage = b.dataset.stageF; re(); });
+    document.querySelectorAll("[data-stage]").forEach((sel) => sel.onchange = () => upd(Number(sel.dataset.stage), { stage: sel.value }));
+    document.querySelectorAll("[data-evf]").forEach((b) => b.onclick = () => { S.fair = b.dataset.evf; S.stage = ""; re(); scrollTo({ top: 0, behavior: "smooth" }); });
+    $("#stageSel") && ($("#stageSel").onchange = async (e) => { const st = e.target.value; if (!st) return; const ids = [...S.sel].map(Number);
+      try { for (const id of ids) { const r = await biz.api({ action: "lead_update", id, stage: st }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); } S.msg = `Moved ${ids.length} to ${S.STAGES[st]}.`; S.sel.clear(); render(); } catch (er) { alert(er.message); render(); } });
+    document.querySelectorAll("[data-msg-sel]").forEach((b) => b.onclick = () => openMsg());
     $("#all") && ($("#all").onchange = (e) => { for (const l of shown()) e.target.checked ? S.sel.add(String(l.id)) : S.sel.delete(String(l.id)); re(); });
     document.querySelectorAll("[data-sel]").forEach((c) => c.onchange = () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); re(); });
     document.querySelectorAll("[data-clear]").forEach((b) => b.onclick = () => { S.sel.clear(); re(); });
@@ -184,6 +214,15 @@
       catch (x) { er.textContent = x.message; er.hidden = false; btn.disabled = false; }
     };
   }
+  function openMsg(){
+    const d = $("#msgD"), n = S.sel.size; $("#msgN").textContent = `${n} student${n === 1 ? "" : "s"}`; $("#msgE").hidden = true;
+    const t = $("#msgT"); if (!t.value) t.value = `Hi {first}, thanks for stopping by to talk with ${S.company || "us"}. Our internship applications are open now. Reply here if you have questions, happy to help.`;
+    d.showModal();
+    $("#msgF").onsubmit = async (e) => { if (e.submitter && e.submitter.value === "cancel") return; e.preventDefault(); const b = $("#msgGo"); b.disabled = true;
+      try { const r = await biz.api({ action: "leads_message", ids: [...S.sel].map(Number), text: t.value }); d.close(); t.value = ""; S.sel.clear();
+        S.msg = `Sent to ${r.sent} student${r.sent === 1 ? "" : "s"}.${r.skipped ? ` ${r.skipped} skipped (they blocked messages).` : ""} Replies show up in Messages.`; render(); }
+      catch (er) { $("#msgE").textContent = er.message; $("#msgE").hidden = false; } b.disabled = false; };
+  }
   async function upd(id, patch){ try { const r = await biz.api({ action: "lead_update", id, ...patch }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); S.msg = ""; render(); } catch (e) { alert(e.message); } }
   async function push(ids, again){
     if (S.busy) return; S.busy = true; S.msg = `Sending to ${S.ats.name}…`; render();
@@ -202,7 +241,7 @@
     const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };   // no formulas in spreadsheets
     const split = (n) => { const w = String(n || "").trim().split(/\s+/); return [w[0] || "", w.slice(1).join(" ")]; };
     const lines = [CSV_COLUMNS.map(cell).join(",")].concat(rows.map((l) => { const [fn, ln] = split(l.name);
-      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
+      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", S.STAGES[l.stage || "new"], l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -210,7 +249,7 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
-    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null;
+    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages;
       if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });

@@ -1,6 +1,11 @@
 {
  "lang": "de",
  "strings": {
+ "RSVP": "Zusagen",
+ "Going · Cancel": "Zugesagt · Absagen",
+ "RSVP canceled.": "Zusage zurückgezogen.",
+ "You're going. We'll remind you the day before.": "Du bist dabei. Wir erinnern dich am Vortag.",
+ "Claim this company's page": "Seite dieses Unternehmens beanspruchen",
 "They already scanned your QR at this fair, so they have you.":"Sie haben deinen QR-Code auf dieser Messe schon gescannt, also haben sie dich schon.",
 "After-fair report":"Bericht nach der Messe",
 "All fairs":"Alle Messen",

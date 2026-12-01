@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claim your company page | Beat the Pile Business</title>
+<meta name="description" content="See what students already find about your company on Beat the Pile, then claim your company page.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<meta property="og:title" content="Claim your company page | Beat the Pile Business">
+<meta property="og:description" content="Your internships are already on Beat the Pile, read from your own job board. See who's interested and claim your page.">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/claim/ (Nov 30 2026, owners: "make employers want to be on it"). One link per company (?c=<company id>) shows what
+     students already find about it here: open jobs read from its own job board, how many students follow it or saved a role
+     (counts only; majors and schools only in groups of 3+), and the way to claim the page. Data: GET /api/me?claim=<id>
+     (lib/leads.js claimInfo). Without ?c= it's a search over the companies we track. */
+  .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .roles .r{padding:10px 0;border-top:1px solid #EEF1F6;font-size:14.5px}.roles .r:first-of-type{border-top:0}.roles small{display:block;color:var(--muted);font-size:13px}
+  .gets{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin:8px 0 0;padding:0;list-style:none}@media (max-width:640px){.gets{grid-template-columns:1fr}}
+  .gets li{padding:10px 0;border-top:1px solid #EEF1F6;font-size:14.5px;line-height:1.45}.gets li b{display:block;font-size:15px}
+  .bars2 .r{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #EEF1F6}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.steps3{grid-template-columns:1fr}}
+  .steps3 div{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}.steps3 b{display:block;font-size:15px;margin-bottom:2px}
+  .find{display:flex;gap:8px;max-width:560px;margin-top:14px}.find input{flex:1;border-radius:999px;background:#fff}
+  .hits{list-style:none;padding:0;margin:10px 0 0;max-width:560px}.hits a{display:block;padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px;color:var(--ink);text-decoration:none;font-weight:600}
+  .hits a:hover{border-color:var(--green)}
+  .lg{width:56px;height:56px;border-radius:10px;background:#fff;color:#060A2C;display:grid;place-items:center;font-weight:700;font-size:19px;overflow:hidden;flex:none}.lg img{width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Claim your company page</h1><p>See what students already find about your company on Beat the Pile.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script src="/logos.js" defer></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  const id = (new URLSearchParams(location.search).get("c") || "").trim().slice(0, 90);
+  const KIND = [["intern", "Open internships"], ["fulltime", "Entry-level jobs"], ["hourly", "Part-time & hourly"]];
+  const claimUrl = (name) => "/start/?role=employer&next=" + encodeURIComponent("/business/setup/?kind=company&company=" + encodeURIComponent(name));
+  const n = (x) => Number(x || 0).toLocaleString();
+
+  function search(){
+    biz.head({ title: "Claim your company page", sub: "Your internships may already be on Beat the Pile, read straight from your own job board. Look your company up to see what students find." ,
+      extra: `<div class="find"><input id="q" type="search" placeholder="Your company's name" aria-label="Company name" autocomplete="organization"><button class="btn lime" type="button" id="go">Look up</button></div>` });
+    $("main").innerHTML = `<div id="res"></div>${gets("your company")}`;
+    let NAMES = null;
+    const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const look = async () => {
+      const q = norm($("#q").value), res = $("#res"); if (q.length < 2) { res.innerHTML = `<div class="card">Type at least 2 letters.</div>`; return; }
+      res.innerHTML = `<div class="card">Looking…</div>`;
+      try { NAMES ||= (await (await fetch("/api/listings?names=1")).json()).companies || []; } catch { NAMES = null; res.innerHTML = `<div class="card">Couldn't look that up right now. Try again in a minute.</div>`; return; }
+      const hits = NAMES.filter((c) => norm(c.company).includes(q)).sort((a, b) => (norm(a.company).startsWith(q) ? 0 : 1) - (norm(b.company).startsWith(q) ? 0 : 1) || a.company.length - b.company.length).slice(0, 8);
+      res.innerHTML = hits.length ? `<section class="card"><h2>Which one is you?</h2><ul class="hits">${hits.map((c) => `<li><a href="?c=${encodeURIComponent(c.id)}" data-noi18n>${esc(c.company)}</a></li>`).join("")}</ul></section>`
+        : `<section class="card"><h2>We don't have open roles for "${esc($("#q").value)}" right now</h2><p class="sub">You can still set up your company page: post jobs yourself, show up on career fair pages and scan students at your booth.</p><a class="btn pri" href="${claimUrl($("#q").value)}">Set up your company page</a></section>`;
+    };
+    $("#go").onclick = look; $("#q").onkeydown = (e) => { if (e.key === "Enter") look(); };
+  }
+
+  function gets(name){
+    return `<section class="card"><h2>What your page gets you</h2>
+      <ul class="gets">
+        <li><b>A verified company page</b>Who you are, who you hire and every open role, linked from each of your jobs students see.</li>
+        <li><b>A card on every fair you attend</b>Students planning their route see you before they walk in.</li>
+        <li><b>No more paper at your booth</b>Scan students' QR codes, or let them scan yours and share their profile.</li>
+        <li><b>Leads straight into your ATS</b>Greenhouse, Lever or Ashby as you scan, or a CSV for any other system.</li>
+        <li><b>Info sessions with RSVPs</b>See who's coming. We remind every student the day before.</li>
+        <li><b>Followers hear the day you open</b>Students who follow ${esc(name)} get an email the day your internships go live.</li>
+        <li><b>Post jobs yourself</b>Roles that aren't on your job board, tagged to the fairs you're at.</li>
+        <li><b>Message students who opt in</b>Only students who chose to let employers find them, or who met you.</li>
+      </ul>
+      <p class="small" style="margin:12px 0 0"><a href="/business/tour/">See every screen, step by step</a></p></section>`;
+  }
+
+  async function show(){
+    let c;
+    try { const r = await fetch("/api/me?claim=" + encodeURIComponent(id)); c = await r.json().catch(() => ({}));
+      if (r.status === 404) { search(); $("#res").innerHTML = `<section class="card">We don't track that company yet. Look it up by name:</section>`; return; }
+      if (!r.ok) throw new Error(c.error || "Couldn't load this page");
+    } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; return; }
+    document.title = `${c.company} on Beat the Pile | Claim your page`;
+    const ini = biz.initials(c.company);
+    biz.head({ lead: `<span class="lg" data-logo-id="${esc(c.id)}">${esc(ini)}</span>`, title: `${c.company} on Beat the Pile`,
+      sub: c.claimed ? `${c.company} already has a verified company page.` : `Students already find ${c.company} here, read straight from your own job board. Claim your page to meet them at career fairs and get every lead into your ATS.`,
+      acts: c.claimed ? `<a class="btn lime" href="/co/${encodeURIComponent(c.claimed)}">View the company page</a><a class="btn" href="/start/?role=employer&next=${encodeURIComponent("/business/setup/?kind=recruiter&badge=1")}">Work there? Join as a recruiter</a>`
+        : `<a class="btn lime" href="${claimUrl(c.company)}">Claim ${esc(c.company)}'s page</a><a class="btn" href="/business/tour/">How it works</a>` });
+    const I = c;
+    $("main").innerHTML = `<div class="tiles five">
+        ${KIND.map(([k, l]) => `<div class="tile"><b>${n(c.jobs[k])}</b><span>${l}</span></div>`).join("")}
+        <div class="tile"><b>${n(I.followers)}</b><span>Students follow you</span></div>
+        <div class="tile"><b>${n(I.savers)}</b><span>Saved one of your roles</span></div>
+      </div>
+      <p class="small muted" style="margin:-4px 0 14px">Live numbers. Jobs are read from ${esc(c.company)}'s own job board and checked for dead links. Follows and saves count students on Beat the Pile (${n(c.students)} so far).</p>
+      <div class="grid2"><section class="card roles"><h2>Newest roles students see</h2>
+          ${c.recent.length ? c.recent.map((r) => `<div class="r"><b data-noi18n>${esc(r.title)}</b><small data-noi18n>${esc([r.location, r.kind === "intern" ? "Internship" : r.kind === "fulltime" ? "Entry-level" : r.kind === "hourly" ? "Part-time & hourly" : "Shadowing"].filter(Boolean).join(" · "))}</small></div>`).join("")
+            : `<p class="empty">Nothing open right now. When your job board posts internships or entry-level roles, they show up here on their own.</p>`}
+          ${c.total ? `<p class="small" style="margin:12px 0 0"><a href="/jobs/?company=${encodeURIComponent(c.id)}&kind=all">See them the way students do</a></p>` : ""}</section>
+        <section class="card bars2"><h2>Who's interested</h2><p class="sub" style="margin:0 0 6px">Students who follow you or saved one of your roles. Only groups of 3 or more are shown.</p>
+          <b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || `<p class="small muted">Not enough yet</p>`}
+          <b class="small" style="display:block;margin-top:12px">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || `<p class="small muted">Not enough yet</p>`}</section></div>
+      ${gets(c.company)}
+      ${c.claimed ? "" : `<section class="card"><h2>How claiming works</h2><div class="steps3">
+        <div><b>1. Sign up with your work email</b>We send a 6-digit code to an address at your company's website domain.</div>
+        <div><b>2. We check the company</b>A person on our team confirms it, usually within a day.</div>
+        <div><b>3. Your page goes live</b>Add your logo, who you hire and your fairs. Your team joins as recruiters.</div></div>
+        <p style="margin:14px 0 0"><a class="btn pri" href="${claimUrl(c.company)}">Claim ${esc(c.company)}'s page</a></p></section>`}`;
+  }
+  if (id) show(); else search();
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

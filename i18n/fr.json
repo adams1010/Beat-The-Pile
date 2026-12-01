@@ -1,6 +1,11 @@
 {
  "lang": "fr",
  "strings": {
+ "RSVP": "Je m'inscris",
+ "Going · Cancel": "Inscrit · Annuler",
+ "RSVP canceled.": "Inscription annulée.",
+ "You're going. We'll remind you the day before.": "Vous êtes inscrit. Nous vous le rappellerons la veille.",
+ "Claim this company's page": "Revendiquer la page de cette entreprise",
 "They already scanned your QR at this fair, so they have you.":"Ils ont déjà scanné ton QR à ce salon, ils t'ont donc déjà.",
 "After-fair report":"Bilan après le salon",
 "All fairs":"Tous les salons",
