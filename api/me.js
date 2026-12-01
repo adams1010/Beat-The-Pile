@@ -728,11 +728,18 @@ export default async function handler(req, res) {
       }
       return res.status(200).json({ sent, skipped, failed, left: list.length - sent - skipped - failed });
     }
+    if (action === "admin_school_adds" || action === "admin_school_review") {   // Dec 2026: "Add your school" queue
+      if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
+      const { adminSchoolAdds, reviewSchoolAdd } = await import("../lib/schooladds.js");
+      if (action === "admin_school_adds") return res.status(200).json({ items: await adminSchoolAdds(db) });
+      const r = await reviewSchoolAdd(db, body.id, body.ok === true, body.edits || {});
+      return res.status(r.error ? 400 : 200).json(r);
+    }
     if (action === "admin_feedback" || action === "admin_feedback_done" || action === "admin_suspend") {
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
       const id = Number(body.id);
       if (action === "admin_feedback") {
-        const rows = await db.selectAsAdmin("feedback?select=id,created_at,page,kind,message,contact,listing_id,handled_at&order=handled_at.desc.nullsfirst,created_at.desc&limit=150");
+        const rows = await db.selectAsAdmin("feedback?select=id,created_at,page,kind,message,contact,listing_id,handled_at&kind=not.like.school_*&order=handled_at.desc.nullsfirst,created_at.desc&limit=150");
         return res.status(200).json({ items: rows.map((r) => ({ ...r, suspendable: r.kind === "orbit_report" && /Reported user: [A-Za-z0-9_]{3,80}\b/.test(r.message || "") })) });
       }
       if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Pick an item" });
