@@ -61,6 +61,19 @@ assert.deepEqual(r.body.results.map((c) => c.name).sort(), ["Alpha", "Beta", "Ri
 r = await invoke(res, { method: "POST", body: { zip: "24060", major: "Mechanical Engineering", type: "In-person", radius: 10 } }); assert.deepEqual(r.body.results, [], "nothing that close → empty, not far-away filler");
 r = await invoke(res, { method: "POST", body: { zip: "24060", major: "Finance", type: "In-person" } }); assert.deepEqual(r.body.results.map((c) => c.name), ["Delta"]);
 r = await invoke(res, { method: "POST", body: { major: "Mechanical Engineering", type: "Remote" } }); assert.deepEqual(r.body.results.map((c) => c.name), ["RemoteCo"]);
+// Dec 1: "Jobs you may also like" = real internships nearby in NEIGHBORING areas (mechanical → industrial), never far away, never repeats
+f.T("listings").push(L("i:1", "Indus Co", "VA", "industrial", { title: "Manufacturing Intern" }), L("i:2", "Indus Co", "VA", "industrial", { title: "Ops Intern" }),
+  L("j:1", "Far Indus", "TX", "industrial", { title: "Plant Intern" }), L("k:1", "Hourly Indus", "VA", "industrial", { title: "Assembler", kind: "hourly" }));
+r = await invoke(res, { method: "POST", body: { zip: "24060", major: "Mechanical Engineering", type: "In-person" } });
+assert.deepEqual(r.body.also.map((c) => c.name), ["Indus Co"], "nearby related internships, one per company, no Houston, no hourly: " + JSON.stringify(r.body.also.map((c) => c.name)));
+assert.ok(r.body.also[0].also && /Related area: /.test(r.body.also[0].why[0]) && r.body.also[0].area && /^https:/.test(r.body.also[0].applyUrl));
+assert.ok(!r.body.results.some((c) => c.name === "Indus Co"), "related jobs stay out of the main matches");
+assert.ok(r.body.meta.related.includes("industrial") && !r.body.meta.related.includes("mechanical"));
+r = await invoke(res, { method: "POST", body: { zip: "24060", major: "Other", type: "In-person" } }); assert.deepEqual(r.body.also, [], "every-major search has no 'also like'");
+const { relatedFields } = await import("../lib/quizfit.js");
+assert.deepEqual(relatedFields(["all"]), []); assert.ok(relatedFields(["finance"]).includes("consulting"));
+f.T("listings").splice(0, Infinity, ...f.T("listings").filter((l) => !/^[ijk]:/.test(l.id)));   // keep the later checks unchanged
+console.log("✓ results: Jobs you may also like = related areas, same radius");
 assert.equal((await invoke(res, { method: "POST", body: { zip: "1", major: "x" } })).code, 400);
 f.failNext = () => true; r = await invoke(res, { method: "POST", body: { zip: "24060", major: "Mechanical Engineering" } }); assert.equal(r.code, 503, "DB down = error, not 'no results'");
 // Nov 15 quiz audit: internships only, no MBA/PhD roles for undergrads, no last-season titles

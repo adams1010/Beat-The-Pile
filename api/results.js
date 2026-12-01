@@ -7,9 +7,10 @@
 import { db } from "../lib/db.js";
 import { zipToState, fieldsForMajor } from "../lib/geo.js";
 import { lookupPlace, miles } from "../lib/geocode.js";
-import { majorWords, fitOf, classYearAt } from "../lib/quizfit.js";
+import { majorWords, fitOf, classYearAt, relatedFields } from "../lib/quizfit.js";
+import { FIELD_LABELS } from "../lib/fields.js";
 
-const MAX = 60;
+const MAX = 60, ALSO_MAX = 12;
 // Nov 15 (quiz audit): undergrads were shown MBA, PhD, PharmD and DVM roles. These only show for "Graduate Student".
 export const GRAD_ONLY = /\b(mba|ph\.?\s?d|doctoral|doctorate|post-?doc|master'?s|ms\/phd|pharm\.?\s?d|dvm|vmd|jd|law clerk|juris|grad(uate)? (intern|student)|pharmacy grad|(intern|internship)\W+grad\b|residency)\b/i;
 /** Grad-degree only, unless the title also invites undergrads ("Bachelors/Masters - Structural Engineering Intern"). */
@@ -49,26 +50,30 @@ export default async function handler(req, res) {
   if (!remote && (!state || !center)) return res.status(400).json({ error: "We couldn't read that ZIP code, check it and try again" });
 
   const fields = fieldsForMajor(major);
-  let base = "listings?select=id,company_id,company,title,location,state,url,posted_on,first_seen,geo_pts,field"
+  const SEL = "listings?select=id,company_id,company,title,location,state,url,posted_on,first_seen,geo_pts,field"
            + "&closed_at=is.null&or=(link_ok.is.null,link_ok.eq.true)&kind=eq.intern&order=first_seen.desc,id.asc";   // internships only (Nov 15: hourly/full-time were leaking in)
-  if (fields) base += `&field=in.(${fields.join(",")})`;      // unknown major ("Other") → every major
-  const remoteQ = `${base}&and=(or(location.ilike.*remote*,geo_kind.eq.remote))&limit=400`;
-  try {
-    let rows = [];
-    if (remote) rows = (await db.select(remoteQ)).filter(fits);
-    else {
-      const dLat = radius / 69, dLng = radius / (69 * Math.cos((center[0] * Math.PI) / 180)), r4 = (x) => Math.round(x * 1e4) / 1e4;
-      const box = `and(geo_lat.gte.${r4(center[0] - dLat)},geo_lat.lte.${r4(center[0] + dLat)},geo_lng.gte.${r4(center[1] - dLng)},geo_lng.lte.${r4(center[1] + dLng)})`;
-      const cand = [];
-      for (let off = 0; off < 10000; off += 1000) { const page = await db.select(`${base}&and=(or(${box},geo_n.gt.1))&limit=1000&offset=${off}`); cand.push(...page); if (page.length < 1000) break; }
-      for (const l of cand) {
-        const pts = Array.isArray(l.geo_pts) ? l.geo_pts : [];
-        const d = pts.length ? Math.min(...pts.map((pt) => miles(center, pt))) : Infinity;
-        if (d <= radius && fits(l)) rows.push({ ...l, mi: Math.round(d) });        // the hard rule: inside the radius, no exceptions
-      }
-      rows.sort((x, y) => x.mi - y.mi || (x.first_seen < y.first_seen ? 1 : -1));
-      if (type === "Any") rows.push(...(await db.select(remoteQ)).filter((l) => fits(l) && !rows.some((x) => x.id === l.id)).map((l) => ({ ...l, remote: true })));
+  const baseFor = (fs) => fs ? `${SEL}&field=in.(${fs.join(",")})` : SEL;   // unknown major ("Other") → every major
+  const base = baseFor(fields);
+  // Real openings for these job areas inside the radius (+ remote ones when asked). Same rules for the main list and "also like".
+  async function openings(b, maxPages = 10) {
+    const remoteQ = `${b}&and=(or(location.ilike.*remote*,geo_kind.eq.remote))&limit=400`;
+    if (remote) return (await db.select(remoteQ)).filter(fits);
+    const rows = [];
+    const dLat = radius / 69, dLng = radius / (69 * Math.cos((center[0] * Math.PI) / 180)), r4 = (x) => Math.round(x * 1e4) / 1e4;
+    const box = `and(geo_lat.gte.${r4(center[0] - dLat)},geo_lat.lte.${r4(center[0] + dLat)},geo_lng.gte.${r4(center[1] - dLng)},geo_lng.lte.${r4(center[1] + dLng)})`;
+    const cand = [];
+    for (let off = 0; off < maxPages * 1000; off += 1000) { const page = await db.select(`${b}&and=(or(${box},geo_n.gt.1))&limit=1000&offset=${off}`); cand.push(...page); if (page.length < 1000) break; }
+    for (const l of cand) {
+      const pts = Array.isArray(l.geo_pts) ? l.geo_pts : [];
+      const d = pts.length ? Math.min(...pts.map((pt) => miles(center, pt))) : Infinity;
+      if (d <= radius && fits(l)) rows.push({ ...l, mi: Math.round(d) });        // the hard rule: inside the radius, no exceptions
     }
+    rows.sort((x, y) => x.mi - y.mi || (x.first_seen < y.first_seen ? 1 : -1));
+    if (type === "Any") rows.push(...(await db.select(remoteQ)).filter((l) => fits(l) && !rows.some((x) => x.id === l.id)).map((l) => ({ ...l, remote: true })));
+    return rows;
+  }
+  try {
+    const rows = await openings(base);
     // Nov 15: rank by real fit (title vs major, skills, class year, term, distance, freshness), never by chance
     const ctx = { words: majorWords(major), majorLabel: major.split(",")[0].trim(), fields, skills: (Array.isArray(body?.skills) ? body.skills : []).map((x) => String(x).slice(0, 40)).slice(0, 30),
       year: classYearAt(body?.gradYear, body?.term), term: body?.term, now: Date.now() };
@@ -92,10 +97,27 @@ export default async function handler(req, res) {
         where = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([st, n]) => ({ state: st, count: n }));
       } catch (e) { console.warn("[results] where", e.message); }
     }
+    // Dec 1 (owner): "Jobs you may also like" = real internships in the same radius from NEIGHBORING areas of the
+    // major (lib/quizfit.js RELATED), one per company, nearest first, none already listed above. Fails quietly.
+    let also = [];
+    const rel = relatedFields(fields);
+    if (rel.length) {
+      try {
+        const shown = new Set(results.map((c) => c.listingId)), cos = new Set();
+        for (const l of await openings(baseFor(rel), 3)) {
+          if (shown.has(l.id) || cos.has(l.company_id)) continue;
+          cos.add(l.company_id);
+          const area = FIELD_LABELS[l.field] || "";
+          const why = [area ? `Related area: ${area}` : "Related area", ...(l.mi != null ? [`${l.mi} mi away`] : l.remote ? ["Remote"] : [])];
+          also.push({ ...toCard({ ...l, why }), why, also: true, area });
+          if (also.length >= ALSO_MAX) break;
+        }
+      } catch (e) { console.warn("[results] also", e.message); also = []; }
+    }
     return res.status(200).json({
-      results,
+      results, also,
       meta: { strong, where, field: fields ? fields[0] : "all", studentState: state, zip: remote ? null : zip, radius: remote ? null : radius, nearby, radiusExpanded: false, expansionLabel: null, remote,
-              fields: fields || ["all"], dbCount: results.length, total: results.length, aiUsed: false, aiCount: 0 },
+              fields: fields || ["all"], related: rel, dbCount: results.length, total: results.length, aiUsed: false, aiCount: 0 },
     });
   } catch (e) {
     console.error("[results]", e);

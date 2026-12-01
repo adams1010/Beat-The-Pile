@@ -1435,6 +1435,9 @@ function App(){
   // extracurriculars stored as [{activity, role}]
   const [extPicks,setExtPicks]=useState([]);
   const [results,setResults]=useState([]);
+  // Dec 1 (owner): "Jobs you may also like" = real internships nearby in neighboring areas of the major (/api/results `also`)
+  const [alsoLike,setAlsoLike]=useState([]);
+  const [showAlso,setShowAlso]=useState(()=>{try{return localStorage.getItem("btp_alsolike")!=="0";}catch{return true;}});
   const [loading,setLoading]=useState(false);
   const [loadMsg,setLoadMsg]=useState(LOAD_MSGS[0]);
   const [loadPct,setLoadPct]=useState(0);
@@ -1683,6 +1686,7 @@ function App(){
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||"Couldn't load internships right now, try again in a minute");
       metaRef.current=d.meta||null;
+      setAlsoLike(Array.isArray(d.also)?d.also:[]);
       const initial=applyHonest(Array.isArray(d.results)?d.results:[],ans,extPicks);
       setResultsError("");setAiError(null);
       setResults(initial);
@@ -1690,7 +1694,7 @@ function App(){
     }catch(e){
       const msg=e&&e.name==="AbortError"?"That took too long, check your connection and try again.":(e&&e.message)||"Couldn't load internships right now.";
       console.warn("[iq] results failed:",msg);
-      setResults([]);setResultsError(msg);
+      setResults([]);setAlsoLike([]);setResultsError(msg);
     }
 
     clearInterval(iv);setLoadPct(100);
@@ -4013,6 +4017,31 @@ Thank you for your time,
                   );
                 })}
               </div>
+
+              {/* Dec 1 (owner): "Jobs you may also like": real internships in the same area, from neighboring fields of your major */}
+              {alsoLike.length>0&&(
+                <div style={{background:"#fff",border:"1px solid #E2E8F0",borderRadius:var_rxl,padding:"1.1rem 1.25rem",marginTop:18}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+                    <div>
+                      <h3 style={{fontWeight:700,fontSize:17,color:"#060A2C",letterSpacing:"-0.4px"}}>Jobs you may also like</h3>
+                      <p style={{fontSize:12.5,color:"#4A5568",lineHeight:1.5,marginTop:2}}>Real internships {ans.type==="Remote"?"that say remote":`within ${metaRef.current?.radius||ans.radius||50} miles`} in areas close to {(ans.major||"your major").split(",")[0]}. Not scored, so no match % here.</p>
+                    </div>
+                    <button onClick={()=>{const v=!showAlso;setShowAlso(v);try{localStorage.setItem("btp_alsolike",v?"1":"0");}catch{}}} aria-expanded={showAlso} style={{background:showAlso?"#fff":G,color:showAlso?GD:"#fff",border:`1.5px solid ${G}`,borderRadius:99,padding:"7px 14px",fontFamily:"var(--font)",fontSize:12.5,fontWeight:700,cursor:"pointer"}}>{showAlso?"Hide":`Show ${alsoLike.length}`}</button>
+                  </div>
+                  {showAlso&&<div style={{display:"flex",flexDirection:"column",gap:8,marginTop:12}}>
+                    {alsoLike.map((c,i)=>(
+                      <div key={c.listingId||i} style={{display:"flex",alignItems:"center",gap:12,border:"1px solid #E2E8F0",borderRadius:var_rl,padding:"10px 14px"}}>
+                        <div style={{flex:1,minWidth:0}}>
+                          <p style={{fontWeight:600,fontSize:14,color:"#060A2C",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.role||"Internship"}</p>
+                          <p style={{fontSize:12,color:"#4A5568",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}{c.mi!=null?` · ${c.mi} mi`:c.remote?" · Remote":""}</p>
+                          {c.area&&<span style={{display:"inline-block",marginTop:4,fontSize:11,fontWeight:600,color:GD,background:GL,padding:"2px 8px",borderRadius:99}}>{c.area}</span>}
+                        </div>
+                        <button onClick={()=>openApply(c)} style={{background:`${G}`,border:"none",color:"#fff",padding:"8px 16px",borderRadius:var_r,cursor:"pointer",fontFamily:"var(--font)",fontSize:12.5,fontWeight:700,flexShrink:0}}>Apply ↗</button>
+                      </div>
+                    ))}
+                  </div>}
+                </div>
+              )}
 
               <p style={{fontSize:12,color:"#6B7280",lineHeight:1.55,textAlign:"center",maxWidth:560,margin:"20px auto 0"}}>
                 These are estimates based on your profile, company fit, and application timing, not a guarantee or an offer. We'd rather show you a low honest number than a high false one.
