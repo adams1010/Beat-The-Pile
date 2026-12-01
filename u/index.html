@@ -127,9 +127,10 @@
   .otabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
   .otabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 16px;cursor:pointer}
   .otabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
-  .sstrip{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
-  .sstrip .bar{flex:1;height:8px;background:#EEF1F6;border-radius:999px;overflow:hidden;padding:0;border:0;position:static;display:block}.sstrip .bar i{display:block;height:100%;background:#4A7000}
-  .sstrip button{font:inherit;font-size:13px;font-weight:600;color:var(--green-dark);background:none;border:0;cursor:pointer;padding:4px 0;white-space:nowrap}
+  .sstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+  .sstrip .bar{flex:1 1 80px;min-width:60px;height:8px;background:#EEF1F6;border-radius:999px;overflow:hidden;padding:0;border:0;position:static;display:block}.sstrip .bar i{display:block;height:100%;background:#4A7000}
+  .sstrip button{font:inherit;font-size:13px;font-weight:600;color:var(--green-dark);background:none;border:0;cursor:pointer;padding:4px 0;text-align:left;min-width:0;overflow-wrap:anywhere}
+  @media (max-width:640px){.sstrip button{flex:1 1 100%}}   /* Dec 1 (owner): the "Next:" line ran past the card on phones; it gets its own line now */
   .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);margin:18px -24px -22px;}
   .hl div{padding:12px 8px;text-align:center;border-left:1px solid var(--line)}.hl div:first-child{border-left:0}
   .hl b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.hl span{font-size:12.5px;color:var(--muted)}

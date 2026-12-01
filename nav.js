@@ -416,7 +416,9 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
 .cl-formButtonPrimary:hover{background:#3B5A00!important}
 .cl-socialButtonsBlockButton,.cl-formFieldInput{min-height:48px!important;font-size:16px!important}
 .cl-footerActionLink,.cl-formFieldAction{color:#4A7000!important}
-:focus-visible{outline:2px solid #4A7000;outline-offset:2px}.btpnav :focus-visible{outline-color:#B0F701}`;
+:focus-visible{outline:2px solid #4A7000;outline-offset:2px}.btpnav :focus-visible{outline-color:#B0F701}
+/* Dec 1 (owner): a page must never slide sideways on a phone. clip (never hidden: hidden breaks the sticky top bar) */
+html,body{overflow-x:clip}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   // Site language (English / Español): /i18n.js translates the page when Spanish is picked.
   // Nov 12: cookie choice + legal footer (Privacy · Terms · Cookies · Refunds · Accessibility) on every page

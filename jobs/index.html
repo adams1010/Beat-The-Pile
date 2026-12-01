@@ -245,7 +245,7 @@
   .alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF7E6;border:1px solid #FCD9A5;color:#92400E;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;font-family:inherit;text-align:left}
   .card.cogrp{display:block;padding:0}
   .cogrp summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}.cogrp summary::-webkit-details-marker{display:none}
-  .cogrp .cohead{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cogrp .nroles2{font-size:13.5px;color:var(--muted);font-weight:400;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.cogrp .nroles2 b{color:#3A5A00;font-weight:600}
+  .cogrp .cohead{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cogrp .nroles2{font-size:13.5px;color:var(--muted);font-weight:400;display:block;line-height:1.75}.cogrp .nroles2>span{white-space:nowrap}.cogrp .nroles2 b{color:#3A5A00;font-weight:600}
   .cogrp .cochev svg{width:20px;height:20px;transition:transform .15s}.cogrp details[open] .cochev svg{transform:rotate(180deg)}
   .cogrp .corole{margin:0;padding:0 18px 10px 80px}
   #list .cogrp .card.corow{display:flex;align-items:center;gap:10px;border:0;border-top:1px solid #EEF1F6;border-radius:0;padding:9px 0;background:none;cursor:pointer;content-visibility:visible}
@@ -300,14 +300,20 @@
   /* Fresh drops (preview): Instagram-style story circles for companies that posted in the last 48 h of this search */
   .drops{margin:2px 0 12px}
   .drops .dh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:14px}.drops .dh b{font-size:15px}.drops .dh span{color:var(--muted)}
-  .drow{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.drow::-webkit-scrollbar{display:none}
-  .drop{flex:none;width:72px;border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:center;color:var(--ink);text-decoration:none}
+  .dwrap{position:relative}
+  .drow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}.drow::-webkit-scrollbar{display:none}
+  .drow.drag{scroll-behavior:auto;cursor:grabbing;user-select:none}
+  /* Dec 1 (owner: "i cant scroll through the fresh jobs"): arrow buttons on computers, mouse wheel + drag scroll sideways */
+  .dnav{position:absolute;top:20px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:none;place-items:center;cursor:pointer;padding:0;z-index:2}
+  .dnav svg{width:18px;height:18px}.dnav.l{left:-6px}.dnav.r{right:-6px}.dnav:hover{border-color:#4A7000;color:#4A7000}
+  .dwrap.more-r .dnav.r,.dwrap.more-l .dnav.l{display:grid}@media (hover:none){.dwrap .dnav{display:none!important}}   /* phones swipe instead */
+  .drop{flex:none;width:84px;display:flex;flex-direction:column;border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:center;color:var(--ink);text-decoration:none}
   .drop .ring{width:66px;height:66px;margin:0 auto 5px;border-radius:50%;padding:3px;background:#B0F701;display:grid;place-items:center}
   .drop.seen .ring{background:#DCE2EC}
   .drop .ring .lg{width:58px;height:58px;border-radius:50%;border:3px solid #fff;font-size:15px;background:#F1F4F9;overflow:hidden}
   .drop .ring .lg img{border-radius:50%}
-  .drop .nm{display:block;font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .drop .n{display:block;font-size:11.5px;color:var(--muted)}
+  .drop .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:12.5px;font-weight:600;line-height:1.2;min-height:2.4em;overflow:hidden;overflow-wrap:break-word;hyphens:auto}   /* the whole name on up to 3 lines, never cut with "…" */
+  .drop .n{display:block;font-size:11.5px;color:var(--muted);margin-top:auto;padding-top:2px}
   .drop:focus-visible{outline:2px solid #4A7000;outline-offset:3px;border-radius:10px}
   .swbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 10px;font-size:14px;color:var(--muted)}
   .swbar .wl{font:inherit;font-weight:600;border:1px solid #C9D1DE;background:#fff;color:#3A5A00;border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -836,7 +842,7 @@
       const hrs = all.map((x) => payOf(x.id)).filter((p) => p && PER[p[2]]).map((p) => (p[0] + p[1]) / 2 * PER[p[2]]);
       const avg = hrs.length ? Math.round(hrs.reduce((t, v) => t + v, 0) / hrs.length) : 0;
       const newest = [...all].sort((a, b) => sortKey(b) - sortKey(a))[0], fresh = all.filter(isNew).length;
-      const facts = [`<b>${n} roles</b>`, avg ? `<span class="paytag" title="Average of the pay the employer posted (${hrs.length} of ${n} roles)">Avg $${avg}/hr</span>` : "", postedText(newest).startsWith("Posted") ? esc(postedText(newest).replace(/^Posted/, "Newest posted")) : "", fresh ? `<span class="tag new">${fresh} new</span>` : ""].filter(Boolean).join(" · ");
+      const facts = [`<b>${n} roles</b>`, avg ? `<span class="paytag" title="Average of the pay the employer posted (${hrs.length} of ${n} roles)">Avg $${avg}/hr</span>` : "", postedText(newest).startsWith("Posted") ? `<span>${esc(postedText(newest).replace(/^Posted/, "Newest posted"))}</span>` : "", fresh ? `<span class="tag new">${fresh} new</span>` : ""].filter(Boolean).join("&nbsp;· ");   // nbsp: a "·" never starts a line
       return `<article class="card cogrp"><details data-co-open="${esc(j.company_id)}"${COPEN.has(j.company_id) ? " open" : ""}>
         <summary><span class="lg" aria-hidden="true" data-logo-id="${esc(j.company_id || "")}">${esc(initials(j.company))}</span>
           <span class="cohead"><span class="title"><span data-noi18n>${esc(j.company)}</span> ${word}</span><span class="nroles2">${facts}</span></span><span class="cochev" aria-hidden="true">${SVG('<path d="m6 9 6 6 6-6"/>')}</span></summary>
@@ -849,7 +855,7 @@
         <div style="min-width:0">
           <div class="title">${esc(niceTitle(j.title))}${j.kind === "fulltime" ? '<span class="ftag">Entry-level</span>' : j.kind === "hourly" ? '<span class="ftag">Hourly</span>' : j.kind === "shadow" ? '<span class="ftag">Shadow / volunteer</span>' : ""}${isNew(j) ? '<span class="tag new">New</span>' : ""}${j.closed ? '<span class="tag closed">Closed by the company</span>' : ""}</div>
           <div class="co"><a class="cn" href="${coHref(j)}">${esc(j.company)}</a>${j._more && j.company_id ? ` <a class="nroles" href="/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}" title="See every role at ${esc(j.company)}">${j._more.length + 1} roles</a>` : ""} <span class="loc">· ${esc(j.sites[0].loc)}${morePlaces(j) ? ` +${morePlaces(j)} more` : ""}</span> <span class="wtag wt-${workOf(j)}">${WORK_NAME[workOf(j)]}</span></div>
-          <div class="meta2">${[payOf(j.id) ? `<span class="paytag" title="Pay the employer posted in the job ad">${esc(payText(payOf(j.id), j.kind))}</span>` : "", state.near && j.mi != null ? (j.from ? `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi from <span data-noi18n>${esc(j.from)}</span></span>` : `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi away</span>`) : "", esc(postedText(j)), j.sites.length > 1 ? `${j.sites.length} locations` : j.count > 1 ? `${j.count} openings` : "", seasonOf(j.title) ? esc(seasonOf(j.title)) : "", (state.major === "all" || !state.major) && FIELD_NAME[j.field] ? esc(FIELD_NAME[j.field]) : "", j.match === "me" && STRICT_OK() ? "Mechanical match" : "", needsClearance(j.title) ? "US citizens / clearance" : ""].filter(Boolean).join(" · ")}</div>
+          <div class="meta2">${[payOf(j.id) ? `<span class="paytag" title="Pay the employer posted in the job ad">${esc(payText(payOf(j.id), j.kind))}</span>` : "", state.near && j.mi != null ? (j.from ? `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi from <span data-noi18n>${esc(j.from)}</span></span>` : `<span class="dist">${j.mi < 1 ? "Under 1" : "~" + j.mi} mi away</span>`) : "", esc(postedText(j)), j.sites.length > 1 ? `${j.sites.length} locations` : j.count > 1 ? `${j.count} openings` : "", seasonOf(j.title) ? esc(seasonOf(j.title)) : "", (state.major === "all" || !state.major) && FIELD_NAME[j.field] ? esc(FIELD_NAME[j.field]) : "", j.match === "me" && STRICT_OK() ? "Mechanical match" : "", needsClearance(j.title) ? "US citizens / clearance" : ""].filter(Boolean).join("&nbsp;· ")}</div>
           ${j.sites.length > 1 ? `<details class="sites"><summary>All ${j.sites.length} locations</summary><ul>${j.sites.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.loc)}</a></li>`).join("")}</ul></details>` : ""}
           ${j._more ? `<details class="roles"><summary>+${j._more.length} more ${j._more.length === 1 ? "role" : "roles"} at <span data-noi18n>${esc(j.company)}</span></summary><ul>${j._more.slice(0, 6).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" data-co="${esc(m.company)}">${esc(niceTitle(m.title))}</a><span>${esc(m.sites[0].loc)}${m.kind === "fulltime" ? " · Entry-level" : m.kind === "hourly" ? " · Hourly" : m.kind === "shadow" ? " · Shadow / volunteer" : ""}${isNew(m) ? " · New" : ""}</span></li>`).join("")}</ul>${j._more.length > 6 ? `<div class="grpbar" style="margin:6px 0 0">+${j._more.length - 6} more</div>` : ""}${j.company_id ? `<a class="all" href="/jobs/?company=${encodeURIComponent(j.company_id)}${state.kind !== "intern" ? `&kind=${state.kind}` : ""}">See all ${j._more.length + 1} at <span data-noi18n>${esc(j.company)}</span> with save and apply</a>` : ""}</details>` : ""}
         </div>
@@ -953,13 +959,44 @@
     const list = [...by.values()].sort((a, b) => b.n - a.n).slice(0, 16);   // steady order; ones you opened turn grey
     if (list.length < 3) { box.hidden = true; return; }
     box.hidden = false;
-    const short = (s) => String(s).replace(/,? (inc|llc|corp(oration)?|co|company|group|holdings|health system|healthcare)\.?$/i, "");
+    const short = (s) => { let t = String(s).replace(/\s*\(.*?\)\s*/g, " ").trim(); for (let i = 0; i < 2; i++) t = t.replace(/,?\s+(inc|llc|l\.?p|ltd|plc|corp(oration)?|co|company|group|holdings|international|industries|incorporated|health system|healthcare)\.?$/i, ""); return t || String(s); };
     const kindQ = state.kind !== "intern" ? `&kind=${encodeURIComponent(state.kind)}` : "";
-    box.innerHTML = `<div class="dh"><b>Fresh drops</b><span>Posted in the last 2 days</span></div><div class="drow" role="list">${list.map((g) =>
-      `<a class="drop${dropsSeen.has(g.id) ? " seen" : ""}" role="listitem" href="/jobs/?company=${encodeURIComponent(g.id)}${kindQ}&mode=list" data-drop="${esc(g.id)}" aria-label="${esc(g.name)}: ${g.n} new"><span class="ring"><span class="lg" data-logo-id="${esc(g.id)}">${esc(initials(g.name))}</span></span><span class="nm" data-noi18n>${esc(short(g.name))}</span><span class="n">${g.n} new</span></a>`).join("")}</div>`;
+    box.innerHTML = `<div class="dh"><b>Fresh drops</b><span>Posted in the last 2 days</span></div><div class="dwrap"><button type="button" class="dnav l" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="drow" role="list">${list.map((g) =>
+      `<a class="drop${dropsSeen.has(g.id) ? " seen" : ""}" role="listitem" href="/jobs/?company=${encodeURIComponent(g.id)}${kindQ}&mode=list" data-drop="${esc(g.id)}" aria-label="${esc(g.name)}: ${g.n} new"><span class="ring"><span class="lg" data-logo-id="${esc(g.id)}">${esc(initials(g.name))}</span></span><span class="nm" data-noi18n>${esc(short(g.name))}</span><span class="n">${g.n} new</span></a>`).join("")}</div><button type="button" class="dnav r" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
     try { window.btpLogos && window.btpLogos(); } catch {}
+    dropsEdges();
   }
+  // Sideways scrolling that works with a mouse too: arrows, the wheel, and click-and-drag
+  function dropsEdges(){
+    const w = document.querySelector("#drops .dwrap"), r = w && w.querySelector(".drow"); if (!r) return;
+    w.classList.toggle("more-l", r.scrollLeft > 4);
+    w.classList.toggle("more-r", r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
+  }
+  $("drops").addEventListener("scroll", dropsEdges, true);
+  addEventListener("resize", dropsEdges);
+  $("drops").addEventListener("wheel", (e) => {
+    const r = e.target.closest(".drow"); if (!r || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = r.scrollWidth - r.clientWidth; if (max <= 0) return;
+    if ((e.deltaY > 0 && r.scrollLeft >= max - 1) || (e.deltaY < 0 && r.scrollLeft <= 0)) return;   // at the end: let the page scroll on
+    e.preventDefault(); r.scrollBy({ left: e.deltaY, behavior: "auto" });
+  }, { passive: false });
+  let dDrag = null;
+  $("drops").addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest(".drow")) e.preventDefault(); });   // links/logos would start a browser drag instead
+  $("drops").addEventListener("pointerdown", (e) => {
+    const r = e.target.closest(".drow"); if (!r || e.pointerType !== "mouse" || e.button !== 0) return;
+    dDrag = { r, x: e.clientX, left: r.scrollLeft, moved: false };
+  });
+  addEventListener("pointermove", (e) => {
+    if (!dDrag) return; const dx = e.clientX - dDrag.x;
+    if (!dDrag.moved && Math.abs(dx) < 6) return;
+    dDrag.moved = true; dDrag.r.classList.add("drag"); dDrag.r.scrollLeft = dDrag.left - dx;
+  });
+  addEventListener("pointerup", () => { if (dDrag) { dDrag.r.classList.remove("drag"); if (dDrag.moved) { const r = dDrag.r; r.dataset.dragged = "1"; setTimeout(() => delete r.dataset.dragged, 60); } dDrag = null; } });
   $("drops").addEventListener("click", (e) => {   // the link does the navigating; this only greys the circle next time
+    const nav = e.target.closest(".dnav");
+    if (nav) { const r = nav.parentElement.querySelector(".drow"); r.scrollBy({ left: (nav.classList.contains("r") ? 1 : -1) * Math.max(200, r.clientWidth * 0.8) }); return; }
+    const row = e.target.closest(".drow");
+    if (row && row.dataset.dragged) { delete row.dataset.dragged; e.preventDefault(); return; }   // a drag isn't a tap
     const b = e.target.closest("[data-drop]"); if (!b) return;
     dropsSeen.add(b.dataset.drop);
     try { localStorage.setItem("btp_drops_seen", JSON.stringify([...dropsSeen].slice(-300))); } catch {}
