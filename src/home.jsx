@@ -2537,7 +2537,7 @@ function App(){
   }
   // Application metering helpers (free tier = FREE_APPLICATIONS distinct companies)
   const appsLeft=()=>Math.max(0,FREE_APPLICATIONS-appliedCos.length);
-  const canApplyTo=(c)=>isPro||appliedCos.includes(c.name)||appliedCos.length<FREE_APPLICATIONS;
+  const canApplyTo=(c)=>true; // Dec 1 (owner): every student feature is free, so no application cap
   function openApply(c){
     // First-time hint has done its job — never show it again once a user tries to apply.
     if(showResultsHint){dismissResultsHint();}
@@ -2837,7 +2837,7 @@ function App(){
             <span style={{fontWeight:700,fontSize:22,color:"#060A2C",letterSpacing:"-0.5px"}}>Beat the Pile Pro</span>
             <span style={{marginLeft:"auto",background:GL,color:G,fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:99}}>Beta</span>
           </div>
-          <p style={{color:"#4A5568",fontSize:14,lineHeight:1.5}}><strong style={{color:G}}>Free during the beta.</strong> No card needed. We'll tell you well before anything costs money.</p>
+          <p style={{color:"#4A5568",fontSize:14,lineHeight:1.5}}><strong style={{color:G}}>Every student feature is free.</strong> No card needed.</p>
         </div>
         <div style={{background:`#060A2C`,borderRadius:var_rl,padding:"1.25rem",marginBottom:"1.25rem",border:`1px solid #2563EB30`}}>
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
@@ -2944,7 +2944,6 @@ function App(){
       ["Work authorization",profile.workAuth],["Willing to relocate",profile.relocate],
     ].filter(r=>r[1]);
     const allText=rows.map(r=>`${r[0]}: ${r[1]}`).join("\n");
-    const gated=!canApplyTo(c); // a new (4th+) company for a free user
     return(
       <div onClick={()=>setApplyModal(null)} style={{position:"fixed",inset:0,background:"rgba(10,22,40,0.6)",zIndex:400,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"1.5rem 1rem",backdropFilter:"blur(4px)",overflowY:"auto"}}>
         <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:var_rxl,padding:"1.75rem",maxWidth:560,width:"100%",boxShadow:"none",animation:"pop 0.25s ease",margin:"auto 0"}}>
@@ -2957,16 +2956,7 @@ function App(){
             <button onClick={()=>setApplyModal(null)} style={{background:"none",border:"none",fontSize:22,color:"#6B7280",cursor:"pointer",lineHeight:1}}>×</button>
           </div>
 
-          {gated?(
-            /* Application limit reached — value-first Pro wall */
-            <div style={{background:`${GL}`,border:`1px solid ${G}25`,borderRadius:var_rl,padding:"1.75rem 1.5rem",textAlign:"center",marginTop:10}}>
-              <p style={{fontSize:30,marginBottom:8}}></p>
-              <p style={{fontWeight:700,fontSize:18,color:"#060A2C",marginBottom:6,letterSpacing:"-0.3px"}}>You've used your {FREE_APPLICATIONS} free applications</p>
-              <p style={{fontSize:13.5,color:"#4A5568",lineHeight:1.55,marginBottom:16,maxWidth:380,margin:"0 auto 16px"}}>You applied to {appliedCos.slice(0,FREE_APPLICATIONS).join(", ")} with Beat the Pile's help. Go Pro for <strong>unlimited applications</strong>, auto-fill and a tailored cover letter for every job, plus follow-up reminders.</p>
-              <button onClick={()=>{setApplyModal(null);setShowProModal(true);}} style={{background:`${G}`,border:"none",color:"#fff",padding:"13px 30px",borderRadius:var_rl,cursor:"pointer",fontFamily:"var(--font)",fontSize:15,fontWeight:700,boxShadow:"none"}}>Go Pro, unlimited applications</button>
-              <p style={{fontSize:11.5,color:"#6B7280",marginTop:12}}>You can still open {c.name}'s site directly from your matches anytime.</p>
-            </div>
-          ):(<>
+          {(<>
           {safeHttpUrl(c.applyUrl)?(
             // Real Adzuna posting from the main search — direct apply link, always works
             <>
@@ -3022,7 +3012,7 @@ function App(){
               </>);
             })()}
           </div>
-          {!isPro&&<p style={{fontSize:11.5,fontWeight:700,color:appsLeft()>0?GD:AM,textAlign:"center",marginTop:-4,marginBottom:14}}>{appsLeft()>0?`${appsLeft()} free application${appsLeft()!==1?"s":""} left`:"Last free application"}</p>}
+
 
           {!ready?(
             <div style={{background:AL,border:`1px solid ${AM}40`,borderRadius:var_rl,padding:"1.25rem",textAlign:"center"}}>

@@ -1,4 +1,4 @@
-/* built from src/home.jsx aee7668b677fb2e5 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 3021c9347a5737d3 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -6259,7 +6259,7 @@ function App() {
     return true;
   }
   const appsLeft = () => Math.max(0, FREE_APPLICATIONS - appliedCos.length);
-  const canApplyTo = c => isPro || appliedCos.includes(c.name) || appliedCos.length < FREE_APPLICATIONS;
+  const canApplyTo = c => true;
   function openApply(c) {
     if (showResultsHint) {
       dismissResultsHint();
@@ -6926,7 +6926,7 @@ function App() {
     style: {
       color: G
     }
-  }, "Free during the beta."), " No card needed. We'll tell you well before anything costs money.")), React.createElement("div", {
+  }, "Every student feature is free."), " No card needed.")), React.createElement("div", {
     style: {
       background: `#060A2C`,
       borderRadius: var_rl,
@@ -7214,7 +7214,6 @@ function App() {
     const ready = profileReady();
     const rows = [["Full name", profile.fullName], ["Email", profile.email || email], ["Phone", profile.phone], ["LinkedIn", profile.linkedin], ["Portfolio", profile.portfolio], ["School", profile.school || ans.university], ["Major", profile.major || ans.major], ["Expected graduation", profile.gradDate || ans.gradYear], ["GPA", profile.gpa || ans.gpa], ["Work authorization", profile.workAuth], ["Willing to relocate", profile.relocate]].filter(r => r[1]);
     const allText = rows.map(r => `${r[0]}: ${r[1]}`).join("\n");
-    const gated = !canApplyTo(c);
     return React.createElement("div", {
       onClick: () => setApplyModal(null),
       style: {
@@ -7276,61 +7275,7 @@ function App() {
         cursor: "pointer",
         lineHeight: 1
       }
-    }, "\xD7")), gated ? React.createElement("div", {
-      style: {
-        background: `${GL}`,
-        border: `1px solid ${G}25`,
-        borderRadius: var_rl,
-        padding: "1.75rem 1.5rem",
-        textAlign: "center",
-        marginTop: 10
-      }
-    }, React.createElement("p", {
-      style: {
-        fontSize: 30,
-        marginBottom: 8
-      }
-    }), React.createElement("p", {
-      style: {
-        fontWeight: 700,
-        fontSize: 18,
-        color: "#060A2C",
-        marginBottom: 6,
-        letterSpacing: "-0.3px"
-      }
-    }, "You've used your ", FREE_APPLICATIONS, " free applications"), React.createElement("p", {
-      style: {
-        fontSize: 13.5,
-        color: "#4A5568",
-        lineHeight: 1.55,
-        marginBottom: 16,
-        maxWidth: 380,
-        margin: "0 auto 16px"
-      }
-    }, "You applied to ", appliedCos.slice(0, FREE_APPLICATIONS).join(", "), " with Beat the Pile's help. Go Pro for ", React.createElement("strong", null, "unlimited applications"), ", auto-fill and a tailored cover letter for every job, plus follow-up reminders."), React.createElement("button", {
-      onClick: () => {
-        setApplyModal(null);
-        setShowProModal(true);
-      },
-      style: {
-        background: `${G}`,
-        border: "none",
-        color: "#fff",
-        padding: "13px 30px",
-        borderRadius: var_rl,
-        cursor: "pointer",
-        fontFamily: "var(--font)",
-        fontSize: 15,
-        fontWeight: 700,
-        boxShadow: "none"
-      }
-    }, "Go Pro, unlimited applications"), React.createElement("p", {
-      style: {
-        fontSize: 11.5,
-        color: "#6B7280",
-        marginTop: 12
-      }
-    }, "You can still open ", c.name, "'s site directly from your matches anytime.")) : React.createElement(React.Fragment, null, safeHttpUrl(c.applyUrl) ? React.createElement(React.Fragment, null, React.createElement("a", {
+    }, "\xD7")), React.createElement(React.Fragment, null, safeHttpUrl(c.applyUrl) ? React.createElement(React.Fragment, null, React.createElement("a", {
       href: safeHttpUrl(c.applyUrl),
       target: "_blank",
       rel: "noopener noreferrer",
@@ -7515,16 +7460,7 @@ function App() {
         onClick: () => track(c),
         style: outline
       }, "Search on Google")));
-    })()), !isPro && React.createElement("p", {
-      style: {
-        fontSize: 11.5,
-        fontWeight: 700,
-        color: appsLeft() > 0 ? GD : AM,
-        textAlign: "center",
-        marginTop: -4,
-        marginBottom: 14
-      }
-    }, appsLeft() > 0 ? `${appsLeft()} free application${appsLeft() !== 1 ? "s" : ""} left` : "Last free application"), !ready ? React.createElement("div", {
+    })()), !ready ? React.createElement("div", {
       style: {
         background: AL,
         border: `1px solid ${AM}40`,
