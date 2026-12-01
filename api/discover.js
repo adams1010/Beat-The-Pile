@@ -12,6 +12,7 @@ import { fetchAggPostings, pickAggCompanies } from "../lib/aggfinder.js";
 import { SIMPLIFY_URL, SIMPLIFY_NEWGRAD_URL, pickCompanies, normName, keyFor } from "../lib/simplify.js";
 import BACKLOG from "../data/backlog.json" with { type: "json" };
 import WANTED from "../data/wanted.json" with { type: "json" };
+import MORE from "../data/more-employers.json" with { type: "json" };
 
 export const config = { maxDuration: 60 };
 
@@ -69,9 +70,9 @@ export default async function handler(req, res) {
       try {
         const env = process.env, got = await fetchAggPostings({ adzunaId: env.ADZUNA_APP_ID, adzunaKey: env.ADZUNA_APP_KEY, joobleKey: env.JOOBLE_KEY });
         for (const f of fresh) names.add(normName(f.company));
-        const a1 = pickAggCompanies(got.adzuna, names, "Adzuna (company name only)", 100);
+        const a1 = pickAggCompanies(got.adzuna, names, "Adzuna (company name only)", 250);
         for (const f of a1) names.add(normName(f.company));
-        const a2 = pickAggCompanies(got.jooble, names, "Jooble (company name only)", 100);
+        const a2 = pickAggCompanies(got.jooble, names, "Jooble (company name only)", 250);
         agg = { adzuna: a1.length, jooble: a2.length, errors: got.errors.slice(0, 3) };
         fresh.push(...a1, ...a2);
       } catch (e) { console.error("[import adzuna/jooble]", e.message); agg.errors.push(String(e.message || e).slice(0, 80)); }
@@ -268,7 +269,9 @@ export async function refillFromBacklog() {
   const next = [];
   // Nov 13: big employers that hire for entry-level jobs (hospital systems, banks, insurers…) go first — data/wanted.json
   const wanted = (WANTED.companies || []).map((b) => ({ ...b, src: "Wanted list (big entry-level employers)" }));
-  for (const b of [...wanted, ...(BACKLOG.companies || [])]) {
+  // Dec 1 (owner: "lets do all 3"): then colleges as employers + SEC-listed public companies (data/more-employers.json,
+  // scripts/build-more-employers.mjs), so the finder keeps working once wanted + the SimplifyJobs backlog are done.
+  for (const b of [...wanted, ...(BACKLOG.companies || []), ...(MORE.companies || [])]) {
     const n = normName(b.company), id = "s-" + slug(b.company);
     if (n.length < 3 || ids.has(id) || known(n)) continue;
     next.push({ id, company: b.company, domain: b.domain || null, key: b.key || keyFor(b.company), hint: b.hint || null, source: b.src || "Backlog (SimplifyJobs history)", status: "pending", priority: b.priority ?? 10 });
