@@ -1,0 +1,21 @@
+# On demand: the school research robot (scripts/school-research.mjs). Reads public school pages only (career center,
+# career fair pages, the school's public Engage club directory), honors robots.txt, and uploads research.json as a
+# run artifact for a person to review. It changes nothing on the site.
+name: school-research
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "Comma-separated IPEDS unitids (blank = top 100 + Virginia)", required: false, default: "" }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: node scripts/school-research.mjs ${ONLY:+--only=$ONLY} --out=research.json
+        env: { ONLY: "${{ inputs.only }}" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: research, path: research.json, retention-days: 14 }
