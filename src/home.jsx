@@ -2860,7 +2860,7 @@ function App(){
           ))}
         </div>
         <button onClick={()=>{analytics.track("pro_upgrade_clicked");setIsPro(true);setShowProModal(false);setProNudge(null);}} style={{width:"100%",background:`${G}`,border:"none",color:"#fff",padding:"15px",borderRadius:var_rl,cursor:"pointer",fontFamily:"var(--font)",fontSize:16,fontWeight:700,letterSpacing:"-0.3px",boxShadow:"none"}}>
-          Unlock Pro, free during beta
+          Turn on every feature, free
         </button>
         <p style={{textAlign:"center",fontSize:12,color:"#6B7280",marginTop:10}}>Unlocks on this device right away. Nothing to pay.</p>
       </div>

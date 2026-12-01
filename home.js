@@ -1,4 +1,4 @@
-/* built from src/home.jsx b9a8849f987343a0 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 8452ce70ae2726e6 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -7035,7 +7035,7 @@ function App() {
       letterSpacing: "-0.3px",
       boxShadow: "none"
     }
-  }, "Unlock Pro, free during beta"), React.createElement("p", {
+  }, "Turn on every feature, free"), React.createElement("p", {
     style: {
       textAlign: "center",
       fontSize: 12,
