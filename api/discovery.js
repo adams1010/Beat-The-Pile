@@ -15,6 +15,7 @@ import BACKLOG from "../data/backlog.json" with { type: "json" };
 
 const STALE_DAYS = 7;   // Nov 25: open jobs not re-checked for this long are hidden until a read sees them again
 import { isAdminEmail } from "../lib/admins.js";
+import { submitSchoolAdd, approvedSchoolAdds } from "../lib/schooladds.js";
 const slug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cleanUrl = (u) => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.toString() : null; } catch { return null; } };
 const cleanDomain = (d) => String(d || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
@@ -47,6 +48,15 @@ export default async function handler(req, res) {
       catch { return res.status(503).json({ error: "Try again in a minute" }); }
       await db.insert("feedback", [{ page: clip(fb.page, 120), kind: clip(fb.kind, 40), message, contact: clip(fb.contact, 120) || null, listing_id: clip(fb.listingId, 200) || null }]);
       return res.status(200).json({ ok: true });
+    }
+    // Dec 2026: "Add your school" (any US college): a fair, a club or the career center page. Waits for an owner.
+    if (fb?.action === "school_add") {
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+      if (fb.website) return res.status(200).json({ ok: true });            // honeypot: bots fill every field
+      try { if (!(await rateOk(`schooladd:${ip}`, 3600, 12))) return res.status(429).json({ error: "Thanks! That's a lot at once. Try again in an hour." }); }
+      catch { return res.status(503).json({ error: "Try again in a minute" }); }
+      try { const r = await submitSchoolAdd(db, fb); return res.status(r.error ? 400 : 200).json(r); }
+      catch { return res.status(503).json({ error: "Couldn't send that right now. Try again in a minute." }); }
     }
     let who;
     // The nightly browser pass (GitHub Actions, holds CRON_SECRET) may also suggest links — they get the same proof checks
@@ -238,6 +248,11 @@ export default async function handler(req, res) {
       const lastWatch = runs.find((r) => r.bot === "watchdog");
       return res.status(200).json({ lastWatchdog: lastWatch ? { at: lastWatch.ran_at, summary: lastWatch.summary } : null, bots: BOTS.filter((b) => !off.has(b.id) && b.id !== "watchdog").map((b) => ({ ...botHealth(b.id, runs.filter((r) => r.bot === b.id)), name: b.name, staleMin: STALE_MIN[b.id], restart: RESTART[b.id] })) });
     } catch (e) { console.error("[discovery health]", e); return res.status(503).json({ error: "Couldn't read bot health" }); }
+  }
+  // Dec 2026: approved "Add your school" items (public facts + their official link; never who sent them).
+  if (req.query?.schooladds !== undefined) {
+    try { const items = await approvedSchoolAdds(db); res.setHeader("Cache-Control", "public, max-age=120, s-maxage=600"); return res.status(200).json({ items }); }
+    catch { return res.status(503).json({ error: "Couldn't load school additions" }); }
   }
   if (req.query?.bots !== undefined) {
     // Control room. Public callers (GitHub bots reading their switch) get ONLY the on/off switches.

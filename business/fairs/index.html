@@ -41,6 +41,8 @@
 <header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fairs</h1><p>Pick a school, then tick the fairs you'll be at. Students who are going and open to employers show up in your Orbit.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
+<script src="/pick.js"></script>
+<script src="/school-add.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
@@ -75,14 +77,15 @@
         <section class="card"><h2>Pick a school</h2><p class="sub">${bySchool.size} schools have upcoming fairs on Beat the Pile.</p>
         <input class="sfind" id="sfind" type="search" placeholder="Find a school" aria-label="Find a school" value="${esc(SQ)}">
         <div class="schools">${names.map((n) => { const L = bySchool.get(n), going = L.reduce((t, f) => t + (C.students[f.id] || 0), 0), mine = L.filter((f) => C.mine.includes(f.id)).length, dd = L.find((f) => f.date), d = dd ? new Date(dd.date + "T12:00:00") : null;
-          return `<button type="button" class="sch" data-school="${esc(n)}"><b>${esc(n)}</b><small>${L.length} upcoming fair${L.length === 1 ? "" : "s"}${d ? ` · next ${MON[d.getMonth()]} ${d.getDate()}` : ""}</small>${going ? `<small>${going.toLocaleString()} student${going === 1 ? "" : "s"} on Beat the Pile going</small>` : ""}${mine ? `<span class="mine">You're going to ${mine}</span>` : ""}</button>`; }).join("") || `<p class="empty">No school matches "${esc(SQ)}".</p>`}</div></section>`;
+          return `<button type="button" class="sch" data-school="${esc(n)}"><b>${esc(n)}</b><small>${L.length} upcoming fair${L.length === 1 ? "" : "s"}${d ? ` · next ${MON[d.getMonth()]} ${d.getDate()}` : ""}</small>${going ? `<small>${going.toLocaleString()} student${going === 1 ? "" : "s"} on Beat the Pile going</small>` : ""}${mine ? `<span class="mine">You're going to ${mine}</span>` : ""}</button>`; }).join("") || `<p class="empty">No school matches "${esc(SQ)}". Going to a fair there? <button type="button" class="linkish" data-add="fair">Add the fair</button></p>`}</div></section>`;
     }
     $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}<div class="grid"><div>${body}
       ${past.length && !SCHOOL ? `<section class="card"><h2>Past fairs you went to</h2>${past.map(row).join("")}</section>` : ""}
       </div><aside><section class="card"><h2>How it works</h2><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.6">
         <li>Student counts are students who said they're going in their Orbit.</li><li>You only see names of students who are going <b>and</b> chose to be found by employers.</li>
-        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a fair? Use Report a problem and we'll add it.</li></ul></section></aside></div>`;
+        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>`;
     document.querySelectorAll("[data-school]").forEach((b) => b.onclick = () => { SCHOOL = b.dataset.school; history.replaceState(null, "", "?school=" + encodeURIComponent(SCHOOL)); render(); scrollTo({ top: 0 }); });
+    document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => window.btpSchoolAdd?.open({ type: "fair" }));
     $("#allSch") && ($("#allSch").onclick = () => { SCHOOL = ""; history.replaceState(null, "", location.pathname); render(); });
     const sf = $("#sfind"); if (sf) sf.oninput = (e) => { SQ = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#sfind"); n.focus(); n.setSelectionRange(pos, pos); };
     document.querySelectorAll("[data-fair]").forEach((cb) => cb.onchange = async () => {

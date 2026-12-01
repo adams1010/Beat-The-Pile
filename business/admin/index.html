@@ -135,6 +135,27 @@
     box.querySelectorAll("[data-fbsus]").forEach((b) => b.onclick = () => { const t = prompt("Suspend the reported person? Their sign-in is blocked, their profile hidden and their connections removed. Type SUSPEND to confirm."); if (t !== "SUSPEND") return;
       run(b, { action: "admin_suspend", id: +b.dataset.fbsus, confirm: "SUSPEND" }); });
   }
+  // Dec 2026: "Add your school" queue: fairs, clubs, career center pages anyone sent for any US college.
+  // Approve = it goes into fair/fairs.json, clubs/*.json, schools/career.json within the hour (GitHub school-adds.yml).
+  async function loadSchoolAdds(){
+    let box = document.getElementById("saAdmin");
+    if (!box) { document.getElementById("staffAdmin").insertAdjacentHTML("beforebegin", '<div id="saAdmin" style="max-width:1440px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("saAdmin"); }
+    let L = []; try { L = (await biz.api({ action: "admin_school_adds" })).items || []; } catch (e) { box.innerHTML = ""; return; }
+    const what = (x) => x.type === "fair" ? `<b>${esc(x.name)}</b><br>${esc([x.date, x.end ? "to " + x.end : "", x.time, x.place, x.kind].filter(Boolean).join(" · "))}`
+      : x.type === "club" ? `<b>${esc(x.name)}</b> <span class="muted">(${esc(x.group)})</span><br>${esc(x.does)}` : "Career center page";
+    box.innerHTML = `<section class="card"><h2>School additions${L.length ? ` <span class="small muted">${L.length} waiting</span>` : ""}</h2>
+      <p class="sub">Fairs, clubs and career center pages people added for their school. Open the link and check it's the school's own page (or clearly official) and the facts match. Approved ones show for students and employers within the hour.</p>
+      ${L.length ? `<div class="wrapt"><table><tr><th>School</th><th>What</th><th>Link</th><th>From</th><th></th></tr>
+      ${L.map((x) => `<tr><td class="small"><b>${esc(x.school)}</b><br><span class="muted">${esc(x.domain || "")}</span></td>
+        <td class="small" style="max-width:420px"><span class="muted">${esc(x.type)}</span><br>${what(x)}${x.note ? `<br><i>${esc(x.note)}</i>` : ""}</td>
+        <td class="small"><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.link.replace(/^https:\/\//, "").slice(0, 60))}</a><br>${x.onSchoolSite ? "On the school's site" : '<span style="color:#B42318">Not on the school\'s site: check carefully</span>'}</td>
+        <td class="small">${esc(x.role || "")}${x.contact ? `<br>${esc(x.contact)}` : ""}<br><span class="muted">${esc(new Date(x.at).toLocaleDateString())}</span></td>
+        <td style="white-space:nowrap"><button class="btn" data-saok="${x.id}">Approve</button> <button class="btn" data-sano="${x.id}" style="color:#B42318">Reject</button></td></tr>`).join("")}</table></div>`
+      : `<p class="small muted">Nothing waiting.</p>`}</section>`;
+    const run = async (b, ok) => { b.disabled = true; try { await biz.api({ action: "admin_school_review", id: +(b.dataset.saok || b.dataset.sano), ok }); await loadSchoolAdds(); } catch (e) { b.disabled = false; alert(e.message); } };
+    box.querySelectorAll("[data-saok]").forEach((b) => b.onclick = () => run(b, true));
+    box.querySelectorAll("[data-sano]").forEach((b) => b.onclick = () => run(b, false));
+  }
   // Nov 23: "How people found us": answers from the sign-up dropdowns (students + businesses), counts only, no names.
   // Plus the one-time email to students who signed up before the dropdown: test to yourself first, then everyone (type SEND).
   async function loadHeard(){
@@ -164,7 +185,7 @@
       catch (e) { sb.disabled = false; say(e.message); }
     };
   }
-  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); if (!document.getElementById("heardAdmin")) loadHeard(); if (!document.getElementById("interestAdmin")) loadInterest(); }
+  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); loadSchoolAdds(); if (!document.getElementById("heardAdmin")) loadHeard(); if (!document.getElementById("interestAdmin")) loadInterest(); }
   // Nov 30: student interest in ANY company we track (claimed or not), for outreach emails ("X students saved your roles").
   // Counts only; majors/schools only for groups of 3+.
   function loadInterest(){

@@ -59,6 +59,14 @@
   .spk .schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
   .spk .schools button{font:inherit;font-size:14px;font-weight:600;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--ink)}
   .spk .schools button:hover{border-color:var(--green)}.spk .schools button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  /* Dec 2026: a school we don't have yet + "Find your school" over every US college */
+  .spk .miss{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px;background:#F7F9FC}
+  .spk .miss b{display:block;font-size:16px;color:var(--navy);margin-bottom:4px}.spk .miss p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .spk .acts{display:flex;gap:8px;flex-wrap:wrap}.spk .acts a,.spk .acts button{font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .spk .acts .go{background:var(--green);border-color:var(--green);color:#fff}
+  .spk .find{position:relative;margin:0 0 12px}.spk .find input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .spk .linkish{font:inherit;background:none;border:0;padding:0;color:var(--green);font-weight:600;text-decoration:underline;cursor:pointer}
+  .spk details summary{cursor:pointer;font-weight:600;color:var(--navy);margin:6px 0 10px}
   .spk .foot{margin:12px 0 0;font-size:13px;color:var(--muted)}.spk .foot a{color:var(--green);font-weight:600}
   nav.tabs{display:flex;gap:4px;margin-top:14px}
   nav.tabs button{flex:1;font:inherit;font-size:14px;font-weight:700;color:#CBD5E1;background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 4px;cursor:pointer;position:relative}
@@ -284,6 +292,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/fair/qrcode.js"></script>
+<script src="/pick.js"></script>
+<script src="/school-add.js"></script>
 <script>
 (function(){
   const $ = (s, el = document) => el.querySelector(s);
@@ -384,7 +394,7 @@
     $("#schoolsel").hidden = !S.school;
     if (!S.school) { S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderSchoolPick(); return; }
     store.set("btp_fair_school", S.school);
-    $("#schoolsel").innerHTML = schoolsList().map((s) => `<option value="${esc(s.id)}" data-noi18n>${esc(s.name)}</option>`).join("");
+    $("#schoolsel").innerHTML = schoolsList().map((s) => `<option value="${esc(s.id)}" data-noi18n>${esc(s.name)}</option>`).join("") + `<option value="__other">Another school…</option>`;
     $("#schoolsel").value = S.school;
     // every option says its term ("Business Horizons Career Fair · Spring 2027")
     const fairs = fairsAt(S.school);
@@ -403,19 +413,36 @@
       ${up.length ? `<div class="fairs">${up.map(card).join("")}</div>` : ""}
       ${past.length ? `<h3>Past fairs</h3><div class="fairs">${past.map(card).join("")}</div>` : ""}</div>`;
   }
-  function renderSchoolPick(){
+  // Dec 2026 (owner: "every school has each feature"): any US college can be picked. A school we have no fairs for
+  // gets a plain note, its career center link (schools/career.json, else its website) and "Add a fair" (owner-checked).
+  let US = null; const usSchools = () => (US ||= fetch("/schools/index.json").then((r) => r.json()).catch(() => []));
+  async function schoolName(uid){ const s = (await usSchools()).find((x) => String(x[0]) === String(uid)); return s ? (String(s[2] || "").split("|")[0] || s[1]) : ""; }
+  async function renderSchoolPick(missingId){
     const el = $("#schoolPick");
-    const own = S.me?.profile?.schoolId || store.get("btp_school_id"), missing = own && !hasFairs(own);
+    const own = missingId || S.me?.profile?.schoolId || store.get("btp_school_id"), missing = own && !hasFairs(own) ? String(own) : "";
+    const list = schoolsList();
     el.innerHTML = `<div class="card spk"><h2>Which school do you go to?</h2>
-      <p class="why">${missing ? "We don't have your school's career fairs yet. Pick a school to look around." : "We'll show the career fairs at your school."}</p>
-      <div class="schools">${schoolsList().map((s) => `<button type="button" data-school="${esc(s.id)}" data-noi18n>${esc(s.name)}</button>`).join("")}</div>
-      <p class="foot"><span>Don't see your school? We're adding more.</span> <a href="/contact/?topic=other">Tell us which one</a></p></div>`;
+      <div id="missBox"></div>
+      <div class="find"><input id="schoolFind" placeholder="Find your school (every US college)" aria-label="Find your school"></div>
+      <details${list.length <= 24 ? " open" : ""}><summary>Schools with career fairs on Beat the Pile (${list.length})</summary>
+      <div class="schools">${list.map((s) => `<button type="button" data-school="${esc(s.id)}" data-noi18n>${esc(s.name)}</button>`).join("")}</div></details>
+      <p class="foot"><span>Run a career center or a club?</span> <button type="button" class="linkish" data-add="fair">Add your school's fairs</button></p></div>`;
+    if (window.btpPick) btpPick.attach($("#schoolFind"), { load: btpPick.schools, max: 8, onPick: (it) => { if (!it?.id) return; S.schoolPicked = true; if (hasFairs(it.id)) setSchool(it.id); else renderSchoolPick(it.id); } });
+    if (missing) {
+      const [name, link] = await Promise.all([schoolName(missing), window.btpSchoolAdd ? btpSchoolAdd.careerLink(missing) : null]);
+      const n = esc(name || "your school");
+      $("#missBox").innerHTML = `<div class="miss"><b>We don't have ${n}'s career fairs yet</b>
+        <p>Your career center posts the dates. Know one? Add it and every student at ${n} sees it here, with a route, briefs and follow-ups.</p>
+        <div class="acts">${link ? `<a href="${esc(link.url)}" target="_blank" rel="noopener">${link.official ? `${n}'s career center ↗` : `${n}'s website ↗`}</a>` : ""}
+        <button type="button" class="go" data-add="fair" data-u="${esc(missing)}">Add a fair at ${n}</button></div></div>`;
+    }
   }
   $("#schoolPick").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-add]"); if (a) { window.btpSchoolAdd?.open({ type: a.dataset.add, unitid: a.dataset.u || "" }); return; }
     const s = e.target.closest("[data-school]"); if (s) { S.schoolPicked = true; setSchool(s.dataset.school); return; }
     const f = e.target.closest("[data-fair]"); if (f) { S.schoolPicked = true; store.set("iq_fair_v2", f.dataset.fair); picking(false); pickFair(f.dataset.fair); window.scrollTo(0, 0); }
   });
-  $("#schoolsel").onchange = (e) => { if (e.target.value) { S.schoolPicked = true; setSchool(e.target.value); } };
+  $("#schoolsel").onchange = (e) => { const v = e.target.value; if (v === "__other") { S.schoolPicked = true; S.school = null; S.fair = null; $("#schoolsel").hidden = true; picking(true); renderSchoolPick(); setTimeout(() => $("#schoolFind")?.focus(), 0); return; } if (v) { S.schoolPicked = true; setSchool(v); } };
   async function pickFair(id){
     S.fair = S.fairs.find((f) => f.id === id);
     $("#fairsel").value = id; S.open.clear(); S.walk = false; S.skip = new Set();

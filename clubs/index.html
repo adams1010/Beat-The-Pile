@@ -77,6 +77,10 @@
   .ware{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0 0;max-width:900px;font-size:14.5px}
   .find{margin-top:26px;font-size:15px}
   .empty{color:var(--muted)}
+  .addline{margin:8px 0 0;font-size:14px;color:var(--muted,#55627A)}.addline span{margin-left:4px}
+  .linkish{font:inherit;background:none;border:0;padding:0;color:#4A7000;font-weight:600;text-decoration:underline;cursor:pointer}
+  #otherSchool .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#otherSchool .acts a,#otherSchool .acts button{font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:7px 14px;border:1px solid #DCE2EC;background:#fff;color:#060A2C;text-decoration:none;cursor:pointer}
+  #otherSchool .acts .go{background:#4A7000;border-color:#4A7000;color:#fff}
 </style>
 </head>
 <body>
@@ -85,7 +89,8 @@
   <div class="school"><label for="schoolSel">School:</label> <select id="schoolSel" class="ssel" data-noi18n></select></div>
   <h1>Clubs &amp; design teams</h1>
   <p class="sub">What each team actually does, who joins, how to pick one, and which jobs it points you toward. Facts come from the school's own pages, linked on every card.</p>
-  <div class="note" id="otherSchool" hidden>Your school isn't here yet. These schools are first, and more are coming. <a href="#" data-feedback>Tell us which clubs matter at your school</a>.</div>
+  <div class="note" id="otherSchool" hidden></div>
+  <p class="addline"><button type="button" class="linkish" data-add="club">Add a club or design team</button> <span>Club officers and students can add their school's clubs. We check each one against its official page.</span></p>
 
   <h2>How a team turns into an internship <span class="adv">Our advice</span></h2>
   <div class="path">
@@ -117,17 +122,17 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const GROUPS = [["all", "All"], ["fit", "Fits your major"], ["vehicles", "Vehicles"], ["aero", "Aerospace & space"], ["energy", "Energy"], ["civil", "Civil & building"], ["business", "Business & finance"], ["tech", "Tech & cyber"]];
+  const GROUPS = [["all", "All"], ["fit", "Fits your major"], ["engineering", "Engineering"], ["vehicles", "Vehicles"], ["aero", "Aerospace & space"], ["energy", "Energy"], ["civil", "Civil & building"], ["business", "Business & finance"], ["tech", "Tech & cyber"], ["health", "Pre-health & health"], ["science", "Science & research"], ["law_policy", "Law & policy"], ["education", "Education"], ["arts_media", "Arts & media"], ["other", "Other"]];
   const VT = 233921;
   const sid = +get("btp_school_id") || 0;
   const qsid = +(new URLSearchParams(location.search).get("school") || 0);
   const myFields = (get("btp_major") || "").split(",").filter((k) => k && k !== "all");
-  const mine = (c) => myFields.length && c.fields.some((f) => myFields.includes(f) || (f === "engineering" && myFields.includes("eng")));
+  const mine = (c) => myFields.length && (c.fields || []).some((f) => myFields.includes(f) || (f === "engineering" && myFields.includes("eng")));
   let D = null, counts = {}, hiring = [], group = myFields.length ? "fit" : "all";
   const norm = (s) => String(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
   const hiringFor = (name) => { const n = norm(name); return hiring.find((h) => { const x = norm(h.company); return x === n || x.startsWith(n + " ") || n.startsWith(x + " "); }); };
-  const jobsUrl = (c, q) => `/jobs/?major=${encodeURIComponent(c.fields.join(","))}&state=all${q ? `&q=${encodeURIComponent(q)}` : ""}&kind=all`;
-  const nFor = (c) => c.fields.reduce((s, f) => s + (counts[f] || 0), 0);
+  const jobsUrl = (c, q) => `/jobs/?major=${encodeURIComponent((c.fields || []).join(","))}&state=all${q ? `&q=${encodeURIComponent(q)}` : ""}&kind=all`;
+  const nFor = (c) => (c.fields || []).reduce((s, f) => s + (counts[f] || 0), 0);
   function bar(){
     const shown = GROUPS.filter(([k]) => k === "all" || (k === "fit" ? myFields.length : D.clubs.some((c) => c.group === k)));
     $("bar").innerHTML = shown.map(([k, l]) => `<button type="button" class="chip" data-g="${k}" aria-pressed="${k === group}">${esc(l)}</button>`).join("") + `<span class="count" id="cnt"></span>`;
@@ -144,10 +149,10 @@
         <h3 data-noi18n>${esc(c.name)}</h3>${c.full ? `<div class="full" data-noi18n>${esc(c.full)}</div>` : ""}
         ${mine(c) ? `<div class="fitline">Fits your major</div>` : ""}
         <p data-noi18n>${esc(c.does)}</p>
-        <p class="who" data-noi18n><b>Who joins:</b> ${esc(c.who)}</p>
-        <div class="lbl">Skills you build</div><div class="skills" data-noi18n>${c.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
-        <div class="lbl">Jobs it points to</div>
-        <div class="jobs"><a href="${jobsUrl(c)}">Internships and jobs in these areas${n ? ` <span class="n">· ${n.toLocaleString()} open now</span>` : ""}</a>${(c.jobs || []).map(([l, q]) => `<a href="${jobsUrl(c, q)}" data-noi18n>${esc(l)}</a>`).join("")}</div>
+        ${c.who ? `<p class="who" data-noi18n><b>Who joins:</b> ${esc(c.who)}</p>` : ""}
+        ${(c.skills || []).length ? `<div class="lbl">Skills you build</div><div class="skills" data-noi18n>${c.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : ""}
+        ${(c.fields || []).length ? `<div class="lbl">Jobs it points to</div>
+        <div class="jobs"><a href="${jobsUrl(c)}">Internships and jobs in these areas${n ? ` <span class="n">· ${n.toLocaleString()} open now</span>` : ""}</a>${(c.jobs || []).map(([l, q]) => `<a href="${jobsUrl(c, q)}" data-noi18n>${esc(l)}</a>`).join("")}</div>` : ""}
         ${c.sponsors ? `<div class="back" data-noi18n><b>Backers:</b> ${esc(backers.join(", "))} <span>(${esc(c.sponsors.note)}, <a href="${esc(c.sponsors.source)}" rel="noopener" target="_blank">source</a>)</span>${hires.length ? `<div>${hires.map(([b, h]) => `<a class="hire" href="/jobs/?company=${encodeURIComponent(h.id)}&kind=all">${esc(b)} is hiring now</a>`).join("")}</div>` : ""}</div>` : ""}
         <div class="jobs" data-noi18n>${c.links.map(([l, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(l)} ↗</a>`).join("")}</div>
         <div class="src">Sources: ${c.sources.map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">${i + 1}</a>`).join(" · ")}</div>
@@ -160,7 +165,17 @@
     $("ware").innerHTML = `<b>Ware Lab teams and the companies behind them.</b> <span data-noi18n>${esc(w.note)}</span> <a href="${esc(w.source)}" rel="noopener" target="_blank">Source</a>`
       + (hires.length ? `<div style="margin-top:8px">${hires.map(([b, h]) => `<a class="hire" href="/jobs/?company=${encodeURIComponent(h.id)}&kind=all">${esc(b)} is hiring now</a>`).join("")}</div>` : "");
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; group = b.dataset.g; bar(); render(); });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-add]"); if (a) { window.btpSchoolAdd?.open({ type: a.dataset.add, unitid: a.dataset.u || (D ? D.unitid : "") }); return; }
+    const b = e.target.closest("[data-g]"); if (!b) return; group = b.dataset.g; bar(); render(); });
+  // Dec 2026: your school isn't on the list yet → say so, link its club directory or website, and offer "Add a club".
+  async function otherSchool(uid){
+    const us = await fetch("/schools/index.json").then((r) => r.json()).catch(() => []), s = us.find((x) => x[0] === uid); if (!s) return;
+    const name = esc(String(s[2] || "").split("|")[0] || s[1]), link = window.btpSchoolAdd ? await btpSchoolAdd.careerLink(uid) : null;
+    $("otherSchool").hidden = false;
+    $("otherSchool").innerHTML = `<b>We don't have ${name}'s clubs yet.</b> Below are other schools' teams for ideas. Add yours and everyone at ${name} sees it here.
+      <div class="acts"><button type="button" class="go" data-add="club" data-u="${uid}">Add a club at ${name}</button>${link ? `<a href="${esc(link.url)}" target="_blank" rel="noopener">${name}'s ${link.official ? "career center" : "website"} ↗</a>` : ""}</div>`;
+  }
   let SCHOOLS = [];
   function load(unitid){
     const sc = SCHOOLS.find((x) => x.unitid === unitid) || SCHOOLS.find((x) => x.unitid === VT) || SCHOOLS[0];
@@ -175,9 +190,9 @@
   }
   $("schoolSel").addEventListener("change", (e) => { const u = +e.target.value; const q = new URLSearchParams(location.search); q.set("school", u); history.replaceState(null, "", `?${q}`); load(u); });
   fetch("/clubs/index.json").then((r) => r.ok ? r.json() : Promise.reject()).then((ix) => {
-    SCHOOLS = ix.schools || [];
+    SCHOOLS = (ix.schools || []).slice().sort((a, b) => (b.unitid === sid) - (a.unitid === sid) || a.school.localeCompare(b.school));
     $("schoolSel").innerHTML = SCHOOLS.map((x) => `<option value="${x.unitid}">${esc(x.school)}</option>`).join("");
-    if (sid && !SCHOOLS.some((x) => x.unitid === sid)) $("otherSchool").hidden = false;
+    if (sid && !SCHOOLS.some((x) => x.unitid === sid)) otherSchool(sid);
     load(qsid || sid || VT);
   }).catch(() => { $("grid").innerHTML = `<p class="empty">Couldn't load the club list. Try again in a minute.</p>`; });
   // live counts and hiring names load once, for every school
@@ -185,6 +200,8 @@
   fetch("/api/listings?names=1&field=all&kind=all").then((r) => r.ok ? r.json() : null).then((s) => { if (s?.companies) { hiring = s.companies; if (D) { render(); ware(); } } }).catch(() => {});
 })();
 </script>
+<script src="/pick.js"></script>
+<script src="/school-add.js"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>

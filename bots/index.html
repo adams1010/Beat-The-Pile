@@ -8,6 +8,17 @@
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <meta name="theme-color" content="#060A2C">
 <style>
+  /* Dec 1: Schools we cover (owner: "a list of all schools we include so we can easily see"); dark like the rest of /bots */
+  #schools .sct{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  #schools .sct input{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--navy2);color:var(--text);border-radius:8px;padding:7px 10px;min-width:220px}
+  #schools .sct button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--navy2);color:var(--text);border-radius:999px;padding:5px 11px;cursor:pointer}
+  #schools .sct button[aria-pressed=true]{background:#B0F701;color:#060A2C;border-color:#B0F701;font-weight:600}
+  #schools .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+  #schools .tiles div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--muted);font-size:13px}#schools .tiles b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
+  #schools table{width:100%;border-collapse:collapse;font-size:13px;color:var(--text)}#schools th,#schools td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  #schools th{position:sticky;top:0;background:var(--navy2)}#schools td a{color:var(--text)}
+  #schools td.n{font-variant-numeric:tabular-nums}#schools .y,#schools a.y{color:#B0F701;font-weight:600}#schools .no{color:var(--muted)}
+  #schools .scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
   :root{--green:#4A7000;--green-dark:#009E6C;--navy:#060A2C;--navy2:#13233D;--line:rgba(255,255,255,.1);--muted:#94A3B8;--text:#E2E8F0;
         --amber:#F59E0B;--red:#F87171;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
   *{box-sizing:border-box}
@@ -152,6 +163,7 @@
   <div class="signin" id="signinNote" hidden>View only. Sign in as an Beat the Pile owner to flip switches.</div>
 </header>
 <main class="wrap" id="app"><div class="card">Loading bots…</div></main>
+<div class="wrap" id="schools" hidden></div>
 <p class="wrap note">Switches take effect on each bot's next run. A bot that can't read its switch runs anyway, so a hiccup never silently stops the Company Finder. Run history covers the last 7 days.</p>
 
 <script>
@@ -427,8 +439,49 @@
     return out + `</section>`;
   }
 
+  // Dec 1 (owner): every school we include and what each has. Public static files only (fair/fairs.json,
+  // clubs/index.json, schools/career.json, schools/official.json, schools/index.json), drawn once into #schools.
+  let SCH = null, schF = "any", schQ = "";
+  async function loadSchools(){
+    if (SCH) return; SCH = "loading";
+    const g = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+    const [ix, fj, cl, ca, of] = await Promise.all([g("/schools/index.json", []), g("/fair/fairs.json", { fairs: [] }), g("/clubs/index.json", { schools: [] }), g("/schools/career.json", {}), g("/schools/official.json", {})]);
+    const today = new Date().toISOString().slice(0, 10), by = new Map(ix.map((x) => [x[0], x]));
+    const row = (u) => (R.get(u) || R.set(u, { u, name: by.get(u)?.[1] || "", short: String(by.get(u)?.[2] || "").split("|")[0], state: by.get(u)?.[4] || "", size: by.get(u)?.[5] || 0, up: 0, past: 0, lists: 0, clubs: 0, career: "", official: 0 }).get(u));
+    const R = new Map();
+    for (const f of fj.fairs || []) { const r = row(f.unitid); f.date >= today ? r.up++ : r.past++; if ((f.companies || []).length) r.lists++; }
+    for (const c of cl.schools || []) { const r = row(c.unitid); r.clubs = -1; r.clubFile = c.file; }
+    for (const [u, c] of Object.entries(ca)) row(+u).career = c.url;
+    for (const [u, list] of Object.entries(of)) if (!u.startsWith("_")) row(+u).official = (list || []).length;
+    await Promise.all([...R.values()].filter((r) => r.clubFile).map(async (r) => { r.clubs = ((await g(`/clubs/${r.clubFile}`, {})).clubs || []).length; }));
+    SCH = { rows: [...R.values()].filter((r) => r.name).sort((a, b) => a.name.localeCompare(b.name)), total: ix.length };
+    drawSchools();
+  }
+  function drawSchools(){
+    const box = $("#schools"); if (!SCH || SCH === "loading") return;
+    const R = SCH.rows, has = { fairs: (r) => r.up > 0, nofairs: (r) => !r.up, clubs: (r) => r.clubs > 0, career: (r) => !!r.career, va: (r) => r.state === "VA", any: () => true };
+    const q = schQ.trim().toLowerCase(), list = R.filter(has[schF]).filter((r) => !q || (r.name + " " + r.short + " " + r.state).toLowerCase().includes(q));
+    const n = (k) => R.filter(has[k]).length, yes = (v, t) => v ? `<span class="y">${t}</span>` : `<span class="no">–</span>`;
+    box.hidden = false;
+    box.innerHTML = `<section class="card" style="margin-top:16px"><div class="row"><div class="name">🏫 Schools we cover</div><span class="how">Every school with at least one school feature · ${SCH.total.toLocaleString()} US colleges can be picked anywhere</span></div>
+      <div class="tiles"><div><b>${R.length}</b>schools listed</div><div><b>${n("fairs")}</b>with upcoming fairs</div><div><b>${n("clubs")}</b>with clubs</div><div><b>${n("career")}</b>with a career center link</div><div><b>${R.filter((r) => r.official).length}</b>with official major names</div></div>
+      <p class="how">Every other school still gets the school picker, its real majors (Dept. of Education), its website link and "Add a fair / club". New additions wait on /business/admin/ → School additions.</p>
+      <div class="sct"><input id="schQ" type="search" placeholder="Find a school or state" value="${esc(schQ)}" aria-label="Find a school">
+        ${[["any", "All"], ["fairs", "Has fairs"], ["nofairs", "No fairs yet"], ["clubs", "Has clubs"], ["career", "Has career link"], ["va", "Virginia"]].map(([k, l]) => `<button type="button" data-schf="${k}" aria-pressed="${schF === k}">${l}</button>`).join("")}
+        <span class="how">${list.length} shown</span></div>
+      <div class="scroll"><table><thead><tr><th>School</th><th>State</th><th>Upcoming fairs</th><th>Employer lists</th><th>Clubs</th><th>Career page</th><th>Official majors</th></tr></thead><tbody>
+      ${list.map((r) => `<tr><td><a href="/fair/?school=${r.u}" target="_blank" rel="noopener">${esc(r.short || r.name)}</a>${r.short && r.short !== r.name ? `<div class="no">${esc(r.name)}</div>` : ""}</td><td>${esc(r.state)}</td>
+        <td class="n">${r.up ? `<span class="y">${r.up}</span>` : `<span class="no">${r.past ? `0 (${r.past} past)` : "–"}</span>`}</td><td class="n">${yes(r.lists, r.lists)}</td>
+        <td class="n">${r.clubs > 0 ? `<a class="y" href="/clubs/?school=${r.u}" target="_blank" rel="noopener">${r.clubs}</a>` : yes(0)}</td>
+        <td>${r.career ? `<a class="y" href="${esc(r.career)}" target="_blank" rel="noopener">Link ↗</a>` : yes(0)}</td><td class="n">${yes(r.official, r.official)}</td></tr>`).join("") || `<tr><td colspan="7" class="no">No school matches.</td></tr>`}
+      </tbody></table></div></section>`;
+    const inp = $("#schQ"); inp.oninput = (e) => { schQ = e.target.value; const p = e.target.selectionStart; drawSchools(); const i = $("#schQ"); i.focus(); i.setSelectionRange(p, p); };
+    box.querySelectorAll("[data-schf]").forEach((b) => b.onclick = () => { schF = b.dataset.schf; drawSchools(); });
+  }
+
   function render(){
     const d = S.d; if (!d) return;
+    if (!d.public) loadSchools();
     if (d.public) {                       // not signed in as an owner: the server only shares the on/off switches
       $("#app").innerHTML = `<div class="card"><h2 style="margin:0 0 6px">Owner only</h2><p>The control room shows private numbers (users, AI spend, run logs).
         Sign in with an owner account to see it.</p><p class="muted">${d.bots.map((b) => `${esc(b.name || b.id)}: ${b.enabled ? "on" : "off"}`).join(" · ")}</p></div>`;

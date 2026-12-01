@@ -70,7 +70,8 @@ export function fairSnips(text, max = 8) {
   const out = [], seen = new Set();
   for (const m of text.matchAll(/(career|job|internship|engineering|business|health|teacher|education|stem|tech\w*|science|government|nonprofit)?\s*(fair|expo)\b/gi)) {
     const at = m.index, win = text.slice(Math.max(0, at - 160), at + 200);
-    if (!DATE.test(win) || /\bfair (use|share|housing|value|trade)\b|affair/i.test(win.slice(150, 200))) continue;
+    const here = text.slice(Math.max(0, at - 2), at + m[0].length + 12);
+    if (!DATE.test(win) || /fair (use|share|housing|value|trade)\b|affair/i.test(here)) continue;
     const s = win.replace(/\s+/g, " ").trim(), k = s.slice(0, 60);
     if (seen.has(k)) continue; seen.add(k); out.push(s); if (out.length >= max) break;
   }
