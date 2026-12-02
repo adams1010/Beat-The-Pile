@@ -52,7 +52,7 @@
   .flow ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
   .flow li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
   .flow li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
-  .flow li a{font-weight:600}.flow li span{display:block;font-size:13.5px;color:var(--muted)}
+  .flow li a{font-weight:600}.flow a.steps{display:inline-block;margin-left:14px;font-size:14px;font-weight:600}.flow li span{display:block;font-size:13.5px;color:var(--muted)}
   .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 14px}@media (max-width:900px){.pipe{grid-template-columns:minmax(0,1fr)}}
   .pipe div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;position:relative}.pipe b{display:block}.pipe span{font-size:13.5px;color:var(--muted)}
   .pipe div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:14px;color:var(--green);font-weight:700}
@@ -187,9 +187,9 @@
   const VIEW = {
     start: () => `<h2>Start here</h2><p class="sub">Live numbers from the site, what shipped last, and the shortcuts you'll use most.</p>
       <div class="tiles" id="tiles">${["Internships open", "Entry-level jobs", "Part-time & hourly", "Companies hiring", "Founding spots left", "Career fairs listed", "Schools with fairs", "Advisor picks at VT"].map((l) => `<div class="tile"><b>…</b><span>${l}</span></div>`).join("")}</div>
-      <div class="flow"><div class="card"><b>Presenting to an employer</b><p class="muted" style="margin:4px 0 10px">Tour in present mode, then the real packages page.</p><a class="btn pri" href="#present">Open the employer flow</a></div>
-        <div class="card"><b>Presenting to an advisor or professor</b><p class="muted" style="margin:4px 0 10px">School tour, then Advisor picks live.</p><a class="btn pri" href="#present">Open the advisor flow</a></div>
-        <div class="card"><b>Showing a student</b><p class="muted" style="margin:4px 0 10px">Homepage, match quiz, Jobs, Career Fair.</p><a class="btn pri" href="#present">Open the student flow</a></div></div>
+      <div class="flow"><div class="card"><b>Presenting to an employer</b><p class="muted" style="margin:4px 0 10px">Tour in present mode, then the real packages page.</p><a class="btn pri" href="/business/tour/?present=1" target="_blank" rel="noopener">Start the employer tour</a><a class="steps" href="#present">See all 6 steps</a></div>
+        <div class="card"><b>Presenting to an advisor or professor</b><p class="muted" style="margin:4px 0 10px">School tour, then Advisor picks live.</p><a class="btn pri" href="/business/tour/?for=school&amp;present=1" target="_blank" rel="noopener">Start the school tour</a><a class="steps" href="#present">See all 5 steps</a></div>
+        <div class="card"><b>Showing a student</b><p class="muted" style="margin:4px 0 10px">Homepage, match quiz, Jobs, Career Fair.</p><a class="btn pri" href="/" target="_blank" rel="noopener">Open the homepage</a><a class="steps" href="#present">See all 6 steps</a></div></div>
       <div class="card"><b>What shipped last</b> <span class="muted">(from GitHub; every push to main goes live)</span><div id="commits"><p class="muted">Loading…</p></div></div>`,
     present: () => `<h2>Present</h2><p class="sub">Click through in this order. Each link opens in a new tab so this list stays put. In present mode use the arrow keys or the chapter menu at the bottom.</p>
       <div class="flow">
