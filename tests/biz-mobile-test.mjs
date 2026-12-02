@@ -83,3 +83,18 @@ assert.ok(read("nav.js").includes('localStorage.setItem("btp_school_id", j.schoo
 assert.ok(read("business/leads/index.html").includes("btp_leads_fair") && read("business/talent/index.html").includes("btp_talent_f")
   && read("business/packages/index.html").includes("btp_pkg_fair") && read("business/fairs/index.html").includes("btp_bizfairs_school"), "employer choices saved");
 console.log("biz-mobile-test: choices stick, not hiring ok");
+
+// "We won't be at any career fairs" (owner) + account switching keeps the newest choice
+{ const { installFake, makeKeys } = await import("./fakedb.mjs").catch(() => ({}));
+  assert.equal(E.cleanBizProfile({ noFairs: true }).noFairs, true); assert.equal(E.cleanBizProfile({ noFairs: "yes" }).noFairs, false);
+  const emp = read("lib/employer.js");
+  assert.ok(emp.includes("body.none === true ? []") && emp.includes("if (noFairs) prof.noFairs = true; else delete prof.noFairs;"), "biz_fairs {none} clears fairs; ticking one undoes it");
+  assert.ok(home.includes("(d.fairs || []).length > 0 || !!p.noFairs") && home.includes("!mine.length && !p.noFairs"), "setup step done, no 'Going to X?' nag");
+  const bf = read("business/fairs/index.html"); assert.ok(bf.includes('id="noFairs"') && bf.includes('id="noFairsUndo"'));
+  assert.ok(co.includes("Not at any career fairs this season."));
+  const nav2 = read("nav.js");
+  assert.ok(nav2.includes('localStorage.setItem("btp_role_at", String(at))') && nav2.includes("roleAt: at"), "switch is time-stamped on device + account");
+  assert.ok(nav2.includes("ROLE && localAt > cloudAt"), "a newer switch on this device wins over a stale account value");
+  assert.ok(read("start/index.html").includes("roleAt: at") && read("business/biz.js").includes("md.roleAt = at"));
+}
+console.log("biz-mobile-test: no fairs + role switch ok");

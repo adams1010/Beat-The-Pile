@@ -103,8 +103,9 @@
     document.querySelectorAll(".btprole-card").forEach((b) => b.addEventListener("click", async (e) => { e.stopPropagation(); b.disabled = true;
       if (b.dataset.role === "student" || b.dataset.role === "educator") {   // students (and school staff): one more short step so classmates can find them in Orbit
         const role = b.dataset.role;
-        try { await C.user.update({ unsafeMetadata: { ...(C.user.unsafeMetadata || {}), role } }); } catch {}
-        try { localStorage.setItem("btp_role", role); } catch {}
+        const at = Date.now();   // Dec 2: time-stamped like nav.js saveRole, so the newest choice wins everywhere
+        try { localStorage.setItem("btp_role", role); localStorage.setItem("btp_role_at", String(at)); } catch {}
+        try { await C.user.update({ unsafeMetadata: { ...(C.user.unsafeMetadata || {}), role, roleAt: at } }); } catch {}
         return stepSchool(C, role === "educator");
       }
       window.btpSaveRole(b.dataset.role, window.btpRoleDest ? window.btpRoleDest(b, next) : next); }, true));

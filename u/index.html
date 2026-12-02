@@ -1375,6 +1375,7 @@
       try { if (me.handle && me.profilePublic) { const pr = await fetch(`/api/me?u=${encodeURIComponent(me.handle)}`, { headers: { Authorization: "Bearer " + (await token()) } }); if (pr.ok) window.__BADGES = (await pr.json()).badges || []; } } catch {}
       if (location.hash === "#kit") { S.tab = "edit"; editor(); jump("kit"); }
       else if (location.hash === "#settings" || location.hash === "#delete-account" || location.hash === "#language") { S.tab = "settings"; editor(); const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "start" }); }
+      else if (location.hash === "#badges") { S.tab = "edit"; editor(); jump("badges"); }   // Dec 2: Talent's "Add a Recruiter badge" (link audit)
       else if (location.hash === "#experience") { S.tab = "edit"; editor(); jump("experience"); }   // Nov 15: Orbit's "add your internships" nudge
       else if (location.hash === "#photo") { S.tab = "edit"; editor(); const ph = document.getElementById("f_photo"); if (ph) { ph.closest("div")?.scrollIntoView({ block: "center" }); ph.click(); } }   // Nov 14: "Add a profile photo" links
       else editor();

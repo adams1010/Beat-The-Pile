@@ -54,6 +54,7 @@
   .empty{color:var(--muted);font-size:14px}
   @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:560px){.form{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:22px}.tl li{grid-template-columns:72px minmax(0,1fr)}.hide-s{display:none}}
+  .hourspick{margin:10px 0 6px;font-weight:600;color:#B0F701}
 </style>
 </head>
 <body>
@@ -220,6 +221,9 @@ biz.start(async (u) => {
   if (want && GP.PATH[want]) G.path = want;
   G.hours = Array.isArray(G.hours) ? G.hours : [];
   render(); loadJobs(); if (G.path === "prelaw") loadLaw();
+  // Dec 2 (link audit): Tracker's "Hours log" links here with #hours; open it, or ask for the path first when none is picked yet
+  if (location.hash === "#hours") setTimeout(() => { const h = $("#hours"); if (h) h.scrollIntoView({ block: "start" });
+    else { const p = $(".paths"); if (p) p.insertAdjacentHTML("beforebegin", `<p class="hourspick">Pick your path to open your hours log.</p>`); } }, 80);
 });
 </script>
 <script src="/logos.js" defer></script>

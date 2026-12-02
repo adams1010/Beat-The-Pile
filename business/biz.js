@@ -44,8 +44,8 @@
     if (b) b.onclick = async () => {
       b.disabled = true;
       const u = S.clerk && S.clerk.user;   // stop listing the business account in the account menu
-      if (u) { const md = { ...(u.unsafeMetadata || {}) }; delete md.biz; md.role = "student"; await u.update({ unsafeMetadata: md }).catch(() => {}); }
-      try { localStorage.setItem("btp_role", "student"); } catch {}
+      const at = Date.now(); try { localStorage.setItem("btp_role", "student"); localStorage.setItem("btp_role_at", String(at)); } catch {}
+      if (u) { const md = { ...(u.unsafeMetadata || {}) }; delete md.biz; md.role = "student"; md.roleAt = at; await u.update({ unsafeMetadata: md }).catch(() => {}); }
       location.href = "/";
     };
   }

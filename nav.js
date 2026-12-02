@@ -613,14 +613,14 @@ html,body{overflow-x:clip}`;
         if (to) return saveRole(to.dataset.btpTo, to.dataset.btpTo === "employer" ? "/business/home/" : "/");
         if (addb) return saveRole("employer", "/business/setup/?kind=company");
         const C = window.Clerk; if (!C) return;
-        try { ["btp_me", "btp_hiring", "btp_role", "btp_bizname", "btp_bizlogo"].forEach((k) => localStorage.removeItem(k)); } catch {}
+        try { ["btp_me", "btp_hiring", "btp_role", "btp_role_at", "btp_bizname", "btp_bizlogo"].forEach((k) => localStorage.removeItem(k)); } catch {}
         try { await C.setActive({ session: sw.dataset.btpSess }); } catch {} location.href = sw.dataset.biz === "1" ? "/business/home/" : "/";
       });
       det.querySelectorAll("[data-btp-signout]").forEach((a) => a.addEventListener("click", async (e) => { e.preventDefault();
         try { localStorage.removeItem("btp_me"); sessionStorage.removeItem("btp_orbit_n"); } catch {}
         const C = window.Clerk, n = ((C && C.client && (C.client.signedInSessions || C.client.activeSessions)) || []).length;
         try { if (C) await (n > 1 ? C.signOut({ sessionId: C.session.id }) : C.signOut()); } catch {}
-        try { ["btp_role", "btp_hiring", "btp_bizname", "btp_bizlogo"].forEach((k) => localStorage.removeItem(k)); } catch {} location.href = "/"; }));
+        try { ["btp_role", "btp_role_at", "btp_hiring", "btp_bizname", "btp_bizlogo"].forEach((k) => localStorage.removeItem(k)); } catch {} location.href = "/"; }));
     }
   };
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
@@ -630,8 +630,12 @@ html,body{overflow-x:clip}`;
   async function saveRole(role, go){
     const u = window.Clerk && window.Clerk.user;
     const md = (u && u.unsafeMetadata) || {}, leavingBiz = md.role === "employer" && role !== "employer";   // keep the business account listed after switching away
-    try { if (u) await u.update({ unsafeMetadata: { ...md, role, ...(leavingBiz ? { biz: { ...(md.biz || {}), on: 1 } } : {}) } }); } catch {}
-    try { localStorage.setItem("btp_role", role); } catch {}
+    // Dec 2 (owner: "I switch to the student account but the home page still takes me to business home"): every switch is
+    // time-stamped on this device AND on the account (roleAt); on the next page the NEWER one wins and the other is brought in line,
+    // so a slow or failed account save can't flip you back.
+    const at = Date.now();
+    try { localStorage.setItem("btp_role", role); localStorage.setItem("btp_role_at", String(at)); } catch {}
+    try { if (u) { await u.update({ unsafeMetadata: { ...md, role, roleAt: at, ...(leavingBiz ? { biz: { ...(md.biz || {}), on: 1 } } : {}) } }); if (u.reload) await u.reload().catch(() => {}); } } catch {}
     location.href = go || DEST[role];
   }
   window.btpSaveRole = saveRole;
@@ -722,7 +726,10 @@ html,body{overflow-x:clip}`;
     if (!C || !C.loaded) return;
     clearInterval(watch);
     const role = C.user && C.user.unsafeMetadata && C.user.unsafeMetadata.role;
-    if (role && role !== ROLE) { try { localStorage.setItem("btp_role", role); } catch {} if (role === "employer" || ROLE === "employer") location.reload(); }
+    const md0 = (C.user && C.user.unsafeMetadata) || {}, cloudAt = +md0.roleAt || 0; let localAt = 0; try { localAt = +localStorage.getItem("btp_role_at") || 0; } catch {}
+    if (role && role !== ROLE && ROLE && localAt > cloudAt) {   // you switched on this device more recently: keep it, and fix the account
+      C.user.update({ unsafeMetadata: { ...md0, role: ROLE, roleAt: localAt } }).catch(() => {});
+    } else if (role && role !== ROLE) { try { localStorage.setItem("btp_role", role); localStorage.setItem("btp_role_at", String(cloudAt || Date.now())); } catch {} if (role === "employer" || ROLE === "employer") location.reload(); }
     else if (C.user && !role) sheet();
     ACCT.user = C.user || null; window.btpNavMe();
     startBadge(C);

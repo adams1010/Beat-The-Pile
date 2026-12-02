@@ -100,7 +100,7 @@
       ["Confirm your work email", !!p.company && d.emailVerified, "/business/setup/"],
       ["Add a logo and an About section", !!p.logo && (p.about || "").length > 80, "/business/company/"],
       ["Say who you hire", !!p.hiring?.paused || ((p.hiring?.majors || []).length > 0 && (p.hiring?.types || []).length > 0), "/business/company/#hiring"],
-      ["Pick the career fairs you'll attend", (d.fairs || []).length > 0, "/business/fairs/"],
+      ["Pick the career fairs you'll attend", (d.fairs || []).length > 0 || !!p.noFairs, "/business/fairs/"],
     ];
     const done = todo.filter((t) => t[1]).length, nextStep = todo.find((t) => !t[1]);
     // Today's actions: only real, current things
@@ -111,7 +111,7 @@
     const noApply = live.filter((j) => !j.apply).length; if (noApply) acts.push([`Add an apply link to ${noApply} job${noApply === 1 ? "" : "s"}`, "Without it students can only message you", "#jobs", "Edit"]);
     const soon = live.filter((j) => j.deadline && j.deadline <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10));
     if (soon.length) acts.push([`${soon.length} job${soon.length === 1 ? " closes" : "s close"} within a week`, soon.map((j) => j.title).slice(0, 2).join(", "), "#jobs", "Review"]);
-    if (next && !mine.length) acts.push([`Going to ${next.name}?`, `${next.school} · ${shortD(next.date)}`, `/business/fairs/?school=${encodeURIComponent(next.school)}`, "Say you'll be there"]);
+    if (next && !mine.length && !p.noFairs) acts.push([`Going to ${next.name}?`, `${next.school} · ${shortD(next.date)}`, `/business/fairs/?school=${encodeURIComponent(next.school)}`, "Say you'll be there"]);
     if (s.following) acts.push([`${fmt(s.following)} student${s.following === 1 ? " follows" : "s follow"} you`, "Say hi from your Orbit", "/orbit/", "See them"]);
     const max = Math.max(1, ...(s.topMajors || []).map((m) => m.n));
     const dt = next ? new Date(next.date + "T12:00:00") : null;

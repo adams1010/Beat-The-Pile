@@ -1,0 +1,26 @@
+# Link audit (Dec 2 2026, owner: "make sure all clicks go to the perfect place, everything flows well").
+# Daily + on demand: run the site on the fake database and open every page signed out, as a student and as a company;
+# every link must land on a real page, a real #section and the right home for that account (scripts/link-audit.mjs).
+# ~15 minutes, so not on every push. A red run emails the repo owner.
+name: link-audit
+on:
+  schedule: [{ cron: "17 11 * * *" }]
+  workflow_dispatch:
+concurrency: { group: link-audit, cancel-in-progress: true }
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: npm i --no-save puppeteer-core@23
+      - name: Start the preview (fake database, real API code)
+        run: |
+          node scripts/layout-preview.mjs 8790 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8790/__token > /dev/null && break; sleep 1; done
+      - name: Every link, every page, three ways
+        run: CHROME=$(which google-chrome) node scripts/link-audit.mjs http://localhost:8790
+      - if: failure()
+        run: tail -50 preview.log
