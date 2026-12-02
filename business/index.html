@@ -81,7 +81,8 @@
   .faq summary{font-weight:600;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
   .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--green);font-size:22px;line-height:1}
   .faq details[open] summary::after{content:"–"}
-  .faq p{color:var(--muted);margin:10px 0 0;max-width:60em}
+  .faq p{color:var(--muted);margin:10px 0 0}
+  @media (min-width:900px){.faq .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}.faq .wrap > .eyebrow,.faq .wrap > h2{grid-column:1/-1}}
 
   .cta{background:var(--navy);color:#fff;text-align:center;padding:72px 0}
   .cta h2{color:#fff}.cta p{color:#C9D2E3;margin:0 auto 26px;max-width:40em}

@@ -66,7 +66,10 @@
   .faq summary{font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
   .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--green);font-size:20px;line-height:1;flex:none}
   .faq details[open] summary::after{content:"\2013"}
-  .faq p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#2B3850;max-width:75ch}
+  .faq p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#2B3850}
+  /* Dec 1 (owner: "take up the whole area"): two columns of questions on wide screens, headings span both */
+  @media (min-width:900px){.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+    .faq > h2,.faq > .sub,.faq > h3.grp{grid-column:1/-1}}
   .incl{margin:24px 0 0}.incl h2{font-size:19px;margin:0 0 2px}
   .incl .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
   @media (max-width:900px){.incl .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.incl .grid{grid-template-columns:minmax(0,1fr)}}
