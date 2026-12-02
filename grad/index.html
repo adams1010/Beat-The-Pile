@@ -223,7 +223,7 @@ biz.start(async (u) => {
   render(); loadJobs(); if (G.path === "prelaw") loadLaw();
   // Dec 2 (link audit): Tracker's "Hours log" links here with #hours; open it, or ask for the path first when none is picked yet
   if (location.hash === "#hours") setTimeout(() => { const h = $("#hours"); if (h) h.scrollIntoView({ block: "start" });
-    else { const p = $(".paths"); if (p) p.insertAdjacentHTML("beforebegin", `<p class="hourspick">Pick your path to open your hours log.</p>`); } }, 80);
+    else { const p = $(".paths"); if (p && !$(".hourspick")) p.insertAdjacentHTML("beforebegin", `<p class="hourspick" id="hours" tabindex="-1">Pick your path to open your hours log.</p>`); } }, 80);
 });
 </script>
 <script src="/logos.js" defer></script>

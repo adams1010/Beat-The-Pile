@@ -76,10 +76,12 @@ for (const L of links.values()) {
   if (L.hash === "main") continue;                                            // the skip link: nav.js jumps to whatever follows the bar
   if (/^\/(owners|business\/admin|bots|discovery)\//.test(L.path)) continue;  // owner-only pages don't render on the fake database
   if (L.mode === "out" && /^\/(u|season|tracker|business\/(?!$|tour|claim|setup))/.test(L.path)) continue;   // needs sign-in: that page asks first
+  if (L.mode === "student" && /^\/business\/(?!$|tour|claim|setup)/.test(L.path)) continue;   // employer tools: a student is asked to switch first
   if (L.path === "/") { if (!ROUTES.includes(L.hash)) add("homepage screen missing", { mode: L.mode, from: L.from, to: "/#" + L.hash, text: L.text }); continue; }
   const k = L.mode + L.path + "#" + L.hash; if (checked.has(k)) continue; checked.add(k);
-  const { pg } = await open(L.mode, L.path + L.search + "#" + L.hash, 1800);
-  const ok = await pg.evaluate((id) => !!document.getElementById(decodeURIComponent(id)) || !!document.querySelector(`[name="${CSS.escape(decodeURIComponent(id))}"]`), L.hash);
+  const { pg } = await open(L.mode, L.path + L.search + "#" + L.hash, 300);
+  // pages build their sections after their data loads: wait up to 8 s for the target to appear
+  const ok = await pg.waitForFunction((id) => !!document.getElementById(decodeURIComponent(id)) || !!document.querySelector(`[name="${CSS.escape(decodeURIComponent(id))}"]`), { timeout: 8000 }, L.hash).then(() => true, () => false);
   const at = new URL(pg.url()).pathname; await pg.close();
   if (!ok && at === L.path) add("section missing", { mode: L.mode, from: L.from, to: L.path + "#" + L.hash, text: L.text });
 }
