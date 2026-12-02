@@ -69,7 +69,7 @@
   .stars{color:var(--green);letter-spacing:1px}.stars i{font-style:normal;color:#C4CCDA}
   .fakebtn{display:inline-block;white-space:nowrap;flex:none;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px;border:1px solid var(--green);color:var(--green);background:#fff}
   .fakebtn.p{background:var(--green);color:#fff}.fakebtn.l{background:var(--lime);border-color:var(--lime);color:var(--navy)}
-  .phones{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:520px){.phones{grid-template-columns:1fr}}
+  .phones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media (max-width:520px){.phones{grid-template-columns:minmax(0,1fr)}}
   .phone{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0}
   .phone .top{font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
   .ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 0}.ck i{width:15px;height:15px;border-radius:4px;background:var(--green);display:inline-block;flex:none}.ck i.o{background:#fff;border:1.5px solid #9AA6BA}
@@ -85,7 +85,7 @@
   .look .res{margin-top:10px;font-size:14.5px}.look .res a{font-weight:600}
   .look ul{list-style:none;padding:0;margin:8px 0 0}.look li button{all:unset;cursor:pointer;display:block;padding:6px 8px;border-radius:8px}.look li button:hover,.look li button:focus{background:#fff}
   /* prices */
-  .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:820px){.tiers{grid-template-columns:1fr}}
+  .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:820px){.tiers{grid-template-columns:minmax(0,1fr)}}
   .tier{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.tier.sp{border:2px solid var(--green)}
   .tier b{font-size:17px}.tier .pr{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:6px 0 0;font-variant-numeric:tabular-nums}.tier .pr small{font-size:13px;color:var(--muted);font-weight:500}
   .tier p{font-size:13.5px;color:#2B3850;margin:8px 0 0}

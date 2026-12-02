@@ -34,10 +34,10 @@
   .sw i{display:block;height:56px}
   .sw span{display:block;padding:8px 10px}
   .sw code{font-size:13px;color:var(--muted)}
-  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:760px){.facts{grid-template-columns:1fr 1fr}}
+  .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   .fact{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
-  .fact b{display:block;font-size:24px;letter-spacing:-.02em}
+  .fact{min-width:0}.fact b{display:block;font-size:clamp(19px,6vw,24px);letter-spacing:-.02em;overflow-wrap:anywhere}
   .fact span{font-size:13.5px;color:var(--muted)}
   .angles li{margin:6px 0}
 </style>

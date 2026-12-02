@@ -1,0 +1,41 @@
+# Layout check (Dec 1 2026, owner: "make sure all of those little things are fully fixed so they never come up").
+# On every push that touches a page: run the site locally on the fake database (scripts/layout-preview.mjs) and open
+# every page in Chrome at phone and desktop widths, signed out, signed in as a student with long names and lists,
+# and signed in as a company page. A red run = something is wider than the screen or text spills out of its box
+# (GitHub emails the repo owner). Script: scripts/overflow-audit.mjs. live-check.yml still checks the real site.
+name: layout-check
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", "**.css", "**.js", "**.jsx", "**.json", "scripts/overflow-audit.mjs", "scripts/layout-preview.mjs"]
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: layout-check-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: npm i --no-save puppeteer-core@23
+      - name: Start the preview (fake database, real API code)
+        run: |
+          node scripts/layout-preview.mjs 8790 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8790/__token > /dev/null && break; sleep 1; done
+      - name: Signed out, every page
+        run: CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280
+      - name: Signed in as a student
+        if: always()
+        run: |
+          CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280 --signed-in \
+            / /jobs/ "/jobs/?kind=all&state=all" "/jobs/?mode=swipe" "/jobs/?view=saved" /u/ "/u/#settings" "/u/#kit" "/u/#experience" /u/chris-ak \
+            /season/ /tracker/ /orbit/ /fair/ "/fair/?school=233921" /internship/ /grad/ /wrapped/ /companies/ /clubs/ /radar/ /pay/ /co/whiting-turner
+      - name: Signed in as a company
+        if: always()
+        run: |
+          CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280 --employer \
+            /business/home/ /business/company/ /business/leads/ /business/scan/ /business/fairs/ /business/packages/ /business/talent/ /business/messages/ /business/tour/ /business/claim/
+      - if: failure()
+        run: tail -50 preview.log

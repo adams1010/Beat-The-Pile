@@ -1,0 +1,120 @@
+// Layout preview server (Dec 1, owner: "make sure all of those little things are fully fixed so they never come up").
+// Serves the site from this folder with the REAL api/*.js handlers running on the in-memory fake database
+// (tests/fakedb.mjs), seeded with a signed-in "stress test" student whose names, titles and lists are long on purpose.
+// scripts/overflow-audit.mjs --signed-in then opens pages with a fake Clerk sign-in, so the screens only a signed-in
+// student sees (own profile, Tracker, My Season, Orbit…) get checked for anything wider than the phone.
+//   node scripts/layout-preview.mjs [port]      (default 8790; GET /__token = a sign-in token for the test student)
+// Nothing here touches the real database or sends email: every outside call goes to the fake.
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { installFake, makeKeys, env } from "../tests/fakedb.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = +process.argv[2] || 8790;
+env();
+// A made-up Clerk instance, so pages that read /api/config see "sign-in is set up"; tokens carry its issuer.
+const FAKE_HOST = "layout-preview.clerk.accounts.dev";
+process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_" + Buffer.from(FAKE_HOST + "$").toString("base64");
+const { jwk, tok } = makeKeys();
+const USER = "user_layout_test", FRIEND = "user_layout_friend", EMP = "user_layout_employer";
+const f = installFake({ jwk, clerkUsers: { [USER]: { role: "student" }, [FRIEND]: { role: "student" }, [EMP]: { role: "employer" } } });
+
+// ── seed: long on purpose ──
+const now = Date.now(), iso = (d) => new Date(now - d * 864e5).toISOString();
+const LONG_CO = ["Southern Poverty Law Center", "Whiting-Turner Contracting Company", "Johns Hopkins University Applied Physics Laboratory",
+  "Brasfield & Gorrie", "Universal Technical Institute of Arizona Inc", "Allan Myers", "HITT Contracting", "Kjellstrom and Lee Construction"];
+const TITLES = ["Project Engineer Intern - Summer 2027 (Heavy Civil Construction, Northern Virginia Region)", "Field Engineer Co-op",
+  "Preconstruction & Estimating Intern, Mission Critical Data Centers", "Superintendent in Training (Entry Level)", "Mechanical Engineering Intern",
+  "Assistant Project Manager - New Graduate Rotational Development Program", "Part-Time Warehouse Associate (Weekends, $19.50/hr)", "Virtual Design & Construction (VDC/BIM) Intern"];
+const PT = [[37.2296, -80.4139], [37.2710, -79.9414], [38.8462, -77.3064], [37.5407, -77.4360]];
+LONG_CO.forEach((co, i) => {
+  const cid = "c-" + co.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30);
+  f.T("company_candidates").push({ id: cid, company: co, status: "live", ats: "greenhouse", priority: 50, checked_at: iso(1), config: {} });
+  for (let k = 0; k < 4; k++) {
+    const t = TITLES[(i + k) % TITLES.length], pt = PT[(i + k) % PT.length];
+    f.T("listings").push({ id: `${cid}:${k}`, company_id: cid, company: co, title: t, location: ["Blacksburg, VA", "Roanoke, VA", "Fairfax, Virginia, United States", "Richmond, VA +3 more locations"][k],
+      state: "VA", url: `https://example.com/${cid}/${k}`, field: k % 2 ? "civil" : "mechanical", match: "me", kind: /warehouse/i.test(t) ? "hourly" : /intern|co-op/i.test(t) ? "intern" : "fulltime",
+      first_seen: iso(k ? 0.5 : 0.2), last_seen: iso(0), posted_on: "Posted Today", geo_lat: pt[0], geo_lng: pt[1], geo_pts: [pt], geo_n: 1, geo_kind: "place", closed_at: null, link_ok: true });
+  }
+});
+const exp = (org, title, when, type, desc) => ({ org, title, when, type, desc, location: "Blacksburg, VA", story: "Asked a senior member at the club fair, then followed up twice with a short project write-up." });
+const profile = {
+  name: "Alexandria Montgomery-Vanderbilt", headline: "Building Construction & Construction Engineering and Management student, aspiring superintendent",
+  school: "Virginia Polytechnic Institute and State University", schoolId: 233921, major: "Construction Engineering and Management", minor: "Green Engineering",
+  degree: "Bachelor's", gradTerm: "Spring", gradYear: 2028, gpa: "3.72", hometown: "Fredericksburg", location: "Fredericksburg, VA",
+  lookingFor: "Summer 2027 project engineer or field engineer internship with a general contractor on the East Coast",
+  about: "I like being on site. ".repeat(12).trim(), coffee: true, openTo: ["intern", "fulltime"], openToEmployers: true, showResume: true,
+  askMe: ["Getting a construction internship as a sophomore", "Estimating", "Associated Schools of Construction competition"],
+  canHelp: ["Resume reviews", "Mock interviews"], interests: ["Soccer", "Woodworking", "Habitat for Humanity", "Running", "Photography"],
+  courses: ["BC 2014 Construction Management", "CEM 3064 Estimating and Bidding", "CEE 3014 Construction Engineering"],
+  prompts: [{ q: "What I wish I knew as a freshman", a: "Career fairs start in September, not spring. Go early, go often, and bring a printed one-page resume." }],
+  skills: ["Procore", "Bluebeam Revu", "AutoCAD", "Revit", "Primavera P6", "Microsoft Project", "OSHA 30", "Excel", "Estimating", "Scheduling", "BIM coordination", "Leadership"],
+  links: { linkedin: "https://www.linkedin.com/in/example", github: "", portfolio: "https://example.com/a-very-long-portfolio-address/projects" },
+  contact: { show: true, email: "alexandria.montgomery-vanderbilt@example.com", phone: "5405550100" },
+  experience: [
+    exp("Whiting-Turner Contracting Company", "Project Engineer Intern, Mission Critical Data Center Division", "May 2026 – Aug 2026", "internship", "Tracked submittals and RFIs. ".repeat(6)),
+    exp("Virginia Tech Associated General Contractors Student Chapter", "Vice President of Industry Relations", "Aug 2025 – Present", "leadership", "Run industry nights. ".repeat(5)),
+    exp("Habitat for Humanity of the New River Valley", "Volunteer Crew Lead", "Jan 2025 – Present", "volunteer", "Lead weekend builds. ".repeat(4)),
+  ],
+  projects: [{ name: "ASC Region 2 Commercial Construction Competition", desc: "Estimate, schedule and site logistics plan for a 4-story mixed-use building. ".repeat(3), link: "" }],
+  education: [{ school: "Germanna Community College", degree: "Dual enrollment", major: "General Studies", when: "2022 – 2024" }],
+};
+const apps = TITLES.slice(0, 6).map((t, i) => ({ id: `${"c-" + LONG_CO[i].toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30)}:0`, title: t, company: LONG_CO[i],
+  stage: ["applied", "interview", "applied", "offer", "applied", "rejected"][i], appliedAt: iso(10 + i * 3), updatedAt: iso(i), firstSeenAt: iso(20 + i), postedAt: iso(21 + i),
+  pay: 24 + i, payUnit: "hr", location: "Fairfax, Virginia, United States", deadline: "2027-01-15", contact: "Jordan Recruiter-Smith, University Relations", notes: "Met them at the Construction Industry Career Fair. ".repeat(2),
+  checks: { submitted: true, interviewed: i === 1 || i === 3, offered: i === 3, accepted: false, thankyou: i === 1 }, kind: i === 3 ? "fulltime" : "intern" }));
+f.T("user_jobs").push({ clerk_user_id: USER, profile, handle: "alexandria-mv", profile_public: true, apps, saved: apps.slice(0, 3).map((a) => a.id), applied: [apps[0].id],
+  starred: [], fair_notes: [], version: 1, weekly_goal: 5, alert_on: true, alert_major: "civil", remind_email: true,
+  internship: null, grad: null, resume_share: false });
+f.T("user_jobs").push({ clerk_user_id: FRIEND, profile: { ...profile, name: "Christopher Abernathy-Kowalczyk", headline: "Civil engineering student", experience: profile.experience.slice(0, 1) },
+  handle: "chris-ak", profile_public: true, apps: [], saved: [], applied: [], starred: [], fair_notes: [], version: 1 });
+f.T("user_home").push({ clerk_user_id: USER, profile: { fullName: profile.name, email: profile.contact.email, school: profile.school, major: profile.major }, tracker: null, resumes: null, version: 1 });
+
+// a verified company page for the employer side (?as=employer on /__token)
+f.T("employers").push({ clerk_user_id: EMP, slug: "whiting-turner", status: "verified", domain: "whiting-turner.com", company_id: "c-whiting-turner-contracting-com",
+  work_email: "recruiting@whiting-turner.com", email_verified_at: iso(5), fairs: ["vt-construction-s27", "vt-connection-s27"],
+  profile: { kind: "company", company: "Whiting-Turner Contracting Company", name: "Jordan Recruiter-Smith", title: "University Relations Manager, Mid-Atlantic Region",
+    website: "https://www.whiting-turner.com", industry: "Construction", size: "5,001-10,000", about: "General contractor and construction manager. ".repeat(8),
+    hiring: { majors: ["Building Construction", "Construction Engineering and Management", "Civil Engineering", "Mechanical Engineering"], kinds: ["intern", "fulltime"] },
+    perks: ["Paid housing stipend", "Company vehicle on site", "Mentorship from a project executive"],
+    posts: [{ id: "p1", title: "Project Engineer Intern - Summer 2027, Mission Critical", type: "intern", location: "Ashburn, VA", workplace: "onsite", majors: ["Construction Engineering and Management"],
+      pay: "$24–$28/hr", deadline: "2027-02-28", apply: "https://example.com/apply", about: "Work on a hyperscale data center campus. ".repeat(4), fairs: ["vt-construction-s27"], status: "open", posted: iso(3), updated: iso(1) }],
+    events: [{ id: "ev1", title: "Info session and pizza with the Mid-Atlantic project teams", date: new Date(now + 9 * 864e5).toISOString().slice(0, 10), time: "6:00 PM", place: "Bishop-Favrao Hall, Room 100" }] } });
+f.T("fair_leads").push({ id: 1, employer_key: EMP, student_id: USER, fair_id: "vt-construction-s27", via: "scan", scans: 1, rating: 4, stage: "contacted", note: "Great on estimating questions. ".repeat(3),
+  shared: { name: profile.name, school: profile.school, major: profile.major, grad: "Spring 2028", email: profile.contact.email }, created_at: iso(2) });
+
+// ── the real API handlers ──
+const HANDLERS = {};
+for (const name of fs.readdirSync(path.join(ROOT, "api"))) if (name.endsWith(".js")) HANDLERS[name.slice(0, -3)] = null;
+async function handlerFor(name) { if (!(name in HANDLERS)) return null; return HANDLERS[name] ||= (await import(path.join(ROOT, "api", name + ".js"))).default; }
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png",
+  ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain" };
+http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://x");
+  if (u.pathname === "/__token") { res.writeHead(200, { "content-type": "text/plain" }); return res.end(tok(u.searchParams.get("as") === "employer" ? EMP : USER, { exp: Math.floor(Date.now() / 1000) + 3600, iss: "https://" + FAKE_HOST })); }
+  if (u.pathname.startsWith("/api/")) {
+    const h = await handlerFor(u.pathname.slice(5).replace(/\/$/, ""));
+    if (!h) { res.writeHead(404, { "content-type": "application/json" }); return res.end('{"error":"not in preview"}'); }
+    let raw = ""; for await (const c of req) raw += c;
+    let body; try { body = raw ? JSON.parse(raw) : undefined; } catch { body = raw; }
+    const out = { code: 200, headers: {}, body: undefined };
+    const r = { setHeader: (k, v) => { out.headers[k] = v; }, status: (s) => (out.code = s, r), json: (b) => (out.body = JSON.stringify(b), out.headers["content-type"] = "application/json", r),
+      send: (b) => (out.body = typeof b === "string" ? b : JSON.stringify(b), r), end: (b) => (b !== undefined && (out.body = b), r), redirect: (s, l) => { out.code = typeof s === "number" ? s : 302; out.headers.location = l || s; return r; } };
+    try { await h({ method: req.method, query: Object.fromEntries(u.searchParams), headers: Object.fromEntries(Object.entries(req.headers)), body, url: req.url }, r); }
+    catch (e) { out.code = 500; out.body = JSON.stringify({ error: String(e.message).slice(0, 200) }); }
+    res.writeHead(out.code, out.headers); return res.end(out.body ?? "");
+  }
+  let p = path.join(ROOT, decodeURIComponent(u.pathname));
+  if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  try { if (fs.statSync(p).isDirectory()) p = path.join(p, "index.html"); } catch {}
+  if (!fs.existsSync(p)) {   // the site's own rewrites for profile and company pages
+    const m = u.pathname.match(/^\/(u|co)\/[^/]+\/?$/);
+    if (m) p = path.join(ROOT, m[1] === "u" ? "u" : "business/company", "index.html");
+  }
+  if (!fs.existsSync(p)) { res.writeHead(404); return res.end("not found"); }
+  res.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" });
+  fs.createReadStream(p).pipe(res);
+}).listen(PORT, () => console.log(`layout preview on http://localhost:${PORT} (signed-in test student: ${USER})`));

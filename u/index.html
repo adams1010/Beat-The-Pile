@@ -57,9 +57,9 @@
   input,textarea,select{font:inherit;font-size:15px;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink)}
   input:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:var(--green)}
   textarea{min-height:90px;resize:vertical}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
   .cs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 12px}
-  @media(max-width:600px){.row{grid-template-columns:1fr}.card{padding:18px}.card.hero{padding:0}.hero .body{padding:0 18px 18px}}
+  @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.card{padding:18px}.card.hero{padding:0}.hero .body{padding:0 18px 18px}}
   .rep{border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px;margin-top:10px;position:relative}
   .rm{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:13px}
   .handle{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
@@ -102,8 +102,8 @@
   .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.steps li{display:flex;gap:10px;align-items:center;font-size:14.5px}
   .steps .ck{width:18px;height:18px;border-radius:50%;border:2px solid #C9D1DE;flex-shrink:0}.steps .ck.on{background:var(--green);border-color:var(--green)}
   .steps li.done{color:var(--muted);text-decoration:line-through}
-  .kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:14.5px}.kv dt{color:var(--muted)}.kv dd{margin:0}
-  @media(max-width:600px){.kv{grid-template-columns:118px 1fr;font-size:14px}}
+  .kv{display:grid;grid-template-columns:160px minmax(0,1fr);gap:6px 12px;font-size:14.5px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+  @media(max-width:600px){.kv{grid-template-columns:118px minmax(0,1fr);font-size:14px}}
   .toprow{flex-wrap:wrap}.own button,.own a{white-space:nowrap}
   @media(max-width:600px){.own{flex-basis:100%;order:2;margin-top:10px}.own button{padding:7px 12px}}
   .qrbox{position:fixed;inset:0;background:rgba(6,10,44,.55);display:grid;place-items:center;z-index:60;padding:16px}
@@ -131,10 +131,10 @@
   .sstrip .bar{flex:1 1 80px;min-width:60px;height:8px;background:#EEF1F6;border-radius:999px;overflow:hidden;padding:0;border:0;position:static;display:block}.sstrip .bar i{display:block;height:100%;background:#4A7000}
   .sstrip button{font:inherit;font-size:13px;font-weight:600;color:var(--green-dark);background:none;border:0;cursor:pointer;padding:4px 0;text-align:left;min-width:0;overflow-wrap:anywhere}
   @media (max-width:640px){.sstrip button{flex:1 1 100%}}   /* Dec 1 (owner): the "Next:" line ran past the card on phones; it gets its own line now */
-  .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);margin:18px -24px -22px;}
+  .hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin:18px -24px -22px;}
   .hl div{padding:12px 8px;text-align:center;border-left:1px solid var(--line)}.hl div:first-child{border-left:0}
   .hl b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.hl span{font-size:12.5px;color:var(--muted)}
-  .season{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .season{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .season a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--navy);background:#fff}
   .season a:hover{border-color:var(--green);background:var(--green-light)}
   .season b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}.season span{font-size:12.5px;color:var(--muted)}
@@ -150,7 +150,7 @@
   .who svg{flex-shrink:0;color:var(--navy)}
   .chip.top{background:#060A2C;color:#fff;border-color:#060A2C}
   .cta{background:#060A2C;color:#fff;border:0}.cta h2{color:#fff}.cta p{color:#C9D2E3}
-  @media(max-width:600px){.season{grid-template-columns:repeat(2,1fr)}.hl{margin:16px -18px -18px}.strong{flex-direction:column;align-items:flex-start}}
+  @media(max-width:600px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hl{margin:16px -18px -18px}.strong{flex-direction:column;align-items:flex-start}}
   .fill{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-left:3px solid var(--green)}
   .fill.busy{opacity:.6;pointer-events:none}
   .fi{width:44px;height:44px;border-radius:10px;background:#F2FADF;color:#4A7000;display:grid;place-items:center;flex-shrink:0}
@@ -172,7 +172,7 @@
   .tl-up{font-size:12px;font-weight:700;color:#3A5800;margin-bottom:2px}
   .tl-find{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;color:#4A7000}
   .tl-year{position:relative;margin:4px 0 10px -26px}.tl-year span{display:inline-block;background:#060A2C;color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
-  .tl-head{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+  .tl-head{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
   .tl-logo{width:44px;height:44px;border-radius:8px;background:#EEF1F6;color:#1E3A8A;display:grid;place-items:center;font-weight:700;font-size:14px}
   .tl-main{min-width:0}
   .tl-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -189,7 +189,7 @@
   .tl-role{position:relative;padding:4px 0 10px 16px}
   .tl-role::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #4A7000}
   .hire a{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#4A7000}
-  @media (max-width:560px){.tl{padding-left:22px}.tl-node{left:-22px}.tl-year{margin-left:-22px}.tl-body,.tl-roles{margin-left:0}.tl-head{grid-template-columns:38px 1fr;gap:10px}.tl-logo{width:38px;height:38px}.tl-card{padding:12px}}
+  @media (max-width:560px){.tl{padding-left:22px}.tl-node{left:-22px}.tl-year{margin-left:-22px}.tl-body,.tl-roles{margin-left:0}.tl-head{grid-template-columns:38px minmax(0,1fr);gap:10px}.tl-logo{width:38px;height:38px}.tl-card{padding:12px}}
   /* Nov 15: achievements */
   .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
   .ach{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
@@ -671,7 +671,7 @@
       ${S.tab === "edit" ? `<div class="edhead"><button type="button" class="linkbtn" data-tab="preview">← Back to profile</button><b>Edit profile</b><span style="width:110px"></span></div>` : ownerTabs()}
       ${S.tab === "preview" ? strengthStrip(d.p) + profileHtml(d.p, resumeOn && d.p.showResume ? "/r/" + me.resume.token : null, true, me.founding, me.achievements)
         : S.tab === "kitv" ? kitCard(d.p) : S.tab === "settings" ? settingsHtml(d.p) : `
-      <section class="card fill" id="fill"><div class="fi">${FILE_IC}</div><div style="flex:1;min-width:0"><h2 style="margin:0 0 2px">Fill your profile from your resume</h2>
+      <section class="card fill" id="fill"><div class="fi">${FILE_IC}</div><div style="flex:1 1 220px;min-width:0"><h2 style="margin:0 0 2px">Fill your profile from your resume</h2>
         <p class="small muted" style="margin:0">Upload your resume (PDF or Word) and we'll fill in your school, major, experience, projects, skills and links. Nothing is saved until you check it and tap Save profile.</p></div>
         <label class="btn pri" style="cursor:pointer;margin:0;flex-shrink:0">Upload resume<input type="file" id="fillRes" accept="${btpResumeFile.accept}" style="position:absolute;left:-9999px"></label></section>
       <section class="card" id="visibility"><h2>Your link</h2>

@@ -35,8 +35,8 @@
   a{color:var(--green-dark)}
   .small{font-size:13.5px;color:var(--muted)}
   .lead{font-size:17.5px}
-  .team{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-  @media(max-width:600px){.team{grid-template-columns:1fr}}
+  .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}
+  @media(max-width:600px){.team{grid-template-columns:minmax(0,1fr)}}
   .person{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
   .av{width:56px;height:56px;border-radius:50%;background:var(--navy);color:#B0F701;display:grid;place-items:center;font-weight:650;font-size:19px;margin-bottom:10px}
   .person h3{margin:0;font-size:17px;color:var(--navy)}
@@ -44,8 +44,8 @@
   .av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
   .person .role{color:var(--muted);font-size:14px;margin:2px 0 8px}
   .person p{margin:0;font-size:15px}
-  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-  @media(max-width:600px){.nums{grid-template-columns:1fr}}
+  .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  @media(max-width:600px){.nums{grid-template-columns:minmax(0,1fr)}}
   .num{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
   .num b{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .num span{font-size:14px;color:var(--muted)}

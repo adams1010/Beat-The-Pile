@@ -15,7 +15,7 @@
 .sadd .seg button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
 .sadd label{display:grid;gap:4px;font-size:13px;font-weight:600}.sadd label span{font-weight:400;color:#55627A}
 .sadd input,.sadd select,.sadd textarea{font:inherit;font-size:16px;border:1px solid #DCE2EC;border-radius:8px;padding:9px 10px;color:#060A2C;background:#fff;width:100%;box-sizing:border-box}
-.sadd .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.sadd .two{grid-template-columns:1fr}}
+.sadd .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}@media(max-width:520px){.sadd .two{grid-template-columns:minmax(0,1fr)}}
 .sadd .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.sadd .acts button{font:inherit;font-weight:600;border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid #DCE2EC;background:#fff;color:#060A2C}
 .sadd .acts .go{background:#4A7000;border-color:#4A7000;color:#fff}.sadd .err{color:#B42318;font-size:14px;min-height:1em}
 .sadd .hp{position:absolute;left:-9999px}.sadd .ok{padding:22px;display:grid;gap:12px}`;

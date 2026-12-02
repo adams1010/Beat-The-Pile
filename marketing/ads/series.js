@@ -21,7 +21,7 @@ const st=document.createElement("style"); st.textContent=`
 .chk{display:flex;align-items:center;gap:30px;font-size:52px;font-weight:800;margin-bottom:34px;color:#fff}
 .chk i{flex:0 0 84px;height:84px;border-radius:22px;border:6px solid ${LIME};display:flex;align-items:center;justify-content:center;font-style:normal;color:${NAVY};font-size:44px}
 .sheetT{position:absolute;left:40px;right:40px;top:520px;background:#fff;border-radius:14px;border:1px solid #DCE1EA;overflow:hidden;color:${NAVY}}
-.sheetT .tr{display:grid;grid-template-columns:2.2fr 2.6fr 1fr 1fr 1fr;border-bottom:1px solid #EEF1F6;font-size:32px;align-items:center}
+.sheetT .tr{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,2.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid #EEF1F6;font-size:32px;align-items:center}
 .sheetT .tr>div{padding:24px 16px}
 .sheetT .th{background:#F1F3F8;font-weight:700;color:#5E6A80;font-size:28px}
 .box6{width:56px;height:56px;border-radius:12px;border:4px solid #C9D0DD;margin:auto;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}

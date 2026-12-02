@@ -35,7 +35,7 @@
   .list{display:grid;gap:8px}
   /* Nov 18 (owner): use the whole desktop width */
   @media (min-width:1100px){main{max-width:1440px!important;padding-left:32px!important;padding-right:32px!important}.list{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}}
-  .co{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .co{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
   .tile{width:44px;height:44px;border-radius:8px;background:#EEF1F6;color:#1E3A8A;display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden}
   .tile img{width:100%;height:100%;object-fit:contain;background:#fff}
   .nm{font-weight:600;font-size:16px;overflow-wrap:anywhere}
@@ -53,7 +53,7 @@
   .chip:hover{border-color:var(--green)}
   .sk{height:70px;border-radius:10px;background:linear-gradient(90deg,#E4E8EF 25%,#EEF1F6 50%,#E4E8EF 75%);background-size:200% 100%;animation:sh 1.2s infinite}
   @keyframes sh{to{background-position:-200% 0}}
-  @media (max-width:560px){.co{grid-template-columns:38px 1fr;}.tile{width:38px;height:38px}.co .fol{grid-column:1/-1;justify-self:start;margin-left:50px}}
+  @media (max-width:560px){.co{grid-template-columns:38px minmax(0,1fr);}.tile{width:38px;height:38px}.co .fol{grid-column:1/-1;justify-self:start;margin-left:50px}}
 </style>
 </head>
 <body>

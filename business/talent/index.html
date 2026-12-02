@@ -31,7 +31,7 @@
   .dd select{font:inherit;font-size:14px;border:1px solid #2A3566;background:#0E1440;color:#fff;border-radius:10px;padding:10px 12px;min-width:0}
   .dd select.on{border-color:var(--lime)}
   .dd .clr{background:none;border:0;color:#DDF3A8;font:inherit;font-size:14px;cursor:pointer;padding:0 6px}
-  @media (max-width:980px){.dd{grid-template-columns:1fr 1fr}}
+  @media (max-width:980px){.dd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   form.f input,form.f select{font:inherit;font-size:14px;border:1px solid #2A3566;background:#0E1440;color:#fff;border-radius:10px;padding:11px 12px;min-width:0}
   form.f input::placeholder{color:#8D9AB3}
   form.f input:focus,form.f select:focus{outline:2px solid var(--lime);outline-offset:1px}
@@ -40,7 +40,7 @@
   main.wrap{padding-top:22px;padding-bottom:60px}
   .meta{color:var(--muted);font-size:14px;margin:0 0 14px}
   .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
-  @media (max-width:440px){.res{grid-template-columns:1fr}}
+  @media (max-width:440px){.res{grid-template-columns:minmax(0,1fr)}}
   .c{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
   .c .ab{font-size:14px;color:#2B3850;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .c .xp{display:flex;flex-direction:column;gap:6px}.c .xp div{font-size:13.5px;display:flex;gap:8px;align-items:baseline}

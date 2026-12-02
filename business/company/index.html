@@ -47,7 +47,7 @@
   .team .it{display:flex;gap:10px;align-items:center;padding:8px 0}.team .av{width:38px;height:38px;font-size:13px}
   .edbar{position:sticky;bottom:0;background:rgba(238,241,246,.96);padding:12px 0;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px}
   .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto}
-  @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:1fr}}
+  @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -97,7 +97,7 @@
             ${!preview && !isBiz() && e.id ? `<button class="btn${go ? "" : " pri"}" type="button" data-rsvp="${esc(e.id)}" aria-pressed="${go}">${go ? "Going · Cancel" : "RSVP"}</button>` : ""}</div>`; }).join("")}
           ${!preview && !isBiz() ? `<p class="small muted" style="margin:10px 0 0">RSVP and ${esc(p.company || "they")} see your name, school, major and email. We email you a reminder the day before.</p><p class="small" id="rsvpMsg" role="status" style="margin:4px 0 0"></p>` : ""}</section>` : ""}
       </div><aside>
-        <section class="card"><h2>At a glance</h2><dl class="kv" style="grid-template-columns:110px 1fr">
+        <section class="card"><h2>At a glance</h2><dl class="kv" style="grid-template-columns:110px minmax(0,1fr)">
           ${p.website ? `<dt>Website</dt><dd><a href="${esc(p.website)}" target="_blank" rel="noopener nofollow">${esc(host(p.website))}</a></dd>` : ""}
           ${p.industry ? `<dt>Industry</dt><dd>${esc(p.industry)}</dd>` : ""}${p.size ? `<dt>Size</dt><dd>${esc(p.size)} employees</dd>` : ""}
           ${p.hq ? `<dt>Headquarters</dt><dd>${esc(p.hq)}</dd>` : ""}${p.founded ? `<dt>Founded</dt><dd>${esc(p.founded)}</dd>` : ""}
@@ -201,7 +201,7 @@
   function shareCard(c){
     if (isBiz()) return "";
     const who = c.kind === "recruiter" ? (c.person?.name || "this recruiter") : (c.company?.company || "this company");
-    if (!SHOWSHARE) return `<p style="margin:0 0 12px"><button class="btn" data-share-open>Met ${esc(who)} at a fair? Share your profile</button></p>`;
+    if (!SHOWSHARE) return `<p style="margin:0 0 12px"><button class="btn" style="white-space:normal;max-width:100%;text-align:center" data-share-open>Met ${esc(who)} at a fair? Share your profile</button></p>`;
     const list = FAIRS.filter((f) => (c.fairs || []).includes(f.id) || f.id === MET);
     const opts = [...list.map((f) => `<option value="${esc(f.id)}"${f.id === MET ? " selected" : ""}>${esc(f.name)}${f.term ? " · " + esc(f.term) : ""}</option>`), `<option value=""${MET && list.some((f) => f.id === MET) ? "" : " selected"}>Not at a career fair</option>`].join("");
     const on = SHARED && SHARED.includes($("#shareFair")?.value ?? MET);

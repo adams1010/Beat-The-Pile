@@ -284,7 +284,7 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav .links a[aria-current=page]{color:#fff;background:#16223A}
 .btpnav details{position:relative}
 .btpnav summary{list-style:none;display:flex;align-items:center;gap:4px}
-.btpnav .links>details>summary .lbl{display:flex;align-items:center}
+.btpnav .links>details>summary .lbl{display:flex;align-items:center;padding-right:3px}
 .btpnav summary::-webkit-details-marker{display:none}
 .btpnav .mob summary::after,.btpnav .links summary .lbl::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:4px}
 .btpnav .menu{position:fixed;margin-top:8px;min-width:280px;background:#fff;color:#060A2C;border:1px solid #DCE2EC;border-radius:10px;box-shadow:none;padding:6px;z-index:60}
@@ -310,7 +310,7 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav .mobmore{display:none}
 @media (max-width:640px){.btpnav .mobmore{display:block}}
 .btpnav .acchead{display:flex;gap:10px;align-items:center;padding:10px 10px 12px}
-.btpnav .acchead b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btpnav .acchead small{display:block;color:#5B6675;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btpnav .acchead b{display:block;font-size:15px;overflow-wrap:break-word}.btpnav .acchead small{display:block;color:#5B6675;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btpnav .me.big{width:44px;height:44px;font-size:15px;border:0}
 .btpnav .acctmenu a.pri{display:block;text-align:center;border:1px solid #4A7000;color:#4A7000;border-radius:999px;font-weight:600;margin:0 8px 6px;padding:7px 12px}
 .btpnav .acctmenu a.pri:hover{background:#F2FADF}
@@ -320,7 +320,7 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav .acctrow .me.sm{width:34px;height:34px;font-size:12px;border:0}
 .btpnav .acctrow.on .me.sm{outline:2px solid #4A7000;outline-offset:2px}
 .btpnav .acctrow .me.plus{background:#EEF1F6;color:#060A2C;font-size:18px;font-weight:500}
-.btpnav .acctrow .t{flex:1;min-width:0}.btpnav .acctrow .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btpnav .acctrow .t{flex:1;min-width:0}.btpnav .acctrow .t b{display:block;overflow-wrap:break-word}
 .btpnav .acctrow .ck{flex-shrink:0}
 .btpnav .accthd{display:block;padding:6px 10px 2px;font-size:12px;color:#5E6A80}
 .btpnav .langrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -354,7 +354,7 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   html.btp-menu-open,html.btp-menu-open body{overflow:hidden!important;overscroll-behavior:none}
   html.btp-menu-open .iqfb-btn{display:none!important}
   /* Nov 21 (owner): condensed pages = a 2-column grid of icon + name */
-  .btpnav .mobmore .more .grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .btpnav .mobmore .more .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
   .btpnav .mobmore .more .grid a{display:flex!important;align-items:center;gap:8px;padding:9px 10px;font-size:14px;line-height:1.2}
   .btpnav .mobmore .more .grid a:last-child:nth-child(odd){grid-column:1/-1;justify-content:center;text-align:center}
   .btpnav .mobmore .more .grid a .btpic{width:19px;height:19px;flex:none;color:#4A7000}
@@ -402,7 +402,7 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   .toast,.totop{bottom:calc(74px + max(8px, calc(env(safe-area-inset-bottom,0px) - 12px)))!important}.sheet{z-index:80!important}}
 .btpnav .menu .sep{height:1px;background:#E3E7ED;margin:6px 4px}
 /* Nov 21 (owner): desktop Tools = a 2-column grid that fits the screen and scrolls on its own */
-.btpnav .toolsmenu{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:min(620px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}
+.btpnav .toolsmenu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;width:min(620px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}
 .btpnav .toolsmenu a{display:flex!important;align-items:flex-start;gap:10px;padding:9px 10px}
 .btpnav .toolsmenu a:last-child:nth-child(odd){grid-column:1/-1;justify-content:center;text-align:center}
 .btpnav .toolsmenu a .btpic{width:19px;height:19px;flex:none;color:#4A7000;margin-top:1px}
@@ -645,13 +645,13 @@ html,body{overflow-x:clip}`;
   const sheetCss = `.btprole{position:fixed;inset:0;z-index:200;background:rgba(6,10,44,.72);display:grid;place-items:center;padding:16px;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .btprole .box{background:#fff;border-radius:10px;max-width:900px;width:100%;padding:28px;box-shadow:none}
 .btprole h2{margin:0 0 4px;font-size:24px;color:#060A2C;letter-spacing:-.01em}.btprole p{margin:0 0 18px;color:#55627A}
-.btprole-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:820px;margin:0 auto}
+.btprole-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:0 auto}
 .btprole-card{font:inherit;text-align:left;cursor:pointer;background:#fff;border:2px solid #DCE2EC;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px;color:#060A2C;transition:border-color .12s,box-shadow .12s}
 .btprole-card:hover,.btprole-card:focus-visible,.btprole-card.on{border-color:#4A7000;box-shadow:0 0 0 4px #F2FADF;outline:0}
 .btprole-card b{font-size:18px}.btprole-card small{color:#55627A;font-size:14px;line-height:1.45}
 .btprole-ic{width:44px;height:44px;border-radius:10px;background:#060A2C;color:#B0F701;display:grid;place-items:center}
 .btprole-go{margin-top:auto;color:#4A7000;font-weight:600;font-size:14px;padding-top:6px}
-@media (max-width:620px){.btprole-cards{grid-template-columns:1fr}.btprole .box{padding:20px}}`;
+@media (max-width:620px){.btprole-cards{grid-template-columns:minmax(0,1fr)}.btprole .box{padding:20px}}`;
   const sc = document.createElement("style"); sc.textContent = sheetCss; document.head.appendChild(sc);
   document.addEventListener("click", (e) => { const c = e.target.closest && e.target.closest(".btprole-card"); if (c) { c.disabled = true; saveRole(c.dataset.role, roleDest(c)); } });
   // Orbit tab badge (Talent tab for employers): unread messages + people asking to join your orbit ("10+" past 9).

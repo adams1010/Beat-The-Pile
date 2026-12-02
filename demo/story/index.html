@@ -56,7 +56,7 @@
   .src a{color:#9FB0C6}
   .g{color:var(--mint)}.a{color:var(--amber)}.r{color:var(--red)}.v{color:var(--violet)}
   /* slide 2 — applicant pile */
-  .pile{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:20px}
+  .pile{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:20px}
   .pile i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.18);opacity:0}
   .slide.on .pile i{animation:pop .25s both}
   .pile i.you{background:var(--mint);box-shadow:0 0 0 3px rgba(176,247,1,.35)}
@@ -90,7 +90,7 @@
   /* slide 8 — fair sequence */
   .seq{position:relative;height:350px;margin-top:10px}
   .phone{position:absolute;left:0;top:10px;width:150px;background:#fff;border-radius:26px;border:6px solid #1F2937;padding:12px;color:var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .qr{width:92px;height:92px;margin:6px auto 4px;display:grid;grid-template-columns:repeat(21,1fr)}
+  .qr{width:92px;height:92px;margin:6px auto 4px;display:grid;grid-template-columns:repeat(21,minmax(0,1fr))}
   .qr i{display:block}
   .ph-t{text-align:center;font-weight:600;font-size:13px}.ph-s{text-align:center;color:var(--muted);font-size:10.5px}
   .bubble{position:absolute;background:#fff;color:var(--navy);border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;width:calc(100% - 166px);max-width:220px;line-height:1.3}
@@ -108,12 +108,12 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .chips span{font-size:14px;font-weight:650;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);color:#E9E3FF;border-radius:999px;padding:8px 12px}
   /* comparison */
-  .vs{display:grid;grid-template-columns:.9fr 1fr 1fr 1.1fr;gap:5px;margin-top:16px;font-size:12px;line-height:1.3}
+  .vs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:5px;margin-top:16px;font-size:12px;line-height:1.3}
   .vs > div{background:rgba(255,255,255,.06);border-radius:8px;padding:8px 7px;color:#CBD5E1}
   .vs .vh{background:none;font-weight:600;color:#fff;font-size:11.5px;padding:2px 7px}
   .vs .vl{background:none;font-weight:600;color:#94A3B8;padding-left:0}
   .vs .win{background:rgba(176,247,1,.12);color:#fff;font-weight:600;border:1px solid rgba(176,247,1,.35)}
-  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
   .steps3 span{text-align:center;font-weight:600;font-size:15px;background:rgba(176,247,1,.1);border:1px solid rgba(176,247,1,.3);border-radius:12px;padding:14px 4px}
   .routecard{background:rgba(255,255,255,.07);border-radius:14px;padding:13px;margin-top:16px;font-size:14px}
   .routecard .stops,.stops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -121,7 +121,7 @@
   .briefcard{background:#fff;color:var(--ink);border-radius:14px;padding:12px 13px;margin-top:10px}
   .briefcard .bt{font-weight:600;color:var(--navy);font-size:15px}
   .boothp{font-size:10.5px;font-weight:600;color:#B45309;background:#FFF4E6;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
-  .bf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0}
+  .bf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}
   .bf div{background:#F8FAFC;border:1px solid #EEF6D8;border-radius:9px;padding:6px;text-align:center;font-size:10.5px;color:var(--muted)}
   .bf b{display:block;font-size:17px;color:var(--navy)}
   .ba{background:#EEF1F6;border-radius:9px;padding:8px 10px;font-size:12.5px;color:#060A2C}

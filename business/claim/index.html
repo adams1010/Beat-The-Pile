@@ -18,12 +18,12 @@
      (counts only; majors and schools only in groups of 3+), and the way to claim the page. Data: GET /api/me?claim=<id>
      (lib/leads.js claimInfo). Without ?c= it's a search over the companies we track. */
   .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
   .roles .r{padding:10px 0;border-top:1px solid #EEF1F6;font-size:14.5px}.roles .r:first-of-type{border-top:0}.roles small{display:block;color:var(--muted);font-size:13px}
-  .gets{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin:8px 0 0;padding:0;list-style:none}@media (max-width:640px){.gets{grid-template-columns:1fr}}
+  .gets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;margin:8px 0 0;padding:0;list-style:none}@media (max-width:640px){.gets{grid-template-columns:minmax(0,1fr)}}
   .gets li{padding:10px 0;border-top:1px solid #EEF1F6;font-size:14.5px;line-height:1.45}.gets li b{display:block;font-size:15px}
   .bars2 .r{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #EEF1F6}
-  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.steps3{grid-template-columns:1fr}}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.steps3{grid-template-columns:minmax(0,1fr)}}
   .steps3 div{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}.steps3 b{display:block;font-size:15px;margin-bottom:2px}
   .find{display:flex;gap:8px;max-width:560px;margin-top:14px}.find input{flex:1;border-radius:999px;background:#fff}
   .hits{list-style:none;padding:0;margin:10px 0 0;max-width:560px}.hits a{display:block;padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px;color:var(--ink);text-decoration:none;font-weight:600}

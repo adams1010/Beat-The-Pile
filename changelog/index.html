@@ -21,9 +21,9 @@
 <link rel="stylesheet" href="/data-pages.css">
 <style>
   .cl{max-width:820px}
-  .wk{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+  .wk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
   .wk:first-child{border-top:0}
-  @media(max-width:640px){.wk{grid-template-columns:1fr;gap:6px}}
+  @media(max-width:640px){.wk{grid-template-columns:minmax(0,1fr);gap:6px}}
   .wk time{font-weight:600;color:var(--muted);font-size:14.5px;position:sticky;top:76px;align-self:start}
   .wk ul{list-style:none;margin:0;padding:0}
   .wk li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
@@ -48,7 +48,7 @@
   <div class="seg filters" role="group" aria-label="Show" id="flt"><button type="button" data-f="all" aria-pressed="true">Everything</button><button type="button" data-f="new" aria-pressed="false">New features</button><button type="button" data-f="jobs" aria-pressed="false">More jobs</button><button type="button" data-f="fix" aria-pressed="false">Fixes</button></div>
 
   <section class="wk"><time datetime="2026-12-01">Dec 1, 2026</time><ul>
-    <li data-f="fix"><b><span class="tg fix">Fix</span>Fresh drops scroll on computers, text fits on phones</b><span>Arrows, the mouse wheel and dragging all move the Fresh drops row, and company names show in full. Your profile progress line no longer runs off the screen.</span></li>
+    <li data-f="fix"><b><span class="tg fix">Fix</span>Fresh drops scroll on computers, text fits on phones</b><span>Arrows, the mouse wheel and dragging all move the Fresh drops row, and company names show in full. Your profile progress line no longer runs off the screen, long names wrap instead of getting cut off, and the pay and hiring bars are readable on phones. Every page is now checked on phone and computer sizes before it goes live.</span></li>
     <li data-f="new"><b><span class="tg new">New</span>Match quiz: Jobs you may also like</b><span>Under your matches, real internships near you in areas close to your major. Hide them with one tap.</span></li>
     <li data-f="new"><b><span class="tg new">New</span>Career fairs at 35 schools, and every school can add theirs</b><span>Career Fair now covers 35 schools, up from 19, including UVA, Liberty, William &amp; Mary, VMI, Virginia State, Georgia, Wisconsin, Utah, Mizzou and more. Each fair links to its school's own page. Don't see your school? Pick it from every US college, open your career center in one tap, and add a fair or a club. We check each addition against its official link before it shows.</span></li>
   </ul></section>

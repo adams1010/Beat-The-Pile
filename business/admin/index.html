@@ -17,8 +17,8 @@
   .filters button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
   .wrapt{overflow-x:auto}
   .btn.danger{border-color:#9B2C2C;color:#9B2C2C}
-  .hcols{display:grid;grid-template-columns:1fr;gap:18px}
-  @media (min-width:900px){.hcols{grid-template-columns:1fr 1fr}}
+  .hcols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  @media (min-width:900px){.hcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   .hcols td.n,.hcols th.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>

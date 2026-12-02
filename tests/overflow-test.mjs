@@ -14,4 +14,15 @@ assert.match(jobs, /\.drop \.nm\{[^}]*-webkit-line-clamp:3/, "drop names get up 
 assert.doesNotMatch(jobs.match(/\.drop \.nm\{[^}]*\}/)[0], /text-overflow:ellipsis/, "no '…' on drop names");
 assert.match(jobs, /join\("&nbsp;· "\)/, "a '·' separator never starts a line");
 assert.match(tour, /\.layout\{grid-template-columns:minmax\(0,1fr\)\}/, "tour grid can't grow past a phone screen");
-console.log("✓ overflow: no sideways pages, profile strip wraps, Fresh drops scroll with a mouse, tour fits phones");
+// Every grid column must be able to shrink: a bare "1fr" grows to fit its widest word and pushes the page past a phone screen.
+import { execSync } from "node:child_process";
+const files = execSync("git ls-files '*.html' '*.css' '*.js'", { cwd: new URL("..", import.meta.url) }).toString().split("\n")
+  .filter((p) => p && !/^(vendor|tests|node_modules)\//.test(p) && p !== "home.js");
+const bare = [];
+for (const p of files) for (const m of read(p).matchAll(/grid-template-columns\s*:\s*([^;}"'`]+)/g)) {
+  const v = m[1].replace(/minmax\([^()]*\)/g, "");
+  if (/(^|[\s(])\d*\.?\d+fr\b/.test(v)) bare.push(`${p}: ${m[0]}`);
+}
+assert.deepEqual(bare, [], "use minmax(0,1fr), never a bare fr column:\n" + bare.join("\n"));
+assert.ok(fs.existsSync(new URL("../.github/workflows/layout-check.yml", import.meta.url)), "layout check runs on every push");
+console.log("✓ overflow: no sideways pages, profile strip wraps, Fresh drops scroll with a mouse, tour fits phones, no bare fr grid columns");
