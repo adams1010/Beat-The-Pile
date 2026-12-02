@@ -311,6 +311,12 @@
   let toastT;
   const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); };
   const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
+  // Dec 2 (owner: "my career fair keeps going to Kennesaw State. Save what they chose until it's changed"): only the student's own
+  // taps are saved (btp_fair_mine = {school, fairs: {unitid: fairId}}). A link (?fair=, ?school=, the homepage's "coming up" list)
+  // shows that fair this once and never overwrites the choice. Your own pick beats your profile school; nothing picked = profile school.
+  const MINE = (() => { try { const v = JSON.parse(store.get("btp_fair_mine") || "{}"); return v && typeof v === "object" ? { school: v.school || "", fairs: v.fairs || {} } : { school: "", fairs: {} }; } catch { return { school: "", fairs: {} }; } })();
+  function remember(school, fairId){ if (school) MINE.school = String(school); if (school && fairId) MINE.fairs[String(school)] = fairId;
+    store.set("btp_fair_mine", JSON.stringify(MINE)); if (school) { store.set("btp_fair_school", String(school)); } if (fairId) store.set("iq_fair_v2", fairId); }
   S.major = (() => { const v = store.get("btp_major"); return v && document.querySelector(`#majorSel option[value="${v}"]`) ? v : "all"; })();
 
   // ── Sign-in (same Clerk account as the rest of Beat the Pile). Browsing never needs it. ──
@@ -342,7 +348,8 @@
     // A signed-in student lands on their own school's fairs (unless a link named a fair, or they picked a school on this visit)
     const sid = S.me?.profile?.schoolId;
     if (sid && S.fairs?.length) { store.set("btp_school_id", String(sid));
-      if (!new URLSearchParams(location.search).get("fair") && !S.schoolPicked && hasFairs(sid) && S.school !== String(sid)) setSchool(sid);
+      const q0 = new URLSearchParams(location.search);
+      if (!q0.get("fair") && !q0.get("school") && !S.schoolPicked && !hasFairs(MINE.school) && hasFairs(sid) && S.school !== String(sid)) setSchool(sid);
       else if (!S.school) renderSchoolPick(); }   // their school has no fairs with us yet: the picker says so
     renderAll();
     if (S.user && S.draft) { const d = S.draft; S.draft = null; openNote(d.company, d.companyId, d); }
@@ -373,7 +380,7 @@
     // School = the fair in the link → ?school= → your own school → the school you picked here last → your last fair's school.
     const p = new URLSearchParams(location.search), urlFair = S.fairs.find((f) => f.id === p.get("fair"));
     const last = S.fairs.find((f) => f.id === store.get("iq_fair_v2"));
-    const school = urlFair ? urlFair.unitid : [p.get("school"), S.me?.profile?.schoolId, store.get("btp_school_id"), store.get("btp_fair_school"), last?.unitid].find(hasFairs);
+    const school = urlFair ? urlFair.unitid : [p.get("school"), MINE.school, S.me?.profile?.schoolId, store.get("btp_school_id"), store.get("btp_fair_school"), last?.unitid].find(hasFairs);
     setSchool(school || null, urlFair?.id);
   }
   const hasFairs = (uid) => !!uid && S.fairs.some((f) => String(f.unitid) === String(uid));
@@ -393,7 +400,6 @@
     S.school = uid ? String(uid) : null;
     $("#schoolsel").hidden = !S.school;
     if (!S.school) { S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderSchoolPick(); return; }
-    store.set("btp_fair_school", S.school);
     $("#schoolsel").innerHTML = schoolsList().map((s) => `<option value="${esc(s.id)}" data-noi18n>${esc(s.name)}</option>`).join("") + `<option value="__other">Another school…</option>`;
     $("#schoolsel").value = S.school;
     // every option says its term ("Business Horizons Career Fair · Spring 2027")
@@ -401,7 +407,7 @@
     $("#fairsel").innerHTML = fairs.map((f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`).join("");
     // Then the fair: the one in the link, else the one you picked before at this school, else the only one; 2+ = you choose
     const lastId = store.get("iq_fair_v2");
-    const pick = fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === lastId) || (fairs.length === 1 ? fairs[0] : null);
+    const pick = fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === MINE.fairs[S.school]) || fairs.find((f) => f.id === lastId) || (fairs.length === 1 ? fairs[0] : null);
     if (pick) { picking(false); pickFair(pick.id); return; }
     S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderFairPick(fairs);
   }
@@ -427,7 +433,7 @@
       <details${list.length <= 24 ? " open" : ""}><summary>Schools with career fairs on Beat the Pile (${list.length})</summary>
       <div class="schools">${list.map((s) => `<button type="button" data-school="${esc(s.id)}" data-noi18n>${esc(s.name)}</button>`).join("")}</div></details>
       <p class="foot"><span>Run a career center or a club?</span> <button type="button" class="linkish" data-add="fair">Add your school's fairs</button></p></div>`;
-    if (window.btpPick) btpPick.attach($("#schoolFind"), { load: btpPick.schools, max: 8, onPick: (it) => { if (!it?.id) return; S.schoolPicked = true; if (hasFairs(it.id)) setSchool(it.id); else renderSchoolPick(it.id); } });
+    if (window.btpPick) btpPick.attach($("#schoolFind"), { load: btpPick.schools, max: 8, onPick: (it) => { if (!it?.id) return; S.schoolPicked = true; if (hasFairs(it.id)) { remember(it.id); setSchool(it.id); } else renderSchoolPick(it.id); } });
     if (missing) {
       const [name, link] = await Promise.all([schoolName(missing), window.btpSchoolAdd ? btpSchoolAdd.careerLink(missing) : null]);
       const n = esc(name || "your school");
@@ -439,10 +445,10 @@
   }
   $("#schoolPick").addEventListener("click", (e) => {
     const a = e.target.closest("[data-add]"); if (a) { window.btpSchoolAdd?.open({ type: a.dataset.add, unitid: a.dataset.u || "" }); return; }
-    const s = e.target.closest("[data-school]"); if (s) { S.schoolPicked = true; setSchool(s.dataset.school); return; }
-    const f = e.target.closest("[data-fair]"); if (f) { S.schoolPicked = true; store.set("iq_fair_v2", f.dataset.fair); picking(false); pickFair(f.dataset.fair); window.scrollTo(0, 0); }
+    const s = e.target.closest("[data-school]"); if (s) { S.schoolPicked = true; remember(s.dataset.school); setSchool(s.dataset.school); return; }
+    const f = e.target.closest("[data-fair]"); if (f) { S.schoolPicked = true; remember(S.school, f.dataset.fair); picking(false); pickFair(f.dataset.fair); window.scrollTo(0, 0); }
   });
-  $("#schoolsel").onchange = (e) => { const v = e.target.value; if (v === "__other") { S.schoolPicked = true; S.school = null; S.fair = null; $("#schoolsel").hidden = true; picking(true); renderSchoolPick(); setTimeout(() => $("#schoolFind")?.focus(), 0); return; } if (v) { S.schoolPicked = true; setSchool(v); } };
+  $("#schoolsel").onchange = (e) => { const v = e.target.value; if (v === "__other") { S.schoolPicked = true; S.school = null; S.fair = null; $("#schoolsel").hidden = true; picking(true); renderSchoolPick(); setTimeout(() => $("#schoolFind")?.focus(), 0); return; } if (v) { S.schoolPicked = true; remember(v); setSchool(v); } };
   async function pickFair(id){
     S.fair = S.fairs.find((f) => f.id === id);
     $("#fairsel").value = id; S.open.clear(); S.walk = false; S.skip = new Set();
@@ -648,7 +654,7 @@
         The employer list isn't out yet. Schools usually post it a week or two before the fair, and we'll add it here with every company's open internships.
         ${S.fair.source ? `<br><a href="${esc(S.fair.source)}" target="_blank" rel="noopener">${esc(S.fair.school)} career fair page ↗</a>` : ""}
         ${(() => { const past = S.fairs.filter((f) => f.companies.length && f.school === S.fair.school); return past.length ? `<br><br>Until then, see who came last time:<br>${past.map((f) => `<button type="button" class="linkbtn" data-pastfair="${esc(f.id)}">${esc(f.name)} · ${esc(f.term || "")} (${f.companies.length} employers)</button>`).join("<br>")}` : ""; })()}</div>`;
-      $("#cos").querySelectorAll("[data-pastfair]").forEach((b) => b.addEventListener("click", () => { store.set("iq_fair_v2", b.dataset.pastfair); pickFair(b.dataset.pastfair); }));
+      $("#cos").querySelectorAll("[data-pastfair]").forEach((b) => b.addEventListener("click", () => { remember(S.school, b.dataset.pastfair); pickFair(b.dataset.pastfair); }));
       return;
     }
     const t = talked();
@@ -727,7 +733,7 @@
     if (e.target.closest(".star")) return toggleStar(c);
     if (e.target.closest(".exp")) { S.open.has(key) ? S.open.delete(key) : S.open.add(key); renderCompanies(); }
   });
-  $("#fairsel").onchange = (e) => { store.set("iq_fair_v2", e.target.value); pickFair(e.target.value); };
+  $("#fairsel").onchange = (e) => { remember(S.school, e.target.value); pickFair(e.target.value); };
 
   // ── Game plan (★) ──
   async function toggleStar(c){

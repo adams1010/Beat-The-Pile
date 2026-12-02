@@ -46,9 +46,10 @@
   .job a{font-weight:600;color:var(--ink);text-decoration:none}.job a:hover{text-decoration:underline}
   .team .it{display:flex;gap:10px;align-items:center;padding:8px 0}.team .av{width:38px;height:38px;font-size:13px}
   .edbar{position:sticky;bottom:0;background:rgba(238,241,246,.96);padding:12px 0;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px}
-  .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto}
+  .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto;accent-color:#4A7000}
   @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:minmax(0,1fr)}}
-  /* Dec 2 (owner): logo row + events editor on phones */
+  /* Dec 2 (owner): logo row + events editor on phones; "not hiring" / "no info sessions" answers */
+  .pausebox{font-weight:600;margin:4px 0 8px}.paused{background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;font-size:14.5px}
   .lgrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
   .evlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
   .ev{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
@@ -101,7 +102,8 @@
     if (tab === "about") body = `<div class="grid"><div>
         <section class="card"><h2>About</h2>${p.about ? `<p class="about">${esc(p.about)}</p>` : `<p class="empty">${preview ? "Add an About section so students know who you are." : "No description yet."}</p>`}</section>
         <section class="card" id="hiringc"><h2>Who we hire</h2>
-          ${(h.types || []).length || (h.majors || []).length || h.roles || h.locations ? `<dl class="kv">
+          ${h.paused ? `<p class="paused"><b>Not hiring right now.</b> ${preview ? "Students can follow you to hear when you open roles." : `Follow ${esc(p.company || "them")} to hear when they open roles.`}</p>` : ""}
+          ${h.paused ? "" : (h.types || []).length || (h.majors || []).length || h.roles || h.locations ? `<dl class="kv">
             ${(h.types || []).length ? `<dt>Hiring for</dt><dd>${h.types.map((x) => esc(TYPE[x])).join(" · ")}</dd>` : ""}
             ${(h.majors || []).length ? `<dt>Majors</dt><dd class="chips">${h.majors.map((m) => `<span>${esc(m)}</span>`).join("")}</dd>` : ""}
             ${h.locations ? `<dt>Locations</dt><dd>${esc(h.locations)}</dd>` : ""}
@@ -131,7 +133,7 @@
     else body = `<section class="card"><h2>Career fairs</h2><p class="sub">Where ${esc(p.company)} says it will be.</p>
         ${fairs.length ? `<div class="list">${fairs.map((f) => `<div class="it"><div><b>${esc(f.name)}</b>${f.term ? ` <span class="small muted">· ${esc(f.term)}</span>` : ""}<div class="small muted">${esc([f.when, f.where, f.school].filter(Boolean).join(" · "))}</div></div></div>`).join("")}</div>`
           : `<p class="empty">${preview ? `None yet. <a href="/business/fairs/">Pick your fairs</a>` : "None listed yet."}</p>`}</section>`;
-    const hiringNow = !!c.domain && ((p.hiring?.types || []).length > 0 || (c.jobs || []).length > 0 || !preview);
+    const hiringNow = !!c.domain && ((c.jobs || []).length > 0 || (!p.hiring?.paused && ((p.hiring?.types || []).length > 0 || !preview)));
     return `<section class="hero"><div class="ban"></div><div class="bd"><div class="lgw">${biz.logo(p, 96)}${hiringNow ? '<span class="hiring">Hiring</span>' : ""}</div>
         <div style="min-width:0"><h1>${esc(p.company || "Your company")}</h1>${p.tagline ? `<div class="tl">${esc(p.tagline)}</div>` : ""}<div class="facts">${esc(facts)}</div></div>
         <div class="btns">${!preview && c.ownerKey && !isBiz() ? `<button class="btn pri" data-join="${esc(c.ownerKey)}">Join orbit</button>` : ""}${!preview && c.followKey && !isBiz() ? `<button class="btn" data-follow="${esc(c.followKey)}" aria-pressed="false">Follow</button>` : ""}${p.careers ? `<a class="btn pri" href="${esc(p.careers)}" target="_blank" rel="noopener nofollow">Careers site</a>` : ""}${p.website ? `<a class="btn" href="${esc(p.website)}" target="_blank" rel="noopener nofollow">Website</a>` : ""}${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a>` : ""}</div></div>
@@ -299,8 +301,9 @@
     const ev = list || [];
     return `<section class="card" id="events"><h2>Info sessions and events</h2>
       <p class="sub">Students RSVP on your page. You see who's coming in <a href="/business/leads/">Fair leads</a>, and we email them a reminder the day before.</p>
-      ${ev.length ? `<div class="evlist">${ev.map(evCard).join("")}</div>` : EVI === null ? `<p class="evnone">No events yet. Add an info session, office hours or a campus visit.</p>` : ""}
-      ${EVI !== null ? evForm(EVI === "new" ? {} : ev[EVI] || {}) : ev.length < EV_MAX ? `<button class="btn evadd" type="button" id="evAdd">+ Add an event</button>` : `<p class="small muted">That's the most (8). Remove a past one to add another.</p>`}</section>`;
+      ${ev.length ? `<div class="evlist">${ev.map(evCard).join("")}</div>` : ""}
+      ${!ev.length && EVI === null ? `<label class="check pausebox"><input type="checkbox" id="evNone" ${B.profile.noEvents ? "checked" : ""}> No info sessions planned right now</label>` : ""}
+      ${EVI !== null ? evForm(EVI === "new" ? {} : ev[EVI] || {}) : B.profile.noEvents && !ev.length ? "" : ev.length < EV_MAX ? `<button class="btn evadd" type="button" id="evAdd">+ Add an event</button>` : `<p class="small muted">That's the most (8). Remove a past one to add another.</p>`}</section>`;
   }
   // read the open event form into the list; returns false (and says why) when it can't be saved yet
   function evCommit(){
@@ -312,11 +315,12 @@
     if (err) { $("#evErr").textContent = err; return false; }
     const list = B.profile.events = [...(B.profile.events || [])];
     if (EVI === "new") list.push(e); else list[EVI] = { ...list[EVI], ...e };
-    list.sort((a, b) => a.date.localeCompare(b.date)); EVI = null; return true;
+    list.sort((a, b) => a.date.localeCompare(b.date)); B.profile.noEvents = false; EVI = null; return true;
   }
   function evPaint(){ const box = $("#events"); if (!box) return; box.outerHTML = eventsEditor(B.profile.events); evWire(); }
   function evWire(){
-    const add = $("#evAdd"); if (add) add.onclick = () => { EVI = "new"; evPaint(); $("#evTitle").focus(); };
+    const add = $("#evAdd"); if (add) add.onclick = () => { EVI = "new"; B.profile.noEvents = false; evPaint(); $("#evTitle").focus(); };
+    const none = $("#evNone"); if (none) none.onchange = () => { B.profile.noEvents = none.checked; evPaint(); };
     document.querySelectorAll("[data-evedit]").forEach((b) => b.onclick = () => { if (!evCommit()) return; EVI = +b.dataset.evedit; evPaint(); $("#evTitle").focus(); });
     document.querySelectorAll("[data-evdel]").forEach((b) => b.onclick = () => { if (!evCommit()) return; const list = [...(B.profile.events || [])]; list.splice(+b.dataset.evdel, 1); B.profile.events = list; evPaint(); });
     const ok = $("#evOk"); if (ok) ok.onclick = () => { if (evCommit()) evPaint(); };
@@ -348,13 +352,16 @@
           <div class="row" style="gap:0 10px"><div><label for="hq">Headquarters</label><input id="hq" value="${esc(p.hq)}" maxlength="80"></div><div><label for="fd">Founded</label><input id="fd" value="${esc(p.founded || "")}" inputmode="numeric" maxlength="4"></div></div></div>
         <label for="ab">About <span class="hint">· what you do, and what an intern or new grad would work on</span></label><textarea id="ab" maxlength="2500" style="min-height:150px">${esc(p.about)}</textarea></section>
       <section class="card" id="hiring"><h2>Who you hire</h2><p class="sub">Shown on your page. Students see whether they fit before you reach out.</p>
+        <label class="check pausebox"><input type="checkbox" id="hpause" ${h.paused ? "checked" : ""}> We're not hiring right now</label>
+        <p class="small muted" id="hpauseNote"${h.paused ? "" : " hidden"}>Your page says you're not hiring right now, and students can follow you to hear when you open roles. Anything below stays saved for later.</p>
+        <div id="hfields"${h.paused ? " hidden" : ""}>
         <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}> Internships and co-ops</label>
           <label class="check"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}> New-grad / full-time</label></div>
         <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Computer Science, Finance">
         <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Seattle, WA · Remote"></div>
           <div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80" placeholder="Summer internships: Sept–Dec"></div></div>
         <label for="rl">Typical roles</label><textarea id="rl" maxlength="600" placeholder="Design, test and manufacturing internships on aircraft structures…">${esc(h.roles)}</textarea>
-        <label for="pk">Perks <span class="hint">· pick or type your own</span></label><input id="pk" data-perks="10" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></section>
+        <label for="pk">Perks <span class="hint">· pick or type your own</span></label><input id="pk" data-perks="10" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></div></section>
       ${eventsEditor(p.events)}
       <section class="card"><h2>You</h2><p class="sub">Students see your name and title when you message them. It isn't company data.</p>
         <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name)}" maxlength="80"></div><div><label for="tt">Your title</label><input id="tt" value="${esc(p.title)}" maxlength="80"></div></div></section>
@@ -367,6 +374,7 @@
       draw(); return;
     }
     evWire();
+    $("#hpause").onchange = (e) => { $("#hfields").hidden = e.target.checked; $("#hpauseNote").hidden = !e.target.checked; };
     const jump = /^#(hiring|events)$/.test(location.hash) && $(location.hash); if (jump && !editor.jumped) { editor.jumped = true; setTimeout(() => jump.scrollIntoView({ block: "start" }), 50); }
     $("#lg").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; collect(); try { const v = await btpCrop.pick(f, { shape: "square", size: 256, fit: true, title: "Crop your logo", hint: "Drag to move. Zoom out to fit the whole logo.", ok: "Use logo" }); if (v) { B.profile.logo = v; editor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmlg"); if (rm) rm.onclick = () => { collect(); B.profile.logo = null; editor(); };
@@ -408,7 +416,8 @@
     const p = B.profile;
     Object.assign(p, { company: $("#c").value, tagline: $("#tg").value, website: $("#w").value, careers: $("#cr").value, linkedin: $("#li").value, industry: $("#ind").value,
       size: $("#sz").value, hq: $("#hq").value, founded: $("#fd").value, about: $("#ab").value, name: $("#nm").value, title: $("#tt").value, perks: csv($("#pk").value) });
-    p.hiring = { types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value, roles: $("#rl").value };
+    p.hiring = { types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value, roles: $("#rl").value, paused: !!$("#hpause")?.checked };
+    if ($("#evNone")) p.noEvents = $("#evNone").checked;
     evCommit();
   }
   async function save(){

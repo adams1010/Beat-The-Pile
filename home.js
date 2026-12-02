@@ -1,4 +1,4 @@
-/* built from src/home.jsx 3021c9347a5737d3 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 91b4c8d82dce222f — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -1058,7 +1058,7 @@ function HomeMore({
   React.useEffect(() => {
     let own = null;
     try {
-      own = localStorage.getItem("btp_school_id");
+      own = JSON.parse(localStorage.getItem("btp_fair_mine") || "{}").school || localStorage.getItem("btp_school_id");
     } catch (e) {}
     fetch("/fair/fairs.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => setFairs(D_upcomingFairs(d.fairs, own, new Date().toISOString().slice(0, 10)))).catch(() => setFairs({
       list: [],

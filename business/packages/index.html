@@ -88,7 +88,7 @@
 (() => {
   const { esc, $ } = biz;
   const qs = new URLSearchParams(location.search);
-  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], sel = qs.get("fair") || "";
+  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], sel = qs.get("fair") || (() => { try { return localStorage.getItem("btp_pkg_fair") || ""; } catch { return ""; } })();   // Dec 2: your last pick stays until you change it
   const today = new Date().toISOString().slice(0, 10);
   const money = (n) => "$" + Number(n).toLocaleString();
   const upcoming = () => FAIRS.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -203,7 +203,7 @@
         <details><summary>Who can buy a package?</summary><p>Verified companies only. You confirm a work email at your company's domain, and we check every company before it can buy, scan or contact students, usually within a day.</p></details>
         <details><summary>We already use Handshake. Why add this?</summary><p>Keep Handshake: Beat the Pile runs next to it, with nothing to post, since your jobs are already here from your own careers site. What's different is the fair itself. Students plan their booth route here the night before, and every student you meet goes into your ATS without paper or retyping.</p></details>
       </section>`;
-    const go = (id) => { sel = id; history.replaceState(null, "", "?fair=" + encodeURIComponent(sel)); render(); };
+    const go = (id) => { sel = id; try { localStorage.setItem("btp_pkg_fair", id); } catch {} history.replaceState(null, "", "?fair=" + encodeURIComponent(sel)); render(); };
     document.querySelectorAll("[data-sch]").forEach((b) => b.onclick = () => { const first = upcoming().find((x) => x.school === b.dataset.sch); if (first) go(first.id); });
     document.getElementById("schSel") && (document.getElementById("schSel").onchange = (e) => { const first = upcoming().find((x) => x.school === e.target.value); if (first) go(first.id); });
     document.querySelectorAll("[data-fair]").forEach((b) => b.onclick = () => go(b.dataset.fair));

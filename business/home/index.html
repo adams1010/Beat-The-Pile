@@ -99,14 +99,14 @@
     const todo = [
       ["Confirm your work email", !!p.company && d.emailVerified, "/business/setup/"],
       ["Add a logo and an About section", !!p.logo && (p.about || "").length > 80, "/business/company/"],
-      ["Say who you hire", (p.hiring?.majors || []).length > 0 && (p.hiring?.types || []).length > 0, "/business/company/#hiring"],
+      ["Say who you hire", !!p.hiring?.paused || ((p.hiring?.majors || []).length > 0 && (p.hiring?.types || []).length > 0), "/business/company/#hiring"],
       ["Pick the career fairs you'll attend", (d.fairs || []).length > 0, "/business/fairs/"],
     ];
     const done = todo.filter((t) => t[1]).length, nextStep = todo.find((t) => !t[1]);
     // Today's actions: only real, current things
     const acts = [];
     if (s.unread) acts.push([`${fmt(s.unread)} unread message${s.unread === 1 ? "" : "s"}`, "Reply while they're warm", "/business/messages/", "Open"]);
-    if (!live.length) acts.push(["Post your first job", "Students see it on your company page, and before the fair if you're featured", "#post", "Post a job"]);
+    if (!live.length && !p.hiring?.paused) acts.push(["Post your first job", "Students see it on your company page, and before the fair if you're featured", "#post", "Post a job"]);
     const noPay = live.filter((j) => !j.pay).length; if (noPay) acts.push([`Add pay to ${noPay} job${noPay === 1 ? "" : "s"}`, "Students skip posts with no pay listed", "#jobs", "Edit"]);
     const noApply = live.filter((j) => !j.apply).length; if (noApply) acts.push([`Add an apply link to ${noApply} job${noApply === 1 ? "" : "s"}`, "Without it students can only message you", "#jobs", "Edit"]);
     const soon = live.filter((j) => j.deadline && j.deadline <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10));

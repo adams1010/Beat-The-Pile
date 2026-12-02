@@ -179,7 +179,13 @@
   $("#clr").onclick = () => { $("#q").value = ""; F.forEach((id) => $("#" + id).value = ""); PAGE = 1; paintOn(); search(); };
   { const u = new URLSearchParams(location.search);
     if (u.get("q")) $("#q").value = u.get("q").slice(0, 120);
-    for (const k of ["major", "school", "skill"]) if (u.get(k)) { const v = u.get(k).slice(0, 120); $("#" + k).insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`); $("#" + k).value = v; } }
+    for (const k of ["major", "school", "skill"]) if (u.get(k)) { const v = u.get(k).slice(0, 120); $("#" + k).insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`); $("#" + k).value = v; }
+    // Dec 2 (owner: "save what employers chose until it's changed"): no filters in the link = the last search on this device
+    if (![...u.keys()].length) { let saved = {}; try { saved = JSON.parse(localStorage.getItem("btp_talent_f") || "{}") || {}; } catch {}
+      if (typeof saved.q === "string") $("#q").value = saved.q.slice(0, 120);
+      for (const k of F) if (typeof saved[k] === "string" && saved[k]) { const v = saved[k].slice(0, 120); if (![...$("#" + k).options].some((o) => o.value === v)) $("#" + k).insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`); $("#" + k).value = v; } } }
+  const keepFilters = () => { try { localStorage.setItem("btp_talent_f", JSON.stringify(Object.fromEntries([["q", $("#q").value], ...F.map((k) => [k, $("#" + k).value])]))); } catch {} };
+  $("#f").addEventListener("submit", keepFilters); F.forEach((id) => $("#" + id).addEventListener("change", keepFilters)); $("#clr").addEventListener("click", keepFilters);
   async function onUser(u){
     if (!u) { $("#out").innerHTML = `<div class="card"><h2 style="margin:0 0 6px">Sign in to find talent</h2><p>Sign in to your company account to search students by major, school and skills.</p><a class="btn lime" href="/start/?role=employer">Get started</a></div>`; return; }
     search();

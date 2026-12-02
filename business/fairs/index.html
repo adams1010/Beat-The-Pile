@@ -48,7 +48,8 @@
   const { esc, $ } = biz;
   let FAIRS = [], C = { students: {}, companies: {}, mine: [] }, B = null;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  let SCHOOL = new URLSearchParams(location.search).get("school") || "", SQ = "";
+  let SCHOOL = new URLSearchParams(location.search).get("school") || (() => { try { return localStorage.getItem("btp_bizfairs_school") || ""; } catch { return ""; } })(), SQ = "";   // Dec 2: remembered until changed
+  const keepSchool = (v) => { try { v ? localStorage.setItem("btp_bizfairs_school", v) : localStorage.removeItem("btp_bizfairs_school"); } catch {} };
   function render(){
     const today = new Date().toISOString().slice(0, 10);
     const up = FAIRS.filter((f) => !f.date || f.date >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -84,9 +85,9 @@
       </div><aside><section class="card"><h2>How it works</h2><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.6">
         <li>Student counts are students who said they're going in their Orbit.</li><li>You only see names of students who are going <b>and</b> chose to be found by employers.</li>
         <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>`;
-    document.querySelectorAll("[data-school]").forEach((b) => b.onclick = () => { SCHOOL = b.dataset.school; history.replaceState(null, "", "?school=" + encodeURIComponent(SCHOOL)); render(); scrollTo({ top: 0 }); });
+    document.querySelectorAll("[data-school]").forEach((b) => b.onclick = () => { SCHOOL = b.dataset.school; keepSchool(SCHOOL); history.replaceState(null, "", "?school=" + encodeURIComponent(SCHOOL)); render(); scrollTo({ top: 0 }); });
     document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => window.btpSchoolAdd?.open({ type: "fair" }));
-    $("#allSch") && ($("#allSch").onclick = () => { SCHOOL = ""; history.replaceState(null, "", location.pathname); render(); });
+    $("#allSch") && ($("#allSch").onclick = () => { SCHOOL = ""; keepSchool(""); history.replaceState(null, "", location.pathname); render(); });
     const sf = $("#sfind"); if (sf) sf.oninput = (e) => { SQ = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#sfind"); n.focus(); n.setSelectionRange(pos, pos); };
     document.querySelectorAll("[data-fair]").forEach((cb) => cb.onchange = async () => {
       const set = new Set(C.mine); cb.checked ? set.add(cb.dataset.fair) : set.delete(cb.dataset.fair);

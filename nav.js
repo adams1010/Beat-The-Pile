@@ -678,7 +678,7 @@ html,body{overflow-x:clip}`;
     try {
       const t = await C.session.getToken(); if (!t) return;
       const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "orbit_count" }) });
-      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (j.needsSchool) askSchool(C); }
+      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (j.schoolId) { try { localStorage.setItem("btp_school_id", j.schoolId); } catch {} } if (j.needsSchool) askSchool(C); }
     } catch {} finally { badgeBusy = false; }
   }
   // Nov 10: a student (or school staff) with no school on file goes to the quick school step once per visit,

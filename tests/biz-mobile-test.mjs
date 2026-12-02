@@ -59,3 +59,27 @@ assert.ok(scan.includes('"/vendor/jsqr-1.4.0.min.js"') && fs.existsSync(new URL(
 assert.ok(!/cdn|unpkg|jsdelivr/.test(scan.match(/loadJsQR[^\n]*/)[0]), "no CDN");
 assert.ok(read("feedback.js").includes("btp-typing"), "the ? steps aside while typing on phones");
 console.log("biz-mobile-test ok");
+
+// "not hiring" + "no info sessions" are real answers (owner: so he can finish the company page)
+process.env.BTP_OFFLINE_TEST = "1";
+const E = await import("../lib/employer.js");
+const cp = E.cleanBizProfile({ company: "Acme", hiring: { paused: true, types: ["intern"] }, noEvents: true });
+assert.equal(cp.hiring.paused, true); assert.deepEqual([...cp.hiring.types], ["intern"], "paused keeps the rest for later");
+assert.equal(cp.noEvents, true);
+assert.equal(E.cleanBizProfile({ noEvents: true, events: [{ title: "Info", date: "2099-01-01" }] }).noEvents, false, "an event beats 'none planned'");
+assert.equal(E.cleanBizProfile({ hiring: { paused: "yes" } }).hiring.paused, false, "only a real true");
+assert.ok(home.includes('!!p.hiring?.paused || ((p.hiring?.majors'), "setup step 'Say who you hire' counts 'not hiring'");
+assert.ok(co.includes('id="hpause"') && co.includes('id="evNone"') && co.includes("Not hiring right now."), "editor toggles + public line");
+
+// Career Fair: the student's own taps are saved; links don't overwrite them (owner: "keeps going to Kennesaw State")
+const fair = read("fair/index.html");
+assert.ok(fair.includes('[p.get("school"), MINE.school, S.me?.profile?.schoolId'), "your saved school beats the profile school");
+assert.ok(fair.includes("MINE.fairs[S.school]"), "fair remembered per school");
+assert.ok(!/setSchool\(uid, fairId\)\{[\s\S]{0,300}store\.set\("btp_fair_school"/.test(fair), "opening a link never saves the school");
+assert.ok(fair.includes('!hasFairs(MINE.school) && hasFairs(sid)'), "signing in doesn't undo your pick");
+assert.ok(read("src/home.jsx").includes('localStorage.getItem("btp_fair_mine")'), "homepage fairs = your saved school");
+assert.ok(read("nav.js").includes('localStorage.setItem("btp_school_id", j.schoolId)'), "every page learns your school");
+// employer pages remember their picks
+assert.ok(read("business/leads/index.html").includes("btp_leads_fair") && read("business/talent/index.html").includes("btp_talent_f")
+  && read("business/packages/index.html").includes("btp_pkg_fair") && read("business/fairs/index.html").includes("btp_bizfairs_school"), "employer choices saved");
+console.log("biz-mobile-test: choices stick, not hiring ok");

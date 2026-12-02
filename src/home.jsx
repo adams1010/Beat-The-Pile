@@ -232,7 +232,7 @@ function D_upcomingFairs(fairs,own,today){
 function HomeMore({fresh}){
   const [fairs,setFairs]=React.useState(null);
   React.useEffect(()=>{
-    let own=null;try{own=localStorage.getItem("btp_school_id");}catch(e){}
+    let own=null;try{own=(JSON.parse(localStorage.getItem("btp_fair_mine")||"{}").school)||localStorage.getItem("btp_school_id");}catch(e){}
     fetch("/fair/fairs.json").then(r=>r.ok?r.json():Promise.reject(r.status))
       .then(d=>setFairs(D_upcomingFairs(d.fairs,own,new Date().toISOString().slice(0,10)))).catch(()=>setFairs({list:[],mine:false}));
   },[]);
