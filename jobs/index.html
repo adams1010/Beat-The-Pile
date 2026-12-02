@@ -299,6 +299,10 @@
   .swipebox{max-width:560px;margin:4px auto 0}
   /* Fresh drops (preview): Instagram-style story circles for companies that posted in the last 48 h of this search */
   .drops{margin:2px 0 12px}
+  .advp{background:#fff;border:1px solid var(--line,#DCE2EC);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+  .advp .h{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:0 0 6px}.advp .h b{font-size:15px}.advp .h a{font-size:13px;font-weight:600;color:#4A7000;text-decoration:none}
+  .advp a.r{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid #EEF1F6;color:inherit;text-decoration:none;min-width:0}.advp a.r:first-of-type{border-top:0}
+  .advp a.r span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.advp a.r small{font-size:12px;color:#55627A;white-space:nowrap}.advp a.r:hover span{text-decoration:underline}
   .drops .dh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:14px}.drops .dh b{font-size:15px}.drops .dh span{color:var(--muted)}
   .dwrap{position:relative}
   .drow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}.drow::-webkit-scrollbar{display:none}
@@ -527,6 +531,7 @@
   <div class="bd" id="tlBody"></div>
 </dialog>
       <section class="drops" id="drops" hidden aria-label="Fresh drops: companies that just posted"></section>
+      <section class="advp" id="advp" hidden aria-label="Advisor picks at your school"></section>
       <section class="swipebox" id="swipeBox" hidden aria-label="Swipe through jobs"></section>
       <div class="list" id="list">
         <div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -896,6 +901,7 @@
     const widenNote = (state.widenedFrom && state.major === "all" && state.widenedFor === state.q ? `<div class="simhead"><span>Searched every major, ${esc(state.widenedFrom)} had only a few matches.</span></div>` : "")
       + (state.kindWidenedFrom && state.kind === "all" && state.kindWidenedFor === state.q ? `<div class="simhead"><span>Searched every job type, ${esc(KNAME[state.kindWidenedFrom] || "")} had only a few matches.</span></div>` : "");
     try { paintDrops(); } catch (e) { console.error("[jobs] drops", e); }
+    paintAdvp().catch(() => {});
     if (state.swipe && !state.savedOnly && !state.followOnly) {   // Swipe mode: the same results, one card at a time
       $("list").hidden = true; $("swipeBox").hidden = false; $("cjBox").hidden = true; LIST.io?.disconnect();
       paintSwipe(); return;
@@ -950,6 +956,20 @@
   const swDeck = () => (LIST.swRows || LIST.rows).filter((j) => !SW.seen.has(j.id) && !j.ids.some((id) => state.mine.saved.has(id) || state.mine.applied.has(id)));
   // ── Fresh drops: companies in this search that posted in the last 48 h, as story circles.
   //    Tap = that company's own list view (/jobs/?company=…&mode=list), same as the "N roles" pill (owner, Nov 29: not Swipe). ──
+  // ── Dec 1: Advisor picks at your school (lib/picks.js, /picks/). Up to 3, your major first; hidden when there are none. ──
+  let ADVP = null;
+  async function paintAdvp(){
+    const box = $("advp"), sid = store.get("btp_school_id"); if (!box) return;
+    if (!sid || state.savedOnly || state.followOnly || state.company) { box.hidden = true; return; }
+    const mj = state.majorName || "";
+    if (!ADVP || ADVP.key !== sid + "|" + mj) { try { const r = await fetch(`/api/me?picks=${encodeURIComponent(sid)}${mj ? "&major=" + encodeURIComponent(mj) : ""}`); ADVP = { key: sid + "|" + mj, d: r.ok ? await r.json() : null }; } catch { ADVP = { key: sid + "|" + mj, d: null }; } }
+    const picks = (ADVP.d && ADVP.d.picks) || []; if (!picks.length) { box.hidden = true; return; }
+    const fmtD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    box.innerHTML = `<div class="h"><b>Picked by your advisors</b><a href="/picks/?school=${encodeURIComponent(sid)}">See all ${picks.length}</a></div>` + picks.slice(0, 3).map((p) =>
+      `<a class="r" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}"><span>${esc(p.title)}${p.org ? ` · ${esc(p.org)}` : ""}</span><small>${esc(p.kindName)}${p.deadline ? " · by " + esc(fmtD(p.deadline)) : ""}</small></a>`).join("");
+    box.querySelectorAll("[data-pk]").forEach((a) => a.onclick = () => { try { fetch("/api/me?pickclick=" + encodeURIComponent(a.dataset.pk), { keepalive: true }); } catch {} });
+    box.hidden = false;
+  }
   let dropsSeen = new Set(); try { dropsSeen = new Set(JSON.parse(localStorage.getItem("btp_drops_seen") || "[]")); } catch {}
   function paintDrops(){
     const box = $("drops"); if (!box) return;

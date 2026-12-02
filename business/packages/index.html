@@ -62,12 +62,18 @@
   .prev .on{background:#B0F701 !important;outline:1.5px solid #4A7000}
   .prev .sp{display:flex;gap:5px}.prev .sp span{flex:1;height:30px;border-radius:6px;background:#D3D9E4}
   .faq h3{margin-top:14px}.faq p{margin:4px 0 0;font-size:14px;color:#2B3850}
+  .incl{margin:24px 0 0}.incl h2{font-size:19px;margin:0 0 2px}
+  .incl .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  @media (max-width:900px){.incl .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.incl .grid{grid-template-columns:minmax(0,1fr)}}
+  .incl a.it{display:block;border:1px solid #E3E8F0;border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;background:#fff}
+  .incl a.it:hover{border-color:var(--green)}.incl a.it b{display:block;font-size:14.5px;color:var(--ink,#060A2C)}.incl a.it span{display:block;font-size:13.5px;color:#2B3850;margin-top:2px;line-height:1.45}
+  .tiersh{margin:30px 0 0}.tiersh h2{font-size:19px;margin:0 0 2px}.tiersh p{margin:0;color:var(--muted);font-size:14px}
   .paid{background:var(--tint);border:1px solid var(--tint2);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;font-size:14.5px}
 </style>
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fair packages</h1><p>Students open Career Fair Mode before a fair to plan which booths to visit. A package is your digital booth: students find you before the fair and reach you after it.</p></div></div></header>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fair packages</h1><p>Your booth QR, scanning and leads into your ATS come with every verified company page. A package decides where students see you before the fair.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -119,7 +125,7 @@
       : t.scope === "school"
       ? `<div class="prev" aria-hidden="true"><p class="ph">Every fair at this school</p><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div><div class="rw"><span class="on"></span><span></span><span></span></div><div class="bar"></div></div>`
       : `<div class="prev" aria-hidden="true"><p class="ph">What students see</p><div class="sp"><span></span><span></span><span></span></div><div class="rw"><span class="on"></span><span></span><span></span><span></span></div><div class="bar"></div><div class="bar"></div></div>`;
-    biz.head({ title: "Career fair packages", sub: "Students open Career Fair Mode before a fair to plan which booths to visit. A package is your digital booth: students find you before the fair and reach you after it. Pick a school and a fair, then a package.",
+    biz.head({ title: "Career fair packages", sub: "Your booth QR, scanning and leads into your ATS come with every verified company page. A package decides where students see you before the fair. Pick a school and a fair, then a package.",
       // Nov 30 (owner: lists must be clean): the schools you go to as chips, every other school in one A–Z dropdown (was ~20 chips)
       extra: `<div class="step"><span class="lb">1. School</span><div class="schrow">${mySchools.length ? `<div class="chips2" id="schChips">${mySchools.map((n) => `<button type="button" data-sch="${esc(n)}" aria-pressed="${f && f.school === n}">${esc(n)}</button>`).join("")}</div>` : ""}
         <select id="schSel" aria-label="${mySchools.length ? "Another school" : "School"}"><option value="">${mySchools.length ? "Another school…" : "Choose a school"}</option>${schools.filter((n) => !mySchools.includes(n)).map((n) => `<option${f && f.school === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div></div>
@@ -128,7 +134,10 @@
     $("main").innerHTML = `${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
       ${B ? biz.statusBanner(B) : ""}
       ${!v ? `<div class="banner">Packages are for verified company pages, since they link students to yours. <a href="/business/setup/">Finish verification</a> first, then come back.</div>` : ""}
-      ${f ? `<div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : t.limit ? `<span class="tag">Only ${t.limit} per fair</span>` : ""}
+      ${(P.included || []).length ? `<section class="card incl"><h2>Every verified company page includes</h2><p class="sub" style="margin:0">No package needed for any of this.</p>
+        <div class="grid">${P.included.map((x) => `<a class="it" href="${esc(x.href)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`).join("")}</div></section>` : ""}
+      ${f ? `<div class="tiersh"><h2>Packages: be the booth students plan around</h2><p>Paid placement on ${esc(f.name)}'s page in Career Fair Mode, where students decide which booths to visit. Priced per fair, no annual contract.</p></div>
+      <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : t.limit ? `<span class="tag">Only ${t.limit} per fair</span>` : ""}
         ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
         <div class="price">${money(t.price)}<small>${esc(t.per)}</small></div>
         ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : perStudent(t)}
@@ -148,12 +157,15 @@
              ["About line on the card", (t) => t.id === "spotlight" ? "Yes" : "No"],
              ["Roles on the card", (t) => String(t.roles || "")],
              ["Students follow, join your orbit and message you", () => "Yes"],
+             ["Booth QR, scanning, leads into your ATS", () => "Included with every company page"],
              ["Fairs covered", (t) => t.scope === "school" ? `Every ${esc(f.school)} fair this term (${n} listed), including ones you skip` : "The one you pick"],
              ["If you go to 1 fair", (t) => money(t.price)],
              ["If you go to 2 fairs", (t) => money(t.scope === "school" ? t.price : t.price * 2)]]
             .map(([h, fn]) => `<tr><th scope="row">${h}</th>${P.tiers.map((t) => `<td${t.id === rec ? ' class="rec"' : ""}>${fn(t)}</td>`).join("")}</tr>`).join("")}
         </tbody></table></div></section>` : `<div class="card"><p class="empty">No upcoming fairs listed right now. Missing yours? Email <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a>.</p></div>`}
       <section class="card faq"><h2>Questions</h2>
+        <h3>Do I need a package to scan students or send leads to my ATS?</h3><p>No. Every verified company page gets the booth QR, scanning, the leads list, the after-fair report and the ATS connection. A package only changes where students see you while they plan the fair.</p>
+        <h3>We already use Handshake. Why add this?</h3><p>It runs next to whatever your school uses, with nothing to post: your jobs are already here from your own careers site. What's different is the fair itself. Students plan their booth route here the night before, and every student you meet goes into your ATS without paper or retyping.</p>
         <h3>Why only 3 Spotlights?</h3><p>So Spotlight keeps meaning something. If every company could buy the top of the page, no one would stand out and students would scroll past all of it. Featured has no limit, so every company that wants a digital booth gets one.</p>
         <h3>How do students reach me after the fair?</h3><p>From your card they open your verified company page, follow you, join your company's orbit and message you. Students who turned on "Let employers find me" also show up in your Business Orbit under At your fairs, and you can message them.</p>
         <h3>Where do students see it?</h3><p>In Career Fair Mode on Beat the Pile, the page students use to plan which companies to visit, build their route and take notes at the fair.</p>

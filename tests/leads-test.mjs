@@ -113,6 +113,15 @@ await fresh();
 r = await call("u_emp", { action: "lead_scan", token: anaTok }); assert.equal(r.body.lead.ats.status, "sent");
 assert.equal(ats.calls.find((c) => c.u.endsWith("candidate.create")).json.name, "Ana Lee");
 assert.equal(ats.calls.find((c) => c.u.endsWith("candidate.uploadResume")).form.get("candidateId"), "ash-1");
+// Send a test lead: one made-up candidate, nothing saved on our side, plain answer either way
+await fresh();
+r = await call("u_emp", { action: "ats_test" });
+assert.equal(r.code, 200); assert.deepEqual([r.body.ok, r.body.name, r.body.id], [true, "Ashby", "ash-1"]);
+assert.equal(ats.calls.find((c) => c.u.endsWith("candidate.create")).json.name, "Beat the Pile Test");
+assert.ok(!ats.calls.some((c) => c.u.endsWith("candidate.uploadResume")), "no resume on a test lead");
+assert.equal(leadsOf("u_emp").length, 0, "a test lead isn't saved as a lead");
+assert.equal((await call("u_pend", { action: "ats_test" })).code, 403, "pending companies can't test");
+console.log("✓ ATS test lead: one obvious test candidate, nothing saved, pending companies refused");
 // a failing push is recorded with a plain reason, not lost
 f.T("employers").find((e) => e.clerk_user_id === "u_emp").ats.sealed = "junk";
 await fresh();

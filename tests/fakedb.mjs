@@ -169,9 +169,10 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
         if (cur) cols.push(cur);
         const keep = cols.map((x) => x.replace(/\(.*\)$/, ""));
         // Dec 1: JSON fields like PostgREST: "school:profile->>school" or "profile->>kind" (as text, key name when no alias)
-        const jp = (k) => /^(?:(\w+):)?(\w+)->>(\w+)$/.exec(k);
+        // "picks:profile->picks" (one arrow) keeps the JSON value as is, like PostgREST
+        const jp = (k) => /^(?:(\w+):)?(\w+)->(>?)(\w+)$/.exec(k);
         out = out.map((r) => Object.fromEntries(keep.map((k) => { const m = jp(k);
-          if (m) { const v = r[m[2]]?.[m[3]]; return [m[1] || m[3], v == null ? null : typeof v === "object" ? JSON.stringify(v) : String(v)]; }
+          if (m) { const v = r[m[2]]?.[m[4]]; if (!m[3]) return [m[1] || m[4], v == null ? null : v]; return [m[1] || m[4], v == null ? null : typeof v === "object" ? JSON.stringify(v) : String(v)]; }
           return k in r ? [k, r[k]] : null; }).filter(Boolean)));
       }
       return resp(prefer.includes("count=exact") ? 206 : 200, out, { "content-range": `0-0/${total}` });

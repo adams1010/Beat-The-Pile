@@ -28,7 +28,7 @@
 //   POST /api/me { action:"orbit_inbox" } / { action:"orbit_thread", to } / { action:"orbit_send", to, body }  → messages
 //   POST /api/me { action:"orbit_fair", fair, on }  → "going to the same fair" (opt-in)
 //   POST /api/me { action:"talent", q, major, school, gradYear } → employers only: opted-in student profiles
-//   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" / "leads_push" / "ats_save" → fair leads + ATS (lib/leads.js)
+//   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" / "leads_push" / "ats_save" / "ats_test" → fair leads + ATS (lib/leads.js)
 //   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
 //   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
 //   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
@@ -46,6 +46,7 @@ import { verifyClerkJWT, bearer } from "../lib/auth.js";
 import { db } from "../lib/db.js";
 import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { mutate, loadRow, Conflict } from "../lib/userdata.js";
+import { picksAction, schoolPicks, pickClick, keepPicks } from "../lib/picks.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
@@ -55,7 +56,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
-import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders } from "../lib/leads.js";
+import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest } from "../lib/leads.js";
 import { runOpenings } from "../lib/opened.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
@@ -411,6 +412,17 @@ export default async function handler(req, res) {
       return res.status(200).json({ companies: await namesForKeys(String(req.query.cokeys || "").split(",")) });
     } catch (e) { console.error("[cosearch]", e?.message); return res.status(503).json({ error: "Company search is temporarily unavailable" }); }
   }
+  // Dec 1: Advisor picks (lib/picks.js). Public list for one school (+ which fit a major), and a click counter (totals only).
+  if (req.method === "GET" && req.query?.picks !== undefined) {
+    try { res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=600");
+      return res.status(200).json(await schoolPicks(String(req.query.picks || ""), String(req.query.major || "").slice(0, 120))); }
+    catch (e) { console.error("[picks]", e?.message); return res.status(503).json({ error: "Advisor picks are temporarily unavailable" }); }
+  }
+  if (req.method === "GET" && req.query?.pickclick !== undefined) {
+    try { const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+      if (await rateOk(`pickclick:${ip}`, 3600, 120)) await pickClick(String(req.query.pickclick)); } catch (e) { console.error("[pickclick]", e?.message); }
+    return res.status(204).end();
+  }
   // Founding members counter (homepage, /start/): real count of student sign-ups, capped at 150
   if (req.method === "GET" && req.query?.founding !== undefined) {
     try { res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=600"); return res.status(200).json(await foundingCount()); }
@@ -580,6 +592,13 @@ export default async function handler(req, res) {
       return res.status(out.status).json(out.body);
     }
 
+    // ── Advisor picks (Dec 1, lib/picks.js): verified faculty/staff post opportunities for students at their school ──
+    if (action === "picks_mine" || action === "picks_save" || action === "picks_delete") {
+      if (!(await rateOk(`picks:${uid}`, 60, 30))) return res.status(429).json({ error: "Slow down a little and try again" });
+      const { isAdmin } = await import("../lib/employer.js");
+      const out = await picksAction(uid, action, body || {}, { loadRow, mutate, isAdmin: (id) => isAdmin(id, { clerkUser }) });
+      return res.status(out.status).json(out.body);
+    }
     // ── Grad school paths (/grad/, lib/gradpaths.js, Nov 20): path, grad year, LSAT/GPA, hours log. One jsonb column. ──
     if (action === "grad_save") {
       const g = cleanGrad(body.grad);
@@ -618,13 +637,14 @@ export default async function handler(req, res) {
 
     // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
     // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
-    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "leads_message" || action === "leads_today") {
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
         const deps = { clerkUser, signedLink, rateOk };
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
-          : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {}) : await atsSave(uid, body || {});
+          : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
+          : action === "ats_test" ? await atsTest(uid, deps) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }
@@ -674,7 +694,7 @@ export default async function handler(req, res) {
         const taken = await db.selectAsAdmin(`user_jobs?select=clerk_user_id&handle=eq.${encodeURIComponent(handle)}&limit=1`);
         if (taken[0] && taken[0].clerk_user_id !== uid) return res.status(409).json({ error: "That link name is taken, try another" });
       }
-      try { return send(await mutate(uid, (r) => ({ profile: { ...profile, ...keepStaffVerified(r.profile, profile) }, handle, profile_public: pub }))); }
+      try { return send(await mutate(uid, (r) => ({ profile: { ...profile, ...keepStaffVerified(r.profile, profile), ...keepPicks(r.profile) }, handle, profile_public: pub }))); }
       catch (e) { if (/23505|duplicate key/i.test(String(e?.message))) return res.status(409).json({ error: "That link name is taken, try another" }); throw e; }
     }
     // Sign-up step 3 (Nov 9): name, school, major, graduation — and "show me to students at my school" (checked by default,
@@ -799,7 +819,7 @@ export default async function handler(req, res) {
       const remindPatch = (r) => (!profile.staff && body.remind === true && !r?.profile && !r?.remind_email && process.env.RESEND_API_KEY
         ? { remind_email: true, remind_unsub: r?.remind_unsub || crypto.randomBytes(18).toString("base64url") } : {});
       let out;
-      try { out = await mutate(uid, (r) => ({ profile: { ...profile, ...keepStaffVerified(r.profile, profile) }, handle, profile_public: pub, ...alertPatch(r), ...remindPatch(r), ...(refOk ? { referred_by: ref } : {}) })); }
+      try { out = await mutate(uid, (r) => ({ profile: { ...profile, ...keepStaffVerified(r.profile, profile), ...keepPicks(r.profile) }, handle, profile_public: pub, ...alertPatch(r), ...remindPatch(r), ...(refOk ? { referred_by: ref } : {}) })); }
       catch (e) { if (/23505|duplicate key/i.test(String(e?.message))) return res.status(409).json({ error: "Try again in a moment" }); throw e; }
       // Nov 23: "How did you hear about Beat the Pile?" (optional dropdown). Set once: only while heard_from is still empty.
       // Its own write, best effort, so sign-up never fails over it (e.g. before supabase/heard.sql has run).

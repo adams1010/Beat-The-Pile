@@ -1,6 +1,38 @@
 {
-  "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = only 3 per fair (`limit`), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does.",
+  "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = only 3 per fair (`limit`), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does. Dec 1 (owner: packages must be very clear): `included` = what every verified company page gets with no package (shown above the tiers and in the side-by-side table), so it's obvious packages buy placement, not the booth tools.",
   "contact": "support@beatthepile.com",
+  "included": [
+    {
+      "t": "Your company page",
+      "d": "Every open job, pulled from your own careers site. Nothing to post.",
+      "href": "/business/company/"
+    },
+    {
+      "t": "Booth QR",
+      "d": "Students scan it at your table and share their profile with you.",
+      "href": "/business/leads/"
+    },
+    {
+      "t": "Scan students' QR codes",
+      "d": "Scan a student's code at the fair and they're saved to your leads, with notes and a 5-star rating.",
+      "href": "/business/scan/"
+    },
+    {
+      "t": "Leads into your ATS",
+      "d": "Greenhouse, Lever and Ashby connect in a few minutes, with a test button to check it. CSV for any other ATS.",
+      "href": "/business/leads/#ats"
+    },
+    {
+      "t": "After-fair report",
+      "d": "Who you met and who's interested, by major and school.",
+      "href": "/business/leads/"
+    },
+    {
+      "t": "Message the students you met",
+      "d": "Straight to their Beat the Pile messages. They can reply.",
+      "href": "/business/messages/"
+    }
+  ],
   "tiers": [
     {
       "id": "featured",

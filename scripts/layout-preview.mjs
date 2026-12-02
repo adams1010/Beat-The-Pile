@@ -70,6 +70,11 @@ f.T("user_jobs").push({ clerk_user_id: USER, profile, handle: "alexandria-mv", p
   internship: null, grad: null, resume_share: false });
 f.T("user_jobs").push({ clerk_user_id: FRIEND, profile: { ...profile, name: "Christopher Abernathy-Kowalczyk", headline: "Civil engineering student", experience: profile.experience.slice(0, 1) },
   handle: "chris-ak", profile_public: true, apps: [], saved: [], applied: [], starred: [], fair_notes: [], version: 1 });
+// Dec 1: an advisor with long Advisor picks (/picks/, the /jobs strip): no fake people on the site, this is the test database only
+f.T("user_jobs").push({ clerk_user_id: "user_layout_advisor", handle: "advisor-test", version: 1, profile: { name: "Professor Bartholomew Featherstonehaugh-Whitley", schoolId: 233921, staff: "Academic advisor",
+  staffVerified: { schoolId: 233921, role: "Academic advisor" }, picks: [
+    { id: "a1b2c3d4e5", school: 233921, title: "Summer 2027 Mechanical Engineering Internship, Advanced Propulsion Systems and Thermal Management Group", org: "Northrop Grumman Space Systems and Mission Engineering", url: "https://example.com/a", kind: "internship", majors: ["Mechanical Engineering", "Aerospace Engineering", "Construction Engineering and Management"], deadline: "2099-01-15", note: "Strong fit for sophomores and juniors who have taken thermodynamics; the recruiter is a VT alum and reads every application herself.", at: "2026-11-30T12:00:00Z", by: { name: "Professor Bartholomew Featherstonehaugh-Whitley", label: "Academic advisor · Virginia Tech", handle: "advisor-test" } },
+    { id: "f6e5d4c3b2", school: 233921, title: "Resume workshop", org: "", url: "https://example.com/b", kind: "event", majors: [], deadline: "", note: "", at: "2026-11-29T12:00:00Z", by: { name: "Professor Bartholomew Featherstonehaugh-Whitley", label: "Academic advisor · Virginia Tech", handle: "advisor-test" } }] } });
 f.T("user_home").push({ clerk_user_id: USER, profile: { fullName: profile.name, email: profile.contact.email, school: profile.school, major: profile.major }, tracker: null, resumes: null, version: 1 });
 
 // a verified company page for the employer side (?as=employer on /__token)

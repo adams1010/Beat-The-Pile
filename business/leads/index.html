@@ -161,7 +161,8 @@
     if (a && !S.changing) return `<section class="card ats" id="ats"><h2>Your ATS</h2><div class="conn"><span class="dot" aria-hidden="true"></span><b>Connected to ${esc(a.name)}</b><span class="small muted">key ending ${esc(a.last4)}${a.at ? ` · since ${esc(shortD(a.at))}` : ""}</span></div>
       <label class="check2"><input type="checkbox" id="auto" ${a.auto ? "checked" : ""}> Send every scan to ${esc(a.name)} as it happens</label>
       <p class="small muted" style="margin:8px 0 0">Students arrive as ${a.kind === "greenhouse" ? "prospects (no job yet), tagged Beat the Pile and the fair, with their resume" : a.kind === "lever" ? "university leads with source Beat the Pile, tagged with the fair, with their resume" : "candidates with their resume"}. Each student is sent once.</p>
-      <div class="acts" style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="atsChange">Change</button><button class="btn" type="button" id="atsOff">Disconnect</button></div></section>`;
+      <div class="acts" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" type="button" id="atsTest">Send a test lead</button><button class="btn" type="button" id="atsChange">Change</button><button class="btn" type="button" id="atsOff">Disconnect</button></div>
+      ${S.atsTest ? `<p class="small" id="atsTestMsg" style="margin:10px 0 0;${S.atsTest.ok ? "color:#2E5A12" : "color:#A3261A"}">${esc(S.atsTest.text)}</p>` : `<p class="small muted" style="margin:10px 0 0">The test adds one candidate named "Beat the Pile Test" to ${esc(a.name)}, so you can see it work. Delete it there after.</p>`}</section>`;
     const p = S.pick;
     const how = { greenhouse: `<ol><li>In Greenhouse: Configure → Dev Center → API Credentials → Create new API credentials.</li><li>Pick <b>Harvest V3 (OAuth)</b>, then give it permission to create candidates and attachments.</li><li>Paste the Client ID and Client Secret here.</li></ol>`,
       lever: `<ol><li>In Lever: Settings → Integrations and API → API Credentials → Generate new key.</li><li>Allow it to create opportunities (and upload files for resumes).</li><li>Paste the key and your Lever user ID (new leads are created as you).</li></ol>`,
@@ -203,6 +204,10 @@
     $("#rfair") && ($("#rfair").onchange = (e) => { S.rfair = e.target.value; re(); });
     document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => print());
     document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { S.pick = b.dataset.pick; render(); $("#ats").scrollIntoView({ block: "start" }); });
+    $("#atsTest") && ($("#atsTest").onclick = async (e) => { const b = e.target; b.disabled = true; b.textContent = "Sending…";
+      try { const r = await biz.api({ action: "ats_test" }); S.atsTest = r.ok ? { ok: true, text: `It works. Look for "Beat the Pile Test" in ${r.name}${r.id ? ` (ID ${r.id})` : ""}, then delete it.` } : { ok: false, text: `${r.name} didn't take the test lead: ${r.error}` }; }
+      catch (er) { S.atsTest = { ok: false, text: er.message }; }
+      render(); });
     $("#atsChange") && ($("#atsChange").onclick = () => { S.changing = true; S.pick = S.ats.kind; render(); $("#ats").scrollIntoView({ block: "start" }); });
     $("#atsOff") && ($("#atsOff").onclick = async () => { if (!confirm(`Disconnect ${S.ats.name}? Scans stay in your leads; nothing is removed from ${S.ats.name}.`)) return; try { await biz.api({ action: "ats_save", off: true }); S.ats = S._ats = null; S.msg = "ATS disconnected."; render(); } catch (e) { alert(e.message); } });
     $("#auto") && ($("#auto").onchange = async (e) => { try { const r = await biz.api({ action: "ats_save", auto: e.target.checked }); S.ats = S._ats = r.ats; render(); } catch (er) { e.target.checked = !e.target.checked; alert(er.message); } });
@@ -210,7 +215,7 @@
       e.preventDefault(); const btn = $("#atsGo"), er = $("#atsErr"); btn.disabled = true; er.hidden = true;
       const body = { action: "ats_save", kind: S.pick, auto: $("#auto0").checked };
       if (S.pick === "greenhouse") Object.assign(body, { clientId: $("#ci").value, secret: $("#cs").value, userId: $("#gu").value }); else Object.assign(body, { key: $("#ak").value, userId: $("#lu") ? $("#lu").value : "" });
-      try { const r = await biz.api(body); S.ats = S._ats = r.ats; S.pick = ""; S.changing = false; S.msg = `Connected to ${r.ats.name}.${r.ats.auto ? " New scans go there on their own." : ""}`; render(); scrollTo({ top: 0 }); }
+      try { const r = await biz.api(body); S.ats = S._ats = r.ats; S.pick = ""; S.changing = false; S.atsTest = null; S.msg = `Connected to ${r.ats.name}.${r.ats.auto ? " New scans go there on their own." : ""} Press Send a test lead to see it work.`; render(); scrollTo({ top: 0 }); }
       catch (x) { er.textContent = x.message; er.hidden = false; btn.disabled = false; }
     };
   }
