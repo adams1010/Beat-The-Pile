@@ -24,7 +24,10 @@
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Owner tools</h1><p>Verify employers and faculty, read reports and feedback, see how people found us.</p></div></div></header>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Owner tools</h1><p>Verify employers and faculty, read reports and feedback, see how people found us. Everything else is in the <a href="/owners/" style="color:#B0F701">Owner control center</a>.</p>
+  <nav class="jump" aria-label="Jump to a section"><a href="#emp">Verify employers</a><a href="#fbAdmin">Reports &amp; feedback</a><a href="#saAdmin">School additions</a><a href="#staffAdmin">Faculty &amp; staff</a><a href="#heardAdmin">How people found us</a><a href="#interestAdmin">Student interest</a><a href="#myAccts">Your accounts</a><a href="/owners/">Control center</a></nav></div></div></header>
+<style>.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.jump a{color:#fff;text-decoration:none;border:1px solid #2A3566;background:#0E1440;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px}.jump a:hover{border-color:#B0F701}
+  #emp,#fbAdmin,#saAdmin,#staffAdmin,#heardAdmin,#interestAdmin,#myAccts{scroll-margin-top:76px}</style>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -34,7 +37,7 @@
   function render(){
     const rows = L.filter((r) => show === "all" || r.status === show);
     const n = (s) => L.filter((r) => r.status === s).length;
-    $("main").innerHTML = `<section class="card"><h2>Verify employers</h2>
+    $("main").innerHTML = `<section class="card" id="emp"><h2>Verify employers</h2>
       <p class="sub">Approve only when the person clearly works there. Required: work email confirmed at the company's own domain, that domain matches their website and gets real email, and only one company page per domain (everyone else joins as a recruiter). Anything else needs a written "Override:" reason.</p>
       <div class="filters">${[["pending", `Waiting (${n("pending")})`], ["new", `Not finished (${n("new")})`], ["verified", `Verified (${n("verified")})`], ["rejected", `Rejected (${n("rejected")})`], ["removed", `Removed (${n("removed")})`], ["all", "All"]]
         .map(([k, l]) => `<button data-show="${k}" aria-pressed="${k === show}">${esc(l)}</button>`).join("")}</div>
@@ -206,7 +209,9 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Owners only", "Sign in with an owner account."); return; }
-    try { await load(); } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
+    try { await load(); try { localStorage.setItem("btp_owner", "1"); } catch {} } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
+    // Dec 2: links like /business/admin/#staffAdmin land on that section once the sections have loaded
+    const id = location.hash.slice(1); if (/^[A-Za-z]+$/.test(id)) { let n = 0; const t = setInterval(() => { const el = document.getElementById(id); if (el && el.textContent.trim()) { el.scrollIntoView({ block: "start" }); clearInterval(t); } else if (++n > 24) clearInterval(t); }, 250); }
   });
 })();
 </script>

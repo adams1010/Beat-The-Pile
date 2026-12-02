@@ -195,6 +195,8 @@
     radar: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r=".8"/>',
     grad: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2V11"/><path d="M21.5 9v5"/>',
     clubs: '<path d="M5 21V3.5"/><path d="M5 4h11l-2 3.5 2 3.5H5"/>',
+    picks: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+    owners: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
     quiz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
     mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
     doc: '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 12.5h7M8.5 16h5"/>',
@@ -211,7 +213,7 @@
     wrapped: '<rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M9.5 6.5h5"/><path d="M9 15l2-3 2 2 2-4"/>',
     tools: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   };
-  const TOOL_ICON = { "/internship/": "intern", "/grad/": "grad", "/companies/": "business", "/radar/": "radar", "/clubs/": "clubs", "/#quiz": "quiz", "/#interview": "mic", "/#resumebuilder": "doc", "/#score": "check", "/#wall": "community", "/demo/": "play", "/about/": "about", "/pay/": "pay", "/pulse/": "pulse", "/help/": "help", "/jobs/?mode=swipe": "swipe", "/play/": "game", "/vibe/": "vibe", "/wrapped/": "wrapped" };
+  const TOOL_ICON = { "/internship/": "intern", "/grad/": "grad", "/companies/": "business", "/radar/": "radar", "/clubs/": "clubs", "/picks/": "picks", "/owners/": "owners", "/#quiz": "quiz", "/#interview": "mic", "/#resumebuilder": "doc", "/#score": "check", "/#wall": "community", "/demo/": "play", "/about/": "about", "/pay/": "pay", "/pulse/": "pulse", "/help/": "help", "/jobs/?mode=swipe": "swipe", "/play/": "game", "/vibe/": "vibe", "/wrapped/": "wrapped" };
   const svg = (k) => `<svg class="btpic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   // Account type (chosen once after sign-in on /start/ or in the welcome sheet below): "student" | "employer" | null
   let ROLE = null; try { ROLE = localStorage.getItem("btp_role"); } catch {}
@@ -240,6 +242,7 @@
     ["/pay/", "Pay & trends", "What jobs really pay and what opened this week"],
     ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs, hours and timeline"],
     ["/clubs/", "Clubs & teams", "Which clubs fit your major and lead to internships"],
+    ["/picks/", "Advisor picks", "Opportunities your school's advisors picked for you"],
     ["/about/", "About us", "Who we are and why we built this"],
   ];
   const path = location.pathname.replace(/index\.html$/, "");
@@ -447,6 +450,7 @@ html,body{overflow-x:clip}`;
           <div class="mobmore" id="btpMoreTop"></div>
           <div class="acchead"><span class="me big" id="btpMe2" aria-hidden="true"></span><div style="min-width:0"><b id="btpAName" data-noi18n></b><small id="btpAEmail" data-noi18n></small></div></div>
           <a role="menuitem" class="pri" href="${BIZ ? "/business/company/" : "/u/"}">${BIZ ? (bizKind() === "recruiter" ? "View your profile" : "View company page") : "View profile"}</a>
+          ${(() => { try { return localStorage.getItem("btp_owner") === "1"; } catch { return false; } })() ? `<a role="menuitem" class="pri" href="/owners/">Owner control center</a>` : ""}
           <a role="menuitem" href="/help/">Help center</a>${BIZ ? "" : `<a role="menuitem" href="/demo/">Try the demo</a>`}
           <div class="sep"></div>
           <div id="btpAccts"></div>

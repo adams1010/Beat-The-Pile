@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner control center | Beat the Pile</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<style>
+  /* /owners/ Owner control center (Dec 2 2026, owner: "a separate kind of website where Maddox and I can see absolutely everything").
+     Owners only (POST /api/me {action:"owner_check"}). Links, live counts and plain explanations: no student data on this page.
+     Every page of the site is listed in PAGES below; tests/owners-test.mjs fails when a page folder isn't. */
+  :root{--navy:#060A2C;--navy2:#0E1440;--lime:#B0F701;--green:#4A7000;--ink:#060A2C;--muted:#55627A;--faint:#5E6A80;--line:#DCE2EC;--bg:#EEF1F6;--tint:#F2FADF;--font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;overflow-x:clip}
+  a{color:var(--green)}
+  .band{background:var(--navy);color:#fff}
+  .band .in{max-width:1440px;margin:0 auto;padding:26px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))}
+  .band h1{font-size:30px;letter-spacing:-.02em;margin:0 0 4px}.band h1 em{font-style:normal;color:var(--lime)}
+  .band p{margin:0;color:#C9D2E3;max-width:80ch}
+  .qrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .qrow a{color:#fff;text-decoration:none;border:1px solid #2A3566;background:var(--navy2);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+  .qrow a.lime{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+  .wrap{max-width:1440px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+  .side{position:sticky;top:76px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}
+  .side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500}
+  .side a:hover{background:var(--bg)}.side a[aria-current=true]{background:var(--navy);color:#fff}
+  .side a i{font-style:normal;width:24px;height:24px;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);flex:none}
+  .side a[aria-current=true] i{background:var(--lime);color:var(--navy)}
+  @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none}.side a{flex:none}}
+  h2{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px;max-width:80ch}
+  h3{font-size:16px;margin:22px 0 10px}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+  @media (max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+  .tile b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.tile span{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:1250px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .lk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .lk .t{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+  .lk .t b{font-size:15.5px}.lk code{font-size:12.5px;color:var(--faint);overflow-wrap:anywhere}
+  .lk p{margin:0;font-size:14px;color:#2B3850}
+  .lk .tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--bg);color:#3A4560}
+  .tag.own{background:#FFF4E6;color:#8A4B08}.tag.biz{background:#E8EEF9;color:#1E3A8A}.tag.in{background:var(--tint);color:var(--green)}
+  .lk .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;font-size:13.5px;border-radius:999px;padding:7px 14px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 14px}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:1100px){.flow{grid-template-columns:minmax(0,1fr)}}
+  .flow ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+  .flow li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+  .flow li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .flow li a{font-weight:600}.flow li span{display:block;font-size:13.5px;color:var(--muted)}
+  .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 14px}@media (max-width:900px){.pipe{grid-template-columns:minmax(0,1fr)}}
+  .pipe div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;position:relative}.pipe b{display:block}.pipe span{font-size:13.5px;color:var(--muted)}
+  .pipe div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:14px;color:var(--green);font-weight:700}
+  @media (max-width:900px){.pipe div:not(:last-child)::after{content:"↓";right:auto;left:16px;top:auto;bottom:-16px}}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-top:1px solid #EEF1F6;vertical-align:top}th{font-size:12px;color:var(--faint);border-top:0}
+  .tw{overflow-x:auto}
+  .ok{color:#2E5A12;font-weight:600}.bad{color:#A3261A;font-weight:600}.muted{color:var(--muted)}
+  .commits li{margin:0 0 8px;overflow-wrap:anywhere}.commits{padding-left:18px;margin:6px 0 0}
+  .gate{max-width:560px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="band"><div class="in"><h1>Owner <em>control center</em></h1>
+  <p>Everything in one place for Adam and Maddox: every page on the student and business sides, the admin tools, the robots, how a change goes live, and ready-made demo flows for when you're presenting. Links open in a new tab.</p>
+  <div class="qrow"><a class="lime" href="#present">Presenting? Start here</a><a href="/business/admin/" target="_blank" rel="noopener">Admin</a><a href="/bots/" target="_blank" rel="noopener">Bot control room</a><a href="https://claude.ai/artifact/XXm6c1oDEqbn2yeHQGQux1" target="_blank" rel="noopener">HQ</a><a href="https://claude.ai/artifact/GA54v4iztT1UJUJfzTDDQY" target="_blank" rel="noopener">Big-picture map</a></div></div></header>
+<div id="app"><div class="gate">Loading…</div></div>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const VT = 233921;
+  // tags: in = needs a student sign-in · biz = business account · own = owners only
+  const PAGES = {
+    student: [
+      ["Find jobs", [
+        ["/", "Homepage", "Live job map, founding spots, newest internships and fairs coming up.", []],
+        ["/jobs/", "Jobs", "Every job we've proven, by major, place and type. Advisor picks show on top for your school.", []],
+        ["/jobs/?mode=swipe", "Swipe jobs", "The same search as a swipe deck: right = Wishlist, up = apply.", []],
+        ["/#quiz", "Match quiz", "Real openings near a ZIP, scored for a major, plus Jobs you may also like.", []],
+        ["/majors/", "Every major", "All 109 quiz majors and the job areas each one maps to.", []],
+        ["/companies/", "Companies", "Verified company pages to look up and follow.", []],
+        ["/radar/", "Opening Radar", "When companies usually open internships (estimates, labeled).", []],
+        ["/pay/", "Internship pay", "Pay employers actually posted, by area and state.", []],
+        ["/pulse/", "Hiring pulse", "What opened this week, by type, area, state and company.", []]]],
+      ["Career fairs and school", [
+        ["/fair/?school=" + VT, "Career Fair Mode", "Pick a fair, star companies, get a walking route, QR resume, notes and follow-ups.", []],
+        ["/picks/?school=" + VT, "Advisor picks", "Opportunities advisors posted for a school. Owners can post too (labeled Beat the Pile team).", []],
+        ["/clubs/", "Clubs & teams", "Clubs and design teams by school, every fact from the school's own pages.", []],
+        ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs that count, an hours log and a dated timeline.", []]]],
+      ["A student's own stuff", [
+        ["/u/", "Profile", "The one profile: public view, Application kit and Settings tabs.", ["in"]],
+        ["/u/#kit", "Application kit", "Private: email, phone, GPA, resumes. Used for auto-fill.", ["in"]],
+        ["/u/#settings", "Profile settings", "Emails, who can see you, language, delete account.", ["in"]],
+        ["/season/", "My Season", "Pipeline, weekly goal, apply speed, Delete all my data.", ["in"]],
+        ["/tracker/", "Tracker", "Spreadsheet of applications. Same records as My Season.", ["in"]],
+        ["/orbit/", "Orbit", "Classmates, campus, insiders, connections and messages.", ["in"]],
+        ["/internship/", "My Internship", "For students with an offer: checklist, weekly log, AI resume bullets.", ["in"]],
+        ["/wrapped/", "Season Wrapped", "Story slides of a student's season (Example when fewer than 3 apps).", ["in"]]]],
+      ["Tools", [
+        ["/#resumebuilder", "Resume", "Build a resume, check it against a job.", []],
+        ["/#interview", "Interview practice", "Questions about the company typed in, graded.", []],
+        ["/vibe/", "Work Vibe quiz", "7 this-or-that taps, then matching jobs.", []],
+        ["/play/", "Pay Guess", "Daily pay-guessing game. Off every menu, works by link.", []]]],
+      ["Sign-up, help and about", [
+        ["/start/", "Sign up / sign in", "Email first, then Personal account or company page.", []],
+        ["/demo/", "Student demo tour", "Guided tour with example data, for showing students.", []],
+        ["/help/", "Help center", "Searchable answers.", []],
+        ["/about/", "About us", "", []], ["/press/", "Press kit", "Live numbers, logos, colors.", []],
+        ["/changelog/", "What's new", "Hand-written list of what shipped.", []], ["/contact/", "Contact us", "Lands in Reports & feedback.", []],
+        ["/safety/", "Safe job search", "", []], ["/community-guidelines/", "Community guidelines", "", []],
+        ["/heard/", "How you found us", "Landing page for the one-time survey email.", []], ["/swipe/", "Swipe (old link)", "Forwards to Jobs in swipe mode.", []]]],
+      ["Legal", [
+        ["/privacy/", "Privacy", "", []], ["/terms/", "Terms", "", []], ["/cookies/", "Cookies", "", []],
+        ["/refunds/", "Refunds", "", []], ["/accessibility/", "Accessibility", "", []]]]],
+    business: [
+      ["Selling to employers", [
+        ["/business/", "For employers (sales page)", "Hero, Already on Handshake?, before/after the fair, FAQ. Signed out view.", []],
+        ["/business/tour/", "Employer tour", "14 chapters with a Present button. ?for=school for advisors.", []],
+        ["/business/tour/?present=1", "Employer tour, present mode", "One chapter per screen, chapter menu at the bottom.", []],
+        ["/business/tour/?for=school&present=1", "School tour, present mode", "Advisors and professors first: Advisor picks, what students control.", []],
+        ["/business/packages/", "Packages", "What every company page includes, the 3 packages, 25 questions answered.", ["biz"]],
+        ["/business/claim/", "Claim your page", "Look up any company we track: open jobs and student interest.", []]]],
+      ["A company's account", [
+        ["/business/setup/", "Set up a company", "Company, work-email code, then we verify.", ["biz"]],
+        ["/business/home/", "Business home", "Today's actions, your jobs, live tiles.", ["biz"]],
+        ["/business/company/", "Company page editor", "About, who you hire, perks, info sessions.", ["biz"]],
+        ["/business/talent/", "Find talent", "Students who turned on Let employers find me.", ["biz"]],
+        ["/business/messages/", "Messages", "Inbox and threads with students.", ["biz"]],
+        ["/business/fairs/", "Career fairs", "Pick the fairs your company attends.", ["biz"]],
+        ["/business/scan/", "Scan students", "Phone camera scanner, live count of today's scans.", ["biz"]],
+        ["/business/leads/", "Fair leads", "Lead list, stages, booth QR, after-fair report, CSV.", ["biz"]],
+        ["/business/leads/#ats", "ATS connection + test lead", "Connect Greenhouse, Lever or Ashby, then Send a test lead.", ["biz"]]]]],
+    admin: [
+      ["Admin page sections", [
+        ["/business/admin/#emp", "Verify employers", "Approve, reject or remove company pages and recruiters. Every check shown.", ["own"]],
+        ["/business/admin/#fbAdmin", "Reports & feedback", "Report a problem notes, contact form, Orbit reports, suspend.", ["own"]],
+        ["/business/admin/#saAdmin", "School additions", "Fairs, clubs and career pages people sent. Approve with the source.", ["own"]],
+        ["/business/admin/#staffAdmin", "Verify faculty & staff", "Advisors and professors waiting. Approving lets them post Advisor picks.", ["own"]],
+        ["/business/admin/#heardAdmin", "How people found us", "Counts by source, Other notes, the one-time survey email.", ["own"]],
+        ["/business/admin/#interestAdmin", "Student interest in a company", "Real follower + saver counts for outreach emails.", ["own"]],
+        ["/business/admin/#myAccts", "Your accounts", "Duplicate sign-ins with your name. Delete the extras.", ["own"]]]],
+      ["Numbers and robots", [
+        ["/bots/", "Bot control room", "Switches for every robot, This week, Audience, Insights, schools we cover.", ["own"]],
+        ["/discovery/", "Company coverage", "Every company the robot tracks, and the Needs a link sheet.", []],
+        ["/status/", "Status", "Live checks: job feed, last read, map, pay, pulse.", []]]]]
+  };
+  const DASH = [
+    ["https://github.com/adams1010/beat-the-pile", "GitHub repo", "The code. Pushing to main puts it live."],
+    ["https://github.com/adams1010/beat-the-pile/actions", "GitHub Actions", "The robots and the layout check, run by run."],
+    ["https://vercel.com/beatthepile", "Vercel", "Hosting. Deploys, logs, billing (2 Pro seats = $40/mo)."],
+    ["https://supabase.com/dashboard/project/ancyjceciqendgahfqsd", "Supabase", "The database: jobs, profiles, leads."],
+    ["https://dashboard.clerk.com", "Clerk", "Sign-ins and user accounts."],
+    ["https://dashboard.stripe.com", "Stripe", "Payments for fair packages."],
+    ["https://us.posthog.com/project/713300", "PostHog", "Site analytics (only after cookie consent)."],
+    ["https://resend.com/emails", "Resend", "Every email the site sends."],
+    ["https://claude.ai/artifact/XXm6c1oDEqbn2yeHQGQux1", "Beat the Pile HQ", "Tasks, Growth plan, work log, finances."],
+    ["https://claude.ai/artifact/GA54v4iztT1UJUJfzTDDQY", "Big-picture map", "Where we're going, the employer pitch, what to build."]];
+  const ROBOTS = [
+    ["Company Finder", "Finds each company's job board and proves it's theirs before any job shows.", "Nonstop, ~40-minute runs"],
+    ["Turbo Sync", "Reads every live job board and saves what changed; hides jobs not seen in 7 days.", "Hourly"],
+    ["Board Scout", "Finds new job boards in Common Crawl's public index.", "Daily"],
+    ["New-Company Scout", "Imports companies from the SimplifyJobs lists (names only).", "Daily"],
+    ["Browser Pass", "Opens careers pages in a real browser to find hidden boards.", "Twice a day"],
+    ["Link Checker", "Hides jobs whose page died twice in a row.", "Twice a day + after syncs"],
+    ["Opening Radar", "Estimates when companies open internships.", "Daily"],
+    ["Logo Finder", "Proves a company's website, then saves its logo.", "Daily"],
+    ["Pay Finder + Hiring Pulse", "Posted pay and what opened this week.", "Daily"],
+    ["Gap + Unlock Finders", "Where the US lacks jobs, what would unlock the most.", "Daily"],
+    ["Careers Finder", "Looks for job-board links on parked companies' own sites.", "Sundays"],
+    ["Emails", "Follow-up reminders, weekly job alerts, \"just opened\" emails, RSVP reminders.", "Daily"]];
+  const TABS = [["start", "Start here"], ["present", "Present"], ["student", "Student site"], ["business", "Business site"], ["admin", "Admin & numbers"],
+    ["schools", "Schools & advisors"], ["robots", "Robots"], ["deploy", "How it goes live"], ["dash", "Dashboards"]];
+
+  const tagHtml = (t) => t.map((x) => x === "in" ? '<span class="tag in">Student sign-in</span>' : x === "biz" ? '<span class="tag biz">Business account</span>' : '<span class="tag own">Owners only</span>').join("");
+  const card = ([href, title, desc, tags]) => `<div class="lk"><div class="t"><b>${esc(title)}</b><code>${esc(href)}</code></div>${desc ? `<p>${esc(desc)}</p>` : ""}${tags.length ? `<div class="tags">${tagHtml(tags)}</div>` : ""}
+    <div class="acts"><a class="btn pri" href="${esc(href)}" target="_blank" rel="noopener">Open</a><button class="btn" type="button" data-copy="${esc(href)}">Copy link</button></div></div>`;
+  const groups = (gs) => gs.map(([h, items]) => `<h3>${esc(h)}</h3><div class="grid">${items.map(card).join("")}</div>`).join("");
+  const step = (href, label, note) => `<li><div><a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a><span>${esc(note)}</span></div></li>`;
+  const L = { live: null, gh: null };
+
+  const VIEW = {
+    start: () => `<h2>Start here</h2><p class="sub">Live numbers from the site, what shipped last, and the shortcuts you'll use most.</p>
+      <div class="tiles" id="tiles">${["Internships open", "Entry-level jobs", "Part-time & hourly", "Companies hiring", "Founding spots left", "Career fairs listed", "Schools with fairs", "Advisor picks at VT"].map((l) => `<div class="tile"><b>…</b><span>${l}</span></div>`).join("")}</div>
+      <div class="flow"><div class="card"><b>Presenting to an employer</b><p class="muted" style="margin:4px 0 10px">Tour in present mode, then the real packages page.</p><a class="btn pri" href="#present">Open the employer flow</a></div>
+        <div class="card"><b>Presenting to an advisor or professor</b><p class="muted" style="margin:4px 0 10px">School tour, then Advisor picks live.</p><a class="btn pri" href="#present">Open the advisor flow</a></div>
+        <div class="card"><b>Showing a student</b><p class="muted" style="margin:4px 0 10px">Homepage, match quiz, Jobs, Career Fair.</p><a class="btn pri" href="#present">Open the student flow</a></div></div>
+      <div class="card"><b>What shipped last</b> <span class="muted">(from GitHub; every push to main goes live)</span><div id="commits"><p class="muted">Loading…</p></div></div>`,
+    present: () => `<h2>Present</h2><p class="sub">Click through in this order. Each link opens in a new tab so this list stays put. In present mode use the arrow keys or the chapter menu at the bottom.</p>
+      <div class="flow">
+        <div class="card"><b>To an employer or recruiter</b><ol>
+          ${step("/business/tour/?present=1", "Employer tour, present mode", "One chapter per screen. Chapter 1: type their company name, it counts their open jobs live.")}
+          ${step("/business/#handshake", "Already on Handshake?", "Keep Handshake, add us for the fair: 4 reasons.")}
+          ${step("/business/packages/", "Packages", "What every company page includes, then the 3 packages and the Q&A.")}
+          ${step("/business/claim/", "Claim your page", "Their real page: open jobs and how many students follow or saved them.")}
+          ${step("/business/scan/", "Scan students", "On your phone, signed in as the business account.")}
+          ${step("/business/leads/", "Fair leads", "The list, stages, booth QR and Send a test lead.")}
+        </ol></div>
+        <div class="card"><b>To an advisor, professor or career center</b><ol>
+          ${step("/business/tour/?for=school&present=1", "School tour, present mode", "Starts with what their students get and Advisor picks.")}
+          ${step("/picks/?school=" + VT, "Advisor picks", "Post one live in front of them. It shows on Jobs for VT students right away.")}
+          ${step("/jobs/", "Jobs", "The Picked by your advisors strip sits at the top for their students.")}
+          ${step("/fair/?school=" + VT, "Career Fair Mode", "Their own fairs, the walking route, the QR resume.")}
+          ${step("/privacy/", "Privacy", "What students control and what we never do.")}
+        </ol><p class="muted" style="margin:12px 0 0;font-size:13.5px">So they can post themselves: they sign up, then Profile, Edit, "Verify you work at your school". You approve them under Admin, Verify faculty & staff.</p></div>
+        <div class="card"><b>To a student</b><ol>
+          ${step("/", "Homepage", "The live map and founding spots.")}
+          ${step("/#quiz", "Match quiz", "Real openings near their ZIP for their major.")}
+          ${step("/jobs/", "Jobs", "Search, flip a card for the summary, try Swipe.")}
+          ${step("/fair/?school=" + VT, "Career Fair Mode", "Star companies, get the route.")}
+          ${step("/orbit/", "Orbit", "Classmates in their major and school.")}
+          ${step("/demo/", "Student demo tour", "When you can't sign in on their phone.")}
+        </ol></div></div>`,
+    student: () => `<h2>Student site</h2><p class="sub">Every page a student can reach. Pages marked Student sign-in need you signed in to your personal account.</p>${groups(PAGES.student)}`,
+    business: () => `<h2>Business site</h2><p class="sub">Every employer page. Pages marked Business account open the business side: switch with your picture (top right), Your accounts. You both share the Beat the Pile business account.</p>${groups(PAGES.business)}`,
+    admin: () => `<h2>Admin & numbers</h2><p class="sub">Owner-only tools. The admin page is one long page; these links jump straight to each section.</p>${groups(PAGES.admin)}`,
+    schools: () => `<h2>Schools & advisors</h2><p class="sub">How schools come in, and how an advisor starts posting picks.</p>
+      <div class="tiles"><div class="tile"><b id="sFairs">…</b><span>Career fairs listed</span></div><div class="tile"><b id="sSchools">…</b><span>Schools with fairs</span></div><div class="tile"><b id="sPicks">…</b><span>Advisor picks at VT now</span></div><div class="tile"><b>3,867</b><span>US colleges in the school picker</span></div></div>
+      <div class="flow">
+        <div class="card"><b>An advisor starts posting picks</b><ol>
+          ${step("/start/", "They sign up", "Personal account, their school picked.")}
+          ${step("/u/", "Profile, Edit, Verify you work at your school", "A code to their school email + a link to their school directory page.")}
+          ${step("/business/admin/#staffAdmin", "You approve them", "Admin, Verify faculty & staff.")}
+          ${step("/picks/", "They post", "Their picks show on Advisor picks and on Jobs for students at that school.")}
+        </ol></div>
+        <div class="card"><b>A school's fairs and clubs</b><ol>
+          ${step("/fair/", "Career Fair Mode", "Anyone can pick their school and press Add a fair at that school.")}
+          ${step("/business/admin/#saAdmin", "You review it", "Approve only with the school's own page as the source.")}
+          ${step("/clubs/", "Clubs & teams", "Same Add flow for clubs.")}
+        </ol></div>
+        <div class="card"><b>Links to share</b><ol>
+          ${step("/picks/?school=" + VT, "VT Advisor picks", "Give advisors this link for Canvas or newsletters.")}
+          ${step("/fair/?school=" + VT, "VT Career Fair Mode", "For class announcements before a fair.")}
+          ${step("/business/tour/?for=school", "School tour", "Send to career centers before a meeting.")}
+        </ol></div></div>`,
+    robots: () => `<h2>Robots</h2><p class="sub">What runs on its own. Turn any of them on or off in the <a href="/bots/" target="_blank" rel="noopener">Bot control room</a>; run history is in <a href="https://github.com/adams1010/beat-the-pile/actions" target="_blank" rel="noopener">GitHub Actions</a>.</p>
+      <div class="card tw"><table><thead><tr><th>Robot</th><th>What it does</th><th>How often</th></tr></thead><tbody>${ROBOTS.map(([a, b, c]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="muted">Rule that never bends: a job only shows once the robot has proven the job board belongs to that company.</p>`,
+    deploy: () => `<h2>How a change goes live</h2><p class="sub">The whole path from an idea to the live site, and the rules that keep you and Maddox from overwriting each other.</p>
+      <div class="pipe"><div><b>1. Change the code</b><span>You, Maddox or Claude edit the files.</span></div><div><b>2. Tests</b><span>bash tests/run.sh: 110+ checks, offline.</span></div>
+        <div><b>3. Push to main</b><span>GitHub keeps the one true copy.</span></div><div><b>4. Vercel deploys</b><span>Live in about a minute.</span></div><div><b>5. Layout check</b><span>Every page at phone and desktop sizes, automatically.</span></div></div>
+      <div class="flow"><div class="card"><b>Before you edit</b><p class="muted" style="margin:6px 0 0">Pull the latest main first. A laptop copy can be hours behind.</p></div>
+        <div class="card"><b>Before you push</b><p class="muted" style="margin:6px 0 0">Pull again, run the tests, then push. Never force push.</p></div>
+        <div class="card"><b>If something breaks</b><p class="muted" style="margin:6px 0 0">Fix forward on top of main. Vercel keeps every old deploy if you need to roll back.</p></div></div>
+      <div class="card tw"><b>Where things live</b><table style="margin-top:8px"><tbody>
+        <tr><td><b>Code</b></td><td>GitHub, adams1010/beat-the-pile</td></tr><tr><td><b>Website + API</b></td><td>Vercel (max 12 API files, we're at 12: new features go inside existing ones)</td></tr>
+        <tr><td><b>Database</b></td><td>Supabase Postgres</td></tr><tr><td><b>Sign-in</b></td><td>Clerk</td></tr><tr><td><b>Emails</b></td><td>Resend</td></tr>
+        <tr><td><b>Payments</b></td><td>Stripe (fair packages)</td></tr><tr><td><b>Analytics</b></td><td>PostHog, only after cookie consent</td></tr><tr><td><b>Robots</b></td><td>GitHub Actions</td></tr></tbody></table></div>
+      <div class="card"><b>Latest deploys and checks</b><div id="runs"><p class="muted">Loading…</p></div></div>`,
+    dash: () => `<h2>Dashboards</h2><p class="sub">The outside services the site runs on, plus your own planning boards.</p><div class="grid">${DASH.map(([h, t, d]) => `<div class="lk"><div class="t"><b>${esc(t)}</b></div><p>${esc(d)}</p><div class="acts"><a class="btn pri" href="${esc(h)}" target="_blank" rel="noopener">Open</a></div></div>`).join("")}</div>`
+  };
+
+  const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+  async function live(){
+    if (!L.live) L.live = Promise.all([
+      fetch("/api/listings?summary=1").then((r) => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch("/api/me?founding=1").then((r) => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({ fairs: [] })),
+      fetch(`/api/me?picks=${VT}`).then((r) => r.ok ? r.json() : { picks: [] }).catch(() => ({ picks: [] }))]);
+    const [s, f, fj, p] = await L.live, fairs = fj.fairs || [], schools = new Set(fairs.map((x) => x.unitid || x.school).filter(Boolean)).size;
+    const fmt = (n) => n == null ? "–" : Number(n).toLocaleString();
+    const vals = [s.allMajors, s.fulltime, s.hourly, s.hiringNow ?? s.companies, f.left, fairs.length, schools, (p.picks || []).length];
+    const t = document.getElementById("tiles"); if (t) [...t.children].forEach((el, i) => el.querySelector("b").textContent = fmt(vals[i]));
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
+    set("sFairs", fairs.length); set("sSchools", schools); set("sPicks", (p.picks || []).length);
+  }
+  async function gh(){
+    if (!L.gh) L.gh = Promise.all([
+      fetch("https://api.github.com/repos/adams1010/beat-the-pile/commits?per_page=8").then((r) => r.ok ? r.json() : []).catch(() => []),
+      fetch("https://api.github.com/repos/adams1010/beat-the-pile/actions/runs?per_page=30").then((r) => r.ok ? r.json() : {}).catch(() => ({}))]);
+    const [commits, runs] = await L.gh;
+    const c = document.getElementById("commits");
+    if (c) c.innerHTML = commits.length ? `<ul class="commits">${commits.map((x) => `<li><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(String(x.commit.message).split("\n")[0])}</a> <span class="muted">· ${esc(ago(x.commit.author.date))}</span></li>`).join("")}</ul>` : `<p class="muted">GitHub didn't answer (it allows 60 lookups an hour per network). <a href="https://github.com/adams1010/beat-the-pile/commits/main" target="_blank" rel="noopener">See commits on GitHub</a>.</p>`;
+    const r = document.getElementById("runs");
+    const want = (runs.workflow_runs || []).filter((x) => /layout|live-check|turbo|discover|tests?/i.test(x.name)).slice(0, 10);
+    if (r) r.innerHTML = want.length ? `<div class="tw"><table><thead><tr><th>Check</th><th>For</th><th>Result</th><th>When</th></tr></thead><tbody>${want.map((x) => `<tr><td><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(x.name)}</a></td><td>${esc(String(x.display_title || "").slice(0, 70))}</td><td class="${x.conclusion === "success" ? "ok" : x.conclusion ? "bad" : "muted"}">${esc(x.conclusion || x.status)}</td><td>${esc(ago(x.created_at))}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted"><a href="https://github.com/adams1010/beat-the-pile/actions" target="_blank" rel="noopener">See runs on GitHub</a>.</p>`;
+  }
+
+  function render(){
+    const tab = TABS.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : "start";
+    document.getElementById("app").innerHTML = `<div class="wrap"><nav class="side" aria-label="Sections">${TABS.map(([k, t], i) => `<a href="#${k}" aria-current="${k === tab}"><i>${i + 1}</i>${esc(t)}</a>`).join("")}</nav><main id="main">${VIEW[tab]()}</main></div>`;
+    document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { navigator.clipboard?.writeText(location.origin + b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy link", 1500); }).catch(() => {}); });
+    if (tab === "start" || tab === "schools") live();
+    if (tab === "start" || tab === "deploy") gh();
+  }
+  addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+
+  biz.start(async (u) => {
+    const app = document.getElementById("app");
+    if (u === undefined) { app.innerHTML = '<div class="gate">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { app.innerHTML = `<div class="gate"><h2>Owners only</h2><p class="sub" style="margin:6px auto 14px">Sign in with Adam's or Maddox's account.</p><a class="btn pri" href="/start/?next=/owners/">Sign in</a></div>`; return; }
+    let owner = false; try { owner = (await biz.api({ action: "owner_check" })).owner === true; } catch {}
+    try { if (owner) localStorage.setItem("btp_owner", "1"); else localStorage.removeItem("btp_owner"); } catch {}
+    if (!owner) { app.innerHTML = '<div class="gate"><h2>Owners only</h2><p class="sub" style="margin:6px auto 0">This page is for the Beat the Pile team.</p></div>'; return; }
+    render();
+  });
+})();
+</script>
+</body>
+</html>

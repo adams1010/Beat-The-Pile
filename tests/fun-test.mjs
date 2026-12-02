@@ -33,10 +33,10 @@ assert.ok(jobs.includes("♡ Wishlist <span id=\"savedN\">"), "the saved chip is
 assert.ok(!/>(WISHLIST|DUMP|APPLY NOW)</.test(jobs), "no ALL-CAPS labels");
 assert.ok(read("swipe/index.html").includes('location.replace("/jobs/?mode=swipe"'), "old /swipe/ links forward to Swipe mode");
 const nav = read("nav.js");
-// Nov 29 (owner): Tools = 8 items. Swipe lives on Jobs, Pay Guess is off the menus, Vibe sits in the Match quiz, Wrapped + My Internship in My Season.
+// Nov 29 (owner): Tools = 8 items; Dec 2 (owner: "hard to find"): + Advisor picks = 9. Swipe lives on Jobs, Pay Guess is off the menus, Vibe sits in the Match quiz, Wrapped + My Internship in My Season.
 const toolsBlock = nav.slice(nav.indexOf("const TOOLS = BIZ"), nav.indexOf("];", nav.indexOf("const TOOLS = BIZ")));
 const toolHrefs = [...toolsBlock.matchAll(/\["(\/[^"]*)", "/g)].map((m) => m[1]);
-assert.deepEqual(toolHrefs, ["/#resumebuilder", "/#interview", "/#quiz", "/companies/", "/pay/", "/grad/", "/clubs/", "/about/"], "Tools = the owners' 8");
+assert.deepEqual(toolHrefs, ["/#resumebuilder", "/#interview", "/#quiz", "/companies/", "/pay/", "/grad/", "/clubs/", "/picks/", "/about/"], "Tools = the owners' 9");
 assert.ok(!read("consent.js").includes("/play/"), "Pay Guess is off the footer");
 assert.ok(read("src/home.jsx").includes('href="/vibe/"'), "Match quiz links the Work Vibe quiz");
 const season = read("season/index.html"); assert.ok(season.includes('href="/internship/"') && season.includes('href="/wrapped/"'), "My Season links My Internship + Wrapped");

@@ -755,6 +755,8 @@ export default async function handler(req, res) {
       const r = await reviewSchoolAdd(db, body.id, body.ok === true, body.edits || {});
       return res.status(r.error ? 400 : 200).json(r);
     }
+    // Dec 2: the owners' control center (/owners/) asks once whether this sign-in is an owner. Links only, no data.
+    if (action === "owner_check") return res.status(200).json({ owner: !!(await isAdmin(uid, { clerkUser })) });
     if (action === "admin_feedback" || action === "admin_feedback_done" || action === "admin_suspend") {
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
       const id = Number(body.id);
