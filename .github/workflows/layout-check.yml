@@ -10,7 +10,9 @@ on:
     paths: ["**.html", "**.css", "**.js", "**.jsx", "**.json", "scripts/overflow-audit.mjs", "scripts/layout-preview.mjs"]
   pull_request:
   workflow_dispatch:
-concurrency: { group: layout-check-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: layout-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   layout:
     runs-on: ubuntu-24.04
