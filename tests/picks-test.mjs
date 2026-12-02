@@ -8,7 +8,8 @@ const { jwk, tok } = makeKeys();
 const f = installFake({ jwk, clerkUsers: {
   u_adv: { email: "alyssa@vt.edu", role: "student", first_name: "Alyssa" },
   u_stu: { email: "sam@vt.edu", role: "student", first_name: "Sam" },
-  u_own: { email: "owner@example.com", role: "student", first_name: "Adam" } } });
+  u_own: { email: "owner@example.com", role: "student", first_name: "Adam" },
+  u_fin: { email: "fin@vt.edu", role: "student", first_name: "Fia" } } });
 const me = (await import("../api/me.js")).default;
 const P = await import("../lib/picks.js");
 const call = (sub, body) => invoke(me, { method: "POST", body, headers: { authorization: "Bearer " + tok(sub) } });
@@ -19,6 +20,7 @@ const VT = 233921;
 f.T("user_jobs").push({ clerk_user_id: "u_adv", handle: "alyssa", version: 1, profile: { name: "Alyssa Rametta", school: "Virginia Tech", schoolId: VT, staff: "Academic advisor",
   staffVerified: { school: "Virginia Tech", schoolId: VT, role: "Academic advisor", at: "2026-11-20T00:00:00Z" } } });
 f.T("user_jobs").push({ clerk_user_id: "u_stu", handle: "sam", version: 1, profile: { name: "Sam", school: "Virginia Tech", schoolId: VT, major: "Mechanical Engineering" } });
+f.T("user_jobs").push({ clerk_user_id: "u_fin", handle: "fia", version: 1, profile: { name: "Fia", school: "Virginia Tech", schoolId: VT, major: "Finance", gradYear: 2028 } });
 f.T("user_jobs").push({ clerk_user_id: "u_own", handle: "adam", version: 1, profile: { name: "Adam", school: "Virginia Tech", schoolId: VT } });
 
 // who can post
@@ -69,9 +71,44 @@ assert.equal(r.code, 200); assert.equal(f.T("user_jobs").find((x) => x.clerk_use
 assert.equal((await call("u_adv", { action: "picks_delete", id: boeing })).code, 200);
 assert.ok(!(await get({ picks: String(VT) })).body.picks.some((p) => p.id === boeing));
 
-// the page + links
+// Dec 2: targeted posts (only these majors / class years), RSVPs, reach, fairs, weekly email
+const aget = (sub, query) => invoke(me, { method: "GET", query, headers: { authorization: "Bearer " + tok(sub) } });
+r = await call("u_adv", { action: "picks_save", pick: { kind: "event", title: "ME Industry Night", date: "2099-02-10", time: "6:00 PM", place: "Goodwin Hall", companies: ["HITT", "Clark"], majors: ["Mechanical Engineering"], only: true, rsvp: true } });
+assert.equal(r.code, 200); const night = r.body.pick.id;
+assert.ok(!(await get({ picks: String(VT), major: "Mechanical Engineering" })).body.picks.some((p) => p.id === night), "signed out never sees a targeted post, whatever major it claims");
+assert.ok(!(await aget("u_fin", { picks: String(VT) })).body.picks.some((p) => p.id === night), "a finance student doesn't see the ME-only event");
+r = await aget("u_stu", { picks: String(VT) }); const seen = r.body.picks.find((p) => p.id === night);
+assert.ok(seen && seen.only && seen.rsvp && seen.companies.length === 2, "the ME student sees it, from their own profile major");
+assert.equal(P.visibleTo({ only: true, years: [2028] }, { grad: 2028 }), true); assert.equal(P.visibleTo({ only: true, years: [2028] }, { grad: 2029 }), false, "class years filter too");
+r = await call("u_stu", { action: "picks_rsvp", id: night, on: true }); assert.deepEqual([r.code, r.body.going, r.body.count], [200, true, 1]);
+assert.equal((await call("u_stu", { action: "picks_rsvp", id: night, on: true })).body.count, 1, "RSVP twice = still one");
+assert.equal((await call("u_fin", { action: "picks_rsvp", id: night, on: true })).code, 403, "other majors can't RSVP");
+assert.equal((await aget("u_stu", { picks: String(VT) })).body.picks.find((p) => p.id === night).mine, true);
+r = await call("u_adv", { action: "picks_mine" }); const mine = r.body.picks.find((p) => p.id === night);
+assert.deepEqual([mine.going, mine.goingList[0].name, mine.goingList[0].major], [1, "Sam", "Mechanical Engineering"], "the advisor gets the RSVP list");
+assert.ok(!JSON.stringify(r.body).includes("u_stu"), "no Clerk ids in the RSVP list");
+assert.equal((await call("u_stu", { action: "picks_rsvp", id: night, on: false })).body.count, 0, "un-RSVP");
+assert.equal((await call("u_stu", { action: "adv_reach" })).code, 403, "only verified staff see reach");
+r = await call("u_adv", { action: "adv_reach" }); assert.equal(r.code, 200); assert.ok(r.body.total >= 2 && Array.isArray(r.body.majors) && Array.isArray(r.body.years));
+assert.ok(!JSON.stringify(r.body).includes("Sam"), "reach is counts only");
+assert.equal((await call("u_stu", { action: "adv_fairs" })).code, 403);
+r = await call("u_adv", { action: "adv_fairs" }); assert.equal(r.code, 200); assert.ok(Array.isArray(r.body.fairs));
+const A = await import("../lib/advisors.js");
+assert.equal(A.fairEnd({ when: "Sep 15–17, 2026 · employers recruiting MEs" }), "2026-09-17", "a fair with only a 'when' text still ends");
+assert.ok(r.body.fairs.every((x) => (A.fairEnd(x) || "9999") >= new Date().toISOString().slice(0, 10)), "past fairs never show as upcoming");
+const cons = r.body.fairs.find((x) => /construction/i.test(x.name) && !x.listed.length);
+if (cons) assert.ok(cons.last && cons.last.term && cons.last.listed.length, "an unposted fair carries last time's list, labeled with its term");
+const em = await P.picksForEmail({ schoolId: VT, major: "Mechanical Engineering" }, "2000-01-01");
+assert.ok(em.some((p) => p.id === night) && !(await P.picksForEmail({ schoolId: VT, major: "Finance" }, "2000-01-01")).some((p) => p.id === night), "weekly email follows the same targeting");
+const { buildAlert } = await import("../lib/alerts.js");
+const mail = buildAlert({ alert_major: "mechanical" }, [], "tok", em);
+assert.ok(mail.html.includes("From your advisors") && mail.html.includes("ME Industry Night") && mail.text.includes(`/picks/?school=${VT}#p-`), "advisor posts go in the weekly email");
+
+// the pages + links
 const page = fs.readFileSync(new URL("../picks/index.html", import.meta.url), "utf8");
-assert.ok(page.includes("picks_save") && page.includes("pickclick") && page.includes("Totals only"), "/picks/ posts, counts opens, says totals only");
+assert.ok(page.includes("pickclick") && page.includes("picks_rsvp") && page.includes("text/calendar") && page.includes("Authorization"), "/picks/ counts opens, RSVPs, adds to calendar, asks with the student's own sign-in");
+const hub = fs.readFileSync(new URL("../advisors/index.html", import.meta.url), "utf8");
+for (const k of ["picks_save", "picks_delete", "adv_reach", "adv_fairs", "Only the majors and years I pick", "/u/#badges", "Totals"]) assert.ok(hub.includes(k), "/advisors/ has " + k);
 assert.ok(fs.readFileSync(new URL("../jobs/index.html", import.meta.url), "utf8").includes('id="advp"'), "/jobs shows picks at your school");
-assert.ok(fs.readFileSync(new URL("../consent.js", import.meta.url), "utf8").includes("/picks/"), "footer link");
-console.log("✓ advisor picks: verified staff (or owners) post, students see their school's (major first, past deadlines hidden), opens are totals only");
+assert.ok(fs.readFileSync(new URL("../consent.js", import.meta.url), "utf8").includes("/advisors/"), "footer link");
+console.log("✓ advisor hub: verified staff post to only the majors/years they pick, students RSVP + see only theirs, reach + fairs for staff, posts ride the weekly email");

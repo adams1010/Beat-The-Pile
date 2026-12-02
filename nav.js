@@ -242,7 +242,7 @@
     ["/pay/", "Pay & trends", "What jobs really pay and what opened this week"],
     ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs, hours and timeline"],
     ["/clubs/", "Clubs & teams", "Which clubs fit your major and lead to internships"],
-    ["/picks/", "Advisor picks", "Opportunities your school's advisors picked for you"],
+    ["/picks/", "From your advisors", "Events and opportunities sent to your major"],
     ["/about/", "About us", "Who we are and why we built this"],
   ];
   const path = location.pathname.replace(/index\.html$/, "");

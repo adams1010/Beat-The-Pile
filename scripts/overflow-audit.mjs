@@ -4,7 +4,7 @@
 //   node scripts/overflow-audit.mjs <base url> <widths, e.g. 320,390,1280> [--signed-in] [page …]
 // No pages given = every page in the repo. --signed-in = a fake Clerk sign-in using the token from
 // <base>/__token (scripts/layout-preview.mjs), so signed-in screens (own profile, Tracker, Orbit…) are checked too;
-// --employer = signed in as the preview's verified company page (business pages).
+// --employer = signed in as the preview's verified company page (business pages); --advisor = as its verified advisor (/advisors/).
 // Chrome: $CHROME, else /usr/bin/google-chrome. Exit code 1 when anything is found (CI fails).
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2), employer = args.includes("--employer"), signedIn = employer || args.includes("--signed-in");
+const args = process.argv.slice(2), employer = args.includes("--employer"), advisor = args.includes("--advisor"), signedIn = employer || advisor || args.includes("--signed-in");
 const [BASE, widthsArg = "390", ...rest] = args.filter((a) => !a.startsWith("--"));
 const WIDTHS = widthsArg.split(",").map(Number);
 const allPages = () => ["/", ...fs.readdirSync(ROOT, { recursive: true }).map(String)
@@ -20,7 +20,7 @@ const allPages = () => ["/", ...fs.readdirSync(ROOT, { recursive: true }).map(St
   .map((p) => "/" + p.replace(/\\/g, "/").replace(/index\.html$/, ""))].sort();
 const PAGES = rest.length ? rest : allPages();
 
-const token = signedIn ? await (await fetch(BASE + "/__token" + (employer ? "?as=employer" : ""))).text() : null;
+const token = signedIn ? await (await fetch(BASE + "/__token" + (employer ? "?as=employer" : advisor ? "?as=advisor" : ""))).text() : null;
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 let problems = 0;
 for (const W of WIDTHS) for (const p of PAGES) {

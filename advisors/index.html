@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advisor hub | Beat the Pile</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beat the Pile">
+<meta property="og:title" content="Advisor hub | Beat the Pile">
+<meta property="og:description" content="For career advisors and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
+<meta property="og:url" content="https://www.beatthepile.com/advisors/">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="For career advisors and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
+<link rel="canonical" href="https://www.beatthepile.com/advisors/">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<style>
+  /* /advisors/ Advisor hub (Dec 2 2026, owner after meeting Alyssa Rametta, VT ME career advising: "make the advising page a
+     big thing… she can send events to only specific majors… it can fully replace emails"). Verified faculty/staff
+     (profile.staffVerified) post events, announcements, deadlines and opportunities to ONLY the majors and class years they
+     pick (lib/picks.js visibleTo); students RSVP and the advisor gets the list; the same posts go out in each student's
+     weekly email (lib/alerts.js). Plus: reach by major, companies going to each fair (lib/advisors.js), and a share kit. */
+  :root{--green:#4A7000;--navy:#060A2C;--lime:#B0F701;--ink:#060A2C;--muted:#55627A;--faint:#5E6A80;--line:#DCE2EC;--bg:#EEF1F6;--tint:#F2FADF;--font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;overflow-x:clip}
+  .band{background:var(--navy);color:#fff}
+  .band .in{max-width:1200px;margin:0 auto;padding:30px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+  .band h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+  .band p{margin:0;color:#C9D2E3;max-width:70ch}
+  .who{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:#C9D2E3}.who b{color:var(--lime);font-weight:600}
+  .bacts{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px}
+  .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{font:inherit;font-size:14.5px;font-weight:600;color:#C9D2E3;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 11px;cursor:pointer;white-space:nowrap}
+  .tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--lime)}
+  main{max-width:1200px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;font-size:14.5px;border-radius:999px;padding:9px 18px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn.pri{background:var(--green);border-color:var(--green);color:#fff}.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+  .band .btn:not(.lime){background:transparent;color:#fff;border-color:#3A4570}
+  .btn.sm{font-size:13px;padding:6px 12px}.btn:disabled{opacity:.6;cursor:default}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 16px;min-width:0}
+  .card h2{font-size:19px;margin:0 0 4px}.card h3{font-size:16px;margin:0 0 4px}.sub{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+  .muted{color:var(--muted)}.small{font-size:13.5px}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+  @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+  .tile b{display:block;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tile span{font-size:13.5px;color:var(--muted)}
+  .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+  @media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;min-width:0}
+  .date{flex:none;width:52px;border-radius:8px;background:var(--navy);color:#fff;text-align:center;padding:6px 0;line-height:1.1}
+  .date span{display:block;font-size:12px;font-weight:600;color:var(--lime)}.date b{font-size:20px;font-variant-numeric:tabular-nums}
+  .date.none{background:var(--bg);color:var(--muted)}.date.none span{color:var(--muted)}
+  .rmain{flex:1;min-width:0}.rmain b.t{display:block;font-size:15.5px;overflow-wrap:anywhere}
+  .meta{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.chips i{font-style:normal;font-size:12.5px;background:var(--bg);border-radius:8px;padding:2px 9px;color:#3A4560}
+  .chips i.lock{background:#E8EEFB;color:#1E3A8A}
+  .ract{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .lk{font:inherit;font-size:13.5px;font-weight:600;color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+  .lk.red{color:#A3261A}
+  .empty{background:#fff;border:1px dashed #C3CBD9;border-radius:10px;padding:22px;color:var(--muted);text-align:center}
+  /* post form */
+  .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:680px){.form{grid-template-columns:minmax(0,1fr)}}
+  .form .full{grid-column:1/-1}
+  .form label,.lbl{display:block;font-size:13.5px;font-weight:600;color:#2B3850}
+  .form label>input,.form label>select,.form label>textarea,.lbl>.togs,.lbl>.pickbox{margin-top:6px}
+  .form .hint{font-weight:400;color:var(--faint)}
+  .form input,.form select,.form textarea{display:block;font:inherit;font-size:16px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%;min-width:0}
+  .form input[type=date],.form input[type=time]{min-height:44px;-webkit-appearance:none;appearance:none}
+  .form textarea{min-height:80px;resize:vertical}
+  .togs{display:flex;gap:8px;flex-wrap:wrap}
+  .tog{display:inline-flex;cursor:pointer;max-width:100%;margin:0}
+  .tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .tog span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #C9D2E3;border-radius:999px;font-size:14px;font-weight:500;color:#2B3850;background:#fff}
+  .tog input:checked+span{border-color:var(--green);background:var(--tint);color:var(--ink);font-weight:600}
+  .tog input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+  .tog.r span::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #9AA6BC;flex:none;box-sizing:border-box}
+  .tog.r input:checked+span::before{border:4px solid var(--green)}
+  .pickbox{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
+  .pickbox input{border:0!important;padding:6px!important;flex:1 1 180px;min-width:0}
+  .pickbox .c{display:inline-flex;align-items:center;gap:4px;background:var(--tint);border:1px solid #DDF3A8;border-radius:999px;padding:3px 6px 3px 10px;font-size:13.5px;font-weight:600}
+  .pickbox .c button{border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
+  .sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sugg button{font:inherit;font-size:13px;border:1px dashed #C3CBD9;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:#2B3850}
+  .reach{background:var(--tint);border:1px solid #DDF3A8;border-radius:10px;padding:12px 14px;font-size:14.5px}
+  .err{color:#A3261A;font-size:14px;margin:8px 0 0}.ok{color:#2E5A12;font-size:14px;margin:8px 0 0}
+  .bars{display:flex;flex-direction:column;gap:8px}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+  .bar .l{min-width:0;overflow-wrap:anywhere}.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .bar .t{grid-column:1/-1;height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:-4px}.bar .t i{display:block;height:100%;background:var(--green)}
+  .fair{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;margin:0 0 12px}
+  .fair .hd{display:flex;gap:12px;align-items:flex-start}
+  .co{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  @media (max-width:900px){.co{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.co{grid-template-columns:minmax(0,1fr)}}
+  .co div{border:1px solid #EEF1F6;border-radius:8px;padding:8px 10px;font-size:14px;min-width:0;overflow-wrap:anywhere}
+  .co div.hit{border-color:#DDF3A8;background:var(--tint)}.co div small{display:block;color:var(--muted);font-size:12.5px}
+  .copybox{background:var(--bg);border-radius:10px;padding:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
+  .feat div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}.feat b{display:block;margin-bottom:4px}
+  .steps{margin:0;padding-left:20px}.steps li{margin:6px 0}
+  table.go{width:100%;border-collapse:collapse;font-size:14px}table.go th,table.go td{text-align:left;padding:7px 6px;border-top:1px solid #EEF1F6}table.go th{font-size:12.5px;color:var(--faint);border-top:0}
+  .tw{overflow-x:auto}
+  @media (max-width:640px){.band h1{font-size:25px}.bacts .btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="band"><div class="in">
+  <div class="who" id="who">For career advisors, faculty and staff</div>
+  <h1>Advisor hub</h1>
+  <p id="lead">Send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's career fairs.</p>
+  <div class="bacts" id="bacts"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Advisor hub sections" hidden></nav>
+</div></header>
+<main id="main"><p class="muted">Loading…</p></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), esc = biz.esc;
+  const TABS = [["overview", "Overview"], ["post", "New post"], ["posts", "Your posts"], ["students", "Your students"], ["fairs", "Career fairs"], ["share", "Share"]];
+  const S = { tab: (location.hash.slice(1) || "overview"), mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {} };
+  const token = async () => { try { return await biz.clerk().session.getToken(); } catch { return null; } };
+  async function api(body) {
+    const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j;
+  }
+  const mon = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short" }), dnum = (d) => new Date(d + "T12:00").getDate();
+  const longD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const today = new Date().toISOString().slice(0, 10);
+  const nowY = new Date().getFullYear(), springNow = new Date().getMonth() < 6;
+  // class years by graduation year: seniors graduate this coming spring
+  const YEARS = (() => { const sr = springNow ? nowY : nowY + 1; return [[sr, "Seniors"], [sr + 1, "Juniors"], [sr + 2, "Sophomores"], [sr + 3, "First-years"]]; })();
+  const yearName = (y) => (YEARS.find((x) => x[0] === y) || [0, `Class of ${y}`])[1];
+  const when = (p) => [p.date ? longD(p.date) : p.deadline ? "Due " + longD(p.deadline) : "", p.time, p.place].filter(Boolean).join(" · ");
+  const ends = (p) => (p.kind === "event" && p.date) ? p.date : p.deadline || "";
+  const live = (p) => !ends(p) || ends(p) >= today;
+  const audience = (p) => {
+    const parts = []; if (p.majors?.length) parts.push(p.majors.join(", ")); if (p.years?.length) parts.push(p.years.map(yearName).join(", "));
+    return parts.length ? (p.only ? "Only " : "Everyone, first for ") + parts.join(" · ") : "Every student at your school";
+  };
+
+  // ── header + tabs ─────────────────────────────────────────────────────────
+  function header() {
+    const m = S.mine;
+    if (m && m.can) {
+      $("#who").innerHTML = `Signed in as <b>${esc(m.label)}</b>`;
+      $("#lead").textContent = `Send ${m.school} students exactly what's for them, and nothing that isn't.`;
+      $("#bacts").innerHTML = `<button class="btn lime" type="button" data-go="post">New post</button><a class="btn" href="/picks/?school=${m.schoolId}">See the student view</a>`;
+      const tb = $("#tabs"); tb.hidden = false;
+      tb.innerHTML = TABS.map(([k, n]) => `<button type="button" role="tab" data-go="${k}" aria-selected="${S.tab === k}">${n}</button>`).join("");
+    } else { $("#tabs").hidden = true; $("#bacts").innerHTML = ""; }
+    document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+  }
+  function go(t) { if (!TABS.some(([k]) => k === t)) t = "overview"; if (t !== "post") S.edit = null; else if (!S.edit) formState(null); S.tab = t; S.err = S.msg = ""; history.replaceState(null, "", "#" + t); header(); render(); window.scrollTo({ top: 0 }); }
+
+  // ── not signed in / not verified ──────────────────────────────────────────
+  const FEATS = `<div class="feat">
+      <div><b>Send to only the majors you choose</b>Pick majors and class years. Students outside them never see it, so nobody gets noise.</div>
+      <div><b>RSVPs without a sign-up form</b>Students tap "I'm going". You get the list with names, majors and class years.</div>
+      <div><b>It reaches their inbox too</b>New posts go out in each student's weekly Beat the Pile email, with one-tap unsubscribe.</div>
+      <div><b>Companies at your career fairs</b>See which companies are coming to each fair and which have open roles for your majors.</div>
+      <div><b>Your students at a glance</b>How many students in each major and class year are on Beat the Pile, so you know who you'll reach.</div>
+      <div><b>Opens and RSVPs per post</b>Totals for every post, so you know what landed.</div></div>`;
+  function signedOut() {
+    $("#main").innerHTML = `<section class="card"><h2>Built for advisors who send a lot of email</h2><p class="sub">Post an event or opportunity once and it reaches exactly the students it's for: on Beat the Pile, and in their weekly email.</p>${FEATS}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn pri" href="/start/?next=${encodeURIComponent("/advisors/")}">Sign in or create an account</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div></section>`;
+  }
+  function notVerified() {
+    $("#main").innerHTML = `<section class="card"><h2>Get your staff badge first</h2><p class="sub">Only verified faculty and staff can post to students. It takes about two minutes, and our team checks it within a day.</p>
+      <ol class="steps"><li>Open your profile and add your school and your role.</li><li>Confirm a code sent to your school email address.</li><li>Add the link to your page in your school's directory. We check it and turn on your badge.</li></ol>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/u/#badges">Verify you work at your school</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div></section>
+      <section class="card"><h2>What you get</h2>${FEATS}</section>`;
+  }
+
+  // ── overview ──────────────────────────────────────────────────────────────
+  const dateBox = (p) => p.date || p.deadline ? `<div class="date"><span>${esc(mon(p.date || p.deadline))}</span><b>${dnum(p.date || p.deadline)}</b></div>` : `<div class="date none"><span>Any</span><b>·</b></div>`;
+  function overview() {
+    const m = S.mine, r = S.reach || {}, livePosts = m.picks.filter(live), going = livePosts.reduce((n, p) => n + (p.going || 0), 0), opens = m.picks.reduce((n, p) => n + (p.clicks?.d30 || 0), 0);
+    const up = livePosts.filter((p) => p.date || p.deadline).sort((a, b) => (a.date || a.deadline).localeCompare(b.date || b.deadline)).slice(0, 5);
+    const fairs = (S.fairs?.fairs || []).slice(0, 3);
+    $("#main").innerHTML = `<div class="tiles">
+        <div class="tile"><b>${r.total ?? "…"}</b><span>${esc(m.school)} students on Beat the Pile</span></div>
+        <div class="tile"><b>${r.alerts ?? "…"}</b><span>get the weekly email your posts go into</span></div>
+        <div class="tile"><b>${livePosts.length}</b><span>live posts</span></div>
+        <div class="tile"><b>${going}</b><span>students going to your events · ${opens} opens in 30 days</span></div></div>
+      <div class="two"><section class="card"><h2>Coming up</h2><p class="sub">Your events and deadlines, soonest first.</p>
+        ${up.length ? `<div class="list">${up.map((p) => `<div class="row">${dateBox(p)}<div class="rmain"><b class="t">${esc(p.title)}</b><div class="meta">${esc(when(p))}</div><div class="chips"><i class="${p.only ? "lock" : ""}">${esc(audience(p))}</i>${p.rsvp ? `<i>${p.going} going</i>` : ""}</div></div></div>`).join("")}</div>`
+          : `<div class="empty">Nothing scheduled yet. <button class="lk" type="button" data-go="post">Post your first event</button></div>`}</section>
+        <section class="card"><h2>Next career fairs</h2><p class="sub">At ${esc(m.school)}. Companies and students going.</p>
+        ${fairs.length ? `<div class="list">${fairs.map((f) => `<div class="row">${f.date ? `<div class="date"><span>${esc(mon(f.date))}</span><b>${dnum(f.date)}</b></div>` : `<div class="date none"><span>${esc((f.term || "").split(" ")[0])}</span><b>·</b></div>`}<div class="rmain"><b class="t">${esc(f.name)}</b><div class="meta">${esc([f.listed.length ? f.listed.length + " companies listed" : f.last ? `List not posted yet (${f.last.listed.length} came last time)` : "Company list not posted yet", f.pages.length ? f.pages.length + " with a company page" : "", f.going ? f.going + " students going" : ""].filter(Boolean).join(" · "))}</div></div></div>`).join("")}</div>
+          <p style="margin:12px 0 0"><button class="lk" type="button" data-go="fairs">See companies by major</button></p>` : `<div class="empty">${S.fairs ? "No upcoming fairs listed for your school yet." : "Loading…"}</div>`}</section></div>`;
+    document.querySelectorAll("#main [data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+  }
+
+  // ── post form ─────────────────────────────────────────────────────────────
+  const OPP = [["internship", "Internship"], ["job", "Job"], ["research", "Research"], ["scholarship", "Scholarship"], ["program", "Program"]];
+  const TYPES = [["event", "Event"], ["announcement", "Announcement"], ["deadline", "Deadline"], ["opp", "Opportunity"]];
+  const F = { kind: "event", majors: [], years: [], companies: [], only: true };
+  function formState(p) {
+    Object.assign(F, { kind: p?.kind || "event", majors: [...(p?.majors || [])], years: [...(p?.years || [])], companies: [...(p?.companies || [])], only: p ? !!p.only : true });
+  }
+  const isOpp = (k) => OPP.some(([v]) => v === k);
+  function chipsBox(id, list, ph) { return `<div class="pickbox" id="${id}">${list.map((x, i) => `<span class="c">${esc(x)}<button type="button" aria-label="Remove ${esc(x)}" data-rm="${i}">×</button></span>`).join("")}<input placeholder="${esc(ph)}" list="${id}L" autocomplete="off"></div><datalist id="${id}L"></datalist>`; }
+  function reachLine() {
+    const r = S.reach; if (!r) return "";
+    const ms = F.majors.map((x) => x.toLowerCase()), ys = F.years;
+    const inMaj = !ms.length ? r.total : r.majors.filter((m) => ms.some((x) => x === String(m.name).toLowerCase() || String(m.name).toLowerCase().includes(x) || x.includes(String(m.name).toLowerCase()))).reduce((n, m) => n + m.n, 0);
+    const n = ys.length && r.total ? Math.round(inMaj * r.years.filter((y) => ys.includes(y.year)).reduce((a, y) => a + y.n, 0) / r.total) : inMaj;
+    return F.only && (ms.length || ys.length)
+      ? `<b>Only these students will see it:</b> about ${n} on Beat the Pile today${ms.length ? ` in ${esc(F.majors.join(", "))}` : ""}${ys.length ? `, ${esc(ys.map(yearName).join(", "))}` : ""}. Everyone else at ${esc(S.mine.school)} won't. It also goes in their weekly email.`
+      : `<b>Every student at ${esc(S.mine.school)} can see it</b>${ms.length ? `, shown first to ${esc(F.majors.join(", "))}` : ""}. About ${r.total} are on Beat the Pile today. It also goes in their weekly email.`;
+  }
+  function postForm() {
+    const p = S.edit || {}, k = F.kind, opp = isOpp(k);
+    const majOpts = (S.schoolMajors || S.majorsList || []).slice(0, 400);
+    $("#main").innerHTML = `<section class="card"><h2>${S.edit ? "Edit your post" : "New post"}</h2><p class="sub">Posted as ${esc(S.mine.label)}. Students see it right away${F.only ? ", but only the ones you pick" : ""}.</p>
+      <form class="form" id="pf" novalidate>
+        <div class="full lbl">What is it?<div class="togs" role="radiogroup" aria-label="Type">${TYPES.map(([v, n]) => `<label class="tog r"><input type="radio" name="t" value="${v}" ${(v === "opp" ? opp : v === k) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
+        ${opp ? `<label>Kind of opportunity<select name="kind">${OPP.map(([v, n]) => `<option value="${v}"${v === k ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>Company or organization<input name="org" maxlength="80" value="${esc(p.org || "")}" placeholder="Northrop Grumman"></label>` : ""}
+        <label class="full">Title<input name="title" maxlength="120" value="${esc(p.title || "")}" placeholder="${k === "event" ? "ME Industry Night with HITT and Clark" : k === "deadline" ? "Co-op applications due" : k === "announcement" ? "Resume reviews every Tuesday in Randolph" : "Summer 2027 Mechanical Engineering Intern"}"></label>
+        ${k === "event" ? `<label>Date<input name="date" type="date" value="${esc(p.date || "")}"></label><label>Time <span class="hint">· optional</span><input name="time" maxlength="40" value="${esc(p.time || "")}" placeholder="6:00 to 7:30 PM"></label>
+          <label class="full">Where <span class="hint">· optional</span><input name="place" maxlength="120" value="${esc(p.place || "")}" placeholder="Goodwin Hall 155, or Zoom"></label>` : ""}
+        ${k === "deadline" || opp ? `<label>${k === "deadline" ? "Deadline" : "Deadline"} ${opp ? `<span class="hint">· optional</span>` : ""}<input name="deadline" type="date" value="${esc(p.deadline || "")}"></label>` : ""}
+        <label class="${k === "event" ? "full" : ""}">Link <span class="hint">· ${opp ? "where students apply" : "optional: sign-up, details or Zoom"}</span><input name="url" inputmode="url" maxlength="600" value="${esc(p.url || "")}" placeholder="https://"></label>
+        ${k === "event" || k === "announcement" ? `<div class="full lbl">Companies attending <span class="hint">· optional, students love knowing who's coming</span>${chipsBox("coBox", F.companies, "Type a company and press Enter")}</div>` : ""}
+        <div class="full lbl">Who should see it?
+          <div class="togs" role="radiogroup" aria-label="Who sees it"><label class="tog r"><input type="radio" name="aud" value="only" ${F.only ? "checked" : ""}><span>Only the majors and years I pick</span></label><label class="tog r"><input type="radio" name="aud" value="all" ${F.only ? "" : "checked"}><span>Everyone at ${esc(S.mine.school)}</span></label></div></div>
+        <div class="full lbl">Majors <span class="hint">· ${F.only ? "only these majors see it" : "shown to these majors first"}${F.majors.length ? "" : ", leave empty for every major"}</span>${chipsBox("mjBox", F.majors, "Type a major, like Mechanical Engineering")}
+          <div class="sugg" id="mjSugg"></div></div>
+        <div class="full lbl">Class years <span class="hint">· optional</span><div class="togs">${YEARS.map(([y, n]) => `<label class="tog"><input type="checkbox" name="yr" value="${y}" ${F.years.includes(y) ? "checked" : ""}><span>${n} (${y})</span></label>`).join("")}</div></div>
+        <label class="full">Details <span class="hint">· optional</span><textarea name="note" maxlength="600" placeholder="What students should bring, who it's for, why it's worth it.">${esc(p.note || "")}</textarea></label>
+        ${k === "event" ? `<label class="full tog" style="display:inline-flex"><input type="checkbox" name="rsvp" ${p.rsvp === false ? "" : "checked"}><span>Let students RSVP (you get the list)</span></label>` : ""}
+        <div class="full reach" id="reach">${reachLine()}</div>
+        <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pfGo">${S.edit ? "Save changes" : "Send it"}</button>${S.edit ? `<button class="btn" type="button" id="pfCancel">Cancel</button>` : ""}</div>
+      </form>${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${S.msg ? `<p class="ok">${esc(S.msg)}</p>` : ""}</section>`;
+    const pf = $("#pf");
+    const keep = () => { const f = new FormData(pf); const v = (n) => f.get(n); S.edit = { ...(S.edit || {}), title: v("title") || "", org: v("org") || "", date: v("date") || "", time: v("time") || "", place: v("place") || "", deadline: v("deadline") || "", url: v("url") || "", note: v("note") || "", rsvp: v("rsvp") === "on" || (S.edit?.rsvp ?? true), kind: F.kind, _new: !S.edit?.id }; };
+    pf.querySelectorAll("input[name=t]").forEach((r) => r.onchange = () => { keep(); F.kind = r.value === "opp" ? (isOpp(F.kind) ? F.kind : "internship") : r.value; if (S.edit._new) S.edit.id = undefined; postForm(); });
+    pf.querySelector("select[name=kind]") && (pf.querySelector("select[name=kind]").onchange = (e) => { F.kind = e.target.value; });
+    pf.querySelectorAll("input[name=aud]").forEach((r) => r.onchange = () => { F.only = r.value === "only"; keep(); postForm(); });
+    pf.querySelectorAll("input[name=yr]").forEach((c) => c.onchange = () => { F.years = [...pf.querySelectorAll("input[name=yr]:checked")].map((x) => +x.value); $("#reach").innerHTML = reachLine(); });
+    wireChips("mjBox", F.majors, majOpts, () => { $("#reach").innerHTML = reachLine(); paintSugg(); });
+    if ($("#coBox")) wireChips("coBox", F.companies, S.companyNames || [], () => {});
+    function paintSugg() {   // the majors with the most students at this school, one tap to add
+      const box = $("#mjSugg"); if (!box || !S.reach) return;
+      const top = S.reach.majors.filter((m) => !F.majors.some((x) => x.toLowerCase() === String(m.name).toLowerCase())).slice(0, 6);
+      box.innerHTML = top.length ? `<span class="hint small muted" style="align-self:center">Most on Beat the Pile:</span>${top.map((m) => `<button type="button" data-add="${esc(m.name)}">+ ${esc(m.name)}</button>`).join("")}` : "";
+      box.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => { keep(); F.majors.push(b.dataset.add); postForm(); });
+    }
+    paintSugg();
+    $("#pfCancel") && ($("#pfCancel").onclick = () => { S.edit = null; go("posts"); });
+    pf.onsubmit = async (e) => {
+      e.preventDefault(); const btn = $("#pfGo"); btn.disabled = true; S.err = S.msg = ""; keep();
+      const v = S.edit, pick = { id: v.id, kind: F.kind, title: v.title, org: v.org, url: v.url, date: v.date, time: v.time, place: v.place, deadline: v.deadline, note: v.note,
+        majors: F.majors, years: F.years, companies: F.companies, only: F.only, rsvp: F.kind === "event" ? !!new FormData(pf).get("rsvp") : false };
+      if (F.kind === "event" && !pick.date) { S.err = "Pick the event date."; postForm(); return; }
+      try { await api({ action: "picks_save", pick }); S.msg = ""; S.edit = null; await loadMine(); flash(v.id ? "Saved." : "Sent. Students it's for can see it now, and it'll be in their weekly email."); go("posts"); }
+      catch (er) { S.err = er.message; postForm(); }
+    };
+  }
+  function wireChips(id, arr, opts, onChange) {
+    const box = $("#" + id), inp = box.querySelector("input"), dl = $("#" + id + "L");
+    dl.innerHTML = opts.slice(0, 600).map((o) => `<option value="${esc(o)}">`).join("");
+    const add = () => { const v = inp.value.trim().replace(/,$/, ""); if (!v) return; if (!arr.some((x) => x.toLowerCase() === v.toLowerCase()) && arr.length < 24) arr.push(v); inp.value = ""; redraw(); };
+    const redraw = () => { box.querySelectorAll(".c").forEach((c) => c.remove()); inp.insertAdjacentHTML("beforebegin", arr.map((x, i) => `<span class="c">${esc(x)}<button type="button" aria-label="Remove ${esc(x)}" data-rm="${i}">×</button></span>`).join(""));
+      box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { arr.splice(+b.dataset.rm, 1); redraw(); onChange(); }); onChange(); };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } else if (e.key === "Backspace" && !inp.value && arr.length) { arr.pop(); redraw(); } });
+    inp.addEventListener("change", () => { if (opts.includes(inp.value)) add(); });
+    inp.addEventListener("blur", add);
+    box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { arr.splice(+b.dataset.rm, 1); redraw(); onChange(); });
+  }
+  let flashMsg = ""; const flash = (t) => { flashMsg = t; };
+
+  // ── your posts ────────────────────────────────────────────────────────────
+  function csv(p) {
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/^[=+\-@]/, "'$&")}"`;
+    const rows = [["Name", "Major", "Class year", "Profile", "RSVP'd"], ...(p.goingList || []).map((g) => [g.name, g.major, g.grad || "", g.handle ? `https://www.beatthepile.com/u/${g.handle}` : "", (g.at || "").slice(0, 10)])];
+    const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${p.title.replace(/[^\w]+/g, "-").slice(0, 40)}-rsvps.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function posts() {
+    const m = S.mine, L = m.picks.filter(live), past = m.picks.filter((p) => !live(p));
+    const row = (p) => `<div class="row">${dateBox(p)}<div class="rmain"><b class="t">${esc(p.title)}</b><div class="meta">${esc([p.kindName || (m.kinds || {})[p.kind] || "", when(p)].filter(Boolean).join(" · "))}</div>
+        <div class="chips"><i class="${p.only ? "lock" : ""}">${esc(audience(p))}</i>${(p.companies || []).length ? `<i>${p.companies.length} compan${p.companies.length === 1 ? "y" : "ies"}</i>` : ""}<i>${p.clicks?.all || 0} opens</i>${p.rsvp ? `<i>${p.going || 0} going</i>` : ""}</div>
+        <div class="ract"><button class="btn sm" type="button" data-ed="${esc(p.id)}">Edit</button><button class="btn sm" type="button" data-dup="${esc(p.id)}">Duplicate</button>${p.rsvp && p.going ? `<button class="btn sm" type="button" data-csv="${esc(p.id)}">RSVP list (${p.going})</button>` : ""}<button class="lk red" type="button" data-del="${esc(p.id)}" style="margin-left:auto">Delete</button></div></div></div>`;
+    $("#main").innerHTML = `${flashMsg ? `<p class="ok" role="status" style="margin:0 0 12px">${esc(flashMsg)}</p>` : ""}
+      <section class="card"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h2>Your posts</h2><p class="sub" style="margin:0">Opens and RSVPs are totals. The RSVP list shows students who chose to share that they're going.</p></div><button class="btn pri" type="button" data-go="post">New post</button></div>
+      <div class="list" style="margin-top:14px">${L.length ? L.map(row).join("") : `<div class="empty">No live posts. <button class="lk" type="button" data-go="post">Send your first one</button></div>`}</div></section>
+      ${past.length ? `<section class="card"><h2>Past</h2><p class="sub">Students don't see these anymore. Duplicate one to reuse it.</p><div class="list">${past.map(row).join("")}</div></section>` : ""}`;
+    flashMsg = "";
+    const byId = (id) => m.picks.find((p) => p.id === id);
+    document.querySelectorAll("#main [data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+    document.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => { const p = byId(b.dataset.ed); formState(p); S.edit = { ...p }; go2post(); });
+    document.querySelectorAll("[data-dup]").forEach((b) => b.onclick = () => { const p = byId(b.dataset.dup); formState(p); S.edit = { ...p, id: undefined, date: "", deadline: "", _new: true }; go2post(); });
+    document.querySelectorAll("[data-csv]").forEach((b) => b.onclick = () => csv(byId(b.dataset.csv)));
+    document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this post? Students won't see it anymore.")) return;
+      try { await api({ action: "picks_delete", id: b.dataset.del }); await loadMine(); posts(); } catch (e) { alert(e.message); } });
+  }
+  function go2post() { S.tab = "post"; S.err = S.msg = ""; history.replaceState(null, "", "#post"); header(); postForm(); window.scrollTo({ top: 0 }); }
+
+  // ── your students ─────────────────────────────────────────────────────────
+  function students() {
+    const r = S.reach;
+    if (!r) { $("#main").innerHTML = `<p class="muted">Loading…</p>`; return; }
+    const max = Math.max(1, ...r.majors.map((m) => m.n)), maxY = Math.max(1, ...r.years.map((y) => y.n));
+    const bar = (l, n, shown, mx) => `<div class="bar"><span class="l">${esc(l)}</span><span class="n">${esc(String(shown))}</span><span class="t"><i style="width:${Math.round((n / mx) * 100)}%"></i></span></div>`;
+    $("#main").innerHTML = `<div class="tiles"><div class="tile"><b>${r.total}</b><span>students at ${esc(S.mine.school)}</span></div><div class="tile"><b>${r.alerts}</b><span>get the weekly email</span></div><div class="tile"><b>${r.majors.length}</b><span>majors</span></div><div class="tile"><b>${r.years.length}</b><span>class years</span></div></div>
+      <div class="two"><section class="card"><h2>By major</h2><p class="sub">Counts only. Groups of 1 or 2 show as "1-2" so nobody can be singled out.</p><div class="bars">${r.majors.length ? r.majors.slice(0, 40).map((m) => bar(m.name, m.n, m.shown, max)).join("") : `<div class="empty">No students with a major on file yet.</div>`}</div></section>
+      <section class="card"><h2>By class year</h2><p class="sub">By expected graduation.</p><div class="bars">${r.years.length ? r.years.map((y) => bar(`${yearName(y.year)} (${y.year})`, y.n, y.shown, maxY)).join("") : `<div class="empty">No graduation years on file yet.</div>`}</div>
+        <p class="small muted" style="margin:14px 0 0">Want more of your students on here? The <button class="lk" type="button" data-go="share">Share tab</button> has a blurb and link for your newsletter.</p></section></div>`;
+    document.querySelectorAll("#main [data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+  }
+
+  // ── career fairs ──────────────────────────────────────────────────────────
+  function fieldsFor(major) {
+    const L = S.majorsMap || []; const m = String(major || "").toLowerCase(); if (!m) return [];
+    const hit = L.find(([n]) => n.toLowerCase() === m) || L.find(([n]) => n.toLowerCase().startsWith(m)) || L.find(([n]) => n.toLowerCase().includes(m));
+    return hit ? String(hit[1]).split(",").filter(Boolean) : [];
+  }
+  const listOf = (f) => f.listed.length ? f.listed : (f.last?.listed || []);
+  async function loadHits(f) {   // which listed companies have open roles in the chosen major right now
+    const key = f.id + "|" + S.fairMajor, ids = listOf(f).map((c) => c.id).filter(Boolean);
+    if (!S.fairMajor || !ids.length || S.hits[key]) return;
+    const fl = fieldsFor(S.fairMajor); if (!fl.length) { S.hits[key] = { none: true }; return; }
+    try { const d = await fetch(`/api/listings?kind=all&field=${encodeURIComponent(fl.join(","))}&companies=${encodeURIComponent(ids.join(","))}`).then((r) => r.json());
+      const by = {}; for (const l of d.listings || []) by[l.company_id] = (by[l.company_id] || 0) + 1; S.hits[key] = by; } catch { S.hits[key] = { err: true }; }
+  }
+  async function fairsTab() {
+    const d = S.fairs;
+    if (!d) { $("#main").innerHTML = `<p class="muted">Loading…</p>`; return; }
+    const majors = [...new Set([...(S.mine.picks || []).flatMap((p) => p.majors || []), ...(S.reach?.majors || []).slice(0, 12).map((m) => m.name)])];
+    $("#main").innerHTML = `<section class="card"><h2>Who's coming to your career fairs</h2><p class="sub">The school's published employer list plus companies with a verified Beat the Pile page that said they're going. Pick a major to see which ones are hiring it right now.</p>
+      <label class="lbl" style="max-width:420px">Major<select id="fm" style="display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><option value="">Every major</option>${majors.map((m) => `<option${m === S.fairMajor ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label></section>
+      <div id="fl">${d.fairs.length ? "" : `<div class="empty">No upcoming fairs listed for ${esc(d.school)} yet. <a class="lk" href="/fair/?school=${d.schoolId}">Add one</a></div>`}</div>`;
+    $("#fm").onchange = (e) => { S.fairMajor = e.target.value; fairsTab(); };
+    await Promise.all(d.fairs.map(loadHits));
+    $("#fl").innerHTML = d.fairs.map((f) => {
+      const hits = S.hits[f.id + "|" + S.fairMajor] || null;
+      const isLast = !f.listed.length && !!f.last, listed = listOf(f).map((c) => ({ ...c, n: hits && c.id ? hits[c.id] || 0 : null })).sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name));
+      const hiring = listed.filter((c) => c.n);
+      const pagesFit = f.pages.map((p) => ({ ...p, fit: !S.fairMajor || !p.majors.length || p.majors.some((m) => m.toLowerCase() === S.fairMajor.toLowerCase()) }));
+      const copy = S.fairMajor && hiring.length && !isLast ? `${f.name}${f.date ? " (" + longD(f.date) + ")" : ""}: companies hiring ${S.fairMajor} majors right now\n${hiring.map((c) => `- ${c.name} (${c.n} open)`).join("\n")}\nPlan your visit: https://www.beatthepile.com/fair/?fair=${f.id}` : "";
+      return `<div class="fair"><div class="hd">${f.date ? `<div class="date"><span>${esc(mon(f.date))}</span><b>${dnum(f.date)}</b></div>` : `<div class="date none"><span>${esc((f.term || "").split(" ")[0])}</span><b>·</b></div>`}
+        <div class="rmain"><b class="t">${esc(f.name)}</b><div class="meta">${esc([f.when || (f.date ? longD(f.date) : f.term), f.where, f.going ? f.going + " students going" : ""].filter(Boolean).join(" · "))}</div>
+        <div class="ract"><a class="lk" href="/fair/?fair=${encodeURIComponent(f.id)}">Open the student view</a>${f.source ? `<a class="lk" href="${esc(f.source)}" target="_blank" rel="noopener">School's page</a>` : ""}</div></div></div>
+        ${f.pages.length ? `<h3 style="margin:14px 0 0">Company pages going (${f.pages.length})</h3><div class="co">${pagesFit.map((p) => `<div class="${p.fit && S.fairMajor ? "hit" : ""}"><a class="lk" href="/co/${encodeURIComponent(p.slug)}">${esc(p.company)}</a><small>${p.paused ? "Not hiring right now" : p.majors.length ? "Hires " + esc(p.majors.slice(0, 4).join(", ")) : "Majors not listed"}</small></div>`).join("")}</div>` : ""}
+        ${listed.length ? `${isLast ? `<p class="small muted" style="margin:14px 0 0">This fair's list isn't posted yet. Here's who came last time (${esc(f.last.term)}), as a guide.</p>` : ""}<h3 style="margin:${isLast ? 6 : 14}px 0 0">${S.fairMajor ? `${hiring.length} of ${listed.length} ${isLast ? "companies from last time" : "listed companies"} have open ${esc(S.fairMajor)} roles now` : `${listed.length} companies ${isLast ? "came last time" : "on the school's list"}`}</h3>${(() => { const box = (c) => `<div class="${c.n ? "hit" : ""}">${esc(c.name)}${c.n != null ? `<small>${c.n ? c.n + " open for this major" : "none open for this major now"}</small>` : ""}</div>`;
+            const top = S.fairMajor && hiring.length ? hiring : listed.slice(0, 12), rest = listed.filter((c) => !top.includes(c));
+            return `<div class="co">${top.map(box).join("")}</div>${rest.length ? `<details style="margin-top:8px"><summary class="lk">${S.fairMajor && hiring.length ? `The other ${rest.length}` : `Show all ${listed.length}`}</summary><div class="co">${rest.map(box).join("")}</div></details>` : ""}`; })()}`
+          : `<p class="small muted" style="margin:12px 0 0">The school hasn't posted this fair's employer list yet. Once it does, it shows up here with who's hiring each major.</p>`}
+        ${copy ? `<details style="margin-top:12px"><summary class="lk">Copy this for your newsletter</summary><div class="copybox" style="margin-top:8px">${esc(copy)}</div><button class="btn sm" type="button" data-copy="${esc(copy)}" style="margin-top:8px">Copy</button></details>` : ""}</div>`;
+    }).join("");
+    document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; }).catch(() => {}));
+  }
+
+  // ── share kit ─────────────────────────────────────────────────────────────
+  function share() {
+    const m = S.mine, link = `https://www.beatthepile.com/picks/?school=${m.schoolId}`;
+    const blurb = `Beat the Pile (beatthepile.com) puts almost 14,000 internships in one place, pulled straight from each company's own job board, with a Career Fair Mode for ${m.school} fairs: who's coming, what each company is hiring for, and a plan for the day. It's free for students. Advisors post events there too, so you'll see the ones for your major: ${link}`;
+    const colleague = `Hi,\n\nI've started posting events and opportunities for our students on Beat the Pile. I can send each one to only the majors and class years it's for, students RSVP with one tap, and I get the list. It also shows which companies are coming to our career fairs.\n\nIt takes a couple of minutes to get verified as staff: https://www.beatthepile.com/advisors/\n\nBest,`;
+    const box = (t, txt) => `<section class="card"><h2>${t}</h2><div class="copybox">${esc(txt)}</div><button class="btn sm" type="button" data-copy="${esc(txt)}" style="margin-top:10px">Copy</button></section>`;
+    $("#main").innerHTML = `<div class="two"><div>${box("For your newsletter or class announcement", blurb)}${box("To a colleague", colleague)}</div>
+      <div><section class="card"><h2>Your students' link</h2><p class="sub">Everything you post, for ${esc(m.school)}. Students see only what's for their major.</p><div class="copybox">${esc(link)}</div><button class="btn sm" type="button" data-copy="${esc(link)}" style="margin-top:10px">Copy link</button></section>
+      <section class="card"><h2>Show someone how it works</h2><p class="sub">A short walkthrough made for advisors and career centers.</p><a class="btn" href="/business/tour/?for=school">Open the school tour</a></section></div></div>`;
+    document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; }).catch(() => {}));
+  }
+
+  function render() {
+    const m = S.mine; if (!m) return;
+    if (!m.can) { notVerified(); return; }
+    ({ overview, post: postForm, posts, students, fairs: fairsTab, share }[S.tab] || overview)();
+  }
+  async function loadMine() { S.mine = await api({ action: "picks_mine" }); }
+  async function loadSide() {
+    api({ action: "adv_reach" }).then((r) => { S.reach = r; if (["overview", "students", "post"].includes(S.tab)) render(); }).catch(() => {});
+    api({ action: "adv_fairs" }).then((r) => { S.fairs = r; if (["overview", "fairs"].includes(S.tab)) render(); }).catch(() => { S.fairs = { fairs: [], school: S.mine.school, schoolId: S.mine.schoolId }; });
+    fetch("/jobs/majors.json").then((r) => r.json()).then((L) => { S.majorsMap = L; S.majorsList = L.map((x) => x[0]); }).catch(() => {});
+    fetch("/schools/official.json").then((r) => r.json()).then((o) => { const l = o[String(S.mine.schoolId)]; if (Array.isArray(l)) S.schoolMajors = l; if (S.tab === "post") postForm(); }).catch(() => {});
+    fetch("/api/listings?names=1").then((r) => r.json()).then((d) => { S.companyNames = (d.companies || []).map((c) => c.company).filter(Boolean).sort(); }).catch(() => {});
+  }
+  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab && S.mine?.can) go(t); });
+
+  biz.start(async (u) => {
+    if (!u) { header(); signedOut(); return; }
+    try { await loadMine(); } catch (e) { $("#main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    if (S.mine.can) { if (S.tab === "post") formState(null); loadSide(); }
+    header(); render();
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 // (tests/fakedb.mjs), seeded with a signed-in "stress test" student whose names, titles and lists are long on purpose.
 // scripts/overflow-audit.mjs --signed-in then opens pages with a fake Clerk sign-in, so the screens only a signed-in
 // student sees (own profile, Tracker, My Season, Orbit…) get checked for anything wider than the phone.
-//   node scripts/layout-preview.mjs [port]      (default 8790; GET /__token = a sign-in token for the test student)
+//   node scripts/layout-preview.mjs [port]      (default 8790; GET /__token = a sign-in token for the test student; ?as=employer|advisor for the others)
 // Nothing here touches the real database or sends email: every outside call goes to the fake.
 import http from "node:http";
 import fs from "node:fs";
@@ -71,7 +71,7 @@ f.T("user_jobs").push({ clerk_user_id: USER, profile, handle: "alexandria-mv", p
 f.T("user_jobs").push({ clerk_user_id: FRIEND, profile: { ...profile, name: "Christopher Abernathy-Kowalczyk", headline: "Civil engineering student", experience: profile.experience.slice(0, 1) },
   handle: "chris-ak", profile_public: true, apps: [], saved: [], applied: [], starred: [], fair_notes: [], version: 1 });
 // Dec 1: an advisor with long Advisor picks (/picks/, the /jobs strip): no fake people on the site, this is the test database only
-f.T("user_jobs").push({ clerk_user_id: "user_layout_advisor", handle: "advisor-test", version: 1, profile: { name: "Professor Bartholomew Featherstonehaugh-Whitley", schoolId: 233921, staff: "Academic advisor",
+f.T("user_jobs").push({ clerk_user_id: "user_layout_advisor", handle: "advisor-test", version: 1, profile: { name: "Professor Bartholomew Featherstonehaugh-Whitley", school: "Virginia Tech", schoolId: 233921, staff: "Academic advisor",
   staffVerified: { schoolId: 233921, role: "Academic advisor" }, picks: [
     { id: "a1b2c3d4e5", school: 233921, title: "Summer 2027 Mechanical Engineering Internship, Advanced Propulsion Systems and Thermal Management Group", org: "Northrop Grumman Space Systems and Mission Engineering", url: "https://example.com/a", kind: "internship", majors: ["Mechanical Engineering", "Aerospace Engineering", "Construction Engineering and Management"], deadline: "2099-01-15", note: "Strong fit for sophomores and juniors who have taken thermodynamics; the recruiter is a VT alum and reads every application herself.", at: "2026-11-30T12:00:00Z", by: { name: "Professor Bartholomew Featherstonehaugh-Whitley", label: "Academic advisor · Virginia Tech", handle: "advisor-test" } },
     { id: "f6e5d4c3b2", school: 233921, title: "Resume workshop", org: "", url: "https://example.com/b", kind: "event", majors: [], deadline: "", note: "", at: "2026-11-29T12:00:00Z", by: { name: "Professor Bartholomew Featherstonehaugh-Whitley", label: "Academic advisor · Virginia Tech", handle: "advisor-test" } }] } });
@@ -99,7 +99,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain" };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
-  if (u.pathname === "/__token") { res.writeHead(200, { "content-type": "text/plain" }); return res.end(tok(u.searchParams.get("as") === "employer" ? EMP : USER, { exp: Math.floor(Date.now() / 1000) + 3600, iss: "https://" + FAKE_HOST })); }
+  if (u.pathname === "/__token") { res.writeHead(200, { "content-type": "text/plain" }); return res.end(tok(u.searchParams.get("as") === "employer" ? EMP : u.searchParams.get("as") === "advisor" ? "user_layout_advisor" : USER, { exp: Math.floor(Date.now() / 1000) + 3600, iss: "https://" + FAKE_HOST })); }
   if (u.pathname.startsWith("/api/")) {
     const h = await handlerFor(u.pathname.slice(5).replace(/\/$/, ""));
     if (!h) { res.writeHead(404, { "content-type": "application/json" }); return res.end('{"error":"not in preview"}'); }

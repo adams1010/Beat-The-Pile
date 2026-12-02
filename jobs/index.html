@@ -441,6 +441,9 @@
     .ddp{position:fixed;top:auto;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;z-index:95}
     .ddl{max-height:50vh}
   }
+  .rck{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:6px}.rck li{padding:8px 10px;border-radius:8px;font-size:13.5px;line-height:1.45;border:1px solid}
+  .rck li.ok{background:#F0FDF4;border-color:#86EFAC}.rck li.no{background:#FEF2F2;border-color:#FECACA}.rck li b{display:block;font-size:13.5px}
+  .kw span.miss{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}.fullchk{font-weight:700;color:var(--green-dark,#4A7000);font-size:14px}
 </style>
 </head>
 <body>
@@ -448,6 +451,7 @@
 <script src="/jobs/search.js"></script>
 <script src="/pick.js"></script>
 <script src="/lib/place.js"></script>
+<script src="/lib/resumecheck.js"></script>
 <script type="module">import * as C from "/lib/categories.js"; window.btpCats = C; dispatchEvent(new Event("btpcats"));</script>
 <script src="/resume-file.js"></script>
 <header>
@@ -962,7 +966,7 @@
     const box = $("advp"), sid = store.get("btp_school_id"); if (!box) return;
     if (!sid || state.savedOnly || state.followOnly || state.company) { box.hidden = true; return; }
     const mj = state.majorName || "";
-    if (!ADVP || ADVP.key !== sid + "|" + mj) { try { const r = await fetch(`/api/me?picks=${encodeURIComponent(sid)}${mj ? "&major=" + encodeURIComponent(mj) : ""}`); ADVP = { key: sid + "|" + mj, d: r.ok ? await r.json() : null }; } catch { ADVP = { key: sid + "|" + mj, d: null }; } }
+    if (!ADVP || ADVP.key !== sid + "|" + mj) { try { const tk = await token(); const r = await fetch(`/api/me?picks=${encodeURIComponent(sid)}${mj && !tk ? "&major=" + encodeURIComponent(mj) : ""}`, tk ? { headers: { Authorization: "Bearer " + tk } } : {}); ADVP = { key: sid + "|" + mj, d: r.ok ? await r.json() : null }; } catch { ADVP = { key: sid + "|" + mj, d: null }; } }
     const picks = (ADVP.d && ADVP.d.picks) || []; if (!picks.length) { box.hidden = true; return; }
     const fmtD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
     box.innerHTML = `<div class="h"><b>Picked by your advisors</b><a href="/picks/?school=${encodeURIComponent(sid)}">See all ${picks.length}</a></div>` + picks.slice(0, 3).map((p) =>
@@ -1486,20 +1490,27 @@
       const m = String(d.text || "").match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : null;
       if (!o) throw new Error("Couldn't read the suggestions, try again");
       track("tailor_done", { field: TL.job.f || null, posting: !!posting });
-      showTailor(o, !!posting);
+      let rc = null; try { rc = window.btpResume ? btpResume.check(resume, posting) : null; } catch {}
+      showTailor(o, !!posting, rc);
     } catch (e) { toast(e.message); go.disabled = false; go.textContent = "Get suggestions"; }
   }
-  function showTailor(o, hadPosting){
+  function showTailor(o, hadPosting, rc){
     const li = (a) => (Array.isArray(a) ? a : []).filter(Boolean).map((x) => `<li>${esc(String(x))}</li>`).join("");
     const rws = (Array.isArray(o.rewrites) ? o.rewrites : []).slice(0, 5).map((r, i) => `<div class="rw"><div class="b">${esc(r.before || "")}</div><div class="a"><b>→</b> ${esc(r.after || "")}</div>${r.why ? `<div class="w">${esc(r.why)}</div>` : ""}<button type="button" data-copy="${i}">Copy new line</button></div>`).join("");
     const kws = (Array.isArray(o.keywords) ? o.keywords : []).slice(0, 8).map((k) => `<span>${esc(String(k))}</span>`).join("");
+    // Dec 2 (Alyssa Rametta, VT ME advising): the exact structure checks + posting keywords, same as the homepage check
+    const ck = rc && rc.checks.length ? `<div><h4>Resume structure</h4><ul class="rck">${rc.checks.map((c) => `<li class="${c.good ? "ok" : "no"}"><b>${esc(c.label)}</b> ${esc(c.note)}</li>`).join("")}</ul></div>` : "";
+    const kw2 = rc && rc.keywords && (rc.keywords.matched.length + rc.keywords.missing.length) ? `<div><h4>Skills and tools this posting names: you have ${rc.keywords.matched.length} of ${rc.keywords.matched.length + rc.keywords.missing.length}</h4><div class="kw">${rc.keywords.matched.map((k) => `<span>${esc(k)}</span>`).join("")}${rc.keywords.missing.map((k) => `<span class="miss">Missing: ${esc(k)}</span>`).join("")}</div></div>` : "";
+    const full = `/?job=${encodeURIComponent(TL.job.id || "")}&t=${encodeURIComponent(TL.job.t || "")}&c=${encodeURIComponent(TL.job.c || "")}#score`;
     $("tlBody").innerHTML = `
       ${o.fit ? `<p style="margin:0;font-size:15px;line-height:1.5"><b>Fit:</b> ${esc(o.fit)}</p>` : ""}
+      ${ck}${kw2}
       ${li(o.lead_with) ? `<div><h4>Move to the top</h4><ul>${li(o.lead_with)}</ul></div>` : ""}
       ${rws ? `<div><h4>Sharper lines</h4><div class="hint" style="font-size:12.5px;color:var(--muted)">Fill in any [brackets] with real numbers, or leave them out.</div>${rws}</div>` : ""}
       ${kws ? `<div><h4>Words from the posting you can honestly use</h4><div class="kw">${kws}</div></div>` : ""}
       ${li(o.gaps) ? `<div><h4>What they want that your resume doesn't show</h4><ul>${li(o.gaps)}</ul></div>` : ""}
       <div class="est">${hadPosting ? "" : "No posting pasted, so this is based on the job title only. Paste the description for sharper suggestions. "}${o.note ? esc(o.note) + " " : ""}AI suggestions. Check every line is true before you use it.</div>
+      <a class="fullchk" href="${full}">Get a full score for this job (screener + recruiter)</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" type="button" id="tlAgain">Try with changes</button><a class="tbtn" href="${esc(TL.job.u)}" target="_blank" rel="noopener" style="text-decoration:none;padding:10px 16px;font-size:14px">Apply →</a></div>`;
     $("tlBody").querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { const r = o.rewrites[+b.dataset.copy]; try { await navigator.clipboard.writeText(r.after || ""); b.textContent = "Copied"; } catch { toast("Couldn't copy, select the text instead"); } });
     $("tlAgain").onclick = tailorForm;

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Advisor picks | Beat the Pile</title>
+<title>From your advisors | Beat the Pile</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beat the Pile">
-<meta property="og:title" content="Advisor picks | Beat the Pile">
-<meta property="og:description" content="Internships, events and research spots your school's advisors and professors picked for students, sorted by major.">
+<meta property="og:title" content="From your advisors | Beat the Pile">
+<meta property="og:description" content="Events, deadlines and opportunities your school's advisors and professors sent to your major.">
 <meta property="og:url" content="https://www.beatthepile.com/picks/">
 <meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Internships, events and research spots your school's advisors and professors picked for students, sorted by major.">
+<meta name="description" content="Events, deadlines and opportunities your school's advisors and professors sent to your major.">
 <link rel="canonical" href="https://www.beatthepile.com/picks/">
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <meta name="theme-color" content="#060A2C">
@@ -66,12 +66,20 @@
   .share{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}
   .share code{font-size:13px;overflow-wrap:anywhere}
   .muted{color:var(--muted)}
+  .pk .when{margin:0;font-size:14px;font-weight:600;color:#1E3A8A;overflow-wrap:anywhere}
+  .cos{display:flex;gap:5px;flex-wrap:wrap}.cos b{font-size:12.5px;color:var(--muted);font-weight:600;width:100%}.cos i{font-style:normal;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .aud{font-size:12.5px;color:#1E3A8A;background:#E8EEFB;border-radius:999px;padding:2px 9px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .btn.go[aria-pressed=true]{background:var(--tint);border-color:#B5D77A;color:#2E5A12}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .note2{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
+  .pk:target{outline:2px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="band"><div class="in"><h1>Advisor picks</h1>
-  <p>Internships, events and research spots that your school's advisors and professors picked for students. Your major's picks come first.</p>
+<header class="band"><div class="in"><h1>From your advisors</h1>
+  <p>Events, deadlines and opportunities your school's advisors and professors sent to your major. RSVP in one tap and add it to your calendar.</p>
   <div class="srow" id="srow"></div></div></header>
 <main id="main">
   <div id="adv"></div>
@@ -100,73 +108,71 @@
     if (window.btpPick) btpPick.attach($("#schIn"), { load: btpPick.schools, max: 8, onPick: (it) => { if (!it || !it.id) return; S.school = +it.id; history.replaceState(null, "", "?school=" + S.school); load(); } });
   }
 
+  const longD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const nowY = new Date().getFullYear(), sr = new Date().getMonth() < 6 ? nowY : nowY + 1;
+  const yearName = (y) => ({ [sr]: "Seniors", [sr + 1]: "Juniors", [sr + 2]: "Sophomores", [sr + 3]: "First-years" }[y] || `Class of ${y}`);
+  const whenTxt = (p) => [p.date ? longD(p.date) : "", p.time, p.place].filter(Boolean).join(" · ");
+  function ics(p) {   // a calendar file for the event (all-day unless the time reads like "6:00 PM")
+    const d = p.date.replace(/-/g, ""), m = String(p.time || "").match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i);
+    let start = `DTSTART;VALUE=DATE:${d}`, end = "";
+    if (m) { let h = +m[1] % 12 + (m[3].toLowerCase() === "p" ? 12 : 0); const mi = m[2] || "00"; start = `DTSTART:${d}T${String(h).padStart(2, "0")}${mi}00`; end = `DTEND:${d}T${String(Math.min(h + 1, 23)).padStart(2, "0")}${mi}00`; }
+    const tx = (v) => String(v || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Beat the Pile//Advisors//EN", "BEGIN:VEVENT", `UID:${p.id}@beatthepile.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, start, end,
+      `SUMMARY:${tx(p.title)}`, p.place ? `LOCATION:${tx(p.place)}` : "", `DESCRIPTION:${tx([p.note, p.url, "From " + p.by.name + " on Beat the Pile"].filter(Boolean).join("\n"))}`, "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" })); a.download = p.title.replace(/[^\w]+/g, "-").slice(0, 40) + ".ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
   function card(p) {
-    return `<article class="pk"><div class="top"><span class="kind">${esc(p.kindName)}</span>${p.deadline ? `<span class="dl">By ${esc(fmtD(p.deadline))}</span>` : ""}</div>
+    const aud = p.only && (p.majors.length || p.years.length) ? `For ${[p.majors.join(", "), p.years.map(yearName).join(", ")].filter(Boolean).join(" · ")}` : "";
+    return `<article class="pk" id="p-${esc(p.id)}"><div class="top"><span class="kind">${esc(p.kindName)}</span>${p.deadline ? `<span class="dl">By ${esc(fmtD(p.deadline))}</span>` : ""}${aud ? `<span class="aud">${esc(aud)}</span>` : ""}</div>
+      ${p.date ? `<p class="when">${esc(whenTxt(p))}</p>` : ""}
       <h3>${esc(p.title)}</h3>${p.org ? `<p class="org">${esc(p.org)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
-      <div class="maj">${p.majors.length ? p.majors.map((m) => `<i>${esc(m)}</i>`).join("") : "<i>Every major</i>"}</div>
-      <div class="foot"><span class="by">Picked by <b>${p.by.handle ? `<a href="/u/${encodeURIComponent(p.by.handle)}">${esc(p.by.name)}</a>` : esc(p.by.name)}</b>${p.by.label ? ` · ${esc(p.by.label)}` : ""}</span>
-      <a class="btn pri" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}">Open</a></div></article>`;
+      ${p.companies.length ? `<div class="cos"><b>Companies coming</b>${p.companies.map((c) => `<i>${esc(c)}</i>`).join("")}</div>` : ""}
+      ${!aud && p.majors.length ? `<div class="maj">${p.majors.map((m) => `<i>${esc(m)}</i>`).join("")}</div>` : ""}
+      <div class="foot"><span class="by">From <b>${p.by.handle ? `<a href="/u/${encodeURIComponent(p.by.handle)}">${esc(p.by.name)}</a>` : esc(p.by.name)}</b>${p.by.label ? ` · ${esc(p.by.label)}` : ""}</span>
+      <span class="acts">${p.rsvp ? `<button class="btn sm go" type="button" data-rsvp="${esc(p.id)}" aria-pressed="${!!p.mine}">${p.mine ? "Going ✓" : "I'm going"}${p.going ? ` · ${p.going}` : ""}</button>` : ""}${p.date ? `<button class="btn sm" type="button" data-ics="${esc(p.id)}">Add to calendar</button>` : ""}${p.url ? `<a class="btn sm pri" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}">Open</a>` : ""}</span></div></article>`;
   }
   function renderList() {
     const d = S.data, L = $("#list"), seg = $("#seg");
-    if (!S.school) { seg.innerHTML = ""; L.innerHTML = `<div class="empty">Find your school above to see what its advisors picked.</div>`; return; }
+    if (!S.school) { seg.innerHTML = ""; L.innerHTML = `<div class="empty">Find your school above to see what its advisors sent.</div>`; return; }
     if (!d) { L.innerHTML = `<p class="muted">Loading…</p>`; return; }
     if (d.error) { L.innerHTML = `<div class="empty">${esc(d.error)}</div>`; return; }
-    const fit = S.major ? d.picks.filter((p) => p.fit) : d.picks, rows = S.all || !S.major ? d.picks : fit;
-    seg.innerHTML = S.major && d.picks.length ? `<div class="seg" role="group" aria-label="Which picks"><button type="button" data-all="0" aria-pressed="${!S.all}">For ${esc(S.major)}</button><button type="button" data-all="1" aria-pressed="${S.all}">Everything at ${esc(d.school || "your school")}</button></div>` : "";
-    seg.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => { S.all = b.dataset.all === "1"; renderList(); });
+    const up = d.picks.filter((p) => p.date || p.deadline).sort((a, b) => (a.date || a.deadline).localeCompare(b.date || b.deadline));
+    const opp = d.picks.filter((p) => !["event", "announcement", "deadline"].includes(p.kind));
+    const view = S.view || "all", rows = view === "up" ? up : view === "opp" ? opp : d.picks;
+    seg.innerHTML = (S.signedIn ? "" : `<div class="note2">Some posts are only for certain majors. <a href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a> to see everything your advisors sent to your major.</div>`)
+      + (d.picks.length ? `<div class="seg" role="group" aria-label="Show"><button type="button" data-v="all" aria-pressed="${view === "all"}">Everything</button><button type="button" data-v="up" aria-pressed="${view === "up"}">Coming up</button><button type="button" data-v="opp" aria-pressed="${view === "opp"}">Opportunities</button></div>` : "");
+    seg.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => { S.view = b.dataset.v; renderList(); });
     L.innerHTML = rows.length ? `<div class="list">${rows.map(card).join("")}</div>`
-      : d.picks.length ? `<div class="empty">Nothing picked for ${esc(S.major)} right now. <button class="lk2" type="button" id="seeAll">See everything at ${esc(d.school)}</button></div>`
-      : `<div class="empty">No picks at ${esc(d.school || "this school")} yet. Advisors and professors who verify they work there can post them.</div>`;
-    $("#seeAll") && ($("#seeAll").onclick = () => { S.all = true; renderList(); });
-  }
-
-  function advForm(p = {}) {
-    const k = (S.mine && S.mine.kinds) || {};
-    return `<form class="form" id="pf">
-      <label class="full">Title<input name="title" required maxlength="120" value="${esc(p.title || "")}" placeholder="Summer 2027 Mechanical Engineering Intern"></label>
-      <label>Company or organization<input name="org" maxlength="80" value="${esc(p.org || "")}" placeholder="Northrop Grumman"></label>
-      <label>Link students should open<input name="url" required type="url" maxlength="600" value="${esc(p.url || "")}" placeholder="https://"></label>
-      <label>Type<select name="kind">${Object.entries(k).map(([v, n]) => `<option value="${v}"${(p.kind || "internship") === v ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-      <label>Deadline (optional)<input name="deadline" type="date" value="${esc(p.deadline || "")}"></label>
-      <label class="full">Majors it's for (leave empty for every major)<input name="majors" data-majors="12" value="${esc((p.majors || []).join(", "))}" placeholder="Mechanical Engineering, Aerospace Engineering"></label>
-      <label class="full">Why it's worth it (optional)<textarea name="note" maxlength="400" placeholder="Great for sophomores. Info session Thursday in Goodwin.">${esc(p.note || "")}</textarea></label>
-      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri">${p.id ? "Save changes" : "Post it"}</button>${p.id ? `<button class="btn" type="button" id="pfCancel">Cancel</button>` : ""}</div>
-    </form>${S.err ? `<p class="err">${esc(S.err)}</p>` : ""}${S.msg ? `<p class="ok">${esc(S.msg)}</p>` : ""}`;
+      : d.picks.length ? `<div class="empty">Nothing here right now. <button class="lk2" type="button" data-v2="all">See everything</button></div>`
+      : `<div class="empty">Nothing from ${esc(d.school || "your school")}'s advisors yet${S.major ? " for " + esc(S.major) : ""}.</div>`;
+    L.querySelectorAll("[data-v2]").forEach((b) => b.onclick = () => { S.view = "all"; renderList(); });
+    if (location.hash.startsWith("#p-") && !S.jumped) { S.jumped = true; const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "center" }); }
   }
   function renderAdv() {
     const el = $("#adv"), m = S.mine;
-    if (!S.signedIn || !m) { el.innerHTML = ""; return; }
-    if (!m.can) { el.innerHTML = `<div class="card"><h2>Advisor or professor?</h2><p class="sub" style="margin:0">Post opportunities here once, and students at your school see them sorted by major. You'll see how many opened each one. First, verify that you work at your school on <a href="/u/">your profile</a> (Edit, then "Verify you work at your school").</p></div>`; return; }
-    const link = `${location.origin}/picks/?school=${m.schoolId}`;
-    el.innerHTML = `<section class="card"><h2>${S.edit ? "Edit your pick" : "Post an opportunity"}</h2><p class="sub">Students at ${esc(m.school)} see it right away, their major's picks first. Posted as ${esc(m.label)}.</p>${advForm(S.edit || {})}
-      <div class="share"><span>Send students here:</span><code>${esc(link)}</code><button class="lk2" type="button" id="cp">Copy link</button></div></section>
-      ${m.picks.length ? `<section class="card"><h2>Your picks</h2><p class="sub">How many students opened each one. Totals only: you never see who.</p><div class="tw"><table class="mine"><thead><tr><th>Pick</th><th>Deadline</th><th class="n">Opened, 30 days</th><th class="n">All time</th><th></th></tr></thead><tbody>
-        ${m.picks.map((p) => `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>${p.org ? `<div class="muted" style="font-size:13px">${esc(p.org)}</div>` : ""}</td><td>${p.deadline ? esc(fmtD(p.deadline)) : "None"}</td><td class="n">${p.clicks.d30}</td><td class="n">${p.clicks.all}</td>
-          <td class="n"><button class="lk2" type="button" data-ed="${esc(p.id)}">Edit</button><button class="lk2" type="button" data-del="${esc(p.id)}">Delete</button></td></tr>`).join("")}
-      </tbody></table></div></section>` : ""}`;
-    $("#cp").onclick = () => { navigator.clipboard?.writeText(link).then(() => { $("#cp").textContent = "Copied"; }).catch(() => {}); };
-    $("#pfCancel") && ($("#pfCancel").onclick = () => { S.edit = null; S.err = S.msg = ""; renderAdv(); });
-    el.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => { S.edit = m.picks.find((p) => p.id === b.dataset.ed) || null; S.err = S.msg = ""; renderAdv(); el.scrollIntoView({ block: "start" }); });
-    el.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this pick? Students won't see it anymore.")) return;
-      try { await api({ action: "picks_delete", id: b.dataset.del }); await loadMine(); load(); } catch (e) { alert(e.message); } });
-    $("#pf").onsubmit = async (e) => {
-      e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button.pri"); btn.disabled = true; S.err = S.msg = "";
-      const pick = { id: S.edit && S.edit.id, title: f.get("title"), org: f.get("org"), url: f.get("url"), kind: f.get("kind"), deadline: f.get("deadline"), majors: String(f.get("majors") || ""), note: f.get("note") };
-      try { await api({ action: "picks_save", pick }); S.msg = S.edit ? "Saved." : "Posted. Students at your school can see it now."; S.edit = null; await loadMine(); load(); }
-      catch (er) { S.err = er.message; renderAdv(); }
-    };
+    el.innerHTML = m && m.can ? `<div class="note2">You can post here as <b>${esc(m.label)}</b>. <a href="/advisors/">Open your advisor hub</a> to send something new, see RSVPs and companies at your fairs.</div>`
+      : `<div class="note2">Advisor or professor? <a href="/advisors/">The advisor hub</a> lets you send events to only the majors you choose and see who's coming.</div>`;
   }
 
   async function load() {
     renderList();
     if (!S.school) { schoolRow(); return; }
-    try { const r = await fetch(`/api/me?picks=${S.school}${S.major ? "&major=" + encodeURIComponent(S.major) : ""}`); S.data = r.ok ? await r.json() : { error: "Couldn't load picks right now. Refresh in a minute." }; }
-    catch { S.data = { error: "Couldn't load picks right now. Refresh in a minute." }; }
+    try { const tk = S.signedIn ? await token() : null;
+      const r = await fetch(`/api/me?picks=${S.school}${S.major && !tk ? "&major=" + encodeURIComponent(S.major) : ""}`, tk ? { headers: { Authorization: "Bearer " + tk } } : {});
+      S.data = r.ok ? await r.json() : { error: "Couldn't load this right now. Refresh in a minute." }; }
+    catch { S.data = { error: "Couldn't load this right now. Refresh in a minute." }; }
     S.schoolName = (S.data && S.data.school) || ""; schoolRow(); renderList();
   }
   async function loadMine() { try { S.mine = await api({ action: "picks_mine" }); } catch { S.mine = null; } renderAdv(); }
 
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-ics]"); if (c) { const p = S.data.picks.find((x) => x.id === c.dataset.ics); if (p) ics(p); return; }
+    const r = e.target.closest("[data-rsvp]"); if (!r) return;
+    if (!S.signedIn) { location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search + "#p-" + r.dataset.rsvp); return; }
+    const p = S.data.picks.find((x) => x.id === r.dataset.rsvp); if (!p) return; r.disabled = true;
+    try { const j = await api({ action: "picks_rsvp", id: p.id, on: !p.mine }); p.mine = j.going; p.going = j.count; renderList(); }
+    catch (er) { alert(er.message); r.disabled = false; }
+  });
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-pk]"); if (!a) return;
     try { fetch("/api/me?pickclick=" + encodeURIComponent(a.dataset.pk), { keepalive: true }); } catch {} });
 

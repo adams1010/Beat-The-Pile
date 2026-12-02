@@ -34,6 +34,11 @@ jobs:
           CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280 --signed-in \
             / /jobs/ "/jobs/?kind=all&state=all" "/jobs/?mode=swipe" "/jobs/?view=saved" /u/ "/u/#settings" "/u/#kit" "/u/#experience" /u/chris-ak \
             /season/ /tracker/ /orbit/ /fair/ "/fair/?school=233921" /internship/ /grad/ /wrapped/ /companies/ /clubs/ "/picks/?school=233921" /radar/ /pay/ /co/whiting-turner
+      - name: Signed in as a verified advisor
+        if: always()
+        run: |
+          CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280 --advisor \
+            "/advisors/#overview" "/advisors/#post" "/advisors/#posts" "/advisors/#students" "/advisors/#fairs" "/advisors/#share" "/picks/?school=233921"
       - name: Signed in as a company
         if: always()
         run: |

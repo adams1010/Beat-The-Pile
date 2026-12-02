@@ -47,6 +47,7 @@ import { db } from "../lib/db.js";
 import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { mutate, loadRow, Conflict } from "../lib/userdata.js";
 import { picksAction, schoolPicks, pickClick, keepPicks } from "../lib/picks.js";
+import { advFairs } from "../lib/advisors.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
@@ -414,7 +415,15 @@ export default async function handler(req, res) {
   }
   // Dec 1: Advisor picks (lib/picks.js). Public list for one school (+ which fit a major), and a click counter (totals only).
   if (req.method === "GET" && req.query?.picks !== undefined) {
-    try { res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=600");
+    try {
+      // Dec 2: signed in = your own major + class year decide what you see (advisors can send to only some majors); never cached
+      let vuid = null; if (bearer(req)) { try { vuid = await verifyClerkJWT(bearer(req)); } catch {} }
+      if (vuid) {
+        res.setHeader("Cache-Control", "private, no-store"); res.setHeader("Vary", "Authorization");
+        const pr = (await loadRow(vuid))?.profile || {};
+        return res.status(200).json({ ...(await schoolPicks(String(req.query.picks || pr.schoolId || ""), { major: pr.major || "", grad: pr.gradYear || "", trusted: true }, vuid)), you: { major: pr.major || "", grad: Number(pr.gradYear) || null } });
+      }
+      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=600"); res.setHeader("Vary", "Authorization");
       return res.status(200).json(await schoolPicks(String(req.query.picks || ""), String(req.query.major || "").slice(0, 120))); }
     catch (e) { console.error("[picks]", e?.message); return res.status(503).json({ error: "Advisor picks are temporarily unavailable" }); }
   }
@@ -593,7 +602,13 @@ export default async function handler(req, res) {
     }
 
     // ── Advisor picks (Dec 1, lib/picks.js): verified faculty/staff post opportunities for students at their school ──
-    if (action === "picks_mine" || action === "picks_save" || action === "picks_delete") {
+    if (action === "adv_fairs") {   // Dec 2: advisor hub → which companies are going to each upcoming fair at your school
+      if (!(await rateOk(`advfairs:${uid}`, 60, 20))) return res.status(429).json({ error: "Slow down a little and try again" });
+      const { isAdmin } = await import("../lib/employer.js");
+      const out = await advFairs(uid, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) });
+      return res.status(out.status).json(out.body);
+    }
+    if (action === "picks_mine" || action === "picks_save" || action === "picks_delete" || action === "picks_rsvp" || action === "adv_reach") {
       if (!(await rateOk(`picks:${uid}`, 60, 30))) return res.status(429).json({ error: "Slow down a little and try again" });
       const { isAdmin } = await import("../lib/employer.js");
       const out = await picksAction(uid, action, body || {}, { loadRow, mutate, isAdmin: (id) => isAdmin(id, { clerkUser }) });

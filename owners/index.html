@@ -90,7 +90,8 @@
         ["/pulse/", "Hiring pulse", "What opened this week, by type, area, state and company.", []]]],
       ["Career fairs and school", [
         ["/fair/?school=" + VT, "Career Fair Mode", "Pick a fair, star companies, get a walking route, QR resume, notes and follow-ups.", []],
-        ["/picks/?school=" + VT, "Advisor picks", "Opportunities advisors posted for a school. Owners can post too (labeled Beat the Pile team).", []],
+        ["/picks/?school=" + VT, "From your advisors", "What students see: posts advisors sent to their major, with RSVP and Add to calendar.", []],
+        ["/advisors/", "Advisor hub", "Advisors post to only the majors and class years they pick, see RSVPs, reach by major and companies at each fair. Owners can post too (labeled Beat the Pile team).", []],
         ["/clubs/", "Clubs & teams", "Clubs and design teams by school, every fact from the school's own pages.", []],
         ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs that count, an hours log and a dated timeline.", []]]],
       ["A student's own stuff", [
@@ -203,7 +204,8 @@
         </ol></div>
         <div class="card"><b>To an advisor, professor or career center</b><ol>
           ${step("/business/tour/?for=school&present=1", "School tour, present mode", "Starts with what their students get and Advisor picks.")}
-          ${step("/picks/?school=" + VT, "Advisor picks", "Post one live in front of them. It shows on Jobs for VT students right away.")}
+          ${step("/advisors/", "Advisor hub", "Post an event to only ME students live in front of them, then show Career fairs and Your students.")}
+          ${step("/picks/?school=" + VT, "What students see", "The post, I'm going, Add to calendar. It also lands in their weekly email.")}
           ${step("/jobs/", "Jobs", "The Picked by your advisors strip sits at the top for their students.")}
           ${step("/fair/?school=" + VT, "Career Fair Mode", "Their own fairs, the walking route, the QR resume.")}
           ${step("/privacy/", "Privacy", "What students control and what we never do.")}
