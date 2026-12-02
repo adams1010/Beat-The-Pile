@@ -9,10 +9,10 @@ const t = read("business/tour/index.html");
 const { CSV_COLUMNS } = await import("../lib/leads.js");
 
 const ids = [...t.matchAll(/<section class="ch[^"]*" id="([a-z]+)"/g)].map((m) => m[1]);
-assert.deepEqual(ids, ["jobs", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"], "12 chapters");
+assert.deepEqual(ids, ["jobs", "handshake", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "picks", "schools", "start"], "14 chapters");
 for (const id of ids) assert.ok(t.includes(`"${id}"`), `${id} is in a chapter order`);
 const order = t.match(/school: \[([^\]]+)\]/)[1];
-assert.ok(order.trim().startsWith('"schools", "control"') && !order.includes('"cost"'), "schools see their chapter and what students control first, no prices");
+assert.ok(order.trim().startsWith('"schools", "picks", "control"') && !order.includes('"cost"'), "schools see their chapter and what students control first, no prices");
 
 // every screen picture is an example, with made-up people
 const shots = (t.match(/<div class="shot">/g) || []).length;
@@ -35,4 +35,5 @@ assert.ok(t.includes("25 new conversations a day") && t.includes("groups of 3 or
 assert.ok(t.includes('id="present"') && t.includes("ArrowRight") && t.includes("Escape") && t.includes("@media print"));
 assert.ok(read("business/index.html").includes('href="/business/tour/"'), "linked from /business/");
 assert.ok(read("lib/companypage.js").includes('"/business/tour/"'), "in the sitemap");
-console.log("✓ employer tour: 12 chapters, school order, every screen an Example, live CSV/prices/lookup, copy rules, present + print");
+assert.ok(read("business/tour/index.html").includes('id="pjump"') && read("business/tour/index.html").includes('class="quick"'), "present mode jumps to any chapter; live pages one tap away");
+console.log("✓ employer tour: 14 chapters, school order, every screen an Example, live CSV/prices/lookup, copy rules, present + print");

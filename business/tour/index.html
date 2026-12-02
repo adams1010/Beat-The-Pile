@@ -89,6 +89,13 @@
   .tier{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.tier.sp{border:2px solid var(--green)}
   .tier b{font-size:17px}.tier .pr{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:6px 0 0;font-variant-numeric:tabular-nums}.tier .pr small{font-size:13px;color:var(--muted);font-weight:500}
   .tier p{font-size:13.5px;color:#2B3850;margin:8px 0 0}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px}.quick span{color:#C9D2E3}
+  .quick a{color:#fff;text-decoration:none;border:1px solid #2A3566;background:#0E1440;border-radius:999px;padding:6px 12px;font-weight:600}.quick a:hover{border-color:var(--lime)}
+  .incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}@media (max-width:820px){.incl{grid-template-columns:minmax(0,1fr)}}
+  .incl div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}.incl b{display:block;font-size:14.5px}.incl span{font-size:13.5px;color:var(--muted)}
+  .why4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:820px){.why4{grid-template-columns:minmax(0,1fr)}}
+  .why4 div{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.why4 b{display:block;font-size:16px;margin-bottom:4px}.why4 span{color:var(--muted);font-size:14.5px}
+  .pbar select{font:inherit;font-size:14px;background:#0E1440;color:#fff;border:1px solid #2A3566;border-radius:999px;padding:7px 12px;max-width:min(360px,40vw)}
   .cta2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
   .forschool .onlyemp{display:none}.onlyschool{display:none}.forschool .onlyschool{display:block}
   /* Present mode: one chapter at a time, big, for meetings */
@@ -98,13 +105,16 @@
   body.present main{max-width:none;padding:0}
   body.present .layout{display:block}
   body.present .ch{display:none;position:fixed;inset:0 0 64px 0;margin:0;border:0;border-radius:0;overflow:auto;padding:40px max(24px,calc((100vw - 1240px) / 2));font-size:17px;z-index:90}
-  body.present .ch.cur{display:block}
+  body.present .ch.cur{display:flex;flex-direction:column;justify-content:safe center}
+  body.present .ch.cur > *{flex:none}
   body.present .ch h2{font-size:clamp(28px,3.4vw,42px)}
   body.present .ch .lead{font-size:clamp(17px,1.6vw,21px)}
   body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--navy);color:#fff;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;z-index:91}
   .pbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}.pbar .btn.lime{background:var(--lime);color:var(--navy);border-color:var(--lime)}
   .pbar .dots{display:flex;gap:6px}.pbar .dots i{width:8px;height:8px;border-radius:50%;background:#2A3566}.pbar .dots i.on{background:var(--lime)}
-  @media print{.btpnav,.btptab,.toc,.thead .acts,.look .lk,.pbar,#btp-feedback,.btp-fb{display:none!important}
+  /* phones: the present bar = Back · chapter menu · Next / Exit (dots and "1 of N" hidden) */
+  @media (max-width:560px){.pbar .dots,#pnum{display:none!important}body.present .pbar{padding:0 10px;gap:8px}.pbar select{flex:1;min-width:0;max-width:none!important}.pbar .btn{padding:8px 12px}.pbar > div:last-child{display:flex;gap:6px;flex:none}}
+  @media print{.quick,.btpnav,.btptab,.toc,.thead .acts,.look .lk,.pbar,#btp-feedback,.btp-fb{display:none!important}
     body{background:#fff}.layout{display:block}.ch{break-inside:avoid;page-break-inside:avoid;border:0;padding:12px 0;margin:0 0 12px}
     .thead{background:#fff;color:var(--ink)}.thead h1,.thead p{color:var(--ink)}}
 </style>
@@ -120,6 +130,13 @@
     <button class="btn" type="button" id="copy">Copy link</button>
     <button class="btn" type="button" onclick="print()">Print or save as PDF</button>
   </div>
+  <nav class="quick" aria-label="Open the real pages"><span>Open the real thing:</span>
+    <a href="/business/packages/" target="_blank" rel="noopener">Packages + Q&amp;A</a>
+    <a href="/business/#handshake" target="_blank" rel="noopener">Why not Handshake</a>
+    <a href="/picks/?school=233921" target="_blank" rel="noopener">Advisor picks</a>
+    <a href="/fair/?school=233921" target="_blank" rel="noopener">Career Fair Mode</a>
+    <a href="/business/claim/" target="_blank" rel="noopener">Look up a company</a>
+    <a href="/business/" target="_blank" rel="noopener">For employers page</a></nav>
 </div></header>
 <main id="main"><div class="layout"><nav class="toc" id="toc" aria-label="Chapters"></nav><div id="chs">
 
@@ -141,6 +158,18 @@
         <div class="ln"><div><b>Field Engineer Intern</b><small>Your company · Richmond, VA · New this week</small></div><span class="fakebtn p">Apply</span></div>
         <div class="ln"><div><b>Assistant Project Manager (new grad)</b><small>Your company · Baltimore, MD · Entry-level</small></div><span class="fakebtn p">Apply</span></div></div></div>
   </div>
+</section>
+
+<section class="ch" id="handshake" data-t="Already on Handshake?">
+  <span class="num"></span><h2>Already on Handshake? Keep it.</h2>
+  <p class="lead">Many schools run their career services on Handshake, and that doesn't change. Beat the Pile works next to it and covers the part that still runs on paper and memory: the career fair itself.</p>
+  <div class="why4">
+    <div><b>Nothing to post</b><span>Your internships and entry-level jobs are read from your own careers site, so students see every open role without anyone posting them again, school by school.</span></div>
+    <div><b>Students plan around you</b><span>The night before a fair, students build their booth route in Career Fair Mode with your roles on your card. They walk up already knowing which job fits them.</span></div>
+    <div><b>Every conversation lands in your ATS</b><span>Scan a student's QR and they're a candidate in Greenhouse, Lever or Ashby, resume attached. Send yourself a test lead to see it work before the fair.</span></div>
+    <div><b>Pay per fair, only for placement</b><span>The booth QR, scanning, leads and ATS connection come with every verified company page. Packages only change where students see you, priced per fair with no annual contract.</span></div>
+  </div>
+  <p class="cta2" style="margin-top:14px"><a class="btn" href="/business/#handshake" target="_blank" rel="noopener">See it on the For employers page</a></p>
 </section>
 
 <section class="ch" id="page" data-t="Claim your company page">
@@ -220,6 +249,7 @@
       <div class="know"><ul>
         <li>Every scan goes in as it happens, or you send them when you're ready. Each student is sent once.</li>
         <li>Your key is stored encrypted and only used to add the students you collect.</li>
+        <li><b>Send a test lead:</b> after you connect, one button sends a candidate named "Beat the Pile Test" through your real connection, so you see it land before the fair. If your ATS refuses it, you see the exact reason.</li>
         <li>Direct connections are new, so we set up the first one with you on a call.</li></ul></div></div>
     <div class="shot"><span class="ex">Example</span><p class="cap">Workday, iCIMS, SuccessFactors, Taleo or another system? Export CSV. Every ATS can import a spreadsheet of candidates with these columns:</p>
       <div class="scr"><div class="cols" id="csvCols"></div></div></div>
@@ -275,8 +305,29 @@
 <section class="ch onlyemp" id="cost" data-t="What it costs">
   <span class="num"></span><h2>What it costs</h2>
   <p class="lead">Your company page, scanning, your lead list and the ATS connection come with a verified account. You pay only to stand out at a fair, priced per fair with no annual contract.</p>
+  <h3 style="margin:0 0 8px">Comes with every verified company page</h3>
+  <div class="incl" id="incl"></div>
+  <h3 style="margin:0 0 8px">Packages: where students see you before the fair</h3>
   <div class="tiers" id="tiers"><p class="muted">Loading prices…</p></div>
-  <p class="small muted" style="margin:10px 0 0">Packages are refundable before they go live, or if the fair is canceled. Details on the <a href="/business/packages/">packages page</a>.</p>
+  <p class="small muted" style="margin:10px 0 0">Packages are refundable before they go live, or if the fair is canceled. Every question answered on the <a href="/business/packages/" target="_blank" rel="noopener">packages page</a>.</p>
+</section>
+
+<section class="ch" id="picks" data-t="Advisor picks">
+  <span class="num"></span><h2>Advisor picks: post once, every student sees it</h2>
+  <p class="lead">Advisors and professors post an internship, event, research spot or scholarship once. Students at that school see it on Advisor picks and at the top of Jobs, their own major's first. The advisor sees how many students opened each one, never who.</p>
+  <div class="two">
+    <div><ol class="stepsx">
+      <li><div><b>Verify you work at the school</b>Sign up, then on your profile: a code to your school email and a link to your page in the school directory. We approve it, usually within a day.</div></li>
+      <li><div><b>Post it</b>Title, company, the link students should open, type, the majors it's for (or every major), a deadline and a line on why it's worth it.</div></li>
+      <li><div><b>Share one link</b>Your school's picks page, ready for a class announcement, Canvas or your newsletter. Past deadlines disappear on their own.</div></li></ol>
+      <p class="cta2"><a class="btn pri" href="/picks/?school=233921" target="_blank" rel="noopener">Open Advisor picks</a></p></div>
+    <div class="shot"><span class="ex">Example</span><p class="cap">What a student sees · What the advisor sees</p>
+      <div class="scr"><p class="small muted" style="margin:0 0 6px;font-weight:600">For Mechanical Engineering</p>
+        <div class="ln"><div><b>Summer 2027 Propulsion Intern</b><small>Example Aerospace · Internship · by Jan 15 · Picked by Example Advisor</small></div><span class="fakebtn p">Open</span></div>
+        <div class="ln"><div><b>Resume workshop</b><small>Career center · Event · Every major</small></div><span class="fakebtn p">Open</span></div>
+        <p class="small muted" style="margin:12px 0 6px;font-weight:600">Your picks</p>
+        <div class="ln"><div><b>Summer 2027 Propulsion Intern</b><small>Opened by 14 students this month · 31 all time</small></div><span class="fakebtn">Edit</span></div></div></div>
+  </div>
 </section>
 
 <section class="ch" id="schools" data-t="For career centers and professors">
@@ -304,7 +355,7 @@
 </section>
 
 </div></div></main>
-<div class="pbar" id="pbar" aria-live="polite"><button class="btn" type="button" data-pv>Back</button><div class="dots" id="pdots"></div><span id="pnum" class="small"></span><div><button class="btn lime" type="button" data-pn>Next</button> <button class="btn" type="button" data-px>Exit</button></div></div>
+<div class="pbar" id="pbar" aria-live="polite"><button class="btn" type="button" data-pv>Back</button><div class="dots" id="pdots"></div><select id="pjump" aria-label="Jump to a chapter"></select><span id="pnum" class="small"></span><div><button class="btn lime" type="button" data-pn>Next</button> <button class="btn" type="button" data-px>Exit</button></div></div>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -312,8 +363,8 @@
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
     "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Source", "Scanned"];
   $("#csvCols").innerHTML = CSV_COLUMNS.map((c) => `<span class="pill">${esc(c)}</span>`).join("");
-  const box = $("#chs"), ORDER = { emp: ["jobs", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"],
-    school: ["schools", "control", "jobs", "fair", "booth", "leads", "ats", "report", "touch", "page", "start"] };
+  const box = $("#chs"), ORDER = { emp: ["jobs", "handshake", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"],
+    school: ["schools", "picks", "control", "jobs", "handshake", "fair", "booth", "leads", "ats", "report", "touch", "page", "start"] };
   let aud = new URLSearchParams(location.search).get("for") === "school" ? "school" : "emp";
   const shown = () => ORDER[aud].map((id) => document.getElementById(id));
   function layout(){
@@ -342,6 +393,7 @@
   const paint = () => { const list = shown(); at = Math.max(0, Math.min(at, list.length - 1));
     document.querySelectorAll(".ch").forEach((c) => c.classList.remove("cur")); list[at].classList.add("cur"); list[at].scrollTop = 0;
     $("#pdots").innerHTML = list.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join(""); $("#pnum").textContent = `${at + 1} of ${list.length}`;
+    $("#pjump").innerHTML = list.map((c, i) => `<option value="${i}"${i === at ? " selected" : ""}>${i + 1}. ${esc(c.dataset.t)}</option>`).join("");
     $("[data-pn]").textContent = at === list.length - 1 ? "Done" : "Next"; };
   const start = () => { const list = shown(), top = list.findIndex((c) => c.getBoundingClientRect().bottom > 120); at = top < 0 ? 0 : top; document.body.classList.add("present"); paint(); };
   const stop = () => { const cur = shown()[at]; document.body.classList.remove("present"); document.querySelectorAll(".ch").forEach((c) => c.classList.remove("cur")); cur?.scrollIntoView({ block: "start" }); };
@@ -349,6 +401,7 @@
   $("[data-pn]").onclick = () => { if (at >= shown().length - 1) return stop(); at++; paint(); };
   $("[data-pv]").onclick = () => { at--; paint(); };
   $("[data-px]").onclick = stop;
+  $("#pjump").onchange = (e) => { at = +e.target.value; paint(); e.target.blur(); };
   addEventListener("keydown", (e) => { if (!document.body.classList.contains("present") || /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); if (at < shown().length - 1) { at++; paint(); } }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); at--; paint(); }
@@ -356,6 +409,7 @@
   if (new URLSearchParams(location.search).get("present") === "1") start();
   // live: package prices (business/packages.json)
   fetch("/business/packages.json").then((r) => r.json()).then((p) => {
+    $("#incl").innerHTML = (p.included || []).map((x) => `<div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
     $("#tiers").innerHTML = (p.tiers || []).map((t) => `<div class="tier${t.id === "spotlight" ? " sp" : ""}"><b>${esc(t.name)}</b> <span class="pill">${esc(t.job || "")}</span>
       <div class="pr">$${Number(t.price).toLocaleString()} <small>${esc(t.per || "")}</small></div>${t.limit ? `<p><b>Only ${t.limit} per fair.</b></p>` : `<p>No limit on how many companies.</p>`}<p>${esc(t.bestFor || "")}</p></div>`).join("");
   }).catch(() => { $("#tiers").innerHTML = `<p>See the <a href="/business/packages/">packages page</a> for prices.</p>`; });
