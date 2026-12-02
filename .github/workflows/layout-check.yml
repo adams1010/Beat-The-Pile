@@ -7,7 +7,7 @@ name: layout-check
 on:
   push:
     branches: [main]
-    paths: ["**.html", "**.css", "**.js", "**.jsx", "**.json", "scripts/overflow-audit.mjs", "scripts/layout-preview.mjs"]
+    paths: ["**.html", "**.css", "**.js", "**.jsx", "**.json", "scripts/overflow-audit.mjs", "scripts/layout-preview.mjs", ".github/workflows/layout-check.yml"]
   pull_request:
   workflow_dispatch:
 concurrency:
