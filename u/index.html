@@ -425,7 +425,7 @@
     return `<nav class="otabs" aria-label="Your profile">${[["preview","Profile"],["kitv","Application kit"],["settings","Settings"]].map(([k, t]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("")}</nav>`;
   }
   function settingsHtml(p){
-    return `${ownerCards(p)}
+    return `<span id="settings" aria-hidden="true"></span>${ownerCards(p)}
       ${emailCard()}
       <section class="card" id="language"><h2>Language</h2><p class="small muted">Pick the language for menus, buttons and help text. Job titles and company names stay as the employer wrote them.</p>
         ${window.btpI18n ? window.btpI18n.picker() : ""}</section>
