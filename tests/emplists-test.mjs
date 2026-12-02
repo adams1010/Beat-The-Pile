@@ -36,11 +36,11 @@ assert.equal(biz.fairLabel(fairs, "vt-a"), "Business Horizons · Feb 4 · Virgin
 console.log("✓ fair pickers: your fairs first, schools A to Z, by date, short labels");
 
 // every business-side fair list uses them
-assert.ok(read("business/scan/index.html").includes("biz.fairOptions(ST.fairs"), "Scan: grouped picker");
+assert.ok(read("business/scan/index.html").includes('biz.fairPick({ id: "fairSel"'), "Scan: school, then fair (Dec 2)");
 const home = read("business/home/index.html");
-assert.ok(home.includes("biz.fairGroups(ST.F") && home.includes("Other fairs"), "job post: your fairs first, the rest folded by school");
+assert.ok(home.includes("biz.fairGroups(ST.F") && home.includes("Another school"), "job post: your fairs first, then pick a school (Dec 2)");
 const leads = read("business/leads/index.html");
-assert.ok(leads.includes("biz.fairLabel(S.F") && leads.includes('value="none"'), "leads: one fair label + Not at a fair filter");
+assert.ok(leads.includes("biz.fairLabel(S.F") && leads.includes('[["none", "Not at a fair"]]'), "leads: one fair label + Not at a fair filter");
 const pk = read("business/packages/index.html");
 assert.ok(pk.includes('id="schSel"') && pk.includes("mySchools"), "packages: your schools as chips, the rest in one dropdown");
 assert.ok(read("business/fairs/index.html").includes("|| a.localeCompare(b));   // Nov 30"), "career fairs: your schools first, then A to Z");

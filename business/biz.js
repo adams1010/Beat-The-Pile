@@ -101,6 +101,54 @@
       + (g.mine.length ? `<optgroup label="Your fairs">${g.mine.map((f) => `<option value="${esc(f.id)}"${sel(f)}>${esc(f.name)} · ${esc(fairDay(f))} · ${esc(f.school)}</option>`).join("")}</optgroup>` : "")
       + g.schools.map(([s, L]) => `<optgroup label="${esc(s)}">${L.map((f) => `<option value="${esc(f.id)}"${sel(f)}>${esc(f.name)} · ${esc(fairDay(f))}</option>`).join("")}</optgroup>`).join("");
   }
+  /** Dec 2 (owner: "pick a fair is going to be a nightmare. Do school then fair, for everything"): two dropdowns.
+   *  School = the schools of your fairs first, then every school A to Z. Fair = that school's fairs by date.
+   *  The fair <select> keeps the id you pass, so pages read its value as before. Values: a fair id, "" (none / everything),
+   *  "school:<name>" (every fair at that school, filters only), or any extra value you pass ([[value, label]]).
+   *  opts: { id, fairs, mine, selected, keep, none, every, extra, past, newest }. Wire with biz.fairPickWire(id, onChange). */
+  const FP = {};
+  function fpData(o){
+    const t = today(), keep = [...(o.keep || []), o.selected].filter(Boolean);
+    const list = (o.fairs || []).filter((f) => o.past || (f.date && f.date >= t) || keep.includes(f.id))
+      .sort((a, b) => (o.newest ? String(b.date || "").localeCompare(String(a.date || "")) : String(a.date || "").localeCompare(String(b.date || ""))) || String(a.name).localeCompare(String(b.name)));
+    const by = new Map(); for (const f of list) { const k = f.school || "Other"; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
+    const mineS = [...new Set(list.filter((f) => (o.mine || []).includes(f.id)).map((f) => f.school || "Other"))].sort();
+    const rest = [...by.keys()].filter((k) => !mineS.includes(k)).sort((a, b) => a.localeCompare(b));
+    return { by, mineS, rest };
+  }
+  function fpSchoolOf(o, D, v){
+    if (!v) return ""; if (v.startsWith("school:")) return v.slice(7);
+    for (const [k, L] of D.by) if (L.some((f) => f.id === v)) return k; return "";
+  }
+  function fpFairOpts(o, D, school, v){
+    const L = D.by.get(school) || [], sel = (x) => x === v ? " selected" : "";
+    return (o.every ? `<option value="school:${esc(school)}"${sel("school:" + school)}>Every fair at ${esc(school)}</option>` : "")
+      + L.map((f) => `<option value="${esc(f.id)}"${sel(f.id)}>${esc(f.name)}${fairDay(f) ? " · " + esc(fairDay(f)) : ""}</option>`).join("");
+  }
+  function fairPick(o){
+    const D = fpData(o); FP[o.id] = { o, D };
+    let v = o.selected || "", school = fpSchoolOf(o, D, v);
+    const special = (o.extra || []).some(([x]) => x === v) ? v : "";
+    if (!school && !special && !o.none && !o.every) { school = D.mineS[0] || D.rest[0] || ""; v = ((D.by.get(school) || [])[0] || {}).id || ""; }
+    const sv = special ? "v:" + special : school ? "s:" + school : "v:";
+    const sel = (x) => x === sv ? " selected" : "", opt = (k) => `<option value="s:${esc(k)}"${sel("s:" + k)}>${esc(k)}</option>`;
+    const top = o.none || o.every ? `<option value="v:"${sel("v:")}>${esc(o.none || o.every)}</option>` : "";
+    const schools = (D.mineS.length ? `<optgroup label="Your schools">${D.mineS.map(opt).join("")}</optgroup><optgroup label="Every school, A to Z">${D.rest.map(opt).join("")}</optgroup>` : D.rest.map(opt).join(""))
+      + (o.extra || []).map(([x, l]) => `<option value="v:${esc(x)}"${sel("v:" + x)}>${esc(l)}</option>`).join("");
+    const fairSel = school ? `<select id="${esc(o.id)}" aria-label="Fair">${fpFairOpts(o, D, school, v)}</select>`
+      : `<select id="${esc(o.id)}" aria-label="Fair" hidden><option value="${esc(special)}" selected></option></select>`;
+    return `<span class="fpick"><select id="${esc(o.id)}School" aria-label="School">${top}${schools}</select>${fairSel}</span>`;
+  }
+  function fairPickWire(id, onChange){
+    const R = FP[id], s = document.getElementById(id + "School"), f = document.getElementById(id); if (!R || !s || !f) return;
+    s.onchange = () => {
+      const v = s.value;
+      if (v.startsWith("v:")) { f.innerHTML = `<option value="${esc(v.slice(2))}" selected></option>`; f.hidden = true; }
+      else { const k = v.slice(2); f.innerHTML = fpFairOpts(R.o, R.D, k, ""); f.hidden = false; }
+      onChange && onChange(f.value);
+    };
+    f.onchange = () => onChange && onChange(f.value);
+  }
   /** "Fair name · Feb 4 · School" for one fair id (labels in lists and tables). */
   const fairLabel = (fairs, id, withSchool = true) => { const f = (fairs || []).find((x) => x.id === id); return f ? [f.name, fairDay(f), withSchool ? f.school : ""].filter(Boolean).join(" · ") : ""; };
   // ── Majors as picked chips, not comma text (Nov 30): the same major names students pick (jobs/majors.json: school
@@ -140,5 +188,5 @@
     "Consumer Goods & Retail", "Education", "Energy & Utilities", "Engineering Services", "Government & Public Sector", "Healthcare", "Insurance",
     "Manufacturing", "Media & Entertainment", "Nonprofit", "Software & Internet", "Telecommunications", "Transportation & Logistics", "Other"];
   const industryOptions = (cur) => `<option value="">Choose</option>${INDUSTRIES.map((x) => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("")}${cur && !INDUSTRIES.includes(cur) ? `<option selected>${esc(cur)}</option>` : ""}`;
-  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, $: (s) => document.querySelector(s), clerk: () => S.clerk };
+  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairPick, fairPickWire, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, $: (s) => document.querySelector(s), clerk: () => S.clerk };
 })();

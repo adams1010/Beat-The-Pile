@@ -15,7 +15,7 @@
      "Send every scan" on, pushes them to the company's ATS right away. */
   main{max-width:780px}
   .fairpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.fairpick label{color:#C9D2E3;font-weight:500;margin:0;font-size:14px}
-  .fairpick select{max-width:440px;background:#0E1440;color:#fff;border-color:#2A3566}
+  .fairpick select{max-width:440px;background:#0E1440;color:#fff;border-color:#2A3566}.fairpick .fpick{flex:1 1 auto}
   .who{display:flex;gap:14px;align-items:center}
   .who .av{width:64px;height:64px;font-size:20px}
   .who h2{font-size:22px;margin:0}.who .m{color:var(--muted);font-size:14px}
@@ -27,6 +27,11 @@
   .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .cam{position:relative;border-radius:10px;overflow:hidden;background:#000;margin-top:12px}.cam video{width:100%;display:block;max-height:60vh;object-fit:cover}
   .cam .frame{position:absolute;inset:18%;border:3px solid var(--lime);border-radius:12px}
+  .cam .camtip{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 2px #000}
+  .camgo{display:inline-flex;align-items:center;justify-content:center;gap:8px}.camgo svg{flex:none}
+  .camgo.big{width:100%;padding:14px 18px;font-size:17px;margin:4px 0 14px}
+  .fairpick .fpick select{background:#0E1440;color:#fff;border-color:#2A3566}
+  @media (max-width:640px){#bhead .acts .camgo{flex:1 1 auto}.fairpick label{width:100%}.fairpick .fpick{width:100%}}
   .today .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F6}.today .it:first-child{border-top:0}
   .today .av{width:40px;height:40px;font-size:13px}.today .t{flex:1;min-width:0}.today small{color:var(--muted);display:block;font-size:13px}
   .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
@@ -58,26 +63,31 @@
     const up = ST.fairs.filter((f) => f.date && f.date >= today).sort((a, b) => (ST.mine.includes(b.id) - ST.mine.includes(a.id)) || a.date.localeCompare(b.date)).slice(0, 60);
     let cur = fairNow(); if (!up.some((f) => f.id === cur)) { const t = up.find((f) => f.date === today && ST.mine.includes(f.id)) || up.find((f) => f.date === today); cur = t ? t.id : ""; }
     biz.head({ narrow: true, title: "Scan students",
-      sub: ST.ats && ST.ats.auto ? `Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads and sent to ${ST.ats.name}.` : "Point your phone's camera at a student's Beat the Pile QR. They're saved to your leads.",
-      acts: `<a class="btn" href="/business/leads/">All leads</a>`,
-      extra: `<div class="fairpick"><label for="fairSel">Which fair are you at?</label><select id="fairSel">${biz.fairOptions(ST.fairs, { mine: ST.mine, selected: cur, none: "Not at a fair" })}</select></div>` });
-    $("#fairSel").onchange = (e) => { try { localStorage.setItem("btp_scan_fair", e.target.value); } catch {} pollLive(); };
+      sub: ST.ats && ST.ats.auto ? `Scan a student's Beat the Pile QR. They're saved to your leads and sent to ${ST.ats.name}.` : "Scan a student's Beat the Pile QR. They're saved to your leads.",
+      acts: `<button class="btn lime camgo" type="button" data-cam>${CAM_ICON}Open camera</button><a class="btn" href="/business/leads/">All leads</a>`,
+      extra: `<div class="fairpick"><label for="fairSelSchool">Where are you scanning?</label>${biz.fairPick({ id: "fairSel", fairs: ST.fairs, mine: ST.mine, selected: cur, none: "Not at a fair" })}</div>` });
+    biz.fairPickWire("fairSel", (v) => { try { localStorage.setItem("btp_scan_fair", v); } catch {} pollLive(); });
+    document.querySelectorAll("#bhead [data-cam]").forEach((b) => b.onclick = startCam);
     try { localStorage.setItem("btp_scan_fair", cur); } catch {}
   }
-  const canCam = () => "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  // Dec 2 (owner: "a camera button so it's easier and more official"): every phone gets it. Browsers with a built-in QR reader
+  // (Android Chrome) use it; iPhones load jsQR (/vendor/, Apache-2.0) only when the camera opens.
+  const canCam = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const CAM_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
   function render(){
     const l = ST.last, todays = ST.leads.filter((x) => x.via === "scan" && String(x.updated || x.at).slice(0, 10) === today);
-    $("main").innerHTML = `${l && l.error ? `<section class="card"><h2>Couldn't save that one</h2><p class="sub">${esc(l.error)}</p><div class="acts">${canCam() ? `<button class="btn pri" type="button" data-cam>Scan next</button>` : ""}</div></section>` : ""}
+    $("main").innerHTML = `${l && l.error ? `<section class="card"><h2>Couldn't save that one</h2><p class="sub">${esc(l.error)}</p><div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}</div></section>` : ""}
       ${l && !l.error ? `<section class="card" id="lastCard"><div class="who">${av(l.lead)}<div><h2>${esc(l.lead.name)}</h2><div class="m">${esc(sub(l.lead))}</div>${l.lead.email ? `<div class="m">${esc(l.lead.email)}</div>` : ""}</div></div>
         <div class="ok2">${l.again ? "Already in your leads (scanned again)" : "Saved to your leads"}</div>
         ${l.lead.ats ? (l.lead.ats.status === "sent" ? `<p class="atsline">Sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}.</p>` : `<p class="atsline bad">Not sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}: ${esc(l.lead.ats.error || "")} You can send it again from <a href="/business/leads/">Leads</a>.</p>`)
           : ST.ats ? `<p class="atsline">${ST.ats.auto ? "" : `Send it to ${esc(ST.ats.name)} from <a href="/business/leads/">Leads</a>.`}</p>` : `<p class="atsline"><a href="/business/leads/#ats">Connect your ATS</a> to send every scan there automatically.</p>`}
         <label>How was it?</label><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${n <= (l.lead.rating || 0)}" aria-label="${n} of 5">★</button>`).join("")}</div>
         <label for="note">Note <span class="hint">(only your team sees it)</span></label><textarea id="note" maxlength="1000" placeholder="What stood out? Role they want, follow-up, anything to remember.">${esc(l.lead.note || "")}</textarea>
-        <div class="acts">${canCam() ? `<button class="btn pri" type="button" data-cam>Scan next</button>` : ""}${l.lead.resume ? `<a class="btn" href="${esc(l.lead.resume)}" target="_blank" rel="noopener">Open resume</a>` : ""}${l.lead.profile ? `<a class="btn" href="${esc(l.lead.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<span class="msg" id="saved"></span></div></section>` : ""}
-      ${!l ? `<section class="card"><h2>Ready to scan</h2>
-        <div class="howto"><ol><li>Pick the fair you're at (top of this page).</li><li>Open your phone's camera and point it at the student's QR in their Beat the Pile app.</li><li>Tap the link that pops up. They're saved here${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}.</li></ol></div>
-        ${canCam() ? `<div class="acts"><button class="btn pri" type="button" data-cam>Scan in this page</button></div>` : ""}</section>` : ""}
+        <div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}${l.lead.resume ? `<a class="btn" href="${esc(l.lead.resume)}" target="_blank" rel="noopener">Open resume</a>` : ""}${l.lead.profile ? `<a class="btn" href="${esc(l.lead.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<span class="msg" id="saved"></span></div></section>` : ""}
+      ${!l ? `<section class="card ready"><h2>Ready to scan</h2>
+        ${canCam() ? `<button class="btn pri camgo big" type="button" data-cam>${CAM_ICON}Open camera</button>` : ""}
+        <div class="howto"><ol><li>Pick your school and fair at the top.</li><li>Tap <b>Open camera</b> and point it at the QR in the student's Beat the Pile app.</li><li>They're saved here the moment it reads${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}.</li></ol>
+        <p class="small muted">Camera blocked? Your phone's own camera app works too: the QR link opens this page.</p></div></section>` : ""}
       <div id="camBox"></div>
       <section class="card live" id="live" aria-live="polite">${liveHtml()}</section>
       <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><b>${esc(x.name)}</b><small>${esc(sub(x))}${x.by && !x.mine ? " · " + esc(x.by) : ""}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
@@ -111,18 +121,33 @@
     } catch (e) { ST.last = { error: e.message }; if (e.data && e.data.pending) ST.last.error = e.message; }
     render(); scrollTo({ top: 0 }); pollLive();
   }
-  // in-page scanning where the browser can read QR codes (Chrome on Android); iPhones use the camera app (opens /r/ → here)
+  // in-page scanning on every phone (camera button in the band + the Ready card); the phone's camera app still works too (opens /r/ → here)
   let stream = null, timer = null;
   function stopCam(){ if (timer) clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; const c = $("#camBox"); if (c) c.innerHTML = ""; }
+  let jsqrP = null;
+  const loadJsQR = () => jsqrP || (jsqrP = new Promise((ok, bad) => { if (window.jsQR) return ok(window.jsQR); const sc = document.createElement("script"); sc.src = "/vendor/jsqr-1.4.0.min.js"; sc.onload = () => window.jsQR ? ok(window.jsQR) : bad(new Error("no jsQR")); sc.onerror = () => { jsqrP = null; bad(new Error("load")); }; document.head.appendChild(sc); }));
+  function camMsg(t){ $("#camBox").innerHTML = `<section class="card"><h2>Couldn't open the camera</h2><p class="sub">${esc(t)}</p><p class="small muted">Your phone's own camera app works too: point it at the student's QR and tap the link. It opens this page and saves them.</p></section>`; $("#camBox").scrollIntoView({ behavior: "smooth" }); }
   async function startCam(){
+    if (stream) return $("#camBox").scrollIntoView({ behavior: "smooth" });
+    if (!canCam()) return camMsg("This browser can't use the camera here.");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      $("#camBox").innerHTML = `<section class="card"><div class="cam"><video id="vid" playsinline muted></video><div class="frame"></div></div><div class="acts"><button class="btn" type="button" id="camOff">Stop</button></div></section>`;
-      const v = $("#vid"); v.srcObject = stream; await v.play(); $("#camOff").onclick = stopCam;
-      const det = new BarcodeDetector({ formats: ["qr_code"] });
-      timer = setInterval(async () => { try { const hits = await det.detect(v); for (const h of hits) { const ref = refOf(h.rawValue); if (ref) return scan(ref); } } catch {} }, 300);
-      $("#camBox").scrollIntoView({ behavior: "smooth" });
-    } catch { alert("Couldn't open the camera. Use your phone's camera app instead: the QR link opens this page."); }
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    } catch (e) { stream = null; return camMsg(e && e.name === "NotAllowedError" ? "Camera access was blocked. Allow the camera for this site in your browser settings, then try again." : "Your camera isn't available right now."); }
+    $("#camBox").innerHTML = `<section class="card camcard"><div class="cam"><video id="vid" playsinline muted autoplay></video><div class="frame"></div><p class="camtip">Point at the student's QR</p></div><div class="acts"><button class="btn" type="button" id="camOff">Stop camera</button></div></section>`;
+    const v = $("#vid"); v.srcObject = stream; $("#camOff").onclick = stopCam; $("#camBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    try { await v.play(); } catch {}
+    let read;
+    if ("BarcodeDetector" in window) { const det = new BarcodeDetector({ formats: ["qr_code"] }); read = async () => (await det.detect(v)).map((h) => h.rawValue); }
+    else {
+      let jsQR; try { jsQR = await loadJsQR(); } catch { stopCam(); return camMsg("Couldn't load the QR reader. Check your connection."); }
+      const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+      read = async () => { const w = v.videoWidth, h = v.videoHeight; if (!w || !h) return []; const k = Math.min(1, 720 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        x.drawImage(v, 0, 0, c.width, c.height); const hit = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "dontInvert" }); return hit ? [hit.data] : []; };
+    }
+    let busy = false, bad = 0;
+    timer = setInterval(async () => { if (busy || !stream) return; busy = true;
+      try { for (const t of await read()) { const ref = refOf(t); if (ref) { if (navigator.vibrate) navigator.vibrate(60); return scan(ref); } if (++bad === 6) { const tip = document.querySelector(".camtip"); if (tip) tip.textContent = "That QR isn't a Beat the Pile student code"; } } } catch {}
+      finally { busy = false; } }, 250);
   }
   function refOf(text){
     try { const u = new URL(text, location.origin); if (!/(^|\.)beatthepile\.com$|^localhost$|vercel\.app$/.test(u.hostname) && u.origin !== location.origin) return null;

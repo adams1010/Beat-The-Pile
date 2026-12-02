@@ -69,7 +69,7 @@
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
-  const shown = () => S.leads.filter((l) => (!S.fair || (S.fair === "none" ? !l.fair : l.fair === S.fair)) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
+  const shown = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
     && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by].join(" ").toLowerCase().includes(S.q.toLowerCase())));
 
@@ -89,7 +89,7 @@
       <section class="card">
         ${S.leads.length ? `<div class="pipe" role="group" aria-label="Pipeline">${[["", "Everyone", S.leads.length], ...Object.entries(S.STAGES).map(([k, n]) => [k, n, S.leads.filter((l) => (l.stage || "new") === k).length])].map(([k, n, c]) => `<button type="button" data-stage-f="${k}" aria-pressed="${S.stage === k}">${esc(n)}<b>${c}</b></button>`).join("")}</div>
           <div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
-          <select id="fairF" aria-label="Fair"><option value="">Every fair</option>${fairs.map(([id, n]) => `<option value="${esc(id)}"${S.fair === id ? " selected" : ""}>${esc(n)}</option>`).join("")}${S.leads.some((l) => !l.fair) && fairs.length ? `<option value="none"${S.fair === "none" ? " selected" : ""}>Not at a fair</option>` : ""}</select>
+          ${fairs.length ? biz.fairPick({ id: "fairF", fairs: fairObjs(S.leads.map((l) => l.fair)), selected: S.fair, every: "Every fair", past: true, newest: true, extra: S.leads.some((l) => !l.fair) ? [["none", "Not at a fair"]] : [] }) : ""}
           <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
           ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
@@ -123,14 +123,18 @@
     const date = (id) => (S.F.find((f) => f.id === id) || {}).date || "";
     return [...new Set(ids.filter(Boolean))].sort((a, b) => date(b).localeCompare(date(a)) || fairText(a).localeCompare(fairText(b))).map((id) => [id, fairText(id)]);
   }
+  // Dec 2 (owner: "school, then fair, for everything"): lead fairs as {id, name, school, date} for biz.fairPick
+  const fairObjs = (ids) => [...new Set(ids.filter(Boolean))].map((id) => { const f = S.F.find((x) => x.id === id);
+    return f ? f : { id, name: fairText(id, false), school: id.startsWith("ev-") ? "Your info sessions" : "Other", date: "" }; });
+  const atSchool = (id, school) => { const f = fairObjs([id])[0]; return !!f && (f.school || "Other") === school; };
+  const fairMatch = (id, pick) => !pick || (pick === "none" ? !id : pick.startsWith("school:") ? !!id && atSchool(id, pick.slice(7)) : id === pick);
   const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent(S.slug)}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
   const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
   function boothCard(){
     const R = S.report; if (!R) return "";
-    const pick = S.rfair, f = R.fairs.find((x) => x.fair === pick), I = R.interest;
-    const sum = (k) => pick ? (f?.[k] || 0) : R.fairs.reduce((n, x) => n + (x[k] || 0), 0) + (k === "met" ? R.metElsewhere || 0 : 0);
-    const opts = [`<option value="">All fairs</option>`, ...fairList(R.fairs.map((x) => x.fair)).map(([id, n]) => `<option value="${esc(id)}"${id === pick ? " selected" : ""}>${esc(n)}</option>`)].join("");
-    return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2>${R.fairs.length ? `<select id="rfair" aria-label="Fair">${opts}</select>` : ""}</div>
+    const pick = S.rfair, I = R.interest, inPick = R.fairs.filter((x) => fairMatch(x.fair, pick));
+    const sum = (k) => pick ? inPick.reduce((n, x) => n + (x[k] || 0), 0) : R.fairs.reduce((n, x) => n + (x[k] || 0), 0) + (k === "met" ? R.metElsewhere || 0 : 0);
+    return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2>${R.fairs.length ? biz.fairPick({ id: "rfair", fairs: fairObjs(R.fairs.map((x) => x.fair)), selected: pick, every: "All fairs", past: true, newest: true }) : ""}</div>
         <div class="tiles four" style="margin-top:12px">
           <div class="tile"><b>${sum("going").toLocaleString()}</b><span>Students going</span></div>
           <div class="tile"><b>${sum("met").toLocaleString()}</b><span>Met at your booth</span></div>
@@ -181,7 +185,7 @@
   function wire(){
     const re = () => { S.msg = ""; render(); };
     const q = $("#q"); if (q) q.oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
-    $("#fairF") && ($("#fairF").onchange = (e) => { S.fair = e.target.value; re(); });
+    biz.fairPickWire("fairF", (v) => { S.fair = v; re(); });
     $("#minF") && ($("#minF").onchange = (e) => { S.min = +e.target.value; re(); });
     $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
     document.querySelectorAll("[data-stage-f]").forEach((b) => b.onclick = () => { S.stage = b.dataset.stageF; re(); });
@@ -201,7 +205,7 @@
     document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, { note: n }); });
     document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rm); if (!confirm(`Remove ${l.name} from your leads? (It doesn't remove them from your ATS.)`)) return;
       try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); re(); } catch (e) { alert(e.message); } });
-    $("#rfair") && ($("#rfair").onchange = (e) => { S.rfair = e.target.value; re(); });
+    biz.fairPickWire("rfair", (v) => { S.rfair = v; re(); });
     document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => print());
     document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { S.pick = b.dataset.pick; render(); $("#ats").scrollIntoView({ block: "start" }); });
     $("#atsTest") && ($("#atsTest").onclick = async (e) => { const b = e.target; b.disabled = true; b.textContent = "Sending…";

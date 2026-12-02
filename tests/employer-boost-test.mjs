@@ -28,7 +28,7 @@ const E = await import("../lib/employer.js");
 const ev = E.cleanEvents([{ title: "Info session", date: "2026-12-04" }, { title: "Coffee chat", date: "2026-12-05", id: "abc123def" }]);
 assert.match(ev[0].id, /^e[0-9a-f]{10}$/); assert.equal(E.cleanEvents([{ title: "Info session", date: "2026-12-04" }])[0].id, ev[0].id, "same id every time");
 assert.equal(ev[1].id, "abc123def", "the editor's id is kept");
-assert.ok(read("business/company/index.html").includes('<input type="hidden" data-k="id"'), "editor sends ids back");
+assert.ok(read("business/company/index.html").includes("list[EVI] = { ...list[EVI], ...e }"), "editing an event keeps its id (RSVPs stay attached)");
 
 // ── 3. team lead list, stages, counter, bulk message, RSVPs, claim ──
 const { jwk, tok } = makeKeys();

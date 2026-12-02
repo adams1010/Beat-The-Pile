@@ -48,6 +48,22 @@
   .edbar{position:sticky;bottom:0;background:rgba(238,241,246,.96);padding:12px 0;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px}
   .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto}
   @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:minmax(0,1fr)}}
+  /* Dec 2 (owner): logo row + events editor on phones */
+  .lgrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .evlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+  .ev{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  .ev.past{background:#F6F8FB}.ev.past .evd{background:#E3E7ED;color:#55627A}
+  .evd{flex:none;width:52px;height:56px;border-radius:8px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+  .evd span{font-size:12px;font-weight:600;color:#B0F701}.ev.past .evd span{color:#55627A}.evd b{font-size:21px;font-variant-numeric:tabular-nums}
+  .evt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.evt b{font-size:15px;overflow-wrap:anywhere}.evt span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.evt em{font-style:normal;font-size:12px;color:#55627A}
+  .eva{display:flex;gap:6px;flex:none}.btn.sm{padding:6px 12px;font-size:13px}.btn.ghost{border-color:transparent;color:#55627A}
+  .evnone{color:var(--muted);font-size:14px;margin:6px 0 12px}
+  .evform{border:1px solid var(--line);border-radius:10px;padding:14px;background:#F8FAFC;margin:4px 0 4px}.evform h3{margin:0 0 4px;font-size:15px}
+  .evrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 10px}
+  .evbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.evform .msg:empty{display:none}
+  .evadd{border-style:dashed;width:100%;justify-content:center}
+  input[type=date],input[type=time]{min-width:0;max-width:100%;min-height:44px;-webkit-appearance:none;appearance:none;background:#fff}
+  @media (max-width:640px){.ev{flex-wrap:wrap}.eva{width:100%;padding-left:64px}.edbar{bottom:var(--btp-tabh,64px)}}
 </style>
 </head>
 <body>
@@ -251,25 +267,79 @@
   }
 
   // ── owner: edit + preview ──
-  let B = null, mode = "edit", ptab = "about";
+  // Dec 2 (owner: "goes straight to editing"): the Company tab opens on what students see; Edit page switches.
+  // #edit, #hiring, #events (Business home's setup steps) open the editor; so does a page with nothing on it yet.
+  let B = null, mode = /^#(edit|hiring|events)$/.test(location.hash) ? "edit" : "view", ptab = "about", SAVED = "", EVI = null;
+  const dirty = () => !!B && JSON.stringify(B.profile) !== SAVED;
   const csv = (v) => String(v || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
   // Nov 30: info sessions and events (up to 8; only upcoming ones show publicly)
-  const EV_ROWS = 4;
-  function eventsEditor(list){ const ev = [...(list || [])]; while (ev.length < EV_ROWS) ev.push({});
-    return `<section class="card" id="events"><h2>Info sessions and events</h2><p class="sub">Shown on your page until the date passes. Students can RSVP: you see who's coming in <a href="/business/leads/">Fair leads</a>, and we email them a reminder the day before. Leave a row empty to skip it.</p>
-      ${ev.slice(0, 8).map((e, i) => `<div class="row" data-ev="${i}" style="margin-bottom:8px"><input type="hidden" data-k="id" value="${esc(e.id || "")}"><div><label>Title</label><input data-k="title" value="${esc(e.title || "")}" maxlength="100" placeholder="Info session: summer internships"></div>
-        <div><label>Date</label><input data-k="date" type="date" value="${esc(e.date || "")}"></div><div><label>Time</label><input data-k="time" value="${esc(e.time || "")}" maxlength="30" placeholder="6:00 PM"></div>
-        <div><label>Where</label><input data-k="place" value="${esc(e.place || "")}" maxlength="120" placeholder="Goodwin Hall 135 or Zoom"></div><div><label>Link</label><input data-k="link" value="${esc(e.link || "")}" maxlength="300" placeholder="https://"></div></div>`).join("")}</section>`; }
+  const EV_MAX = 8;
+  const to24 = (t) => { const m = String(t || "").trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m?\.?$/i) || String(t || "").trim().match(/^(\d{1,2}):(\d{2})()$/);
+    if (!m) return null; let h = +m[1]; const mi = m[2] || "00", ap = (m[3] || "").toLowerCase(); if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
+    return h < 24 && +mi < 60 ? String(h).padStart(2, "0") + ":" + mi : null; };
+  const to12 = (v) => { const m = String(v || "").match(/^(\d{2}):(\d{2})$/); if (!m) return String(v || "").trim(); const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`; };
+  function evCard(e, i){
+    const today = new Date().toISOString().slice(0, 10), past = e.date < today, d = new Date(e.date + "T12:00:00");
+    const mon = isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short" }), day = isNaN(d) ? "" : d.getDate();
+    return `<div class="ev${past ? " past" : ""}"><div class="evd"><span>${esc(mon)}</span><b>${esc(day)}</b></div>
+      <div class="evt"><b>${esc(e.title)}</b><span>${esc([niceDate(e.date), e.time, e.place].filter(Boolean).join(" · "))}</span>${past ? `<em>Past, hidden from students</em>` : ""}</div>
+      <div class="eva"><button class="btn sm" type="button" data-evedit="${i}">Edit</button><button class="btn sm ghost" type="button" data-evdel="${i}" aria-label="Remove ${esc(e.title)}">Remove</button></div></div>`;
+  }
+  function evForm(e){
+    const t24 = to24(e.time), timeIn = e.time && t24 === null ? `<input id="evTime" value="${esc(e.time)}" maxlength="30" placeholder="6:00 PM">` : `<input id="evTime" type="time" value="${esc(t24 || "")}">`;
+    return `<div class="evform"><h3>${EVI === "new" ? "New event" : "Edit event"}</h3>
+      <label for="evTitle">What is it?</label><input id="evTitle" value="${esc(e.title || "")}" maxlength="100" placeholder="Info session: summer internships">
+      <div class="evrow"><div><label for="evDate">Date</label><input id="evDate" type="date" value="${esc(e.date || "")}"></div><div><label for="evTime">Time <span class="hint">· optional</span></label>${timeIn}</div></div>
+      <label for="evPlace">Where <span class="hint">· optional</span></label><input id="evPlace" value="${esc(e.place || "")}" maxlength="120" placeholder="Goodwin Hall 135, or Zoom">
+      <label for="evLink">Sign-up or Zoom link <span class="hint">· optional</span></label><input id="evLink" value="${esc(e.link || "")}" maxlength="300" inputmode="url" placeholder="https://">
+      <p class="msg err" id="evErr" role="alert"></p>
+      <div class="evbtns"><button class="btn pri" type="button" id="evOk">${EVI === "new" ? "Add event" : "Done"}</button><button class="btn" type="button" id="evNo">Cancel</button></div></div>`;
+  }
+  function eventsEditor(list){
+    const ev = list || [];
+    return `<section class="card" id="events"><h2>Info sessions and events</h2>
+      <p class="sub">Students RSVP on your page. You see who's coming in <a href="/business/leads/">Fair leads</a>, and we email them a reminder the day before.</p>
+      ${ev.length ? `<div class="evlist">${ev.map(evCard).join("")}</div>` : EVI === null ? `<p class="evnone">No events yet. Add an info session, office hours or a campus visit.</p>` : ""}
+      ${EVI !== null ? evForm(EVI === "new" ? {} : ev[EVI] || {}) : ev.length < EV_MAX ? `<button class="btn evadd" type="button" id="evAdd">+ Add an event</button>` : `<p class="small muted">That's the most (8). Remove a past one to add another.</p>`}</section>`;
+  }
+  // read the open event form into the list; returns false (and says why) when it can't be saved yet
+  function evCommit(){
+    if (EVI === null || !$("#evTitle")) return true;
+    const e = { title: $("#evTitle").value.trim(), date: $("#evDate").value, place: $("#evPlace").value.trim(), link: $("#evLink").value.trim() };
+    const tv = $("#evTime").value.trim(); e.time = $("#evTime").type === "time" ? to12(tv) : tv;
+    if (!e.title && !e.date && !e.place && !e.link && !tv) { EVI = null; return true; }   // empty form = nothing to add
+    const err = !e.title ? "Give it a name." : !e.date ? "Pick a date." : e.link && !/^https:\/\//i.test(e.link) ? "Links need to start with https://" : "";
+    if (err) { $("#evErr").textContent = err; return false; }
+    const list = B.profile.events = [...(B.profile.events || [])];
+    if (EVI === "new") list.push(e); else list[EVI] = { ...list[EVI], ...e };
+    list.sort((a, b) => a.date.localeCompare(b.date)); EVI = null; return true;
+  }
+  function evPaint(){ const box = $("#events"); if (!box) return; box.outerHTML = eventsEditor(B.profile.events); evWire(); }
+  function evWire(){
+    const add = $("#evAdd"); if (add) add.onclick = () => { EVI = "new"; evPaint(); $("#evTitle").focus(); };
+    document.querySelectorAll("[data-evedit]").forEach((b) => b.onclick = () => { if (!evCommit()) return; EVI = +b.dataset.evedit; evPaint(); $("#evTitle").focus(); });
+    document.querySelectorAll("[data-evdel]").forEach((b) => b.onclick = () => { if (!evCommit()) return; const list = [...(B.profile.events || [])]; list.splice(+b.dataset.evdel, 1); B.profile.events = list; evPaint(); });
+    const ok = $("#evOk"); if (ok) ok.onclick = () => { if (evCommit()) evPaint(); };
+    const no = $("#evNo"); if (no) no.onclick = () => { EVI = null; evPaint(); };
+  }
+  function headActs(pub, saveLabel){
+    if (mode === "edit") return `<button class="btn lime" type="button" data-hsave>${saveLabel}</button><button class="btn" type="button" data-mode="view">Preview</button>`;
+    if (dirty()) return `<button class="btn lime" type="button" data-hsave>Save changes</button><button class="btn" type="button" data-mode="edit">Keep editing</button>`;
+    return `<button class="btn lime" type="button" data-mode="edit">Edit page</button>${pub ? `<a class="btn" href="${pub}" target="_blank" rel="noopener">Open public page</a>` : ""}`;
+  }
+  function wireHead(saveFn){
+    document.querySelectorAll("[data-hsave]").forEach((b) => b.onclick = () => { if (mode === "view") { mode = "edit"; B.profile.kind === "recruiter" ? recEditor() : editor(); } saveFn(); });
+  }
   function editor(){
     if (B.profile.kind === "recruiter") return recEditor();
     const p = B.profile, h = p.hiring || {}, v = B.status === "verified";
-    biz.head({ narrow: mode === "edit" ? "mid" : false, lead: biz.logo(p, 56), title: "Company page", sub: "What students see when they look you up: who you are, who you hire and your open roles. Save at the bottom.",
-      acts: `<button class="btn ${mode === "edit" ? "lime" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "lime" : ""}" data-mode="preview">Preview</button>
-        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}` });
+    biz.head({ narrow: mode === "edit" ? "mid" : false, lead: biz.logo(p, 56), title: "Company page",
+      sub: mode === "edit" ? "Change anything students see, then save." : dirty() ? "Preview with your unsaved changes." : "This is what students see when they look you up.",
+      acts: headActs(v && B.slug ? `/co/${encodeURIComponent(B.slug)}` : "", "Save company page") });
     $("main").innerHTML = `${biz.statusBanner(B)}
-      ${mode === "preview" ? `<div id="pv"></div>` : `
+      ${mode === "view" ? `<div id="pv"></div>` : `
       <section class="card"><h2>Basics</h2>
-        <div style="display:flex;gap:14px;align-items:center">${biz.logo(p, 64)}<label class="btn" style="cursor:pointer;margin:0">Upload logo<input type="file" id="lg" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.logo ? `<button class="btn" id="rmlg">Remove</button>` : ""}</div>
+        <div class="lgrow">${biz.logo(p, 64)}<label class="btn" style="cursor:pointer;margin:0">Upload logo<input type="file" id="lg" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.logo ? `<button class="btn" id="rmlg">Remove</button>` : ""}</div>
         <div class="row"><div><label for="c">Company name ${v ? `<span class="hint">· verified, contact us to change</span>` : ""}</label><input id="c" value="${esc(p.company)}" ${v ? "readonly" : ""} maxlength="100"></div>
           <div><label for="tg">Tagline <span class="hint">· one line</span></label><input id="tg" value="${esc(p.tagline)}" maxlength="140" placeholder="We build the satellites that keep you connected"></div></div>
         <div class="row"><div><label for="w">Website</label><input id="w" value="${esc(p.website)}" placeholder="acme.com"></div><div><label for="cr">Careers site</label><input id="cr" value="${esc(p.careers)}" placeholder="acme.com/careers"></div></div>
@@ -289,12 +359,15 @@
       <section class="card"><h2>You</h2><p class="sub">Students see your name and title when you message them. It isn't company data.</p>
         <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name)}" maxlength="80"></div><div><label for="tt">Your title</label><input id="tt" value="${esc(p.title)}" maxlength="80"></div></div></section>
       <div class="edbar"><button class="btn pri" id="save">Save company page</button><span class="msg" id="msg" role="status"></span></div>`}`;
-    document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { if (mode === "edit") collect(); mode = b.dataset.mode; editor(); });
-    if (mode === "preview") {
+    document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { if (mode === "edit") collect(); mode = b.dataset.mode; editor(); scrollTo(0, 0); });
+    wireHead(save);
+    if (mode === "view") {
       const c = { company: B.profile, jobs: B._jobs || [], alumni: [], team: [], fairs: B.fairs, domain: B.domain };
       const draw = () => { $("#pv").innerHTML = page(c, ptab, true); document.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { ptab = b.dataset.ctab; draw(); }); };
       draw(); return;
     }
+    evWire();
+    const jump = /^#(hiring|events)$/.test(location.hash) && $(location.hash); if (jump && !editor.jumped) { editor.jumped = true; setTimeout(() => jump.scrollIntoView({ block: "start" }), 50); }
     $("#lg").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; collect(); try { const v = await btpCrop.pick(f, { shape: "square", size: 256, fit: true, title: "Crop your logo", hint: "Drag to move. Zoom out to fit the whole logo.", ok: "Use logo" }); if (v) { B.profile.logo = v; editor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmlg"); if (rm) rm.onclick = () => { collect(); B.profile.logo = null; editor(); };
     $("#save").onclick = save;
@@ -303,11 +376,11 @@
   // Recruiter: edit your own profile (the company page is the company account's job)
   function recEditor(){
     const p = B.profile, h = p.hiring || {}, v = B.status === "verified";
-    biz.head({ narrow: mode === "edit" ? "mid" : false, title: "Your recruiter profile", sub: "What students see when they open your page: who you are and who you hire. Save at the bottom.",
-      acts: `<button class="btn ${mode === "edit" ? "lime" : ""}" data-mode="edit">Edit</button><button class="btn ${mode === "preview" ? "lime" : ""}" data-mode="preview">Preview</button>
-        ${v && B.slug ? `<a class="btn" href="/co/${encodeURIComponent(B.slug)}" target="_blank" rel="noopener">Open public page</a>` : ""}` });
+    biz.head({ narrow: mode === "edit" ? "mid" : false, title: "Your recruiter profile",
+      sub: mode === "edit" ? "Change what students see on your page, then save." : dirty() ? "Preview with your unsaved changes." : "This is what students see when they open your page.",
+      acts: headActs(B.slug ? `/co/${encodeURIComponent(B.slug)}` : "", "Save profile") });
     $("main").innerHTML = `${biz.statusBanner(B)}
-      ${mode === "preview" ? `<div id="pv"></div>` : `
+      ${mode === "view" ? `<div id="pv"></div>` : `
       <section class="card"><h2>You</h2>
         <div style="display:flex;gap:14px;align-items:center">${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : ""}<label class="btn" style="cursor:pointer;margin:0">Upload photo<input type="file" id="ph" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.photo ? `<button class="btn" id="rmph">Remove</button>` : ""}</div>
         <div class="row"><div><label for="nm">Your name</label><input id="nm" value="${esc(p.name)}" maxlength="80"></div><div><label for="tt">Your title</label><input id="tt" value="${esc(p.title)}" maxlength="80"></div></div>
@@ -321,8 +394,9 @@
       <div class="edbar"><button class="btn pri" id="save">Save profile</button><span class="msg" id="msg" role="status"></span></div>`}`;
     const grab = () => { if (!$("#nm")) return; Object.assign(p, { name: $("#nm").value, title: $("#tt").value, company: $("#c").value, website: $("#w").value, bio: $("#bio").value });
       p.hiring = { ...h, types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value }; };
-    document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { grab(); mode = b.dataset.mode; recEditor(); });
-    if (mode === "preview") { $("#pv").innerHTML = personPage({ person: p, company: p, jobs: B._jobs || [], team: [], domain: B.domain }, true); return; }
+    document.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { if (mode === "edit") grab(); mode = b.dataset.mode; recEditor(); scrollTo(0, 0); });
+    wireHead(() => $("#save").click());
+    if (mode === "view") { $("#pv").innerHTML = personPage({ person: p, company: p, jobs: B._jobs || [], team: [], domain: B.domain }, true); return; }
     $("#ph").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; grab(); try { const v = await btpCrop.pick(f, { shape: "circle", size: 320, title: "Crop your photo", hint: "Drag to move. Zoom to fit your face in the circle.", ok: "Use photo" }); if (v) { p.photo = v; recEditor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmph"); if (rm) rm.onclick = () => { grab(); p.photo = null; recEditor(); };
     $("#save").onclick = async () => { grab(); const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
@@ -335,11 +409,12 @@
     Object.assign(p, { company: $("#c").value, tagline: $("#tg").value, website: $("#w").value, careers: $("#cr").value, linkedin: $("#li").value, industry: $("#ind").value,
       size: $("#sz").value, hq: $("#hq").value, founded: $("#fd").value, about: $("#ab").value, name: $("#nm").value, title: $("#tt").value, perks: csv($("#pk").value) });
     p.hiring = { types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value, roles: $("#rl").value };
-    if ($("#events")) p.events = [...document.querySelectorAll("[data-ev]")].map((r) => Object.fromEntries([...r.querySelectorAll("[data-k]")].map((i) => [i.dataset.k, i.value.trim()]))).filter((e) => e.title && e.date);
+    evCommit();
   }
   async function save(){
-    collect(); const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
-    try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: B.profile }); B._jobs = keep; doneSaving("Company page saved"); }
+    collect(); if (EVI !== null) { $("#msg").className = "msg err"; $("#msg").textContent = "Finish or cancel the event you're adding first."; $("#evTitle")?.focus(); return; }
+    const b = $("#save"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
+    try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: B.profile }); B._jobs = keep; SAVED = JSON.stringify(B.profile); doneSaving("Company page saved"); }
     catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
   }
   // Nov 30 (owner): a saved page takes you back to Business home, which says it saved (once)
@@ -369,6 +444,8 @@
     try {
       B = await biz.api({ action: "biz_get" }); await fairsP;
       if (!B.profile.company) { location.replace("/business/setup/"); return; }
+      SAVED = JSON.stringify(B.profile);
+      const p0 = B.profile; if (!p0.about && !p0.logo && !p0.bio && !(p0.hiring?.types || []).length) mode = "edit";
       if (B.companyId) fetch("/api/listings?companies=" + encodeURIComponent(B.companyId) + "&field=all&kind=all&limit=60&offset=0").then((r) => r.json()).then((d) => { B._jobs = (d.listings || []).slice(0, 60); }).catch(() => {});
       editor();
     } catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }

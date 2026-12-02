@@ -77,3 +77,6 @@ main > .card:first-child,main > .banner:first-child{margin-top:0}
 h1{font-weight:650}
 .linkbtn{all:unset;cursor:pointer;color:var(--green);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}.linkbtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .linkish{font:inherit;background:none;border:0;padding:0;color:#4A7000;font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* Dec 2: school, then fair (biz.fairPick) */
+.fpick{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%}.fpick select{width:auto;max-width:100%;min-width:0;flex:1 1 200px}.fpick select[hidden]{display:none}

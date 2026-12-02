@@ -11,6 +11,7 @@
 .iqfb textarea{min-height:90px}.iqfb .row{display:flex;gap:8px;justify-content:flex-end}
 .iqfb .row button{font:700 14px inherit;padding:10px 14px;border-radius:10px;border:1px solid #EEF6D8;background:#fff;cursor:pointer}.iqfb .row .go{background:#4A7000;border-color:#4A7000;color:#fff}
 @media (max-width:640px){.iqfb-btn{width:38px;height:38px;padding:0;border-radius:50%;font-size:0;right:10px;bottom:10px;opacity:.9;box-shadow:none}.iqfb-btn::after{content:"?";font-size:17px;font-weight:600;color:#55627A}}
+@media (max-width:640px){html.btp-typing .iqfb-btn{display:none}}
 @media print{.iqfb-btn{display:none}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const kinds = [["wrong", "Wrong listing"], ["broken", "Broken link"], ["missing", "Missing a company"], ["idea", "Idea"], ["other", "Other"]];
@@ -22,6 +23,10 @@
   <input type="email" aria-label="Your email (optional)" placeholder="Your email (optional, if you want a reply)">
   <div class="row"><button type="button" class="x">Cancel</button><button type="button" class="go">Send</button></div></div>`;
   document.body.appendChild(wrap);
+  // Dec 2 (owner): on phones the "?" sat on top of the box you were typing in; it steps aside while a field has focus
+  const typing = (t) => t && t.matches && t.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select") && !t.closest(".iqfb");
+  document.addEventListener("focusin", (e) => document.documentElement.classList.toggle("btp-typing", !!typing(e.target)));
+  document.addEventListener("focusout", () => setTimeout(() => { if (!typing(document.activeElement)) document.documentElement.classList.remove("btp-typing"); }, 0));
   const btn = wrap.querySelector(".iqfb-btn"), scrim = wrap.querySelector(".iqfb-scrim"), box = wrap.querySelector(".iqfb");
   const open = (preset) => { scrim.classList.add("on"); box.classList.add("on"); if (preset?.message) box.querySelector("textarea").value = preset.message; box._listing = preset?.listingId || null; setTimeout(() => box.querySelector("textarea").focus(), 50); };
   const close = () => { scrim.classList.remove("on"); box.classList.remove("on"); };

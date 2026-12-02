@@ -305,8 +305,8 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav details.acct summary.me::-webkit-details-marker{display:none}
 .btpnav .me.cur,.btpnav details.acct[open] summary.me{border-color:var(--n-acc)}
 .btpnav details.acct{position:relative}
-.btpnav details.acct.hiring summary.me{border-color:#B0F701}
-.btpnav details.acct.hiring::after{content:"Hiring";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:700 9px/1.3 "Geist",sans-serif;color:#060A2C;background:#B0F701;border:2px solid #060A2C;border-radius:999px;padding:0 5px;pointer-events:none;white-space:nowrap}
+.btpnav details.acct.btphiring summary.me{border-color:#B0F701}
+.btpnav details.acct.btphiring::after{content:"Hiring";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:700 9px/1.3 "Geist",sans-serif;color:#060A2C;background:#B0F701;border:2px solid #060A2C;border-radius:999px;padding:0 5px;pointer-events:none;white-space:nowrap}
 .btpnav .btpsignin{font:600 13px "Geist",sans-serif;background:var(--n-acc);color:#060A2C;border-radius:999px;padding:8px 16px;text-decoration:none;white-space:nowrap}
 .btpnav .btpsignin[hidden],.btpnav details.acct[hidden]{display:none}
 .btpnav .acctmenu{min-width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain}
@@ -351,6 +351,7 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   .btpnav #btpMe>*{display:none}
   .btpnav #btpMe::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
   .btpnav #btpMe::after{content:"More";font:500 11px/1.1 "Geist",sans-serif;color:#AEB9CC}
+  .btpnav details.acct.btphiring::after{display:none}
   .btpnav .acct[open] #btpMe::after{color:#B0F701}.btpnav .acct[open] #btpMe{color:#B0F701}
   .btpnav .acctmenu{position:fixed!important;left:8px!important;right:8px!important;top:58px!important;width:auto!important;max-width:none!important;max-height:calc(100vh - 150px);max-height:calc(100dvh - 58px - 92px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   /* Nov 21 (owner): the menu scrolls on its own; the page behind it stays put while it's open */
@@ -493,7 +494,7 @@ html,body{overflow-x:clip}`;
     const pic = me && me.photo && /^data:image\/(jpeg|png|webp);base64,/.test(me.photo) ? `<img alt="" src="${me.photo.replace(/"/g, "")}">` : String(ini).replace(/[^A-Z0-9]/gi, "").slice(0, 2) || "Me";
     nav.querySelector("#btpMe").innerHTML = pic; nav.querySelector("#btpMe2").innerHTML = pic;
     let hiring = false; try { hiring = BIZ && localStorage.getItem("btp_hiring") === "1"; } catch {}
-    box.classList.toggle("hiring", hiring); nav.querySelector("#btpMe").title = hiring ? "Your account · Hiring" : "Your account";
+    box.classList.toggle("btphiring", hiring); nav.querySelector("#btpMe").title = hiring ? "Your account · Hiring" : "Your account";
     nav.querySelector("#btpAName").textContent = name; nav.querySelector("#btpAEmail").textContent = email;
     // Nov 18 pm (owner): Instagram-style accounts under ONE email. Everyone has a personal account; a business account
     // is added from here (company setup) and then both show as rows: tap the other one to switch (= unsafeMetadata.role).
