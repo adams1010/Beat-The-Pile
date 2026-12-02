@@ -49,7 +49,15 @@
   .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto;accent-color:#4A7000}
   @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:minmax(0,1fr)}}
   /* Dec 2 (owner): logo row + events editor on phones; "not hiring" / "no info sessions" answers */
-  .pausebox{font-weight:600;margin:4px 0 8px}.paused{background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;font-size:14.5px}
+  /* Dec 2 (owner: "make this look cleaner"): one row of chips: what you hire for, then Not hiring right now */
+  .tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tog input:focus-visible+span{outline:2px solid #4A7000;outline-offset:2px}
+  .lbl{display:block;font-weight:600;font-size:14px;margin:6px 0 6px}
+  .togs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .tog{display:inline-flex;margin:0;cursor:pointer;max-width:100%}
+  .tog span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #C9D2E3;border-radius:999px;font-size:14px;font-weight:500;color:#2B3850;background:#fff}
+  .tog span::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #9AA6BC;flex:none;box-sizing:border-box}
+  .tog input:checked+span{border-color:#4A7000;background:#F2FADF;color:#060A2C;font-weight:600}
+  .tog input:checked+span::before{border-color:#4A7000;background:#4A7000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}.paused{background:#F6F8FB;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;font-size:14.5px}
   .lgrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
   .evlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
   .ev{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
@@ -302,7 +310,7 @@
     return `<section class="card" id="events"><h2>Info sessions and events</h2>
       <p class="sub">Students RSVP on your page. You see who's coming in <a href="/business/leads/">Fair leads</a>, and we email them a reminder the day before.</p>
       ${ev.length ? `<div class="evlist">${ev.map(evCard).join("")}</div>` : ""}
-      ${!ev.length && EVI === null ? `<label class="check pausebox"><input type="checkbox" id="evNone" ${B.profile.noEvents ? "checked" : ""}> No info sessions planned right now</label>` : ""}
+      ${!ev.length && EVI === null ? `<label class="tog"><input type="checkbox" id="evNone" ${B.profile.noEvents ? "checked" : ""}><span>No info sessions planned right now</span></label>` : ""}
       ${EVI !== null ? evForm(EVI === "new" ? {} : ev[EVI] || {}) : B.profile.noEvents && !ev.length ? "" : ev.length < EV_MAX ? `<button class="btn evadd" type="button" id="evAdd">+ Add an event</button>` : `<p class="small muted">That's the most (8). Remove a past one to add another.</p>`}</section>`;
   }
   // read the open event form into the list; returns false (and says why) when it can't be saved yet
@@ -352,11 +360,11 @@
           <div class="row" style="gap:0 10px"><div><label for="hq">Headquarters</label><input id="hq" value="${esc(p.hq)}" maxlength="80"></div><div><label for="fd">Founded</label><input id="fd" value="${esc(p.founded || "")}" inputmode="numeric" maxlength="4"></div></div></div>
         <label for="ab">About <span class="hint">· what you do, and what an intern or new grad would work on</span></label><textarea id="ab" maxlength="2500" style="min-height:150px">${esc(p.about)}</textarea></section>
       <section class="card" id="hiring"><h2>Who you hire</h2><p class="sub">Shown on your page. Students see whether they fit before you reach out.</p>
-        <label class="check pausebox"><input type="checkbox" id="hpause" ${h.paused ? "checked" : ""}> We're not hiring right now</label>
-        <p class="small muted" id="hpauseNote"${h.paused ? "" : " hidden"}>Your page says you're not hiring right now, and students can follow you to hear when you open roles. Anything below stays saved for later.</p>
+        <label class="lbl">What you hire for</label><div class="togs"><label class="tog"><input type="checkbox" id="ti" ${!h.paused && (h.types || []).includes("intern") ? "checked" : ""}><span>Internships and co-ops</span></label>
+          <label class="tog"><input type="checkbox" id="tf" ${!h.paused && (h.types || []).includes("fulltime") ? "checked" : ""}><span>New-grad / full-time</span></label>
+          <label class="tog"><input type="checkbox" id="hpause" ${h.paused ? "checked" : ""}><span>Not hiring right now</span></label></div>
+        <p class="small muted" id="hpauseNote"${h.paused ? "" : " hidden"}>Your page says you're not hiring right now, and students can follow you to hear when you open roles. The rest stays saved for later.</p>
         <div id="hfields"${h.paused ? " hidden" : ""}>
-        <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}> Internships and co-ops</label>
-          <label class="check"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}> New-grad / full-time</label></div>
         <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Computer Science, Finance">
         <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Seattle, WA · Remote"></div>
           <div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80" placeholder="Summer internships: Sept–Dec"></div></div>
@@ -374,7 +382,10 @@
       draw(); return;
     }
     evWire();
-    $("#hpause").onchange = (e) => { $("#hfields").hidden = e.target.checked; $("#hpauseNote").hidden = !e.target.checked; };
+    // Dec 2 (owner): three chips in one row; "Not hiring right now" (last) clears the other two, and picking a type clears it
+    const hpaint = () => { const off = $("#hpause").checked; $("#hfields").hidden = off; $("#hpauseNote").hidden = !off; };
+    $("#hpause").onchange = () => { if ($("#hpause").checked) { $("#ti").checked = false; $("#tf").checked = false; } hpaint(); };
+    ["#ti", "#tf"].forEach((k) => $(k).addEventListener("change", () => { if ($(k).checked && $("#hpause").checked) { $("#hpause").checked = false; hpaint(); } }));
     const jump = /^#(hiring|events)$/.test(location.hash) && $(location.hash); if (jump && !editor.jumped) { editor.jumped = true; setTimeout(() => jump.scrollIntoView({ block: "start" }), 50); }
     $("#lg").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; collect(); try { const v = await btpCrop.pick(f, { shape: "square", size: 256, fit: true, title: "Crop your logo", hint: "Drag to move. Zoom out to fit the whole logo.", ok: "Use logo" }); if (v) { B.profile.logo = v; editor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmlg"); if (rm) rm.onclick = () => { collect(); B.profile.logo = null; editor(); };
@@ -395,8 +406,8 @@
         <div class="row"><div><label for="c">Company ${v ? `<span class="hint">· verified, contact us to change</span>` : ""}</label><input id="c" value="${esc(p.company)}" ${v ? "readonly" : ""} maxlength="100"></div><div><label for="w">Company website</label><input id="w" value="${esc(p.website)}"></div></div>
         <label for="bio">About you</label><textarea id="bio" maxlength="600" placeholder="I hire engineering interns for our Arlington and Huntsville sites.">${esc(p.bio)}</textarea></section>
       <section class="card"><h2>Who you hire</h2>
-        <div style="display:flex;gap:18px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}> Internships and co-ops</label>
-          <label class="check"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}> New-grad / full-time</label></div>
+        <label class="lbl">What you hire for</label><div class="togs"><label class="tog"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}><span>Internships and co-ops</span></label>
+          <label class="tog"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}><span>New-grad / full-time</span></label></div>
         <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Finance">
         <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Remote"></div><div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80"></div></div></section>
       <div class="edbar"><button class="btn pri" id="save">Save profile</button><span class="msg" id="msg" role="status"></span></div>`}`;
