@@ -11,6 +11,14 @@
 //   - Every call reserves its worst-case cost against the monthly cap first (lib/aiusage.js callClaude). Fails closed.
 import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { verifyClerkJWT, bearer } from "../lib/auth.js";
+import "../lib/resumecheck.js";   // Dec 2: exact resume checks (globalThis.btpResume), the same ones students see on the page
+const RC = () => globalThis.btpResume;
+// Dec 2 (Alyssa Rametta, VT ME career advising): what advisors look for. Every resume prompt follows these.
+const ADVISING = `VT CAREER ADVISING RULES (follow them, they come from the student's career advisor):
+- Relevant coursework is optional: keep it only when the courses relate to this job; otherwise suggest dropping it.
+- Projects go BEFORE Leadership & Activities.
+- Split experience into "Relevant Experience" (matches the field) and "Additional Experience" (other jobs) once there are 3 or more jobs.
+- Bullets should show accomplishments (what changed, numbers, what was built or won), not just duties. Never invent numbers: use [#] placeholders.`;
 
 const PER_IP_10MIN = 20;
 const SITE_PER_HOUR = 400;      // signed-in students, per hour, all together
@@ -119,13 +127,15 @@ STUDENT INFO:
 - Activities & Leadership:
 ${acts}
 
-STRUCTURE (use this exact section order):
+STRUCTURE (use this exact section order, the one VT career advisors recommend):
 1. Header (name, contact info, use [bracketed] placeholders)
-2. EDUCATION (university, major, graduation, GPA, use their real values; placeholder for relevant coursework: "[List 4-5 relevant courses, e.g. ...]")
+2. EDUCATION (university, major, graduation, GPA, use their real values; then "Relevant Coursework (optional, only courses that relate to the job you're applying to): [List 3-5 related courses]")
 3. SKILLS (group by category if applicable; use their listed skills, add placeholder "[Add additional skills like certifications, languages, software you know]")
-4. LEADERSHIP & ACTIVITIES (one entry per activity they listed, with their role; under each: "[Add 2-3 bullets describing what you did, start with action verbs like Led, Organized, Coordinated]")
-5. EXPERIENCE (header only with placeholder: "[Add work experience or internships here, even part-time jobs count]")
-6. PROJECTS (header only with placeholder: "[Add 1-2 class or personal projects relevant to ${majors || "your major"}]")
+4. RELEVANT EXPERIENCE (header with placeholder: "[Internships, research or jobs in your field. Under each: 2-3 bullets that show what you accomplished, with real numbers where you have them]")
+5. PROJECTS (header with placeholder: "[Add 1-2 class, design team or personal projects relevant to ${majors || "your major"}: what you built and the result]")
+6. LEADERSHIP & ACTIVITIES (one entry per activity they listed, with their role; under each: "[Add 2-3 bullets on what you accomplished, start with action verbs like Led, Organized, Coordinated]")
+7. ADDITIONAL EXPERIENCE (header with placeholder: "[Other jobs, even part-time ones: they show work ethic]")
+8. HONORS & ACCOMPLISHMENTS (header with placeholder: "[Awards, scholarships, dean's list, competitions]")
 
 Return ONLY the resume text. No preamble, no closing notes, no markdown, just the resume as if it were going in a plain text file.` };
   },
@@ -155,9 +165,11 @@ Email must be first-person, under 120 words, warm but professional, reaffirm int
     if (!resume && !jd) throw new AIError("Paste a resume and/or a job description to score.", 400);
     const acts = (Array.isArray(pr.activities) ? pr.activities : []).slice(0, 15).map((a) => `${str(a?.activity, 80)} (${str(a?.role, 60)})`).join("; ") || "none listed";
     const profileBlock = `The student's profile from their quiz: major ${str(pr.major, 120) || "unknown"}, GPA ${str(pr.gpa, 10) || "unknown"}, graduating ${str(pr.gradYear, 20) || "unknown"}. Standout activities/leadership: ${acts}.`;
+    const facts = resume && RC() ? RC().factsText(RC().check(resume, jd)) : "";
+    const factsBlock = facts ? `\n\nMEASURED BY CODE (exact; treat as true, never contradict it, use it for "Keyword match" and your fixes):\n${facts}\n\n${ADVISING}` : "";
     return { maxTokens: 2000, temperature: 0, prompt: `You are estimating how a job application might fare with typical hiring software and recruiters. This is an estimate to help a student improve, not a prediction from any real employer's system. Be honest, specific, and useful.
 
-${profileBlock}${resume ? `\n\nRESUME PASTED:\n${resume}` : ""}${jd ? `\n\nJOB DESCRIPTION PASTED:\n${jd}` : ""}
+${profileBlock}${resume ? `\n\nRESUME PASTED:\n${resume}` : ""}${jd ? `\n\nJOB DESCRIPTION PASTED:\n${jd}` : ""}${factsBlock}
 
 Return ONLY a valid JSON object with this exact shape:
 
@@ -193,7 +205,8 @@ RULES:
 - If they only gave a JD (no resume), screenerScore is the "bar to clear", what an applicant would need; don't fabricate a personal score.
 - Be specific. "Missing Skills section" is good. "Could be stronger" is useless.
 - No fluff. No "great job!" filler. Honest > nice.
-- Match scores should be realistic: 50-90 range. Sub-40 means real red flags. 90+ means exceptional fit.` };
+- Match scores should be realistic: 50-90 range. Sub-40 means real red flags. 90+ means exceptional fit.
+- When the code found a structure problem (NEEDS WORK above), at least one fix must address it, in the advisor's terms.` };
   },
 
   interview_prep(i) {
@@ -236,7 +249,7 @@ RULES (follow all):
 - If no posting text is given, say so in "note" and base it on the job title and field only.
 - Plain, direct language. No buzzwords.
 
-JOB: ${role} at ${company}${location ? ` (${location})` : ""}${field ? ` · field: ${field}` : ""}
+${RC() ? `MEASURED BY CODE (exact; treat as true): ${RC().factsText(RC().check(resume, posting))}\n\n${ADVISING}\n\n` : ""}JOB: ${role} at ${company}${location ? ` (${location})` : ""}${field ? ` · field: ${field}` : ""}
 POSTING TEXT:
 ${posting || "(not provided)"}
 

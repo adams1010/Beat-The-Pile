@@ -1516,6 +1516,15 @@ function App(){
   const [scoreResult,setScoreResult]=useState(null);
   const [scoreLoading,setScoreLoading]=useState(false);
   const [scoreError,setScoreError]=useState("");
+  // Dec 2 (Alyssa Rametta, VT ME advising): exact structure checks by code (lib/resumecheck.js) + "check against this job" from /jobs
+  const [scoreChecks,setScoreChecks]=useState(null),[scoreJob,setScoreJob]=useState(null);
+  useEffect(()=>{
+    const q=new URLSearchParams(location.search),id=q.get("job");if(!id||!/^[a-z0-9-]{2,80}:[^,()\s]{1,200}$/.test(id))return;
+    const job={id,title:(q.get("t")||"").slice(0,160),company:(q.get("c")||"").slice(0,100),loading:true};setScoreJob(job);
+    fetch("/api/listings?about="+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
+      if(d&&d.ok&&d.text){setScoreJD(d.text);setScoreJob({...job,loading:false});}else setScoreJob({...job,loading:false,err:(d&&d.reason)||"We couldn't read this posting. Paste the description below."});
+    }).catch(()=>setScoreJob({...job,loading:false,err:"We couldn't read this posting. Paste the description below."}));
+  },[]);
   const [adzunaLink,setAdzunaLink]=useState(null); // {applyUrl, title, location} or null
   // Batch verification: map of { companyName: { verified, applyUrl, realLocation, title } }
   const [adzunaVerified,setAdzunaVerified]=useState({});
@@ -2675,6 +2684,7 @@ function App(){
     setScoreError("");
     setScoreLoading(true);
     setScoreResult(null);
+    try{setScoreChecks(resume&&window.btpResume?window.btpResume.check(resume,jd):null);}catch(e){setScoreChecks(null);}
     analytics.track("score_started",{hasResume:!!resume,hasJD:!!jd});
 
     // Prompt lives on the server (/api/generate feature "score").
@@ -4545,6 +4555,11 @@ Thank you for your time,
           <ResumeTabs on="score"/>
           <p style={{fontSize:12,fontWeight:600,color:G,marginBottom:6}}>Score a job</p>
           <h1 style={{fontSize:32,fontWeight:700,letterSpacing:"-1px",color:"#060A2C",marginBottom:10}}>See what the screener sees.</h1>
+          {scoreJob&&<div style={{padding:"12px 14px",border:`1px solid ${GM}`,background:GL,borderRadius:var_r,marginBottom:14}}>
+            <p style={{fontSize:12,fontWeight:600,color:"#4A5568",margin:0}}>Checking against</p>
+            <p style={{fontSize:15,fontWeight:700,color:"#060A2C",margin:"2px 0 0",overflowWrap:"anywhere"}}>{scoreJob.title||"This job"}{scoreJob.company?` · ${scoreJob.company}`:""}</p>
+            <p style={{fontSize:12.5,color:scoreJob.err?"#B42318":"#4A5568",margin:"4px 0 0"}}>{scoreJob.loading?"Reading the posting…":scoreJob.err||"We filled in the job description from the posting. Upload your resume and score it."}</p>
+          </div>}
           <p style={{color:"#4A5568",fontSize:15,lineHeight:1.55,marginBottom:24}}>Before a recruiter ever looks at you, software often does. Upload your resume, paste the job description, or both, and our AI gives you an honest breakdown and real fixes. <strong>This is coaching: the scores are our AI's estimate, not a number from Workday, Greenhouse or any employer.</strong> What you add is sent to our AI provider (Anthropic) to write the breakdown.</p>
 
           {!scoreResult&&(
@@ -4582,6 +4597,24 @@ Thank you for your time,
                 <p style={{fontSize:13,color:"#4A5568",lineHeight:1.55}}>{scoreResult.overallNote}</p>
               </div>
 
+              {scoreChecks&&scoreChecks.checks.length>0&&(
+                <div style={{padding:"20px",background:"#fff",border:`1px solid #E2E8F0`,borderRadius:var_rl}}>
+                  <p style={{fontSize:12,fontWeight:600,color:"#4A5568",marginBottom:6}}>Resume structure</p>
+                  <p style={{fontSize:13.5,color:"#6B7280",marginBottom:14,lineHeight:1.5}}>What career advisors look for, checked line by line on your resume (exact, not an AI guess).</p>
+                  <FactorList factors={scoreChecks.checks}/>
+                </div>
+              )}
+              {scoreChecks&&scoreChecks.keywords&&(scoreChecks.keywords.matched.length+scoreChecks.keywords.missing.length)>0&&(
+                <div style={{padding:"20px",background:"#fff",border:`1px solid #E2E8F0`,borderRadius:var_rl}}>
+                  <p style={{fontSize:12,fontWeight:600,color:"#4A5568",marginBottom:6}}>Skills and tools this posting names</p>
+                  <p style={{fontSize:13.5,color:"#6B7280",marginBottom:12,lineHeight:1.5}}>Your resume has {scoreChecks.keywords.matched.length} of {scoreChecks.keywords.matched.length+scoreChecks.keywords.missing.length}. Only add the missing ones if you really have them.</p>
+                  <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                    {scoreChecks.keywords.matched.map(k=><span key={"m"+k} style={{fontSize:12.5,fontWeight:600,padding:"4px 10px",borderRadius:999,background:"#F0FDF4",border:"1px solid #86EFAC",color:"#14532D"}}>{k}</span>)}
+                    {scoreChecks.keywords.missing.map(k=><span key={"x"+k} style={{fontSize:12.5,fontWeight:600,padding:"4px 10px",borderRadius:999,background:"#FEF2F2",border:"1px solid #FECACA",color:"#7F1D1D"}}>Missing: {k}</span>)}
+                  </div>
+                </div>
+              )}
+
               <div style={{padding:"20px",background:"#fff",border:`1px solid #E2E8F0`,borderRadius:var_rl}}>
                 <p style={{fontSize:12,fontWeight:600,color:"#4A5568",marginBottom:6}}>Screener round</p>
                 <p style={{fontSize:13.5,color:"#6B7280",marginBottom:14,lineHeight:1.5}}>Many employers' application software filters before a person looks. This is our AI's estimate of how your application might do, not the employer's real score.</p>
@@ -4607,7 +4640,7 @@ Thank you for your time,
                 </div>
               )}
 
-              <button onClick={()=>{setScoreResult(null);setScoreError("");}} style={{background:"#fff",border:`1.5px solid ${GL}`,color:"#060A2C",padding:"13px",borderRadius:var_rl,cursor:"pointer",fontFamily:"var(--font)",fontSize:14,fontWeight:700}}>↺ Score another</button>
+              <button onClick={()=>{setScoreResult(null);setScoreError("");setScoreChecks(null);}} style={{background:"#fff",border:`1.5px solid ${GL}`,color:"#060A2C",padding:"13px",borderRadius:var_rl,cursor:"pointer",fontFamily:"var(--font)",fontSize:14,fontWeight:700}}>↺ Score another</button>
             </div>
           )}
         </div>

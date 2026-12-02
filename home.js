@@ -1,4 +1,4 @@
-/* built from src/home.jsx 91b4c8d82dce222f — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 48fd2f5af3525a76 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -4693,6 +4693,37 @@ function App() {
   const [scoreResult, setScoreResult] = useState(null);
   const [scoreLoading, setScoreLoading] = useState(false);
   const [scoreError, setScoreError] = useState("");
+  const [scoreChecks, setScoreChecks] = useState(null),
+    [scoreJob, setScoreJob] = useState(null);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search),
+      id = q.get("job");
+    if (!id || !/^[a-z0-9-]{2,80}:[^,()\s]{1,200}$/.test(id)) return;
+    const job = {
+      id,
+      title: (q.get("t") || "").slice(0, 160),
+      company: (q.get("c") || "").slice(0, 100),
+      loading: true
+    };
+    setScoreJob(job);
+    fetch("/api/listings?about=" + encodeURIComponent(id)).then(r => r.json()).then(d => {
+      if (d && d.ok && d.text) {
+        setScoreJD(d.text);
+        setScoreJob({
+          ...job,
+          loading: false
+        });
+      } else setScoreJob({
+        ...job,
+        loading: false,
+        err: d && d.reason || "We couldn't read this posting. Paste the description below."
+      });
+    }).catch(() => setScoreJob({
+      ...job,
+      loading: false,
+      err: "We couldn't read this posting. Paste the description below."
+    }));
+  }, []);
   const [adzunaLink, setAdzunaLink] = useState(null);
   const [adzunaVerified, setAdzunaVerified] = useState({});
   const [batchVerifying, setBatchVerifying] = useState(false);
@@ -6514,6 +6545,11 @@ function App() {
     setScoreError("");
     setScoreLoading(true);
     setScoreResult(null);
+    try {
+      setScoreChecks(resume && window.btpResume ? window.btpResume.check(resume, jd) : null);
+    } catch (e) {
+      setScoreChecks(null);
+    }
     analytics.track("score_started", {
       hasResume: !!resume,
       hasJD: !!jd
@@ -12979,7 +13015,36 @@ Thank you for your time,
         color: "#060A2C",
         marginBottom: 10
       }
-    }, "See what the screener sees."), React.createElement("p", {
+    }, "See what the screener sees."), scoreJob && React.createElement("div", {
+      style: {
+        padding: "12px 14px",
+        border: `1px solid ${GM}`,
+        background: GL,
+        borderRadius: var_r,
+        marginBottom: 14
+      }
+    }, React.createElement("p", {
+      style: {
+        fontSize: 12,
+        fontWeight: 600,
+        color: "#4A5568",
+        margin: 0
+      }
+    }, "Checking against"), React.createElement("p", {
+      style: {
+        fontSize: 15,
+        fontWeight: 700,
+        color: "#060A2C",
+        margin: "2px 0 0",
+        overflowWrap: "anywhere"
+      }
+    }, scoreJob.title || "This job", scoreJob.company ? ` · ${scoreJob.company}` : ""), React.createElement("p", {
+      style: {
+        fontSize: 12.5,
+        color: scoreJob.err ? "#B42318" : "#4A5568",
+        margin: "4px 0 0"
+      }
+    }, scoreJob.loading ? "Reading the posting…" : scoreJob.err || "We filled in the job description from the posting. Upload your resume and score it.")), React.createElement("p", {
       style: {
         color: "#4A5568",
         fontSize: 15,
@@ -13172,7 +13237,79 @@ Thank you for your time,
         color: "#4A5568",
         lineHeight: 1.55
       }
-    }, scoreResult.overallNote)), React.createElement("div", {
+    }, scoreResult.overallNote)), scoreChecks && scoreChecks.checks.length > 0 && React.createElement("div", {
+      style: {
+        padding: "20px",
+        background: "#fff",
+        border: `1px solid #E2E8F0`,
+        borderRadius: var_rl
+      }
+    }, React.createElement("p", {
+      style: {
+        fontSize: 12,
+        fontWeight: 600,
+        color: "#4A5568",
+        marginBottom: 6
+      }
+    }, "Resume structure"), React.createElement("p", {
+      style: {
+        fontSize: 13.5,
+        color: "#6B7280",
+        marginBottom: 14,
+        lineHeight: 1.5
+      }
+    }, "What career advisors look for, checked line by line on your resume (exact, not an AI guess)."), React.createElement(FactorList, {
+      factors: scoreChecks.checks
+    })), scoreChecks && scoreChecks.keywords && scoreChecks.keywords.matched.length + scoreChecks.keywords.missing.length > 0 && React.createElement("div", {
+      style: {
+        padding: "20px",
+        background: "#fff",
+        border: `1px solid #E2E8F0`,
+        borderRadius: var_rl
+      }
+    }, React.createElement("p", {
+      style: {
+        fontSize: 12,
+        fontWeight: 600,
+        color: "#4A5568",
+        marginBottom: 6
+      }
+    }, "Skills and tools this posting names"), React.createElement("p", {
+      style: {
+        fontSize: 13.5,
+        color: "#6B7280",
+        marginBottom: 12,
+        lineHeight: 1.5
+      }
+    }, "Your resume has ", scoreChecks.keywords.matched.length, " of ", scoreChecks.keywords.matched.length + scoreChecks.keywords.missing.length, ". Only add the missing ones if you really have them."), React.createElement("div", {
+      style: {
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 6
+      }
+    }, scoreChecks.keywords.matched.map(k => React.createElement("span", {
+      key: "m" + k,
+      style: {
+        fontSize: 12.5,
+        fontWeight: 600,
+        padding: "4px 10px",
+        borderRadius: 999,
+        background: "#F0FDF4",
+        border: "1px solid #86EFAC",
+        color: "#14532D"
+      }
+    }, k)), scoreChecks.keywords.missing.map(k => React.createElement("span", {
+      key: "x" + k,
+      style: {
+        fontSize: 12.5,
+        fontWeight: 600,
+        padding: "4px 10px",
+        borderRadius: 999,
+        background: "#FEF2F2",
+        border: "1px solid #FECACA",
+        color: "#7F1D1D"
+      }
+    }, "Missing: ", k)))), React.createElement("div", {
       style: {
         padding: "20px",
         background: "#fff",
@@ -13259,6 +13396,7 @@ Thank you for your time,
       onClick: () => {
         setScoreResult(null);
         setScoreError("");
+        setScoreChecks(null);
       },
       style: {
         background: "#fff",
