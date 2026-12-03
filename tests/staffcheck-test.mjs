@@ -17,9 +17,10 @@ assert.equal(S.shownStaff({ staff: "Professor" }), null, "unverified → no tag"
 assert.equal(S.shownStaff({ staff: "Professor", staffVerified: { role: "Professor" } }), "Professor");
 
 // the flow, with Clerk/email faked
+const mails = [];
 let meta = {}, profile = { staff: "Professor", school: "Virginia Tech", schoolId: 233921 }, sent = null, verified;
 const deps = { clerkUser: async () => ({ id: "u1", private_metadata: meta }), setPrivate: async (_, o) => { meta = { ...meta, ...o }; },
-  sendEmail: async (to, m) => { sent = { to, code: m.subject.slice(0, 6) }; }, rateOk: async () => true, loadProfile: async () => profile,
+  sendEmail: async (to, m) => { sent = { to, code: m.subject.slice(0, 6) }; mails.push({ to, subject: m.subject }); }, ownerEmails: async () => ["owner@example.com"], rateOk: async () => true, loadProfile: async () => profile,
   listUsers: async () => [{ id: "u1", first_name: "Pat", private_metadata: meta }], isAdmin: async (id) => id === "owner", setVerified: async (_, x) => { verified = x; } };
 const A = (a, b = {}) => S.staffAction("u1", a, b, deps);
 assert.match((await A("staff_email_start", { email: "pat@gmail.com" })).body.error, /vt\.edu/, "email must be on the school's domain");
@@ -32,6 +33,15 @@ assert.match((await A("staff_submit", { dir: "https://linkedin.com/in/pat" })).b
 assert.match((await A("staff_submit", { dir: "http://www.vt.edu/p" })).body.error, /vt\.edu/, "https only");
 assert.equal((await A("staff_submit", { dir: "https://me.vt.edu/people/pat" })).body.status, "pending");
 assert.equal(verified, undefined, "nothing is verified without an owner");
+assert.ok(mails.some((m) => m.to === "owner@example.com" && /Staff badge to check: Professor at Virginia Tech/.test(m.subject)), "owners get an email the moment one is waiting (Dec 3)");
+{ // Dec 3: owner emails without ADMIN_EMAILS come from Clerk sign-ins that match the owner hashes (never stored); with it, the list
+  const ad = await import("../lib/admins.js"); const keep = { A: process.env.ADMIN_EMAILS, C: process.env.CLERK_SECRET_KEY };
+  process.env.ADMIN_EMAILS = "a@x.com, b@y.com"; assert.deepEqual(await ad.ownerEmails(), ["a@x.com", "b@y.com"]);
+  delete process.env.ADMIN_EMAILS; process.env.CLERK_SECRET_KEY = "sk_test";
+  const fake = async () => ({ ok: true, json: async () => [{ email_addresses: [{ email_address: "random@student.edu" }] }] });
+  assert.deepEqual(await ad.ownerEmails({ fetchImpl: fake }), [], "only owner-hash matches count");
+  if (keep.A === undefined) delete process.env.ADMIN_EMAILS; else process.env.ADMIN_EMAILS = keep.A;
+  if (keep.C === undefined) delete process.env.CLERK_SECRET_KEY; else process.env.CLERK_SECRET_KEY = keep.C; }
 assert.equal((await S.staffAdmin("u1", "staff_admin_list", {}, deps)).status, 403, "owners only");
 const list = (await S.staffAdmin("owner", "staff_admin_list", {}, deps)).body.staff;
 assert.equal(list.length, 1); assert.ok(list[0].dirOnDomain && list[0].emailOk);
