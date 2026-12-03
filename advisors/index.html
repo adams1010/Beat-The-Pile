@@ -96,6 +96,9 @@
   @media (max-width:900px){.co{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.co{grid-template-columns:minmax(0,1fr)}}
   .co div{border:1px solid #EEF1F6;border-radius:8px;padding:8px 10px;font-size:14px;min-width:0;overflow-wrap:anywhere}
   .co div.hit{border-color:#DDF3A8;background:var(--tint)}.co div small{display:block;color:var(--muted);font-size:12.5px}
+  .seg2{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 14px;flex-wrap:wrap}
+  .seg2 button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;color:var(--muted);cursor:pointer}
+  .seg2 button[aria-pressed=true]{background:var(--navy);color:#fff}
   .copybox{background:var(--bg);border-radius:10px;padding:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
   .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   @media (max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
@@ -121,7 +124,7 @@
 (() => {
   const $ = (s) => document.querySelector(s), esc = biz.esc;
   const TABS = [["overview", "Overview"], ["post", "New post"], ["posts", "Your posts"], ["students", "Your students"], ["fairs", "Career fairs"], ["share", "Share"]];
-  const S = { tab: (location.hash.slice(1) || "overview"), mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {} };
+  const S = { tab: (location.hash.slice(1) || "overview"), mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {}, showPast: (() => { try { return localStorage.getItem("btp_adv_past") === "1"; } catch { return false; } })() };
   const token = async () => { try { return await biz.clerk().session.getToken(); } catch { return null; } };
   async function api(body) {
     const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify(body) });
@@ -334,15 +337,18 @@
     const majors = [...new Set([...(S.mine.picks || []).flatMap((p) => p.majors || []), ...(S.reach?.majors || []).slice(0, 12).map((m) => m.name)])];
     $("#main").innerHTML = `<section class="card"><h2>Who's coming to your career fairs</h2><p class="sub">The school's published employer list plus companies with a verified Beat the Pile page that said they're going. Pick a major to see which ones are hiring it right now.</p>
       <label class="lbl" style="max-width:420px">Major<select id="fm" style="display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><option value="">Every major</option>${majors.map((m) => `<option${m === S.fairMajor ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label></section>
-      <div id="fl">${d.fairs.length ? "" : `<div class="empty">No upcoming fairs listed for ${esc(d.school)} yet. <a class="lk" href="/fair/?school=${d.schoolId}">Add one</a></div>`}</div>`;
+      ${(d.past || []).length ? `<div class="seg2" role="group" aria-label="Which fairs"><button type="button" data-fv="up" aria-pressed="${!S.showPast}">Upcoming (${d.fairs.length})</button><button type="button" data-fv="past" aria-pressed="${!!S.showPast}">Past fairs (${d.past.length})</button></div>` : ""}
+      <div id="fl">${(S.showPast ? d.past : d.fairs).length ? "" : `<div class="empty">No upcoming fairs listed for ${esc(d.school)} yet. <a class="lk" href="/fair/?school=${d.schoolId}">Add one</a></div>`}</div>`;
     $("#fm").onchange = (e) => { S.fairMajor = e.target.value; fairsTab(); };
-    await Promise.all(d.fairs.map(loadHits));
-    $("#fl").innerHTML = d.fairs.map((f) => {
+    document.querySelectorAll("[data-fv]").forEach((b) => b.onclick = () => { S.showPast = b.dataset.fv === "past"; try { localStorage.setItem("btp_adv_past", S.showPast ? "1" : ""); } catch {} fairsTab(); });
+    const shownFairs = S.showPast ? d.past : d.fairs;
+    await Promise.all(shownFairs.map(loadHits));
+    $("#fl").innerHTML = (S.showPast ? `<p class="small muted" style="margin:0 0 10px">Fairs that already happened, newest first, with the school's list from that day. Handy as an example when you show someone how it works.</p>` : "") + shownFairs.map((f) => {
       const hits = S.hits[f.id + "|" + S.fairMajor] || null;
       const isLast = !f.listed.length && !!f.last, listed = listOf(f).map((c) => ({ ...c, n: hits && c.id ? hits[c.id] || 0 : null })).sort((a, b) => (b.n || 0) - (a.n || 0) || a.name.localeCompare(b.name));
       const hiring = listed.filter((c) => c.n);
       const pagesFit = f.pages.map((p) => ({ ...p, fit: !S.fairMajor || !p.majors.length || p.majors.some((m) => m.toLowerCase() === S.fairMajor.toLowerCase()) }));
-      const copy = S.fairMajor && hiring.length && !isLast ? `${f.name}${f.date ? " (" + longD(f.date) + ")" : ""}: companies hiring ${S.fairMajor} majors right now\n${hiring.map((c) => `- ${c.name} (${c.n} open)`).join("\n")}\nPlan your visit: https://www.beatthepile.com/fair/?fair=${f.id}` : "";
+      const copy = S.fairMajor && hiring.length && !isLast && !f.past ? `${f.name}${f.date ? " (" + longD(f.date) + ")" : ""}: companies hiring ${S.fairMajor} majors right now\n${hiring.map((c) => `- ${c.name} (${c.n} open)`).join("\n")}\nPlan your visit: https://www.beatthepile.com/fair/?fair=${f.id}` : "";
       return `<div class="fair"><div class="hd">${f.date ? `<div class="date"><span>${esc(mon(f.date))}</span><b>${dnum(f.date)}</b></div>` : `<div class="date none"><span>${esc((f.term || "").split(" ")[0])}</span><b>·</b></div>`}
         <div class="rmain"><b class="t">${esc(f.name)}</b><div class="meta">${esc([f.when || (f.date ? longD(f.date) : f.term), f.where, f.going ? f.going + " students going" : ""].filter(Boolean).join(" · "))}</div>
         <div class="ract"><a class="lk" href="/fair/?fair=${encodeURIComponent(f.id)}">Open the student view</a>${f.source ? `<a class="lk" href="${esc(f.source)}" target="_blank" rel="noopener">School's page</a>` : ""}</div></div></div>
