@@ -35,7 +35,8 @@
       const hay = it._n || (it._n = norm(it.label + " " + (it.alias || "")));
       if (!words.every((w) => hay.includes(w))) continue;
       const lab = it._l || (it._l = norm(it.label)), al = norm(it.alias || "");
-      const score = lab === nq || (it.aliases || []).some((x) => norm(x) === nq) ? 0 : lab.startsWith(nq) ? 1 : (" " + al + " ").includes(" " + nq + " ") ? 1 : (" " + hay).includes(" " + words[0]) ? 2 : 3;
+      // Dec 2: an exact ticker/nickname ("hit") ties with a name that starts with it ("HITT Contracting"), so companies hiring here win the tie
+      const score = lab === nq ? 0 : (it.aliases || []).some((x) => norm(x) === nq) || lab.startsWith(nq) ? 1 : (" " + al + " ").includes(" " + nq + " ") ? 1 : (" " + hay).includes(" " + words[0]) ? 2 : 3;
       out.push([score === 2 ? 1 : score, -(it.size || 0), lab.length, it]);   // Nov 16: within a tier, the biggest school first (degrees awarded), so "texas" finds UT and A&M before tiny colleges
       if (out.length > 4000) break;
     }
@@ -60,11 +61,14 @@
       if (body) { box.style.left = left + scrollX + "px"; box.style.top = top + scrollY + "px"; }
       else { box.style.left = left - h.left + host.scrollLeft + "px"; box.style.top = top - h.top + host.scrollTop + "px"; } };
     const paint = async () => {
-      if (!items) { box.innerHTML = "<p>Loading…</p>"; box.hidden = false; place(); items = (await o.load()) || []; }
+      if (!items) { if (input.value.trim()) { box.innerHTML = "<p>Loading…</p>"; box.hidden = false; place(); } items = (await o.load()) || []; }
       if (document.activeElement !== input) return;
       // Dec 2: tapping a box that already holds a pick shows the whole list (the current one first), not just that one
       const q = fresh && o.empty && !o.multi && input.value === picked ? "" : input.value.trim(), pool = o.exclude ? items.filter((it) => !o.exclude(it.label)) : items;
-      shown = q.length ? rank(pool, q, o.max || 40) : (o.empty ? pool.slice(0, o.emptyMax || o.max || 40) : []);
+      // Dec 2 (owner): a LONG list (companies, every major, cities) shows nothing until you type; short lists open on tap.
+      // Dropdowns made searchable (searchSelect) always open on tap, like the dropdown they replace.
+      const tapList = o.empty && (o.emptyAll || pool.length <= (o.emptyLimit || 40));
+      shown = q.length ? rank(pool, q, o.max || 40) : (tapList ? pool.slice(0, o.emptyMax || o.max || 40) : []);
       if (!q && picked) { const i = shown.findIndex((x) => x.label === picked); if (i > 0) shown.unshift(shown.splice(i, 1)[0]); }
       sel = 0;
       const other = o.other && q && !shown.some((x) => norm(x.label) === norm(q));
@@ -72,7 +76,7 @@
       box.innerHTML = shown.map((it, i) => `${it.group && it.group !== g ? `<p class="bpk-g">${esc(g = it.group)}</p>` : ""}<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("")
         + (other ? `<button type="button" class="bpk-o" data-other="1">${esc(o.otherLabel || "Not listed, use")} “${esc(q)}”</button>` : "")
         + (!shown.length && !other ? `<p>${q ? (o.other ? "Type the full name, then press Enter." : "Nothing matches. Try fewer letters.") : esc(o.hint || "Start typing to see the list.")}</p>` : "");
-      box.hidden = (!q && !o.empty && !o.hint) || (!q && !shown.length && !o.hint);
+      box.hidden = !q && !shown.length;
       if (!box.hidden) { box.scrollTop = 0; place(); }
     };
     const choose = (it) => {
@@ -218,7 +222,7 @@
     sel.after(inp); sel.style.display = "none";
     const text = () => { const o = sel.options[sel.selectedIndex]; return o ? o.text.trim() : ""; };
     const items = () => [...sel.options].filter((o) => !o.disabled || o.selected).map((o) => ({ label: o.text.trim(), value: o.value, group: o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "" }));
-    const h = attach(inp, { load: async () => items(), empty: true, emptyMax: 5000, max: 80, onPick: (it) => {
+    const h = attach(inp, { load: async () => items(), empty: true, emptyAll: true, emptyMax: 5000, max: 80, onPick: (it) => {
       if (!it) { sync(); return; }
       if (sel.value !== it.value) { proto.set.call(sel, it.value); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
       inp.value = text(); } });

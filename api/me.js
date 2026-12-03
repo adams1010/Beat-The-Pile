@@ -32,6 +32,7 @@
 //   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
 //   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
 //   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
+//   POST /api/me { action:"biz_results" } → the employer results page: Apply clicks, students met, follows, booth plans by week
 //   GET  /api/me?claim=<company id> (no sign-in)    → "Claim your page": jobs + student interest, counts only
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
@@ -48,7 +49,8 @@ import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { mutate, loadRow, Conflict } from "../lib/userdata.js";
 import { picksAction, schoolPicks, pickClick, keepPicks } from "../lib/picks.js";
 import { advFairs } from "../lib/advisors.js";
-import { officeAction, OFFICE_ACTIONS } from "../lib/office.js";
+import { officeAction, OFFICE_ACTIONS, checkinInfo, checkinDo, deleteCheckins } from "../lib/office.js";
+import { runAdvisorDigest, advMailAction } from "../lib/advisormail.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
@@ -58,7 +60,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
-import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest } from "../lib/leads.js";
+import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest, bizResults } from "../lib/leads.js";
 import { runOpenings } from "../lib/opened.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
@@ -315,23 +317,26 @@ async function publicProfile(req, res) {
 async function unsubscribe(req, res) {
   const t = String(req.query.unsub || "");
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  const alerts = req.query.k === "alerts";
-  const what = alerts ? "weekly job alert emails" : "follow-up reminder emails";
+  const alerts = req.query.k === "alerts", advisor = req.query.k === "advisor";
+  const what = advisor ? "the Monday advisor email" : alerts ? "weekly job alert emails" : "follow-up reminder emails";
   // Nov 17 audit: a plain visit only ASKS. Email link scanners (Outlook Safe Links, school mail filters) open every link in an
   // email, which used to unsubscribe students silently. The button (and Gmail's one-click List-Unsubscribe-Post) is a POST.
   if (req.method !== "POST") {
     if (!TOKEN_OK.test(t)) return res.status(404).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link expired</title><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:40px;text-align:center;color:#060A2C">This unsubscribe link isn't valid.`);
-    const action = `/api/me?unsub=${encodeURIComponent(t)}${alerts ? "&k=alerts" : ""}`;
+    const action = `/api/me?unsub=${encodeURIComponent(t)}${alerts ? "&k=alerts" : advisor ? "&k=advisor" : ""}`;
     return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unsubscribe | Beat the Pile</title>
 <body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#FBFBFC;color:#060A2C">
 <form method="post" action="${action}" style="text-align:center;padding:24px"><div style="color:#4A7000;font-weight:700">Beat the Pile</div><h1 style="font-size:22px">Stop ${what}?</h1>
 <button type="submit" style="font:inherit;font-weight:700;background:#4A7000;color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer">Unsubscribe</button></form>`);
   }
-  if (TOKEN_OK.test(t)) await db.updateReturning(`user_jobs?remind_unsub=eq.${encodeURIComponent(t)}`, alerts ? { alert_on: false } : { remind_email: false });
+  if (TOKEN_OK.test(t) && advisor) {   // Dec 2: the advisor setting lives in the profile (kept by keepPicks)
+    const r = (await db.selectAsAdmin(`user_jobs?select=clerk_user_id&remind_unsub=eq.${encodeURIComponent(t)}&limit=1`).catch(() => []))[0];
+    if (r) await mutate(r.clerk_user_id, (x) => ({ profile: { ...(x.profile || {}), advMail: { ...(x.profile?.advMail || {}), off: true } } }));
+  } else if (TOKEN_OK.test(t)) await db.updateReturning(`user_jobs?remind_unsub=eq.${encodeURIComponent(t)}`, alerts ? { alert_on: false } : { remind_email: false });
   return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed</title>
 <body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#FBFBFC;color:#060A2C">
 <div style="text-align:center;padding:24px"><div style="color:#4A7000;font-weight:700">Beat the Pile</div><h1 style="font-size:22px">You're unsubscribed</h1>
-<p style="color:#5B6675">${alerts ? `No more weekly job alert emails. Turn them back on anytime on <a href="/jobs/" style="color:#3A5A00">Jobs</a>.` : `No more follow-up reminder emails. Turn them back on anytime in <a href="/season/" style="color:#3A5A00">My Season</a>.`}</p></div>`);
+<p style="color:#5B6675">${advisor ? `No more Monday advisor emails. Turn it back on anytime in the <a href="/advisors/" style="color:#3A5A00">Advisor hub</a>.` : alerts ? `No more weekly job alert emails. Turn them back on anytime on <a href="/jobs/" style="color:#3A5A00">Jobs</a>.` : `No more follow-up reminder emails. Turn them back on anytime in <a href="/season/" style="color:#3A5A00">My Season</a>.`}</p></div>`);
 }
 
 // Nov 23: "How did you hear about Beat the Pile?" from the one-time email. The token is random (user_jobs.heard_token, set
@@ -438,6 +443,16 @@ export default async function handler(req, res) {
     try { res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=600"); return res.status(200).json(await foundingCount()); }
     catch { return res.status(503).json({ error: "Founding count unavailable right now" }); }
   }
+  // Dec 2: event check-in page (/checkin/?e=…): what you're checking in to + how many so far (no names)
+  if (req.method === "GET" && req.query?.checkin !== undefined) {
+    try {
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
+      if (!(await rateOk(`checkin-info:${ip}`, 600, 120))) return res.status(429).json({ error: "Too many tries. Wait a minute." });
+      const info = await checkinInfo(String(req.query.checkin || ""));
+      res.setHeader("Cache-Control", "no-store");
+      return info ? res.status(200).json(info) : res.status(404).json({ error: "That check-in link isn't working. Ask for the QR again." });
+    } catch { return res.status(503).json({ error: "Check-in is busy. Try again in a minute." }); }
+  }
   if (req.method === "GET" && req.query?.u !== undefined) {
     try { return await publicProfile(req, res); } catch { return res.status(503).json({ error: "Profiles are temporarily unavailable" }); }
   }
@@ -451,9 +466,12 @@ export default async function handler(req, res) {
       // Nov 30: "<Company> just opened internships" to its followers, and RSVP reminders the day before an info session
       try { op = await runOpenings(Date.now(), { rateOk }); } catch (e) { op = { sent: 0, openings: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
       try { rv = await runRsvpReminders(Date.now(), { rateOk }); } catch (e) { rv = { sent: 0, events: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
-      const ok = !st.failed && !al.failed && !op.failed && !rv.failed;
-      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}`, { ...st, alerts: al, opened: op, rsvp: rv });
-      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv });
+      // Dec 2: Monday email to verified advisors (lib/advisormail.js; skips itself on other days)
+      let ad = { sent: 0 };
+      try { ad = await runAdvisorDigest(Date.now(), { mutate }); } catch (e) { ad = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed;
+      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad });
+      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
   if (req.query?.heard !== undefined) {
@@ -524,6 +542,7 @@ export default async function handler(req, res) {
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(uid);
       await deleteLeads(uid);
+      await deleteCheckins(uid);
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       return res.status(200).json({ ok: true, deleted: true });
@@ -538,6 +557,7 @@ export default async function handler(req, res) {
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(uid);
       await deleteLeads(uid);
+      await deleteCheckins(uid);
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(uid)}`).catch(() => {});
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
@@ -609,6 +629,15 @@ export default async function handler(req, res) {
       const out = await advFairs(uid, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) });
       return res.status(out.status).json(out.body);
     }
+    if (action === "adv_mail" || action === "adv_mail_test") {   // Dec 2: advisor Monday email on/off + send me a test
+      try { const out = await advMailAction(uid, action, body || {}, { loadRow, mutate, rateOk }); return res.status(out.status).json(out.body); }
+      catch { return res.status(503).json({ error: "Couldn't send that right now. Try again in a minute." }); }
+    }
+    if (action === "checkin") {   // Dec 2: a student checks in to an advisor's event (lib/office.js checkinDo)
+      if (!(await rateOk(`checkin:${uid}`, 600, 30))) return res.status(429).json({ error: "Too many tries. Wait a minute." });
+      try { const out = await checkinDo(uid, String(body.t || ""), { loadRow }); return res.status(out.status).json(out.body); }
+      catch { return res.status(503).json({ error: "Check-in is busy. Tap Check in again." }); }
+    }
     if (OFFICE_ACTIONS.includes(action)) {   // Dec 2: Advisor Office (lib/office.js, supabase/office.sql)
       if (!(await rateOk(`office:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again." });
       try { const out = await officeAction(uid, action, body || {}, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) }); return res.status(out.status).json(out.body); }
@@ -658,14 +687,14 @@ export default async function handler(req, res) {
 
     // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
     // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
-    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today") {
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
         const deps = { clerkUser, signedLink, rateOk };
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
           : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
-          : action === "ats_test" ? await atsTest(uid, deps) : await atsSave(uid, body || {});
+          : action === "ats_test" ? await atsTest(uid, deps) : action === "biz_results" ? await bizResults(uid) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }

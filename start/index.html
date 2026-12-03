@@ -70,15 +70,17 @@
   const $ = (s) => document.querySelector(s);
   const qs = new URLSearchParams(location.search);
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const pre = ["student", "employer"].includes(qs.get("role")) ? qs.get("role") : null;
+  // Dec 2: ?role=advisor (or educator) = school staff sign-up: account → school and role → the Advisor hub, where they verify
+  const pre = ({ student: "student", employer: "employer", advisor: "educator", educator: "educator", staff: "educator" })[qs.get("role")] || null;
   if (pre === "employer") { const s2 = document.getElementById("s2"); if (s2) s2.textContent = "2 · Your company"; }
+  if (pre === "educator") { const s2 = document.getElementById("s2"), s3 = document.getElementById("s3"); if (s2) s2.textContent = "2 · Your school and role"; if (s3) s3.textContent = "3 · Verify on the Advisor hub"; }
   const roleNow = () => { const u = window.Clerk && window.Clerk.user; return (u && u.unsafeMetadata && u.unsafeMetadata.role) || ""; };
   const wantSchool = qs.get("school") === "1";   // sent here by the top bar / welcome sheet: no school on file yet
   const next = /^\/(?![\/\\])[a-z0-9/_#?=&.%-]*$/i.test(qs.get("next") || "") ? qs.get("next") : null;   // Nov 17: "//evil.com" is another site, never follow it
   function stepEmail(C){
     $("#s1").className = "on"; $("#s2").className = "";
     $("#view").innerHTML = `<h1>Beat the pile. <em>Start here.</em></h1>
-      <p class="lead">${pre === "employer" ? "Sign in or create your company account. Next you'll set up your company and confirm your work email." : "Enter your email to sign in or create a free account. Students and companies both start here."}</p>
+      <p class="lead">${pre === "employer" ? "Sign in or create your company account. Next you'll set up your company and confirm your work email." : pre === "educator" ? "Advisors, professors and career centers: sign in or create your account with any email. Next you'll pick your school and role, then confirm your school email on the Advisor hub." : "Enter your email to sign in or create a free account. Students, school staff and companies all start here."}</p>
       ${pre === "employer" ? "" : `<p class="lead" id="found" hidden></p>`}
       <div class="panel"><div id="signin"></div></div>
       <p class="lead legal" style="font-size:13.5px;margin-top:12px">By continuing, you agree to our <a href="/terms/">Terms of Use</a>, <a href="/privacy/">Privacy Policy</a>, <a href="/cookies/">Cookie Policy</a> and <a href="/community-guidelines/">Community guidelines</a>, and confirm you're 16 or older.</p>`;
@@ -95,6 +97,12 @@
     $("#s1").className = ""; $("#s2").className = "on";
     // Came from "Find interns" on /business/: no "looking or hiring?" question — straight to company setup.
     if (pre === "employer") { $("#view").innerHTML = `<div class="panel center">Setting up your company account…</div>`; window.btpSaveRole("employer", next || "/business/setup/"); return; }
+    if (pre === "educator") {   // Dec 2: came from "For advisors": no question, straight to school and role
+      const at = Date.now();
+      try { localStorage.setItem("btp_role", "educator"); localStorage.setItem("btp_role_at", String(at)); } catch {}
+      C.user.update({ unsafeMetadata: { ...(C.user.unsafeMetadata || {}), role: "educator", roleAt: at } }).catch(() => {});
+      return stepSchool(C, true);
+    }
     const has = C.user.unsafeMetadata && C.user.unsafeMetadata.role;
     $("#view").innerHTML = `<h1>What brings you to <em>Beat the Pile</em>?</h1>
       <p class="lead">${has ? "You can switch any time. This changes your top bar and home screen." : "Pick one to set up your home screen. You can switch later."}</p>
@@ -114,6 +122,7 @@
   // Step 3 (students, Nov 9): school, major, graduation → classmates at the same school see each other in Orbit right away.
   async function stepSchoolOrRole(C){
     let mine = {}; try { const t = await C.session?.getToken?.(); const r = await fetch("/api/me", { headers: { Authorization: "Bearer " + t } }); if (r.ok) mine = (await r.json()).profile || {}; } catch {}
+    if (mine.school && pre === "educator") return stepSchool(C, true);   // Dec 2: staff with a school go on to their role (or straight to /advisors/)
     if (mine.school) return wantSchool ? (location.href = next || "/") : stepRole(C);   // already in their school's orbit
     return stepSchool(C, roleNow() === "educator");
   }
@@ -121,7 +130,7 @@
     const api = async (body) => { const t = await C.session?.getToken?.(); const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't save. Try again."); return j; };
     let mine = {}, pubNow = null; try { const t = await C.session?.getToken?.(); const r = await fetch("/api/me", { headers: { Authorization: "Bearer " + t } }); if (r.ok) { const j = await r.json(); mine = j.profile || {}; pubNow = j.handle ? j.profilePublic : null; } } catch {}   // Nov 16: a brand-new account has no row yet (profilePublic false) — that is not a choice, so the box starts ticked
-    const go = () => { location.href = next || "/"; };
+    const go = () => { location.href = next || (staff ? "/advisors/" : "/"); };
     // Already set up with a school picked from the list (has its id) → straight in. Nov 14: an older profile with a typed
     // school name and no id now sees step 3 filled in ("Is this still right?"), so the step bar never promises a step
     // that silently disappears, and picking from the list gives the school id Orbit and Career Fair match on.
@@ -145,7 +154,7 @@
     const heardBox = H ? `<label for="o_hd">How did you hear about Beat the Pile? <span class="muted">(optional)</span></label><select id="o_hd"><option value="">Choose one</option>${H.shuffled("student").map(([k, l]) => `<option value="${k}"${fromRef && k === "friend" ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><input id="o_hdx" hidden maxlength="60" placeholder="Where did you hear about us?" style="margin-top:6px">` : "";
     const ROLES = ["Professor", "Lecturer or instructor", "Academic advisor", "Career center", "Department staff", "Other school staff"];
     $("#view").innerHTML = `${staff ? `<h1>Where do you <em>work</em>?</h1>
-      <p class="lead">We use this to put you in your school's orbit, with a Faculty &amp; staff tag on your profile.</p>` : `<h1>Where do you go to <em>school</em>?</h1>
+      <p class="lead">Pick your school from the list so we know its website. Next, on your Advisor hub, you'll confirm a code sent to your school email. Then you can post to students.</p>` : `<h1>Where do you go to <em>school</em>?</h1>
       <p class="lead">We use this to show you classmates in Orbit and internships for your major.</p>`}
       ${confirm ? `<p class="lead"><b>Is this still right?</b> Pick your school from the list so classmates and your school's career fairs find you.</p>` : ""}
       <div class="panel f">
@@ -237,7 +246,7 @@
       if (typeof window.Clerk.load === "function" && !window.Clerk.loaded) await window.Clerk.load({});
       const C = window.Clerk;
       // Nov 10: a student or school staff who already picked a role but has no school yet goes straight to the school step
-      const show = () => (!C.user ? stepEmail(C) : ["student", "educator"].includes(roleNow()) && pre !== "employer" ? stepSchoolOrRole(C) : stepRole(C));
+      const show = () => (!C.user ? stepEmail(C) : pre === "educator" && roleNow() !== "educator" ? stepRole(C) : ["student", "educator"].includes(roleNow()) && pre !== "employer" ? stepSchoolOrRole(C) : stepRole(C));
       let last = C.user?.id || null; C.addListener?.(({ user }) => { const id = user?.id || null; if (id !== last) { last = id; show(); } });
       show();
     } catch { $("#view").innerHTML = '<div class="panel center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; }

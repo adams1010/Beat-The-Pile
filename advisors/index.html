@@ -100,9 +100,28 @@
   @media (max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
   .feat div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}.feat b{display:block;margin-bottom:4px}
   .steps{margin:0;padding-left:20px}.steps li{margin:6px 0}
+  .hsteps{margin:0;padding:0;list-style:none;counter-reset:h}.hsteps li{counter-increment:h;position:relative;padding:0 0 12px 40px}.hsteps li::before{content:counter(h);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--lime);font-weight:700;display:grid;place-items:center;font-size:14px}
+  .hsteps b{display:block}.hsteps span{color:var(--muted);font-size:14px}
+  .sbar{display:flex;gap:6px;list-style:none;margin:0 0 18px;padding:0;flex-wrap:wrap}.sbar li{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  .sbar li span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#EEF1F6;font-weight:700;font-size:12px}
+  .sbar li.on{border-color:var(--green);color:var(--ink);font-weight:600}.sbar li.on span{background:var(--green);color:#fff}.sbar li.done span{background:#DDF3A8;color:#2F4A00}
+  .vrow{display:flex;gap:8px;flex-wrap:wrap}.vrow input{flex:1 1 240px;min-width:0;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+  .small a{color:var(--green)}.again{margin-top:12px;font-size:14px}.again summary{cursor:pointer;color:var(--green);font-weight:600}
+  .demo{background:#FFF7E0;border:1px solid #F1D48A;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 12px}.demo a{color:var(--green);font-weight:600}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted)}.chk input{margin-top:3px}
   table.go{width:100%;border-collapse:collapse;font-size:14px}table.go th,table.go td{text-align:left;padding:7px 6px;border-top:1px solid #EEF1F6}table.go th{font-size:12.5px;color:var(--faint);border-top:0}
   .tw{overflow-x:auto}
   @media (max-width:640px){.band h1{font-size:25px}.bacts .btn{flex:1 1 auto}}
+  .rsvpl{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  .rsvph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rsvpl table{width:100%;border-collapse:collapse;font-size:14px}.rsvpl th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 6px 6px 0}
+  .rsvpl td{padding:7px 6px 7px 0;border-top:1px solid #EEF1F6;overflow-wrap:anywhere}.rsvpl td a{color:var(--green);font-weight:600}
+  .rsplit{margin:0 0 6px;font-size:13px;color:var(--muted)}
+  .rsvpm{display:none;list-style:none;margin:0;padding:0}.rsvpm li{padding:8px 0;border-top:1px solid #EEF1F6;font-size:14px;overflow-wrap:break-word}
+  .rsvpm a{color:var(--green);font-weight:600}.rsvpm span{display:block;font-size:13px;color:var(--muted)}
+  @media (max-width:640px){.rsvpl table{display:none}.rsvpm{display:block}.rsvph{flex-wrap:wrap;gap:8px}}
+  .mailc{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}.mailc>div:first-child{flex:1 1 320px;min-width:0}
+  .mact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -121,7 +140,7 @@
 (() => {
   const $ = (s) => document.querySelector(s), esc = biz.esc;
   const TABS = [["overview", "Overview"], ["office", "Office"], ["post", "New post"], ["posts", "Your posts"], ["students", "Your students"], ["fairs", "Career fairs"], ["share", "Share"]];
-  const S = { tab: (location.hash.slice(1).split("-")[0] || "overview"), officeSub: location.hash.slice(1).split("-")[1] || "", mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {}, showPast: (() => { try { return localStorage.getItem("btp_adv_past") === "1"; } catch { return false; } })() };
+  const S = { tab: ({ new: "post", rsvps: "posts", office: "office" }[location.hash.slice(1).split("-")[0]] || location.hash.slice(1).split("-")[0] || "overview"), officeSub: location.hash.slice(1).split("-")[1] || "", mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {}, showPast: (() => { try { return localStorage.getItem("btp_adv_past") === "1"; } catch { return false; } })() };
   const token = async () => { try { return await biz.clerk().session.getToken(); } catch { return null; } };
   async function api(body) {
     const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify(body) });
@@ -164,15 +183,83 @@
       <div><b>Companies at your career fairs</b>See which companies are coming to each fair and which have open roles for your majors.</div>
       <div><b>Your students at a glance</b>How many students in each major and class year are on Beat the Pile, so you know who you'll reach.</div>
       <div><b>Opens and RSVPs per post</b>Totals for every post, so you know what landed.</div></div>`;
+  const HOW = `<ol class="hsteps"><li><b>Make an account</b><span>Any email works. Takes a minute.</span></li><li><b>Pick your school and role</b><span>Advisor, professor, career center or department staff.</span></li>
+      <li><b>Confirm your school email</b><span>We send a 6-digit code to your address at your school.</span></li><li><b>Send your directory page</b><span>The page on your school's site that lists you. We check it, usually within a day, and email you.</span></li></ol>`;
   function signedOut() {
-    $("#main").innerHTML = `<section class="card"><h2>Built for advisors who send a lot of email</h2><p class="sub">Post an event or opportunity once and it reaches exactly the students it's for: on Beat the Pile, and in their weekly email.</p>${FEATS}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn pri" href="/start/?next=${encodeURIComponent("/advisors/")}">Sign in or create an account</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div></section>`;
+    $("#main").innerHTML = `<div class="two"><section class="card"><h2>Built for advisors who send a lot of email</h2><p class="sub">Post an event or opening once and it reaches exactly the students it's for: on Beat the Pile, and in their weekly email.</p>${FEATS}</section>
+      <section class="card"><h2>How advisors sign up</h2><p class="sub">For advisors, professors and career center staff at any US college. Students never pay, and neither do you.</p>${HOW}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/start/?role=advisor&next=${encodeURIComponent("/advisors/")}">Set up my Advisor hub</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div>
+      <p class="small muted" style="margin:12px 0 0">Already have an account? The same button signs you in. <a href="/advisors/?setup=demo">See the setup steps first</a>.</p></section></div>`;
   }
-  function notVerified() {
-    $("#main").innerHTML = `<section class="card"><h2>Get your staff badge first</h2><p class="sub">Only verified faculty and staff can post to students. It takes about two minutes, and our team checks it within a day.</p>
-      <ol class="steps"><li>Open your profile and add your school and your role.</li><li>Confirm a code sent to your school email address.</li><li>Add the link to your page in your school's directory. We check it and turn on your badge.</li></ol>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/u/#badges">Verify you work at your school</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div></section>
+  // Dec 2 (owner: "I don't really know how advisors would sign up"): the whole check happens here, one step at a time,
+  // with the same actions the profile uses (lib/staffcheck.js). Nobody gets sent to another page to verify.
+  const ROLES = ["Academic advisor", "Career center", "Professor", "Lecturer or instructor", "Department staff", "Other school staff"];
+  // ?setup=demo: the same four screens with example values and nothing saved, for owners and anyone showing an advisor how it works
+  const DEMO = new URLSearchParams(location.search).get("setup") === "demo";
+  let demoStep = 1, editSchool = false;
+  const demoV = () => ({ school: demoStep > 1 ? "Virginia Polytechnic Institute and State University" : "", role: demoStep > 1 ? "Academic advisor" : "", schoolDomain: demoStep > 1 ? "vt.edu" : null,
+    email: demoStep >= 2.5 ? "al***@vt.edu" : null, emailOk: demoStep >= 3, status: demoStep >= 4 ? "pending" : "none" });
+  async function notVerified(msg) {
+    let v; if (DEMO) v = demoV(); else try { v = await api({ action: "staff_status" }); } catch (e) { v = { err: e.message }; }
+    if (v.verified) { await loadMine(); header(); render(); return; }
+    const step = v.err ? 0 : editSchool || !v.role || !v.school || !v.schoolDomain ? 1 : v.status === "pending" ? 4 : !v.emailOk ? 2 : 3;
+    const bar = `<ol class="sbar">${["School and role", "School email", "Directory page", "We check it"].map((t, i) => `<li class="${i + 1 < step ? "done" : i + 1 === step ? "on" : ""}"><span>${i + 1 < step ? "✓" : i + 1}</span>${t}</li>`).join("")}</ol>`;
+    const err = msg ? `<p class="err" role="alert">${esc(msg)}</p>` : "";
+    const rej = v.status === "rejected" ? `<p class="err">We couldn't verify the last request${v.note ? ": " + esc(v.note) : ""}. You can try again.</p>` : "";
+    let body = "";
+    if (step === 0) body = `<p class="err">${esc(v.err)}</p>`;
+    else if (step === 1) {
+      const u = biz.clerk()?.user || {}, name = u.fullName || [u.firstName, u.lastName].filter(Boolean).join(" ") || "";
+      body = `<h2>Where do you work?</h2><p class="sub">Pick your school from the list so we know its website. That's how we check your school email next.</p>
+        <div class="form">
+          <label class="full">Your name<input id="sNm" maxlength="80" value="${esc(name)}" autocomplete="name"></label>
+          <label class="full">School<input id="sSc" value="${esc(v.school || "")}" placeholder="Start typing, like Virginia Tech" autocomplete="off"></label>
+          <label>Your role<select id="sRl" data-native><option value="">Pick one</option>${ROLES.map((r) => `<option${v.role === r ? " selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+          <label>Department <span class="hint">· optional</span><input id="sDp" maxlength="80" placeholder="Mechanical Engineering"></label></div>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="sShow" checked> <span>Show me to students at my school in Orbit (name, school, role, photo). You can turn this off any time.</span></label>
+        <div style="margin-top:14px"><button class="btn pri" type="button" id="sGo">Continue</button></div>`;
+    } else if (step === 2) body = `<h2>Confirm your school email</h2><p class="sub">We send a 6-digit code to your address at <b>${esc(v.schoolDomain)}</b>. Students and companies never see it.</p>
+        ${v.email ? `<p class="small" style="margin:0 0 6px">Code sent to <b>${esc(v.email)}</b>. Check spam if it isn't there in a minute.</p><div class="vrow"><input id="vCode" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="one-time-code"><button class="btn pri" type="button" id="vOk">Confirm</button></div>
+          <details class="again"><summary>Didn't get it? Send again or use another address</summary><div class="vrow" style="margin-top:8px"><input id="vEm" type="email" placeholder="name@${esc(v.schoolDomain)}" autocomplete="email"><button class="btn" type="button" id="vSend">Send a new code</button></div></details>`
+        : `<div class="vrow"><input id="vEm" type="email" placeholder="name@${esc(v.schoolDomain)}" autocomplete="email"><button class="btn pri" type="button" id="vSend">Send code</button></div>`}
+        <p class="small muted" style="margin:14px 0 0">Wrong school? <button class="lk" type="button" id="vBack">Change it</button></p>`;
+    else if (step === 3) body = `<h2>Send your directory page</h2><p class="sub">Email confirmed. Last step: the link to your page in ${esc(v.school)}'s faculty or staff directory, on ${esc(v.schoolDomain)}. Search your name on your school's site; it's the page with your title and office.</p>
+        <div class="vrow"><input id="vDir" type="url" placeholder="https://www.${esc(v.schoolDomain)}/people/your-name" value="${esc(v.dir || "")}"><button class="btn pri" type="button" id="vSub">Send for review</button></div>`;
+    else if (step === 4) body = `<h2>Thanks, we're checking it</h2><p class="sub">We open your directory page and turn on your Advisor hub, usually within a day. We'll email you at your school address when it's on.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/business/tour/?for=school">See how it works meanwhile</a><a class="btn" href="/picks/">See what students see</a>${DEMO ? `<button class="btn" type="button" id="dAgain">Start the example over</button>` : ""}</div>`;
+    $("#main").innerHTML = `${DEMO ? `<p class="demo">Example: this is what an advisor sees while setting up. Nothing you type here is saved. <a href="/advisors/">Leave the example</a></p>` : ""}<section class="card"><p class="small muted" style="margin:0 0 4px">Set up your Advisor hub</p>${bar}${err}${rej}${body}</section>
       <section class="card"><h2>What you get</h2>${FEATS}</section>`;
+    const busy = (b) => { if (b) b.disabled = true; };
+    if (DEMO) {   // every button just moves the example forward
+      const adv = (to) => () => { demoStep = to; notVerified(); };
+      if (step === 1) { if (window.btpPick) window.btpPick.attach($("#sSc"), { load: window.btpPick.schools }); $("#sGo").onclick = adv(2); }
+      if (step === 2) { $("#vSend").onclick = adv(2.5); if ($("#vOk")) $("#vOk").onclick = adv(3); $("#vBack").onclick = adv(1); }
+      if (step === 3) $("#vSub").onclick = adv(4);
+      if (step === 4) $("#dAgain").onclick = adv(1);
+      return;
+    }
+    if (step === 1) {
+      const sc = $("#sSc"); let pickedId = v.school ? null : null;
+      if (window.btpPick) window.btpPick.attach(sc, { load: window.btpPick.schools, onPick: (it) => { pickedId = it.id || null; } });
+      sc.addEventListener("input", () => { pickedId = null; });
+      $("#sGo").onclick = async (e) => {
+        const name = $("#sNm").value.trim(), school = sc.value.trim(), staff = $("#sRl").value;
+        if (!name) return notVerified("Add your name.");
+        if (!school) return notVerified("Pick your school from the list.");
+        if (!staff) return notVerified("Pick your role.");
+        busy(e.target);
+        try { await api({ action: "onboard", name, school, ...(pickedId ? { schoolId: pickedId } : {}), staff, major: $("#sDp").value.trim(), show: $("#sShow").checked });
+          try { localStorage.setItem("btp_role", "educator"); localStorage.setItem("btp_role_at", String(Date.now())); } catch {}
+          editSchool = false; notVerified(); }
+        catch (er) { notVerified(er.message); }
+      };
+    }
+    if (step === 2) {
+      $("#vSend").onclick = async (e) => { busy(e.target); try { await api({ action: "staff_email_start", email: $("#vEm").value }); notVerified(); } catch (er) { notVerified(er.message); } };
+      const ok = $("#vOk"); if (ok) { ok.onclick = async (e) => { busy(e.target); try { await api({ action: "staff_email_confirm", code: $("#vCode").value }); notVerified(); } catch (er) { notVerified(er.message); } }; setTimeout(() => $("#vCode")?.focus(), 50); }
+      $("#vBack").onclick = () => { editSchool = true; notVerified(); };
+    }
+    if (step === 3) $("#vSub").onclick = async (e) => { busy(e.target); try { await api({ action: "staff_submit", dir: $("#vDir").value }); notVerified(); } catch (er) { notVerified(er.message); } };
   }
 
   // ── overview ──────────────────────────────────────────────────────────────
@@ -191,8 +278,13 @@
           : `<div class="empty">Nothing scheduled yet. <button class="lk" type="button" data-go="post">Post your first event</button></div>`}</section>
         <section class="card"><h2>Next career fairs</h2><p class="sub">At ${esc(m.school)}. Companies and students going.</p>
         ${fairs.length ? `<div class="list">${fairs.map((f) => `<div class="row">${f.date ? `<div class="date"><span>${esc(mon(f.date))}</span><b>${dnum(f.date)}</b></div>` : `<div class="date none"><span>${esc((f.term || "").split(" ")[0])}</span><b>·</b></div>`}<div class="rmain"><b class="t">${esc(f.name)}</b><div class="meta">${esc([f.listed.length ? f.listed.length + " companies listed" : f.last ? `List not posted yet (${f.last.listed.length} came last time)` : "Company list not posted yet", f.pages.length ? f.pages.length + " with a company page" : "", f.going ? f.going + " students going" : ""].filter(Boolean).join(" · "))}</div></div></div>`).join("")}</div>
-          <p style="margin:12px 0 0"><button class="lk" type="button" data-go="fairs">See companies by major</button></p>` : `<div class="empty">${S.fairs ? "No upcoming fairs listed for your school yet." : "Loading…"}</div>`}</section></div>`;
+          <p style="margin:12px 0 0"><button class="lk" type="button" data-go="fairs">See companies by major</button></p>` : `<div class="empty">${S.fairs ? "No upcoming fairs listed for your school yet." : "Loading…"}</div>`}</section></div>
+      <section class="card mailc"><div><h2>Your Monday email</h2><p class="sub" style="margin:0">Every Monday morning: new internships for the majors you post to, career fairs coming up at ${esc(m.school)}, and how your posts are doing. Counts only, never student names.</p>
+        ${S.mailMsg ? `<p class="small ${S.mailErr ? "err" : "ok"}" role="status" style="margin:8px 0 0">${esc(S.mailMsg)}</p>` : ""}</div>
+        <div class="mact"><label class="tog"><input type="checkbox" id="mailOn" ${m.mail !== false ? "checked" : ""}><span>${m.mail !== false ? "On" : "Off"}</span></label><button class="btn sm" type="button" id="mailTest">Send me one now</button></div></section>`;
     document.querySelectorAll("#main [data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+    $("#mailOn").onchange = async (e) => { const on = e.target.checked; try { await api({ action: "adv_mail", on }); m.mail = on; S.mailMsg = on ? "The Monday email is on." : "The Monday email is off."; S.mailErr = false; } catch (er) { S.mailMsg = er.message; S.mailErr = true; } overview(); };
+    $("#mailTest").onclick = async (e) => { e.target.disabled = true; try { const j = await api({ action: "adv_mail_test" }); S.mailMsg = `Sent to ${j.to}. It can take a minute to arrive.`; S.mailErr = false; } catch (er) { S.mailMsg = er.message; S.mailErr = true; } overview(); };
   }
 
   // ── post form ─────────────────────────────────────────────────────────────
@@ -209,6 +301,7 @@
     const ms = F.majors.map((x) => x.toLowerCase()), ys = F.years;
     const inMaj = !ms.length ? r.total : r.majors.filter((m) => ms.some((x) => x === String(m.name).toLowerCase() || String(m.name).toLowerCase().includes(x) || x.includes(String(m.name).toLowerCase()))).reduce((n, m) => n + m.n, 0);
     const n = ys.length && r.total ? Math.round(inMaj * r.years.filter((y) => ys.includes(y.year)).reduce((a, y) => a + y.n, 0) / r.total) : inMaj;
+    if (F.only && !ms.length && !ys.length) return `<b>Pick at least one major or class year above.</b> Until you do, every student at ${esc(S.mine.school)} can see it (about ${r.total} on Beat the Pile today).`;
     return F.only && (ms.length || ys.length)
       ? `<b>Only these students will see it:</b> about ${n} on Beat the Pile today${ms.length ? ` in ${esc(F.majors.join(", "))}` : ""}${ys.length ? `, ${esc(ys.map(yearName).join(", "))}` : ""}. Everyone else at ${esc(S.mine.school)} won't. It also goes in their weekly email.`
       : `<b>Every student at ${esc(S.mine.school)} can see it</b>${ms.length ? `, shown first to ${esc(F.majors.join(", "))}` : ""}. About ${r.total} are on Beat the Pile today. It also goes in their weekly email.`;
@@ -218,16 +311,16 @@
     $("#main").innerHTML = `<section class="card"><h2>${S.edit ? "Edit your post" : "New post"}</h2><p class="sub">Posted as ${esc(S.mine.label)}. Students see it right away${F.only ? ", but only the ones you pick" : ""}.</p>
       <form class="form" id="pf" novalidate>
         <div class="full lbl">What is it?<div class="togs" role="radiogroup" aria-label="Type">${TYPES.map(([v, n]) => `<label class="tog r"><input type="radio" name="t" value="${v}" ${(v === "opp" ? opp : v === k) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
-        ${opp ? `<label>Kind of opportunity<select name="kind">${OPP.map(([v, n]) => `<option value="${v}"${v === k ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>Company or organization<input name="org" maxlength="80" value="${esc(p.org || "")}" placeholder="Northrop Grumman"></label>` : ""}
+        ${opp ? `<label>Kind of opportunity<select name="kind">${OPP.map(([v, n]) => `<option value="${v}"${v === k ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>Company or organization<input name="org" maxlength="80" value="${esc(p.org || "")}" placeholder="Start typing, like Northrop Grumman" data-pick="company" autocomplete="off"></label>` : ""}
         <label class="full">Title<input name="title" maxlength="120" value="${esc(p.title || "")}" placeholder="${k === "event" ? "ME Industry Night with HITT and Clark" : k === "deadline" ? "Co-op applications due" : k === "announcement" ? "Resume reviews every Tuesday in Randolph" : "Summer 2027 Mechanical Engineering Intern"}"></label>
         ${k === "event" ? `<label>Date<input name="date" type="date" value="${esc(p.date || "")}"></label><label>Time <span class="hint">· optional</span><input name="time" maxlength="40" value="${esc(p.time || "")}" placeholder="6:00 to 7:30 PM"></label>
           <label class="full">Where <span class="hint">· optional</span><input name="place" maxlength="120" value="${esc(p.place || "")}" placeholder="Goodwin Hall 155, or Zoom"></label>` : ""}
         ${k === "deadline" || opp ? `<label>${k === "deadline" ? "Deadline" : "Deadline"} ${opp ? `<span class="hint">· optional</span>` : ""}<input name="deadline" type="date" value="${esc(p.deadline || "")}"></label>` : ""}
         <label class="${k === "event" ? "full" : ""}">Link <span class="hint">· ${opp ? "where students apply" : "optional: sign-up, details or Zoom"}</span><input name="url" inputmode="url" maxlength="600" value="${esc(p.url || "")}" placeholder="https://"></label>
-        ${k === "event" || k === "announcement" ? `<div class="full lbl">Companies attending <span class="hint">· optional, students love knowing who's coming</span>${chipsBox("coBox", F.companies, "Type or pick a company")}</div>` : ""}
+        ${k === "event" || k === "announcement" ? `<div class="full lbl">Companies attending <span class="hint">· optional, students love knowing who's coming</span>${chipsBox("coBox", F.companies, "Start typing a company name")}</div>` : ""}
         <div class="full lbl">Who should see it?
           <div class="togs" role="radiogroup" aria-label="Who sees it"><label class="tog r"><input type="radio" name="aud" value="only" ${F.only ? "checked" : ""}><span>Only the majors and years I pick</span></label><label class="tog r"><input type="radio" name="aud" value="all" ${F.only ? "" : "checked"}><span>Everyone at ${esc(S.mine.school)}</span></label></div></div>
-        <div class="full lbl">Majors <span class="hint">· ${F.only ? "only these majors see it" : "shown to these majors first"}${F.majors.length ? "" : ", leave empty for every major"}</span>${chipsBox("mjBox", F.majors, "Type a major, like Mechanical Engineering")}
+        <div class="full lbl">Majors <span class="hint">· ${F.only ? "only these majors see it" : "shown to these majors first"}${F.majors.length ? "" : ", leave empty for every major"}</span>${chipsBox("mjBox", F.majors, "Start typing a major, like Mechanical")}
           <div class="sugg" id="mjSugg"></div></div>
         <div class="full lbl">Class years <span class="hint">· optional</span><div class="togs">${YEARS.map(([y, n]) => `<label class="tog"><input type="checkbox" name="yr" value="${y}" ${F.years.includes(y) ? "checked" : ""}><span>${n} (${y})</span></label>`).join("")}</div></div>
         <label class="full">Details <span class="hint">· optional</span><textarea name="note" maxlength="600" placeholder="What students should bring, who it's for, why it's worth it.">${esc(p.note || "")}</textarea></label>
@@ -265,7 +358,10 @@
   // Dec 2: the shared pick-several box (pick.js): tap to see the list, type to narrow it, picked ones become chips
   function wireChips(id, arr, opts, onChange, what) {
     const box = $("#" + id); if (!box || !window.btpPick) return;
-    window.btpPick.multi(box, { values: arr, max: 24, what: what || "item", placeholder: box.dataset.ph, load: window.btpPick.list(() => typeof opts === "function" ? opts() : opts),
+    // companies = thousands of names: the list only opens once you type (owner, Dec 2); majors and short lists open on tap
+    const co = what === "company" && window.btpPick.companies;
+    window.btpPick.multi(box, { values: arr, max: 24, what: what || "item", placeholder: box.dataset.ph, empty: !co,
+      load: co ? window.btpPick.companies : window.btpPick.list(() => typeof opts === "function" ? opts() : opts),
       onChange: (next) => { arr.splice(0, arr.length, ...next); onChange(); } });
   }
   let flashMsg = ""; const flash = (t) => { flashMsg = t; }; const takeFlash = () => { const t = flashMsg; flashMsg = ""; return t; };
@@ -277,11 +373,25 @@
     const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${p.title.replace(/[^\w]+/g, "-").slice(0, 40)}-rsvps.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
+  // Dec 2 (owner): the RSVP list opens right here; Download for Excel is one tap inside it
+  const RL = new Set();
+  function rsvpList(p) {
+    const L = (p.goingList || []).slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    const name = (g) => g.handle ? `<a href="/u/${encodeURIComponent(g.handle)}" target="_blank" rel="noopener">${esc(g.name || "Student")}</a>` : esc(g.name || "Student");
+    const on = (g) => g.at ? new Date(g.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    // a quick count by major for the advisor's planning (how many chairs, which majors came)
+    const by = {}; L.forEach((g) => { const k = g.major || "Major not set"; by[k] = (by[k] || 0) + 1; });
+    const split = Object.entries(by).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return `<div class="rsvpl"><div class="rsvph"><b>${L.length} going</b><button class="btn sm" type="button" data-csv="${esc(p.id)}">Download for Excel</button></div>
+      ${split.length > 1 ? `<p class="rsplit">${split.map(([k, n]) => `${esc(k)} · ${n}`).join("<span aria-hidden=\"true\">, </span>")}</p>` : ""}
+      <table><thead><tr><th>Name</th><th>Major</th><th>Class year</th><th>RSVP'd</th></tr></thead><tbody>${L.map((g) => `<tr><td>${name(g)}</td><td>${esc(g.major || "")}</td><td>${g.grad ? esc(String(g.grad)) : ""}</td><td>${esc(on(g))}</td></tr>`).join("")}</tbody></table>
+      <ul class="rsvpm">${L.map((g) => `<li>${name(g)}<span>${esc([g.major, g.grad ? "Class of " + g.grad : "", on(g) ? "RSVP'd " + on(g) : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></div>`;
+  }
   function posts() {
     const m = S.mine, L = m.picks.filter(live), past = m.picks.filter((p) => !live(p));
     const row = (p) => `<div class="row">${dateBox(p)}<div class="rmain"><b class="t">${esc(p.title)}</b><div class="meta">${esc([p.kindName || (m.kinds || {})[p.kind] || "", when(p)].filter(Boolean).join(" · "))}</div>
         <div class="chips"><i class="${p.only ? "lock" : ""}">${esc(audience(p))}</i>${(p.companies || []).length ? `<i>${p.companies.length} compan${p.companies.length === 1 ? "y" : "ies"}</i>` : ""}<i>${p.clicks?.all || 0} opens</i>${p.rsvp ? `<i>${p.going || 0} going</i>` : ""}</div>
-        <div class="ract"><button class="btn sm" type="button" data-ed="${esc(p.id)}">Edit</button><button class="btn sm" type="button" data-dup="${esc(p.id)}">Duplicate</button>${p.rsvp && p.going ? `<button class="btn sm" type="button" data-csv="${esc(p.id)}">RSVP list (${p.going})</button>` : ""}<button class="lk red" type="button" data-del="${esc(p.id)}" style="margin-left:auto">Delete</button></div></div></div>`;
+        <div class="ract"><button class="btn sm" type="button" data-ed="${esc(p.id)}">Edit</button><button class="btn sm" type="button" data-dup="${esc(p.id)}">Duplicate</button>${p.rsvp && p.going ? `<button class="btn sm" type="button" data-rl="${esc(p.id)}" aria-expanded="${RL.has(p.id)}">${RL.has(p.id) ? "Hide the list" : `See who's going (${p.going})`}</button>` : ""}<button class="lk red" type="button" data-del="${esc(p.id)}" style="margin-left:auto">Delete</button></div>${RL.has(p.id) ? rsvpList(p) : ""}</div></div>`;
     $("#main").innerHTML = `${flashMsg ? `<p class="ok" role="status" style="margin:0 0 12px">${esc(flashMsg)}</p>` : ""}
       <section class="card"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h2>Your posts</h2><p class="sub" style="margin:0">Opens and RSVPs are totals. The RSVP list shows students who chose to share that they're going.</p></div><button class="btn pri" type="button" data-go="post">New post</button></div>
       <div class="list" style="margin-top:14px">${L.length ? L.map(row).join("") : `<div class="empty">No live posts. <button class="lk" type="button" data-go="post">Send your first one</button></div>`}</div></section>
@@ -292,6 +402,7 @@
     document.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => { const p = byId(b.dataset.ed); formState(p); S.edit = { ...p }; go2post(); });
     document.querySelectorAll("[data-dup]").forEach((b) => b.onclick = () => { const p = byId(b.dataset.dup); formState(p); S.edit = { ...p, id: undefined, date: "", deadline: "", _new: true }; go2post(); });
     document.querySelectorAll("[data-csv]").forEach((b) => b.onclick = () => csv(byId(b.dataset.csv)));
+    document.querySelectorAll("[data-rl]").forEach((b) => b.onclick = () => { const id = b.dataset.rl; RL.has(id) ? RL.delete(id) : RL.add(id); posts(); });
     document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this post? Students won't see it anymore.")) return;
       try { await api({ action: "picks_delete", id: b.dataset.del }); await loadMine(); posts(); } catch (e) { alert(e.message); } });
   }
@@ -369,7 +480,7 @@
 
   function render() {
     const m = S.mine; if (!m) return;
-    if (!m.can) { notVerified(); return; }
+    if (!m.can || DEMO) { notVerified(); return; }
     if (S.tab === "office") { if (window.btpOfficeUI) window.btpOfficeUI.render($("#main")); else $("#main").innerHTML = `<p class="muted">Loading…</p>`; return; }
     ({ overview, post: postForm, posts, students, fairs: fairsTab, share }[S.tab] || overview)();
   }
@@ -388,7 +499,7 @@
     reload: async () => { await loadMine(); }, takeFlash };
 
   biz.start(async (u) => {
-    if (!u) { header(); signedOut(); return; }
+    if (!u) { header(); if (DEMO) notVerified(); else signedOut(); return; }
     try { await loadMine(); } catch (e) { $("#main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
     if (S.mine.can) { if (S.tab === "post") formState(null); loadSide(); }
     header(); render();

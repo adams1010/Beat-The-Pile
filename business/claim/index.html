@@ -32,6 +32,7 @@
 </style>
 </head>
 <body>
+<script src="/lib/place.js"></script>
 <script src="/nav.js"></script>
 <header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Claim your company page</h1><p>See what students already find about your company on Beat the Pile.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
@@ -97,12 +98,14 @@
       </div>
       <p class="small muted" style="margin:-4px 0 14px">Live numbers. Jobs are read from ${esc(c.company)}'s own job board and checked for dead links. Follows and saves count students on Beat the Pile (${n(c.students)} so far).</p>
       <div class="grid2"><section class="card roles"><h2>Newest roles students see</h2>
-          ${c.recent.length ? c.recent.map((r) => `<div class="r"><b data-noi18n>${esc(r.title)}</b><small data-noi18n>${esc([r.location, r.kind === "intern" ? "Internship" : r.kind === "fulltime" ? "Entry-level" : r.kind === "hourly" ? "Part-time & hourly" : "Shadowing"].filter(Boolean).join(" · "))}</small></div>`).join("")
+          ${c.recent.length ? c.recent.map((r) => `<div class="r"><b data-noi18n>${esc(r.title)}</b><small data-noi18n>${esc([(window.btpPlace ? btpPlace.cleanPlace(r.location) : r.location), r.kind === "intern" ? "Internship" : r.kind === "fulltime" ? "Entry-level" : r.kind === "hourly" ? "Part-time & hourly" : "Shadowing"].filter(Boolean).join(" · "))}</small></div>`).join("")
             : `<p class="empty">Nothing open right now. When your job board posts internships or entry-level roles, they show up here on their own.</p>`}
           ${c.total ? `<p class="small" style="margin:12px 0 0"><a href="/jobs/?company=${encodeURIComponent(c.id)}&kind=all">See them the way students do</a></p>` : ""}</section>
         <section class="card bars2"><h2>Who's interested</h2><p class="sub" style="margin:0 0 6px">Students who follow you or saved one of your roles. Only groups of 3 or more are shown.</p>
           <b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || `<p class="small muted">Not enough yet</p>`}
           <b class="small" style="display:block;margin-top:12px">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || `<p class="small muted">Not enough yet</p>`}</section></div>
+      ${(c.plans || []).some((x) => x.n) ? `<section class="card bars2"><h2>Students planning to visit your booth</h2><p class="sub" style="margin:0 0 6px">Students who starred ${esc(c.company)} in Career Fair Mode for fairs you're going to or where the school lists you. Majors show in groups of 3 or more.</p>
+        ${c.plans.map((x) => `<div class="r"><span><b data-noi18n style="font-weight:600">${esc(x.name)}</b>${x.majors.length ? `<span class="small muted" style="display:block">${x.majors.slice(0, 4).map((m) => `${esc(m.name)} · ${m.n}`).join(", ")}</span>` : ""}</span><b>${n(x.n)}</b></div>`).join("")}</section>` : ""}
       ${gets(c.company)}
       ${c.claimed ? "" : `<section class="card"><h2>How claiming works</h2><div class="steps3">
         <div><b>1. Sign up with your work email</b>We send a 6-digit code to an address at your company's website domain.</div>

@@ -42,6 +42,8 @@ assert.ok(/up = hi - r\.bottom < bh \+ 12/.test(pick), "opens upward when there'
 assert.ok(/k\.src = "\/pick\.js"/.test(fs.readFileSync(path.join(root, "nav.js"), "utf8")), "nav.js loads pick.js everywhere");
 // = "\/pick\.js"/, "nav.js loads pick.js everywhere");
 has(/function searchSelect\(sel\)/, "searchable long dropdowns");
+has(/pool\.length <= \(o\.emptyLimit \|\| 40\)/, "long lists (companies, every major, cities) show only once you type");
+has(/empty: true, emptyAll: true/, "a searchable dropdown still opens on tap");
 has(/el\.options\.length > 15/, "only long dropdowns change");
 has(/const SRC = \{ company: companies, school: \(\) => schools\(\), major: majorNames, place: \(\) => places\(\), state:/, "data-pick sources");
 const tagged = { "tracker/index.html": /data-pick="company"[\s\S]*data-pick="place"/, "internship/index.html": /id="c" data-pick="company"[\s\S]*id="l" data-pick="place"/,

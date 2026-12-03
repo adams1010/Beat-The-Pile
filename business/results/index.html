@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Results | Beat the Pile Business</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/results/ (Dec 2 2026, owner: "something they can forward to their boss"): what Beat the Pile did for this company,
+     week by week, from live counts only (POST /api/me {action:"biz_results"} → lib/leads.js bizResults). Prints as a one-page PDF. */
+  .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.five .tile:last-child{grid-column:1/-1}}
+  .chart{display:block;max-width:100%}.chartbox{width:100%;min-width:0}
+  .lg2{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 0}.lg2 span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+  .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-top:1px solid #EEF1F6}.r:first-of-type{border-top:0}
+  .r b{font-variant-numeric:tabular-nums}.r small{display:block;color:var(--muted);font-size:12.5px}
+  .plan{border-top:1px solid #EEF1F6;padding:12px 0}.plan:first-of-type{border-top:0}
+  .plan .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.plan .h b.n{font-size:22px;font-variant-numeric:tabular-nums}
+  .plan .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.plan .chips span{font-size:12.5px;background:#F1F4F9;border-radius:999px;padding:2px 9px;color:#2B3850}
+  .how{font-size:13px;color:var(--muted);line-height:1.55}.how b{color:#2B3850}
+  .printhead{display:none}
+  @media print{.btpnav,.btptab,.bhead,#btpFooter,.noprint,.fb-btn,footer{display:none!important}body{background:#fff}.printhead{display:block;margin:0 0 12px}
+    .card{break-inside:avoid;border:1px solid #DCE2EC}main{padding:0!important;max-width:none!important}}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Results</h1><p>What Beat the Pile did for your company, week by week.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (iso) => { const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : MON[d.getMonth()] + " " + d.getDate(); };
+  const n = (x) => Number(x || 0).toLocaleString("en-US");
+  const KIND = { intern: "Internships", fulltime: "Entry-level", hourly: "Part-time & hourly", shadow: "Shadowing" };
+
+  // weekly bars: Apply clicks (green) next to students met (navy); drawn by hand at the card's real width, so text stays 12 px
+  function chart(weeks, width){
+    const W = Math.max(300, Math.round(width || 640)), H = W < 560 ? 200 : 240, L = 30, B = 26, T = 10, cw = (W - L - 4) / weeks.length;
+    const max = Math.max(4, ...weeks.map((w) => Math.max(w.clicks, w.scanned + w.booth + w.rsvp)));
+    const step = max <= 8 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : max <= 200 ? 50 : 100, top = Math.ceil(max / step) * step;
+    const y = (v) => T + (H - T - B) * (1 - v / top), bw = Math.min(26, Math.max(4, cw / 2 - 5)), every = Math.ceil(weeks.length / Math.max(2, Math.floor(W / 90)));
+    let g = "";
+    for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF1F6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5E6A80">${v}</text>`;
+    weeks.forEach((w, i) => {
+      const cx = L + i * cw + cw / 2, met = w.scanned + w.booth + w.rsvp;
+      g += `<rect x="${cx - bw - 1}" y="${y(w.clicks)}" width="${bw}" height="${Math.max(0, y(0) - y(w.clicks))}" rx="2" fill="#4A7000"><title>Week of ${esc(day(w.week))}: ${w.clicks} Apply clicks</title></rect>`;
+      g += `<rect x="${cx + 1}" y="${y(met)}" width="${bw}" height="${Math.max(0, y(0) - y(met))}" rx="2" fill="#060A2C"><title>Week of ${esc(day(w.week))}: ${met} students met</title></rect>`;
+      if ((weeks.length - 1 - i) % every === 0) g += `<text x="${Math.min(Math.max(cx, L + 20), W - 22)}" y="${H - 7}" text-anchor="middle" font-size="12" fill="#5E6A80">${esc(day(w.week))}</text>`;
+    });
+    return `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Apply clicks and students met per week">${g}</svg>`;
+  }
+  function plans(P, company){
+    if (!P.length) return `<p class="empty">No upcoming fairs yet. <a href="/business/fairs/">Pick the fairs you're going to</a> and this shows how many students have ${esc(company)} on their plan.</p>`;
+    return P.map((p) => `<div class="plan"><div class="h"><div><b data-noi18n>${esc(p.name)}</b><small class="muted" style="display:block">${esc([p.school, day(p.date)].filter(Boolean).join(" · "))}</small></div><b class="n">${n(p.n)}</b></div>
+      ${p.majors.length || p.years.length ? `<div class="chips">${p.majors.map((m) => `<span>${esc(m.name)} · ${m.n}</span>`).join("")}${p.years.map((m) => `<span>Class of ${esc(m.name)} · ${m.n}</span>`).join("")}</div>` : ""}</div>`).join("");
+  }
+  function render(d){
+    const T = d.totals, I = d.interest, met = T.scanned + T.booth;
+    biz.head({ title: "Results", sub: `What Beat the Pile did for ${d.company || "your company"} since ${day(d.since)}. Live counts, nothing estimated.`,
+      acts: `<button class="btn lime" type="button" id="pdf">Save as PDF</button><a class="btn" href="/business/leads/">Fair leads</a>` });
+    $("main").innerHTML = `<div class="printhead"><h1 style="margin:0">${esc(d.company || "")} on Beat the Pile</h1><p class="muted" style="margin:4px 0 0">Results since ${esc(day(d.since))} · printed ${esc(day(new Date().toISOString()))}</p></div>
+      <div class="tiles five">
+        <div class="tile"><b>${n(T.clicks)}</b><span>Apply clicks to your job board</span></div>
+        <div class="tile"><b>${n(met)}</b><span>Students met at fairs</span></div>
+        <div class="tile"><b>${n(T.rsvp)}</b><span>Info session RSVPs</span></div>
+        <div class="tile"><b>${n(I.followers)}</b><span>Students follow you</span></div>
+        <div class="tile"><b>${n(I.savers)}</b><span>Saved one of your roles</span></div>
+      </div>
+      <section class="card"><h2>Week by week</h2><div id="chartBox" class="chartbox"></div>
+        <div class="lg2"><span style="--c:#4A7000">Apply clicks (taps that opened your own posting)</span><span style="--c:#060A2C">Students met (scanned, booth QR, RSVPs)</span></div>
+        ${d.clicksReady ? "" : `<p class="small muted" style="margin:8px 0 0">Apply clicks aren't available right now; the other numbers are live.</p>`}</section>
+      <div class="two">
+        <section class="card"><h2>Coming up: students with you on their plan</h2><p class="sub" style="margin:0 0 6px">Students who starred ${esc(d.company || "you")} in Career Fair Mode and go to that school or said they're going to that fair. Majors and class years show in groups of 3 or more.</p>${plans(d.plans || [], d.company || "your company")}</section>
+        <section class="card"><h2>Who's interested</h2><p class="sub" style="margin:0 0 6px">Students who follow you or saved one of your roles. Groups of 3 or more.</p>
+          <b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}
+          <b class="small" style="display:block;margin-top:12px">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</section>
+      </div>
+      <div class="two">
+        <section class="card"><h2>Your jobs students see right now</h2>${Object.entries(d.liveJobs).map(([k, v]) => `<div class="r"><span>${KIND[k]}</span><b>${n(v)}</b></div>`).join("")}
+          <p class="small muted" style="margin:8px 0 0">Read from your own job board and checked for dead links. Every Apply opens your posting, tagged utm_source=beatthepile.</p></section>
+        <section class="card"><h2>Where you met students</h2>${d.fairs.length ? d.fairs.map((f) => `<div class="r"><span data-noi18n>${esc(f.name || "A fair")}</span><b>${n(f.n)}</b></div>`).join("") : `<p class="empty">Nobody yet. At a fair, print your <a href="/business/leads/">booth QR</a> or scan students with <a href="/business/scan/">Scan</a>.</p>`}
+          <p class="small muted" style="margin:8px 0 0">${n(T.leadsAllTime)} students met in all, across your whole team.</p></section>
+      </div>
+      <section class="card how"><h2 style="font-size:16px">How each number is counted</h2>
+        <p><b>Apply clicks</b>: a student tapped Apply on one of your jobs on Beat the Pile and it opened your posting. Totals only; we never record who. Counting started Dec 1, 2026.</p>
+        <p><b>Students met</b>: students your team scanned at a fair, students who shared their profile from your booth QR, and RSVPs to your info sessions, by the week they happened.</p>
+        <p><b>Follows and saved roles</b>: every student on Beat the Pile right now (${n(d.students)} with an account).</p></section>`;
+    $("#pdf").onclick = () => print();
+    const box = $("#chartBox"), draw = () => { box.innerHTML = chart(d.weeks, box.clientWidth); };
+    draw(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+  }
+  biz.start(async (u) => {
+    if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Results", "Sign in to your company account to see what Beat the Pile did for you."); return; }
+    try { render(await biz.api({ action: "biz_results" })); }
+    catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Results aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

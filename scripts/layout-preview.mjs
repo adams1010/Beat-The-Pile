@@ -101,6 +101,22 @@ f.T("employers").push({ clerk_user_id: EMP, slug: "whiting-turner", status: "ver
 f.T("fair_leads").push({ id: 1, employer_key: EMP, student_id: USER, fair_id: "vt-construction-s27", via: "scan", scans: 1, rating: 4, stage: "contacted", note: "Great on estimating questions. ".repeat(3),
   shared: { name: profile.name, school: profile.school, major: profile.major, grad: "Spring 2028", email: profile.contact.email }, created_at: iso(2) });
 
+// Dec 2: sample data for the new screens (test database only): an advisor event with RSVPs, an event today (door check-in),
+// students who starred the company for its fairs (booth plans), Apply clicks and booth shares (employer Results)
+{ const adv = f.T("user_jobs").find((r) => r.clerk_user_id === "user_layout_advisor");
+  adv.profile.picks.push({ id: "c0ffee1234", school: 233921, title: "HITT and Clark info night for construction and civil majors", kind: "event", majors: ["Civil Engineering", "Construction Engineering and Management"],
+    date: new Date(now + 6 * 864e5).toISOString().slice(0, 10), time: "6:00 PM", place: "Goodwin Hall 155", rsvp: true, only: true, at: iso(1), by: adv.profile.picks[0].by,
+    going: [{ name: "Alexandria Montgomery-Vanderbilt", major: "Construction Engineering and Management", grad: 2028, handle: "alexandria", at: iso(1) },
+      { name: "Christopher Abernathy-Kowalczyk", major: "Civil Engineering", grad: 2027, handle: "chris-ak", at: iso(0) }] });
+  f.T("adv_rows").push({ id: "e00000000000000009", book_id: "a1a1a1a1a1a1a1a1a1", sheet: "events", data: { company: "Whiting-Turner Contracting Company", type: "Info session", date: new Date(now).toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
+    time: "6:00 PM", status: "Confirmed", venue: "Goodwin Hall 155", majors: ["Civil Engineering"], registered: 40, attended: "", checkins: [{ k: "x1", name: "Christopher Abernathy-Kowalczyk", major: "Civil Engineering", grad: 2027, handle: "chris-ak", at: iso(0) }] },
+    created_at: iso(1), updated_at: iso(1), updated_by: "user_layout_advisor" });
+  const co = "c-whiting-turner-contracting-com";
+  for (let i = 0; i < 5; i++) f.T("user_jobs").push({ clerk_user_id: "user_plan_" + i, handle: null, version: 1, starred: [co], profile: { schoolId: 233921, major: i < 3 ? "Construction Engineering and Management" : "Civil Engineering", gradYear: 2028 } });
+  for (let d = 0; d < 40; d += 3) f.T("apply_clicks").push({ day: iso(d).slice(0, 10), company_id: co, kind: d % 2 ? "fulltime" : "intern", n: 2 + (d % 7) });
+  f.T("fair_leads").push({ id: 2, employer_key: EMP, student_id: FRIEND, fair_id: "vt-construction-s27", via: "booth", shared: { name: "Christopher Abernathy-Kowalczyk", school: "Virginia Tech", major: "Civil Engineering" }, created_at: iso(9) });
+}
+
 // ── the real API handlers ──
 const HANDLERS = {};
 for (const name of fs.readdirSync(path.join(ROOT, "api"))) if (name.endsWith(".js")) HANDLERS[name.slice(0, -3)] = null;

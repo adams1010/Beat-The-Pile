@@ -74,6 +74,10 @@
   .btn.sm{font-size:13px;padding:7px 13px}
   .note2{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14.5px}
   .pk:target{outline:2px solid var(--green);outline-offset:2px}
+  .calm{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;display:flex;flex-direction:column}
+  .calm a,.calm button{all:unset;cursor:pointer;display:block;padding:10px 12px;border-radius:8px;font-size:14.5px;color:var(--ink);font-weight:500}
+  .calm small{color:var(--muted);font-size:12.5px;margin-left:6px;font-weight:400}
+  .calm a:hover,.calm button:hover,.calm a:focus-visible,.calm button:focus-visible{background:var(--tint)}
 </style>
 </head>
 <body>
@@ -112,6 +116,38 @@
   const nowY = new Date().getFullYear(), sr = new Date().getMonth() < 6 ? nowY : nowY + 1;
   const yearName = (y) => ({ [sr]: "Seniors", [sr + 1]: "Juniors", [sr + 2]: "Sophomores", [sr + 3]: "First-years" }[y] || `Class of ${y}`);
   const whenTxt = (p) => [p.date ? longD(p.date) : "", p.time, p.place].filter(Boolean).join(" · ");
+  // Dec 2 (owner: "the Outlook download seems sloppy"): Add to calendar = a small menu, Google Calendar first (a link that opens
+  // Google Calendar with the event filled in), Apple Calendar (the .ics file, which iPhones and Macs open in Calendar), then Outlook.
+  function calTimes(p) {
+    const d = p.date, m = String(p.time || "").match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i);
+    if (!m) { const n = new Date(d + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1); return { allDay: true, d, next: n.toISOString().slice(0, 10) }; }
+    const h = +m[1] % 12 + (m[3].toLowerCase() === "p" ? 12 : 0), mi = m[2] || "00", hh = (x) => String(x).padStart(2, "0");
+    return { allDay: false, d, s: `${d}T${hh(h)}:${mi}:00`, e: `${d}T${hh(Math.min(h + 1, 23))}:${mi}:00` };
+  }
+  const calDetails = (p) => [p.note, p.url, "From " + p.by.name + " on Beat the Pile", "https://www.beatthepile.com/picks/?school=" + (p.school || S.school) + "#p-" + p.id].filter(Boolean).join("\n");
+  function googleCal(p) {
+    const t = calTimes(p), flat = (x) => x.replace(/[-:]/g, "");
+    const dates = t.allDay ? `${flat(t.d)}/${flat(t.next)}` : `${flat(t.s)}/${flat(t.e)}`;
+    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: p.title, dates, details: calDetails(p), location: p.place || "" });
+  }
+  function outlookCal(p, host) {
+    const t = calTimes(p);
+    return `https://${host}/calendar/0/deeplink/compose?` + new URLSearchParams({ path: "/calendar/action/compose", rru: "addevent", subject: p.title, body: calDetails(p), location: p.place || "",
+      startdt: t.allDay ? t.d : t.s, enddt: t.allDay ? t.next : t.e, allday: String(t.allDay) });
+  }
+  function calMenu(btn, p) {
+    document.querySelectorAll(".calm").forEach((x) => x.remove());
+    const m = document.createElement("div"); m.className = "calm"; m.setAttribute("role", "menu");
+    m.innerHTML = `<a role="menuitem" href="${esc(googleCal(p))}" target="_blank" rel="noopener">Google Calendar</a>
+      <button role="menuitem" type="button" data-apple>Apple Calendar <small>iPhone, Mac</small></button>
+      <a role="menuitem" href="${esc(outlookCal(p, "outlook.office.com"))}" target="_blank" rel="noopener">Outlook <small>school or work email</small></a>
+      <a role="menuitem" href="${esc(outlookCal(p, "outlook.live.com"))}" target="_blank" rel="noopener">Outlook.com</a>`;
+    btn.parentElement.style.position = "relative"; btn.after(m);
+    m.querySelector("[data-apple]").onclick = () => { ics(p); m.remove(); };
+    m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setTimeout(() => m.remove(), 0)));
+    setTimeout(() => document.addEventListener("click", function off(e) { if (!m.contains(e.target) && e.target !== btn) { m.remove(); document.removeEventListener("click", off); } }), 0);
+    m.querySelector("a,button").focus();
+  }
   function ics(p) {   // a calendar file for the event (all-day unless the time reads like "6:00 PM")
     const d = p.date.replace(/-/g, ""), m = String(p.time || "").match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i);
     let start = `DTSTART;VALUE=DATE:${d}`, end = "";
@@ -129,7 +165,7 @@
       ${p.companies.length ? `<div class="cos"><b>Companies coming</b>${p.companies.map((c) => `<i>${esc(c)}</i>`).join("")}</div>` : ""}
       ${!aud && p.majors.length ? `<div class="maj">${p.majors.map((m) => `<i>${esc(m)}</i>`).join("")}</div>` : ""}
       <div class="foot"><span class="by">From <b>${p.by.handle ? `<a href="/u/${encodeURIComponent(p.by.handle)}">${esc(p.by.name)}</a>` : esc(p.by.name)}</b>${p.by.label ? ` · ${esc(p.by.label)}` : ""}</span>
-      <span class="acts">${p.rsvp ? `<button class="btn sm go" type="button" data-rsvp="${esc(p.id)}" aria-pressed="${!!p.mine}">${p.mine ? "Going ✓" : "I'm going"}${p.going ? ` · ${p.going}` : ""}</button>` : ""}${p.date ? `<button class="btn sm" type="button" data-ics="${esc(p.id)}">Add to calendar</button>` : ""}${p.url ? `<a class="btn sm pri" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}">Open</a>` : ""}</span></div></article>`;
+      <span class="acts">${p.rsvp ? `<button class="btn sm go" type="button" data-rsvp="${esc(p.id)}" aria-pressed="${!!p.mine}">${p.mine ? "Going ✓" : "I'm going"}${p.going ? ` · ${p.going}` : ""}</button>` : ""}${p.date ? `<button class="btn sm" type="button" data-ics="${esc(p.id)}" aria-haspopup="menu">Add to calendar</button>` : ""}${p.url ? `<a class="btn sm pri" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}">Open</a>` : ""}</span></div></article>`;
   }
   function renderList() {
     const d = S.data, L = $("#list"), seg = $("#seg");
@@ -166,7 +202,7 @@
   async function loadMine() { try { S.mine = await api({ action: "picks_mine" }); } catch { S.mine = null; } renderAdv(); }
 
   document.addEventListener("click", async (e) => {
-    const c = e.target.closest("[data-ics]"); if (c) { const p = S.data.picks.find((x) => x.id === c.dataset.ics); if (p) ics(p); return; }
+    const c = e.target.closest("[data-ics]"); if (c) { const p = S.data.picks.find((x) => x.id === c.dataset.ics); if (p) calMenu(c, p); return; }
     const r = e.target.closest("[data-rsvp]"); if (!r) return;
     if (!S.signedIn) { location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search + "#p-" + r.dataset.rsvp); return; }
     const p = S.data.picks.find((x) => x.id === r.dataset.rsvp); if (!p) return; r.disabled = true;

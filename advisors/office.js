@@ -163,7 +163,7 @@
         <div class="tile"><b>${att.toLocaleString()}</b><span>attended${show != null ? ` · ${show}% showed up` : ""}</span></div>
         <div class="tile"><b>${new Set(inSem.map((r) => r.data.company.toLowerCase())).size}</b><span>companies this semester</span></div></div>
       <div class="two"><section class="card"><h2>Coming up</h2><p class="sub">Events from today on.</p>
-        ${up.length ? `<div class="list">${up.slice(0, 7).map((r) => `<div class="row" data-open="${esc(r.id)}" style="cursor:pointer"><div class="date"><span>${esc(new Date(r.data.date + "T12:00").toLocaleDateString("en-US", { month: "short" }))}</span><b>${+r.data.date.slice(8)}</b></div><div class="rmain"><b class="t">${esc(r.data.company)}${r.data.type ? ` · ${esc(r.data.type)}` : ""}</b><div class="meta">${esc([r.data.time, r.data.venue].filter(Boolean).join(" · "))}</div><div class="chips">${pillOf(r.data.status)}${r.data.pickId ? `<i>Posted to students</i>` : ""}</div></div></div>`).join("")}</div>` : `<div class="empty">Nothing scheduled.</div>`}</section>
+        ${up.length ? `<div class="list">${up.slice(0, 7).map((r) => `<div class="row" data-open="${esc(r.id)}" style="cursor:pointer"><div class="date"><span>${esc(new Date(r.data.date + "T12:00").toLocaleDateString("en-US", { month: "short" }))}</span><b>${+r.data.date.slice(8)}</b></div><div class="rmain"><b class="t">${esc(r.data.company)}${r.data.type ? ` · ${esc(r.data.type)}` : ""}</b><div class="meta">${esc([r.data.time, r.data.venue].filter(Boolean).join(" · "))}</div><div class="chips">${pillOf(r.data.status)}${r.data.pickId ? `<i>Posted to students</i>` : ""}</div></div>${doorSoon(r.data.date) ? `<button class="btn sm" type="button" data-door="${esc(r.id)}" style="align-self:center;flex:none">Door QR${(r.data.checkins || []).length ? ` · ${(r.data.checkins || []).length}` : ""}</button>` : ""}</div>`).join("")}</div>` : `<div class="empty">Nothing scheduled.</div>`}</section>
         <section class="card"><h2>Follow-ups due</h2><p class="sub">Outreach with a follow-up date in the next 7 days or past.</p>
         ${dueSoon.length ? `<div class="list">${dueSoon.slice(0, 7).map((r) => `<div class="row" data-open="${esc(r.id)}" style="cursor:pointer"><div class="rmain"><b class="t">${esc(r.data.company)}</b><div class="meta"><span class="${r.data.followUp < t ? "due" : ""}">${r.data.followUp < t ? "Overdue · " : ""}${esc(fmtShort(r.data.followUp))}</span>${r.data.contact ? " · " + esc(r.data.contact) : ""}</div><div class="chips">${pillOf(r.data.stage)}</div></div></div>`).join("")}</div>` : `<div class="empty">You're caught up.</div>`}
         ${out.length ? `<h3 style="margin:16px 0 6px">Outreach</h3><div class="chips">${Object.entries(pipe).map(([k, n]) => `${pillOf(k)} <span class="small">${n}</span>`).join(" ")}</div>` : ""}</section></div>
@@ -171,7 +171,15 @@
         <section class="card"><h2>Majors you reached</h2><p class="sub">Completed events per major invited, ${esc(yr)}.</p>${bars(byMaj, "this school year")}</section></div>
       ${Object.keys(years).length > 1 ? `<section class="card"><h2>Year over year</h2><div class="tw"><table class="go"><thead><tr><th>School year</th><th>Events</th><th>Completed</th><th>Registered</th><th>Attended</th></tr></thead><tbody>${Object.entries(years).sort((a, b) => b[0].localeCompare(a[0])).map(([y, o]) => `<tr><td>${esc(y)}</td><td>${o.n}</td><td>${o.done}</td><td>${o.reg.toLocaleString()}</td><td>${o.att.toLocaleString()}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
     el.querySelectorAll("[data-sem]").forEach((b) => b.onclick = () => { T.sem = b.dataset.sem; render(); });
-    el.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => { const r = T.rows.find((x) => x.id === b.dataset.open); if (r) editDlg(r.sheet, r); });
+    el.querySelectorAll("[data-open]").forEach((b) => b.onclick = (e) => { if (e.target.closest("[data-door]")) return; const r = T.rows.find((x) => x.id === b.dataset.open); if (r) editDlg(r.sheet, r); });
+    el.querySelectorAll("[data-door]").forEach((b) => b.onclick = () => { const r = T.rows.find((x) => x.id === b.dataset.door); if (r) doorDlg(r); });
+  }
+  // the door QR button shows on events from yesterday through tomorrow (US Eastern), the days check-in is open
+  function doorSoon(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))) return false;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const diff = (Date.parse(date + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5;
+    return diff >= -1 && diff <= 1;
   }
   const addDays = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
   const semSort = (a, b) => { const k = (s) => { const [t, y] = s.split(" "); return +y * 10 + ({ Spring: 1, Summer: 2, Fall: 3 }[t] || 0); }; return k(b) - k(a); };
@@ -224,7 +232,7 @@
     if (c.type === "num") return `<label>${L}<input id="${id}" inputmode="numeric" value="${esc(v ?? "")}"></label>`;
     if (c.type === "tags") return `<div class="full lbl">${L.replace("</span>", ` <span class="hint">· pick as many as you need</span></span>`)}<div class="pickbox" id="${id}" data-multi="${c.k}"></div></div>`;
     if (c.type === "link") return `<label class="full">${L}<input id="${id}" inputmode="url" placeholder="https://" value="${esc(v || "")}"></label>`;
-    if (c.type === "company") return `<label>${L}<input id="${id}" data-pick="company" value="${esc(v || "")}" placeholder="Type or pick a company"></label>`;
+    if (c.type === "company") return `<label>${L}<input id="${id}" data-pick="company" value="${esc(v || "")}" placeholder="Start typing a company name"></label>`;
     if (c.type === "major") return `<label>${L}<input id="${id}" data-pick="major" value="${esc(v || "")}" placeholder="Type or pick a major"></label>`;
     return `<label${c.k === "idea" ? ' class="full"' : ""}>${L}<input id="${id}" maxlength="200" value="${esc(v || "")}"></label>`;
   }
@@ -235,6 +243,7 @@
       <div class="form">${cols.map((c) => field(c, d0[c.k])).join("")}</div>
       ${sheet === "events" ? (row?.data.pickId ? `<p class="linked">Posted to students${going != null ? ` · ${going} going so far` : ""}. Their RSVPs show here.</p>` : `<p class="small muted" style="margin:12px 0 0">Ready for students? Post to students makes a post for only the majors you invited, with RSVPs, and links it back here.</p>`) : ""}
       ${sheet === "events" && going ? `<p class="small" style="margin:6px 0 0"><button class="lk" type="button" id="useRsvp">Use ${going} as Registered</button></p>` : ""}
+      ${sheet === "events" && row ? `<p class="small" style="margin:8px 0 0"><button class="lk" type="button" id="doorQR">Door check-in QR</button>${(row.data.checkins || []).length ? ` · ${(row.data.checkins || []).length} checked in` : ""}</p>` : ""}
       <p class="err" id="eErr" role="alert" hidden></p>
       <div class="acts"><button class="btn pri" type="button" id="eSave">Save</button>${sheet === "events" && !row?.data.pickId ? `<button class="btn" type="button" id="ePost">Save and post to students</button>` : ""}<button class="btn" type="button" data-close>Cancel</button>${row ? `<button class="lk red" type="button" id="eDel" style="margin-left:auto">Delete</button>` : ""}</div>`);
     // Dec 2: majors = the pick-several box, company/major = type-ahead lists (pick.js), never a native datalist
@@ -242,7 +251,7 @@
     const majorsSrc = () => H().S.schoolMajors || H().S.majorsList || [], cosSrc = () => H().S.companyNames || [];
     if (P) {
       d.querySelectorAll("[data-multi]").forEach((el) => { const k = el.dataset.multi;
-        multis[k] = P.multi(el, { values: d0[k] || [], max: 30, what: "major", placeholder: "Type or pick a major, like Mechanical Engineering", load: P.list(majorsSrc) }); });
+        multis[k] = P.multi(el, { values: d0[k] || [], max: 30, what: "major", placeholder: "Start typing a major, like Mechanical", load: P.list(majorsSrc) }); });
       d.querySelectorAll("[data-pick]").forEach((el) => P.attach(el, { load: P.list(el.dataset.pick === "major" ? majorsSrc : cosSrc), other: true, otherLabel: "Not listed, use", empty: true, emptyMax: 300 }));
     }
     const read = () => { const o = { ...d0 }; cols.forEach((c) => { if (multis[c.k]) { o[c.k] = multis[c.k].get(); return; } const x = d.querySelector("#f_" + c.k); if (x) o[c.k] = x.value; }); return o; };
@@ -251,6 +260,7 @@
       const i = T.rows.findIndex((x) => x.id === r.row.id); if (i >= 0) T.rows[i] = r.row; else T.rows.push(r.row); return r.row; };
     d.querySelector("#eSave").onclick = async () => { try { await save(); d.close(); render(); } catch (e) { err(e.message); } };
     if (d.querySelector("#useRsvp")) d.querySelector("#useRsvp").onclick = () => { d.querySelector("#f_registered").value = going; };
+    if (d.querySelector("#doorQR")) d.querySelector("#doorQR").onclick = () => { d.close(); doorDlg(row); };
     if (d.querySelector("#ePost")) d.querySelector("#ePost").onclick = async () => {
       let saved; try { saved = await save(); } catch (e) { err(e.message); return; }
       d.close(); const x = saved.data, years = [];
@@ -260,6 +270,38 @@
     };
     if (d.querySelector("#eDel")) d.querySelector("#eDel").onclick = async () => { if (!confirm(`Delete this ${S.one}? Everyone in this workspace loses it.`)) return;
       try { await H().api({ action: "office_row_delete", book: T.book.id, id: row.id }); T.rows = T.rows.filter((x) => x.id !== row.id); d.close(); render(); } catch (e) { err(e.message); } };
+  }
+
+  // ── door check-in (Dec 2): a QR for the door; students tap Check in, Attended counts itself (lib/office.js) ──
+  const loadQR = () => window.qrcode ? Promise.resolve() : (loadQR.p ||= new Promise((ok) => { const sc = document.createElement("script"); sc.src = "/fair/qrcode.js"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }));
+  async function doorDlg(row) {
+    const x = row.data, title = `${x.type && x.type !== "Other" ? x.type : "Event"}${x.company ? " with " + x.company : ""}`;
+    const d = dlg(`<h2>Door check-in</h2><p class="sub">${esc(title)}${x.date ? " · " + esc(fmt(x.date)) : ""}${x.time ? " · " + esc(x.time) : ""}</p><div id="qrBody">Loading…</div>
+      <div class="acts"><button class="btn pri" type="button" id="qrScreen">Show on a screen</button><button class="btn" type="button" id="qrPrint">Print the QR</button><button class="btn" type="button" id="qrCsv">Download the list</button><button class="btn" type="button" data-close>Close</button></div>`);
+    let data = null;
+    const paint = async () => {
+      try { data = await H().api({ action: "office_checkin", book: T.book.id, id: row.id }); } catch (e) { d.querySelector("#qrBody").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+      await loadQR();
+      let svg = ""; try { const q = window.qrcode(0, "M"); q.addData(data.url); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch {}
+      const L = data.checkins || [];
+      d.querySelector("#qrBody").innerHTML = `<div class="qrbox" id="qrPrintable" style="text-align:center"><div style="max-width:260px;margin:8px auto">${svg}</div>
+          <p style="margin:4px 0 0;font-weight:600">Scan to check in</p><p class="small muted" style="margin:2px 0 0;word-break:break-all">${esc(data.url)}</p></div>
+        <p class="small muted">Put it on the door or a screen. Students tap Check in (signed in to Beat the Pile); their name, major and class year land here and Attended counts itself. ${data.open ? "Check-in is open now." : "Check-in opens the day before the event and closes the day after."}</p>
+        <h3 style="margin:14px 0 6px;font-size:15px">Checked in: ${L.length.toLocaleString()}</h3>
+        ${L.length ? `<div class="cklist" style="max-height:240px;overflow:auto">${L.slice().reverse().map((c) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #EEF1F6;font-size:14px"><span style="min-width:0">${c.handle ? `<a href="/u/${encodeURIComponent(c.handle)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}<small class="muted" style="display:block">${esc([c.major, c.grad ? "Class of " + c.grad : ""].filter(Boolean).join(" · "))}</small></span><small class="muted" style="white-space:nowrap;flex:none">${esc(new Date(c.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }))}</small></div>`).join("")}</div>` : `<p class="small muted">Nobody yet. This list refreshes every 20 seconds while it's open.</p>`}`;
+    };
+    await paint();
+    const timer = setInterval(() => { if (!d.open) { clearInterval(timer); return; } paint(); }, 20000);
+    // a big QR for a TV or laptop at the door, no print dialog
+    d.querySelector("#qrScreen").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Check in</title><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Geist,-apple-system,Segoe UI,sans-serif;background:#fff;color:#060A2C;text-align:center;padding:24px;box-sizing:border-box">
+      <h1 style="font-size:clamp(32px,6vw,64px);margin:0 0 4px">Check in</h1><p style="font-size:clamp(18px,3vw,30px);margin:0 0 18px">${esc(title)}</p><div style="width:min(70vh,80vw)">${(d.querySelector("#qrPrintable svg")?.outerHTML || "").replace(/width="[^"]*"|height="[^"]*"/g, "")}</div>
+      <p style="font-size:clamp(16px,2.2vw,24px);color:#55627A;margin:18px 0 0">Open your phone camera, scan, tap Check in.</p></body>`); w.document.close(); };
+    d.querySelector("#qrPrint").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Check in</title><body style="font-family:sans-serif;text-align:center;padding:40px">
+      <h1 style="font-size:34px;margin:0 0 6px">Check in</h1><p style="font-size:20px;margin:0 0 20px">${esc(title)}</p><div style="width:420px;margin:0 auto">${d.querySelector("#qrPrintable svg")?.outerHTML || ""}</div>
+      <p style="font-size:16px;color:#555">Scan with your phone camera, then tap Check in.</p><p style="font-size:13px;color:#777;word-break:break-all">${esc(data ? data.url : "")}</p><script>print()<\/script></body>`); w.document.close(); };
+    d.querySelector("#qrCsv").onclick = () => { const L = (data && data.checkins) || []; const q = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/^[=+\-@]/, "'$&")}"`;
+      const csv = [["Name", "Major", "Class year", "Profile", "Checked in"], ...L.map((c) => [c.name, c.major, c.grad || "", c.handle ? "https://www.beatthepile.com/u/" + c.handle : "", c.at])].map((r) => r.map(q).join(",")).join("\r\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "check-ins.csv"; a.click(); };
   }
 
   // ── upload a spreadsheet ──────────────────────────────────────────────────

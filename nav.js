@@ -644,25 +644,32 @@ html,body{overflow-x:clip}`;
   function bizKind(){ try { return localStorage.getItem("btp_bizkind") || "company"; } catch { return "company"; } }
   // Nov 16 (owner): two ways in. Everyone is a person first (personal account); recruiters and school staff EARN badges from
   // their profile (/u/#badges): Recruiter · Company (work-email code + approval) and Professor · School (school email + directory + approval).
-  window.btpRoleCards = (pre) => `<div class="btprole-cards two">
-      <button class="btprole-card${pre !== "employer" ? " on" : ""}" data-role="student"><span class="btprole-ic">${svg("jobs")}</span><b>Personal account</b>
-        <small>Find internships and jobs from company job boards, build your profile and join your school's orbit. Recruit or work at a school? Add a Recruiter or Faculty badge from your profile.</small><span class="btprole-go">Create my account →</span></button>
-      <button class="btprole-card${pre === "employer" ? " on" : ""}" data-role="employer" data-kind="company"><span class="btprole-ic">${svg("talent")}</span><b>Set up my company page</b>
-        <small>Your company's page: about, who you hire, perks, live jobs, career fairs. We confirm your work email before it goes live.</small><span class="btprole-go">Set up the company page →</span></button></div>`;
+  // Dec 2 (owner: "I don't really know how advisors would sign up"): a third way in for school staff. Advisors, professors and
+  // career centers make a personal account with the role "educator", tell us their school and role, then verify on /advisors/.
+  window.btpRoleCards = (pre) => `<div class="btprole-cards three">
+      <button class="btprole-card${pre !== "employer" && pre !== "educator" ? " on" : ""}" data-role="student"><span class="btprole-ic">${svg("jobs")}</span><b>I'm a student</b>
+        <small>Find internships and jobs straight from company job boards, plan your career fairs and join your school's orbit.</small><span class="btprole-go">Create my account →</span></button>
+      <button class="btprole-card${pre === "educator" ? " on" : ""}" data-role="educator"><span class="btprole-ic">${svg("grad")}</span><b>I work at a school</b>
+        <small>Advisors, professors and career centers. Send events and openings to only the majors you pick, get RSVPs and check-ins, run your office's events.</small><span class="btprole-go">Set up my Advisor hub →</span></button>
+      <button class="btprole-card${pre === "employer" ? " on" : ""}" data-role="employer" data-kind="company"><span class="btprole-ic">${svg("talent")}</span><b>I hire students</b>
+        <small>Your company page, booth QR and fair leads straight into your ATS. We confirm your work email before it goes live.</small><span class="btprole-go">Set up the company page →</span></button></div>`;
   // Nov 9: three ways in — student, recruiter (a person, own orbit), company page. Both business kinds are role "employer";
   // the kind decides which setup they see.
-  const roleDest = (c, next) => c.dataset.kind ? `/business/setup/?kind=${c.dataset.kind}` + (next ? `&next=${encodeURIComponent(next)}` : "") : next;
+  const roleDest = (c, next) => c.dataset.kind ? `/business/setup/?kind=${c.dataset.kind}` + (next ? `&next=${encodeURIComponent(next)}` : "")
+    : c.dataset.role === "educator" ? `/start/?role=advisor&next=${encodeURIComponent(next || "/advisors/")}` : next;
   window.btpRoleDest = roleDest;
   const sheetCss = `.btprole{position:fixed;inset:0;z-index:200;background:rgba(6,10,44,.72);display:grid;place-items:center;padding:16px;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .btprole .box{background:#fff;border-radius:10px;max-width:900px;width:100%;padding:28px;box-shadow:none}
 .btprole h2{margin:0 0 4px;font-size:24px;color:#060A2C;letter-spacing:-.01em}.btprole p{margin:0 0 18px;color:#55627A}
-.btprole-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:0 auto}
+.btprole-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:0 auto}.btprole-cards.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:980px}
+@media (max-width:860px){.btprole-cards.three{grid-template-columns:minmax(0,1fr)}}
 .btprole-card{font:inherit;text-align:left;cursor:pointer;background:#fff;border:2px solid #DCE2EC;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px;color:#060A2C;transition:border-color .12s,box-shadow .12s}
 .btprole-card:hover,.btprole-card:focus-visible,.btprole-card.on{border-color:#4A7000;box-shadow:0 0 0 4px #F2FADF;outline:0}
 .btprole-card b{font-size:18px}.btprole-card small{color:#55627A;font-size:14px;line-height:1.45}
 .btprole-ic{width:44px;height:44px;border-radius:10px;background:#060A2C;color:#B0F701;display:grid;place-items:center}
 .btprole-go{margin-top:auto;color:#4A7000;font-weight:600;font-size:14px;padding-top:6px}
-@media (max-width:620px){.btprole-cards{grid-template-columns:minmax(0,1fr)}.btprole .box{padding:20px}}`;
+@media (max-width:620px){.btprole-cards{grid-template-columns:minmax(0,1fr)}.btprole .box{padding:20px}}
+@media (max-width:860px){.btprole{place-items:start center;overflow-y:auto;overscroll-behavior:contain}}`;
   const sc = document.createElement("style"); sc.textContent = sheetCss; document.head.appendChild(sc);
   document.addEventListener("click", (e) => { const c = e.target.closest && e.target.closest(".btprole-card"); if (c) { c.disabled = true; saveRole(c.dataset.role, roleDest(c)); } });
   // Orbit tab badge (Talent tab for employers): unread messages + people asking to join your orbit ("10+" past 9).

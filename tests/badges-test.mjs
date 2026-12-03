@@ -9,7 +9,8 @@ assert.deepEqual(B.badgesOf("u_x", { staff: "Professor" }), [], "self-declared r
 assert.deepEqual(B.badgesOf("u_x", { staff: "Professor", staffVerified: { role: "Professor", school: "Virginia Tech" } }), [{ kind: "staff", label: "Professor", org: "Virginia Tech" }]);
 assert.deepEqual(B.badgesOf("u_x", { staff: "Academic advisor", staffVerified: { role: "Professor", school: "Virginia Tech" } }), [], "role changed → badge gone");
 const nav = readFileSync(new URL("../nav.js", import.meta.url), "utf8");
-assert.ok(nav.includes("<b>Personal account</b>") && nav.includes("<b>Set up my company page</b>") && !nav.includes("<b>I'm a recruiter</b>") && !nav.includes("<b>I work at a school</b>"), "two sign-up choices");
+// Dec 2 (owner): three ways in: students, school staff (→ /start/?role=advisor → the Advisor hub), companies. Recruiters still earn a badge.
+assert.ok(nav.includes("<b>I'm a student</b>") && nav.includes("<b>I work at a school</b>") && nav.includes("<b>I hire students</b>") && !nav.includes("<b>I'm a recruiter</b>") && nav.includes("role=advisor"), "three sign-up choices");
 const me = readFileSync(new URL("../api/me.js", import.meta.url), "utf8");
 assert.ok(me.includes("Add a Recruiter badge from your profile") && me.includes("badges })"), "Find talent opens for verified recruiters; badges on public profiles");
 const u = readFileSync(new URL("../u/index.html", import.meta.url), "utf8");

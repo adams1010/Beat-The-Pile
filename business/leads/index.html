@@ -134,14 +134,17 @@
     const R = S.report; if (!R) return "";
     const pick = S.rfair, I = R.interest, inPick = R.fairs.filter((x) => fairMatch(x.fair, pick));
     const sum = (k) => pick ? inPick.reduce((n, x) => n + (x[k] || 0), 0) : R.fairs.reduce((n, x) => n + (x[k] || 0), 0) + (k === "met" ? R.metElsewhere || 0 : 0);
-    return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2>${R.fairs.length ? biz.fairPick({ id: "rfair", fairs: fairObjs(R.fairs.map((x) => x.fair)), selected: pick, every: "All fairs", past: true, newest: true }) : ""}</div>
+    return `<div class="booth"><section class="card"><div class="hrow"><h2 style="margin:0">After-fair report</h2><a class="small" href="/business/results/" style="margin-right:auto;margin-left:4px">Week-by-week results</a>${R.fairs.length ? biz.fairPick({ id: "rfair", fairs: fairObjs(R.fairs.map((x) => x.fair)), selected: pick, every: "All fairs", past: true, newest: true }) : ""}</div>
         <div class="tiles four" style="margin-top:12px">
           <div class="tile"><b>${sum("going").toLocaleString()}</b><span>Students going</span></div>
           <div class="tile"><b>${sum("met").toLocaleString()}</b><span>Met at your booth</span></div>
           <div class="tile"><b>${I.followers.toLocaleString()}</b><span>Follow your company</span></div>
           <div class="tile"><b>${I.savers.toLocaleString()}</b><span>Saved your roles</span></div>
         </div>
+
         <p class="small muted" style="margin:6px 0 0">"Students going" counts students who marked themselves going in Career Fair Mode. "Met at your booth" counts students you scanned plus students who shared their profile from your booth QR. Follows and saved roles count every student on Beat the Pile.</p>
+        ${(R.plans || []).length ? `<h3 style="margin:16px 0 0;font-size:15px">Coming up: students with you on their plan</h3><p class="small muted" style="margin:2px 0 6px">Students who starred you in Career Fair Mode and go to that school or said they're going to that fair.</p>
+          <div class="bars2" style="grid-template-columns:minmax(0,1fr);margin-top:0">${R.plans.map((x) => `<div class="r"><span><b data-noi18n style="font-weight:600">${esc(x.name)}</b>${x.majors.length ? `<span class="small muted" style="display:block">${x.majors.slice(0, 4).map((m) => `${esc(m.name)} · ${m.n}`).join(", ")}</span>` : ""}</span><b>${x.n.toLocaleString()}</b></div>`).join("")}</div>` : ""}
         ${I.majors.length || I.schools.length ? `<h3 style="margin:16px 0 0;font-size:15px">Who's interested</h3><p class="small muted" style="margin:2px 0 0">Students who follow you or saved your roles. Only groups of 3 or more are shown.</p>
           <div class="bars2"><div><b class="small">By major</b>${I.majors.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div>
           <div><b class="small">By school</b>${I.schools.map((m) => `<div class="r"><span>${esc(m.name)}</span><b>${m.n}</b></div>`).join("") || '<p class="small muted">Not enough yet</p>'}</div></div>` : ""}</section>

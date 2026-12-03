@@ -111,7 +111,17 @@ assert.ok(mail.html.includes("From your advisors") && mail.html.includes("ME Ind
 const page = fs.readFileSync(new URL("../picks/index.html", import.meta.url), "utf8");
 assert.ok(page.includes("pickclick") && page.includes("picks_rsvp") && page.includes("text/calendar") && page.includes("Authorization"), "/picks/ counts opens, RSVPs, adds to calendar, asks with the student's own sign-in");
 const hub = fs.readFileSync(new URL("../advisors/index.html", import.meta.url), "utf8");
-for (const k of ["picks_save", "picks_delete", "adv_reach", "adv_fairs", "Only the majors and years I pick", "/u/#badges", "Totals"]) assert.ok(hub.includes(k), "/advisors/ has " + k);
+for (const k of ["picks_save", "picks_delete", "adv_reach", "adv_fairs", "Only the majors and years I pick", "staff_email_start", "staff_submit", "?setup=demo", "/start/?role=advisor", "Totals"]) assert.ok(hub.includes(k), "/advisors/ has " + k);
 assert.ok(fs.readFileSync(new URL("../jobs/index.html", import.meta.url), "utf8").includes('id="advp"'), "/jobs shows picks at your school");
 assert.ok(fs.readFileSync(new URL("../consent.js", import.meta.url), "utf8").includes("/advisors/"), "footer link");
 console.log("✓ advisor hub: verified staff post to only the majors/years they pick, students RSVP + see only theirs, reach + fairs for staff, posts ride the weekly email");
+
+// Dec 2: advisors sign up and verify on the hub itself; owners hear about each request, the advisor hears the decision
+{ const st = fs.readFileSync(new URL("../start/index.html", import.meta.url), "utf8");
+  assert.ok(st.includes('advisor: "educator"') && st.includes('staff ? "/advisors/" : "/"'), "/start/?role=advisor makes a school staff account and lands on the hub");
+  const sc = await import("../lib/staffcheck.js");
+  const ok = sc.decisionEmail("verified", { role: "Academic advisor", school: "Virginia Tech" });
+  assert.ok(/Advisor hub is ready/.test(ok.subject) && ok.html.includes("/advisors/") && !/—/.test(ok.text + ok.html), "approval email links the hub");
+  const no = sc.decisionEmail("rejected", { role: "Professor", school: "VT" }, "not a directory page");
+  assert.ok(no.text.includes("not a directory page") && no.html.includes("Try again"), "rejection email says why");
+  console.log("✓ advisors sign up on /start/?role=advisor and verify on the hub; emails both ways"); }
