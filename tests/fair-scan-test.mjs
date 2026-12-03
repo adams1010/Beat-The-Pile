@@ -1,0 +1,20 @@
+// Dec 3 (owner): students scan a booth QR on /fair and write about that company, its name filled in from the QR.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const s = fs.readFileSync(new URL("../fair/index.html", import.meta.url), "utf8");
+const src = s.slice(s.indexOf("  const normCo ="), s.indexOf("  async function whoIs"));
+const S = { fair: { id: "vt-expo", companies: [{ name: "HITT Contracting Inc.", id: "hitt" }, { name: "Northrop Grumman", id: "ng" }, { name: "Booz Allen Hamilton", id: "bah" }] } };
+const f = new Function("S", src + "; return { vcard, coFromHost, coIdOf };")(S);
+assert.equal(f.coFromHost("careers.hitt.com"), "HITT Contracting Inc.", "a careers link names the company by its web address");
+assert.equal(f.coFromHost("www.northropgrumman.com"), "Northrop Grumman");
+assert.equal(f.coFromHost("boozallen.wd1.myworkdayjobs.com"), "Booz Allen Hamilton", "a short web name still matches");
+assert.equal(f.coFromHost("example.com"), "", "unknown site = the student types the name");
+const v = f.vcard("BEGIN:VCARD\nVERSION:3.0\nN:Lee;Sarah\nFN:Sarah Lee\nORG:HITT Contracting\nTITLE:Campus Recruiter\nEMAIL;TYPE=work:slee@hitt.com\nEND:VCARD");
+assert.deepEqual(v, { company: "HITT Contracting", contact: "Sarah Lee, Campus Recruiter", email: "slee@hitt.com" }, "a business card fills company, who and email");
+assert.equal(f.vcard("MECARD:N:Lee,Sarah;ORG:Northrop Grumman;EMAIL:s@ng.com;;").company, "Northrop Grumman");
+assert.equal(f.vcard("https://x.com"), null);
+assert.equal(f.coIdOf("HITT Contracting"), "hitt", "the saved note links to this fair's company");
+for (const k of ['id="scanFab"', "Scan a booth", "Write about this company", "/vendor/jsqr-1.4.0.min.js", "BarcodeDetector", '/api/me?co=', "Share it with them", "Type the company instead"]) assert.ok(s.includes(k), "/fair has " + k);
+const nav = fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8");
+assert.ok(nav.includes('class="moretab"') && nav.includes("More stays on the right") && !nav.includes('content:"More"'), "phones: More is the bottom-right tab, your photo is top right");
+console.log("✓ fair scan: booth QR / business card / careers link → note with the company filled in; More moved to the bottom bar");

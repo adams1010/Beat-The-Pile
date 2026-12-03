@@ -176,6 +176,7 @@
     if (!has('meta[name="apple-mobile-web-app-title"]')) { const m = document.createElement("meta"); m.name = "apple-mobile-web-app-title"; m.content = "Beat the Pile"; H.appendChild(m); } }
   // Line icons (24×24, stroke = currentColor) so they follow the link color and never look like emoji.
   const ICON = {
+    more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',   // Dec 3: the bottom-right More tab
     home: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
     jobs: '<path d="M4 15.5 12 19.5l8-4"/><path d="M4 12 12 16l8-4"/><path d="M12 3.5v8"/><path d="m8.5 7 3.5-3.5L15.5 7"/>',   // Nov 10: our own mark — a pile with one rising off the top (not LinkedIn's briefcase)
     fair: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
@@ -311,7 +312,6 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav .btpsignin[hidden],.btpnav details.acct[hidden]{display:none}
 .btpnav .acctmenu{min-width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain}
 .btpnav .mobmore{display:none}
-@media (max-width:640px){.btpnav .mobmore{display:block}}
 .btpnav .acchead{display:flex;gap:10px;align-items:center;padding:10px 10px 12px}
 .btpnav .acchead b{display:block;font-size:15px;overflow-wrap:break-word}.btpnav .acchead small{display:block;color:#5B6675;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btpnav .me.big{width:44px;height:44px;font-size:15px;border:0}
@@ -346,13 +346,9 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
 .btptab{display:none}
 @media (max-width:640px){
   .btpnav .mob{display:none}.btpnav .right{margin-left:auto}
-  /* Nov 21 (owner): on phones the top-right corner is "More" (the account menu + every page + Edit bar); your photo is the bottom-right tab */
-  .btpnav #btpMe{width:auto;height:auto;min-width:44px;background:none;border:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:0;color:#fff;padding:2px 4px}
-  .btpnav #btpMe>*{display:none}
-  .btpnav #btpMe::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
-  .btpnav #btpMe::after{content:"More";font:500 11px/1.1 "Geist",sans-serif;color:#AEB9CC}
+  /* Dec 3 (owner): on phones the top-right corner is your photo (account menu); "More" (every other page + Edit bar) is the bottom-right tab */
+  .btpnav #btpMe{width:34px;height:34px}
   .btpnav details.acct.btphiring::after{display:none}
-  .btpnav .acct[open] #btpMe::after{color:#B0F701}.btpnav .acct[open] #btpMe{color:#B0F701}
   .btpnav .acctmenu{position:fixed!important;left:8px!important;right:8px!important;top:58px!important;width:auto!important;max-width:none!important;max-height:calc(100vh - 150px);max-height:calc(100dvh - 58px - 92px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   /* Nov 21 (owner): the menu scrolls on its own; the page behind it stays put while it's open */
   html.btp-menu-open,html.btp-menu-open body{overflow:hidden!important;overscroll-behavior:none}
@@ -374,13 +370,12 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   .btpnav .mobmore .eddone{background:#4A7000!important;color:#fff!important;border-radius:999px!important;padding:8px 18px!important;font-weight:600}
   .btpnav .mobmore .edreset{border:1px solid #C9D2E3!important;border-radius:999px!important;padding:8px 14px!important}
   .btpnav .mobmore:not(:empty)::after{content:"";display:block;height:1px;background:#E3E7ED;margin:6px 4px}
-  .btpnav:not(.signedin) .mob{display:block!important}
 
   body.btp-has-nav{padding-bottom:calc(66px + max(8px, calc(env(safe-area-inset-bottom,0px) - 12px)))}
   .btptab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:75;background:#060A2C;border-top:1px solid #1A2640;
     padding:0 env(safe-area-inset-right,0px) max(8px, calc(env(safe-area-inset-bottom,0px) - 12px)) env(safe-area-inset-left,0px);font:500 11px/1.1 "Geist",-apple-system,sans-serif}
   .btptab>a,.btptab>details>summary{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;color:#AEB9CC;text-decoration:none;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .btptab>details{flex:1;display:flex}.btptab>details>summary::-webkit-details-marker{display:none}
+  .btptab>details{flex:1;display:flex}.btptab>details>summary{font:inherit;font-weight:500;border:0;background:none;padding:0;margin:0}.btptab>details>summary::-webkit-details-marker{display:none}
   .btptab>a[aria-current="page"],.btptab>details[open]>summary{color:#B0F701}
   .btptab .btpic{width:23px;height:23px}
   .btptab .meic{display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;overflow:hidden;background:#1A2640;color:#fff;font:600 10.5px "Geist",sans-serif;box-sizing:border-box;border:1.5px solid transparent}
@@ -398,6 +393,16 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
   .btptab .more .edhd{padding:10px 12px 6px}.btptab .more .edhd b{display:block}.btptab .more .edhd small{color:#55627A;font-size:12px}
   .btptab .more .pin{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:8px}
   .btptab .more .pin[aria-pressed="true"]{background:#F2FADF;font-weight:600}
+  .btptab .more .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
+  .btptab .more .grid a{display:flex!important;align-items:center;gap:8px;padding:10px;font-size:14px;line-height:1.2}
+  .btptab .more .grid a:last-child:nth-child(odd){grid-column:1/-1;justify-content:center;text-align:center}
+  .btptab .more .grid a .btpic{width:19px;height:19px;flex:none;color:#4A7000}
+  .btptab .more .grid b{font-weight:500}
+  .btptab .more .edrow{display:flex;gap:8px;padding:6px 8px}
+  .btptab .more .eddone{background:#4A7000!important;color:#fff!important;border-radius:999px!important;padding:8px 18px!important;font-weight:600}
+  .btptab .more .edreset{border:1px solid #C9D2E3!important;border-radius:999px!important;padding:8px 14px!important}
+  .btptab .more{max-height:calc(100dvh - 66px - 80px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .btptab .moretab .btpbw{position:relative;display:block;height:23px}
   .btptab .more .edrow{display:flex;gap:8px;padding:6px 8px}
   .btptab .more .eddone{background:#4A7000!important;color:#fff!important;border-radius:999px!important;padding:8px 18px!important;font-weight:600}
   .btptab .more .edreset{border:1px solid #C9D2E3!important;border-radius:999px!important;padding:8px 14px!important}
@@ -562,11 +567,17 @@ html,body{overflow-x:clip}`;
     const pinned = PINS.map((h) => PICKS.find(([x]) => x === h)).filter(Boolean);
     const rest = PICKS.filter(([h]) => !PINS.includes(h));
     // Nov 21 (owner): bottom = the 4 pins + your profile; "More" (every other page, Edit bar, your accounts) is the top-right menu
-    tab.innerHTML = pinned.map(([h, t, k]) => `<a href="${h}"${cur(h) ? ' aria-current="page"' : ""}>${k === "orbit" || k === "talent" ? `<span class="btpbw">${svg(k)}<i class="btpbadge" data-noi18n hidden></i></span>` : svg(k)}<span>${SHORT[t] || t}</span></a>`).join("") + meTab();
-    const top = nav.querySelector("#btpMoreTop");
-    if (top) top.innerHTML = `<div class="more">` + (editing
-        ? `<div class="edhd"><b>Pick up to 4 for your bar</b><small>${PINS.length} of 4 pinned · your profile stays on the right</small></div>${PICKS.map(([h, t]) => `<button type="button" class="pin" data-pin="${h}" aria-pressed="${PINS.includes(h)}">${pinIcon(PINS.includes(h))}<span>${t}</span></button>`).join("")}<div class="sep"></div><div class="edrow"><button type="button" class="eddone" data-tabedit="done">Done</button><button type="button" class="edreset" data-tabedit="reset">Reset</button></div>`
-        : `<div class="grid">${rest.map(([h, t, k]) => `<a role="menuitem" href="${h}">${svg(k || "tools")}<b>${t}</b></a>`).join("")}</div><div class="sep"></div><button type="button" class="edit" data-tabedit="edit">Edit bar</button>`) + `</div>`;
+    // Dec 3 (owner): bottom = the 4 pins + More (every other page + Edit bar, opens upward); your photo is the top-right corner
+    const wasOpen = tab.querySelector(".moretab")?.open;
+    const orbitHidden = !pinned.some(([, , k]) => k === "orbit" || k === "talent");   // the Orbit badge rides on More when Orbit isn't pinned
+    const sheet = editing
+        ? `<div class="edhd"><b>Pick up to 4 for your bar</b><small>${PINS.length} of 4 pinned · More stays on the right</small></div>${PICKS.map(([h, t]) => `<button type="button" class="pin" data-pin="${h}" aria-pressed="${PINS.includes(h)}">${pinIcon(PINS.includes(h))}<span>${t}</span></button>`).join("")}<div class="sep"></div><div class="edrow"><button type="button" class="eddone" data-tabedit="done">Done</button><button type="button" class="edreset" data-tabedit="reset">Reset</button></div>`
+        : `<div class="grid">${rest.map(([h, t, k]) => `<a role="menuitem" href="${h}">${svg(k || "tools")}<b>${t}</b></a>`).join("")}</div><div class="sep"></div><button type="button" class="edit" data-tabedit="edit">Edit bar</button>`;
+    tab.innerHTML = pinned.map(([h, t, k]) => `<a href="${h}"${cur(h) ? ' aria-current="page"' : ""}>${k === "orbit" || k === "talent" ? `<span class="btpbw">${svg(k)}<i class="btpbadge" data-noi18n hidden></i></span>` : svg(k)}<span>${SHORT[t] || t}</span></a>`).join("")
+      + `<details class="moretab"${wasOpen ? " open" : ""}><summary aria-label="More pages">${orbitHidden ? `<span class="btpbw">${svg("more")}<i class="btpbadge" data-noi18n hidden></i></span>` : svg("more")}<span>More</span></summary><div class="more" role="menu">${sheet}</div></details>`;
+    const mt = tab.querySelector(".moretab");
+    mt.addEventListener("toggle", () => { document.documentElement.classList.toggle("btp-menu-open", mt.open); });
+    mt.querySelectorAll(".more a").forEach((a) => a.addEventListener("click", () => { mt.open = false; }));
     try { window.btpBadgeRepaint && window.btpBadgeRepaint(); } catch {}
   };
   function meTab(){
@@ -576,14 +587,16 @@ html,body{overflow-x:clip}`;
     const on = m.signedIn && (path.startsWith("/u") || path.startsWith("/business/company"));
     return `<a class="metab" href="${href}"${on ? ' aria-current="page"' : ""}>${m.pic ? `<span class="meic">${m.pic}</span>` : svg(BIZ ? "business" : "profile")}<span>${label}</span></a>`;
   }
-  window.btpPaintMeTab = () => { const a = tab.querySelector(".metab"); if (a) a.outerHTML = meTab(); };
+  window.btpPaintMeTab = () => {};   // Dec 3: the photo lives in the top bar now (btpNavMe paints it)
   const savePins = () => { try { localStorage.setItem(TKEY, JSON.stringify(PINS)); } catch {} };
   const onPins = (e) => {
     const p = e.target.closest("[data-pin]"), ed = e.target.closest("[data-tabedit]");
     if (p) { e.preventDefault(); e.stopPropagation(); const h = p.dataset.pin; PINS = PINS.includes(h) ? PINS.filter((x) => x !== h) : PINS.length < MAXP ? [...PINS, h] : [...PINS.slice(1), h]; if (!PINS.length) PINS = [h]; savePins(); drawTab(); return; }
     if (ed) { e.preventDefault(); e.stopPropagation(); const a = ed.dataset.tabedit; if (a === "edit") editing = true; else if (a === "done") editing = false; else { PINS = DEF.slice(); savePins(); } drawTab(); return; }
   };
-  nav.querySelector("#btpMoreTop")?.addEventListener("click", onPins);
+  tab.addEventListener("click", onPins);
+  document.addEventListener("click", (e) => { const mt = tab.querySelector(".moretab"); if (mt?.open && !mt.contains(e.target)) mt.open = false; });
+  document.addEventListener("keydown", (e) => { const mt = tab.querySelector(".moretab"); if (e.key === "Escape" && mt?.open) mt.open = false; });
   drawTab();
   const mount = () => {
     document.body.insertBefore(nav, document.body.firstChild);
