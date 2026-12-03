@@ -464,7 +464,7 @@
     return `<div class="want"><div class="wl">Companies you want</div><div class="chips">
       ${mine.map((t) => `<span class="chip">${esc(t)}<button type="button" data-unwant="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}
       ${auto.slice(0, 12).map((t) => `<span class="chip auto" title="From companies you follow or your Tracker">${esc(t)}</span>`).join("")}</div>
-      <form id="wantF" class="findf" autocomplete="off"><input id="wantQ" type="text" maxlength="80" placeholder="Add a company, e.g. Northrop Grumman" aria-label="Add a company you want to work at"><button class="btn pri" type="submit">Add</button></form>
+      <form id="wantF" class="findf" autocomplete="off"><input id="wantQ" data-pick="company" data-pick-submit type="text" maxlength="80" placeholder="Add a company, e.g. Northrop Grumman" aria-label="Add a company you want to work at"><button class="btn pri" type="submit">Add</button></form>
       <div id="wantS" class="sugg"></div>
       <p class="hint">Companies you follow on Jobs and the ones in your Tracker are added for you.</p></div>`;
   }

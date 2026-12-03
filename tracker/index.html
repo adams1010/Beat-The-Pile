@@ -149,7 +149,7 @@
     if (type === "date") return `<td><input type="date" data-id="${id}" data-k="${k}" value="${day(v)}" aria-label="${esc(k)}"></td>`;
     if (type === "url") return `<td><div class="lnk"><input type="url" data-id="${id}" data-k="url" value="${esc(v || "")}" placeholder="https://" aria-label="Link">${/^https?:\/\//.test(v || "") ? `<a href="${esc(v)}" target="_blank" rel="noopener" title="Open">↗</a>` : ""}</div></td>`;
     if (type === "notes") return `<td><textarea data-id="${id}" data-k="notes" rows="1" placeholder="Anything to remember" aria-label="Notes">${esc(v || "")}</textarea></td>`;
-    return `<td${k === "company" ? ' class="col-co"' : ""}><input type="text" data-id="${id}" data-k="${k}" value="${esc(v || "")}" placeholder="${k === "company" ? "Company" : k === "title" ? "Role" : ""}" aria-label="${esc(k)}"${k === "company" ? ' data-noi18n' : ""}></td>`;
+    return `<td${k === "company" ? ' class="col-co"' : ""}><input type="text" data-id="${id}" data-k="${k}" value="${esc(v || "")}" placeholder="${k === "company" ? "Company" : k === "title" ? "Role" : ""}" aria-label="${esc(k)}"${k === "company" ? ' data-noi18n data-pick="company"' : k === "location" ? ' data-pick="place"' : ""}></td>`;
   }
 
   function render(){

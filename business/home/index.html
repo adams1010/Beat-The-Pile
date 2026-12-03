@@ -193,7 +193,7 @@
     d.innerHTML = `<form method="dialog"><h2>${id ? "Edit job" : "Post a job"}</h2>
       <label>Job title<input name="title" required maxlength="100" value="${esc(j.title || "")}" placeholder="e.g. Mechanical Engineering Intern, Summer 2027"></label>
       <div class="row"><label>Type<select name="type">${opt(TYPES, j.type)}</select></label><label>Workplace<select name="workplace">${opt(WORK, j.workplace)}</select></label></div>
-      <div class="row"><label>Location<input name="location" maxlength="80" value="${esc(j.location || "")}" placeholder="City, ST"></label><label>Pay <span class="hint">(shown to students)</span><input name="pay" maxlength="60" value="${esc(j.pay || "")}" placeholder="$22–26/hr"></label></div>
+      <div class="row"><label>Location<input name="location" data-pick="place" maxlength="80" value="${esc(j.location || "")}" placeholder="City, ST"></label><label>Pay <span class="hint">(shown to students)</span><input name="pay" maxlength="60" value="${esc(j.pay || "")}" placeholder="$22–26/hr"></label></div>
       <div class="row"><label>Apply by<input name="deadline" type="date" value="${esc(j.deadline || "")}"></label><label>How to apply<input name="apply" maxlength="300" value="${esc(j.apply || "")}" placeholder="https://… or recruiting@company.com"></label></div>
       <label>Majors you want <span class="hint">(up to 8)</span><input name="majors" data-majors="8" maxlength="400" value="${esc((j.majors || []).join(", "))}" placeholder="Mechanical Engineering, Industrial Engineering"></label>
       <label>About the role<textarea name="about" maxlength="2000" placeholder="What they'll do, who you're looking for, and what makes it worth it.">${esc(j.about || "")}</textarea></label>

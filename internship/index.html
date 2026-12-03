@@ -152,10 +152,10 @@
       <h1>${edit ? "Edit your internship" : "Set up your internship"}</h1>
       <p class="sub">${edit ? "Change any detail. Your checklist and log stay." : "Got an offer? Add it here and we'll build your plan around your start date."}</p>
       ${!edit && offers.length ? `<b style="font-size:14px">From your offers in My Season</b><div class="offer">${offers.map((a, i) => `<button type="button" data-offer="${i}"><b data-noi18n>${esc(a.company)}</b><span data-noi18n>${esc(a.title || "")}</span></button>`).join("")}</div>` : ""}
-      <div class="row"><div><label for="c">Company</label><input id="c" value="${esc(x.company || "")}" placeholder="Hensel Phelps" maxlength="100"></div>
+      <div class="row"><div><label for="c">Company</label><input id="c" data-pick="company" value="${esc(x.company || "")}" placeholder="Hensel Phelps" maxlength="100"></div>
         <div><label for="r">Role</label><input id="r" value="${esc(x.role || "")}" placeholder="Project Engineering Intern" maxlength="120"></div></div>
       <div class="row"><div><label for="t">Team <span class="hint">· optional</span></label><input id="t" value="${esc(x.team || "")}" maxlength="100"></div>
-        <div><label for="l">Location</label><input id="l" value="${esc(x.location || "")}" placeholder="Richmond, VA" maxlength="100"></div></div>
+        <div><label for="l">Location</label><input id="l" data-pick="place" value="${esc(x.location || "")}" placeholder="Richmond, VA" maxlength="100"></div></div>
       <div class="row"><div><label for="s">Start date</label><input id="s" type="date" value="${esc(x.start || "")}"></div>
         <div><label for="e">End date <span class="hint">· optional</span></label><input id="e" type="date" value="${esc(x.end || "")}"></div></div>
       <label for="m">Manager or recruiter <span class="hint">· optional</span></label><input id="m" value="${esc(x.manager || "")}" maxlength="80">

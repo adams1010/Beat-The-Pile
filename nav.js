@@ -430,6 +430,8 @@ html,body{overflow-x:clip}`;
   if (!document.querySelector('script[src="/i18n.js"]')) { const i = document.createElement("script"); i.src = "/i18n.js"; document.head.appendChild(i); }
   // Nov 30: Apply links to company job boards carry ?utm_source=beatthepile, so employers see us in their own source reports
   if (!document.querySelector('script[src="/lib/srctag.js"]')) { const g = document.createElement("script"); g.src = "/lib/srctag.js"; document.head.appendChild(g); }
+  // Dec 2: every list box on every page (type-ahead lists, pick-several chips, searchable long dropdowns) = /pick.js
+  if (!document.querySelector('script[src="/pick.js"]') && !window.btpPick) { const k = document.createElement("script"); k.src = "/pick.js"; document.head.appendChild(k); }
   const LANGS = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["nl", "Nederlands"]];
   let LANG = "en"; try { const l = localStorage.getItem("btp_lang"); if (LANGS.some(([k]) => k === l)) LANG = l; } catch {}
   if (!document.querySelector('link[href*="geist.css"]')) {

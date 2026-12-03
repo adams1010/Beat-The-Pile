@@ -14,6 +14,7 @@
 .bpk button[aria-selected=true],.bpk button:hover{background:#F2FADF}
 .bpk .bpk-o{color:#4A7000;font-weight:600;border-top:1px solid #EEF1F6;border-radius:0 0 8px 8px}
 .bpk p{margin:0;padding:8px 10px;color:#55627A;font-size:13px}
+.bpk p.bpk-g{padding:10px 10px 4px;font-size:12px;font-weight:600;color:#55627A}
 .bpm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #DCE2EC;border-radius:10px;background:#fff;padding:6px 8px;min-height:46px;cursor:text;box-sizing:border-box;width:100%;min-width:0}
 .bpm:focus-within{outline:2px solid #4A7000;outline-offset:1px}
 .bpm .bpm-c{display:inline-flex;align-items:center;gap:2px;max-width:100%;background:#F2FADF;border:1px solid #DDF3A8;color:#2F4A00;font-size:13.5px;font-weight:600;border-radius:999px;padding:3px 4px 3px 11px;line-height:1.3;overflow-wrap:anywhere}
@@ -42,12 +43,12 @@
   }
 
   function attach(input, o) {
-    const box = document.createElement("div"); box.className = "bpk"; box.hidden = true; box.setAttribute("role", "listbox");
+    const box = document.createElement("div"); box.className = "bpk"; box.hidden = true; box.setAttribute("role", "listbox"); box._owner = input;
     // Nov 30: inside a modal <dialog> (the top layer) a list on <body> would sit behind it, so it goes in the dialog instead
     const host = o.host || input.closest("dialog") || document.body;
     host.appendChild(box);
     input.setAttribute("autocomplete", "off"); input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list");
-    let items = null, shown = [], sel = 0, picked = input.value, fresh = false;
+    let items = null, shown = [], sel = 0, picked = input.value, fresh = false, muted = false;
     const place = () => { const r = (o.anchor || input).getBoundingClientRect();
       box.style.width = Math.min(Math.max(r.width, 260), innerWidth - 16) + "px";
       // Dec 2: open upward when the list wouldn't fit below (bottom of the screen or of a dialog)
@@ -67,7 +68,8 @@
       if (!q && picked) { const i = shown.findIndex((x) => x.label === picked); if (i > 0) shown.unshift(shown.splice(i, 1)[0]); }
       sel = 0;
       const other = o.other && q && !shown.some((x) => norm(x.label) === norm(q));
-      box.innerHTML = shown.map((it, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("")
+      let g = null;   // Dec 2: dropdown groups (<optgroup>) show once as a heading
+      box.innerHTML = shown.map((it, i) => `${it.group && it.group !== g ? `<p class="bpk-g">${esc(g = it.group)}</p>` : ""}<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("")
         + (other ? `<button type="button" class="bpk-o" data-other="1">${esc(o.otherLabel || "Not listed, use")} “${esc(q)}”</button>` : "")
         + (!shown.length && !other ? `<p>${q ? (o.other ? "Type the full name, then press Enter." : "Nothing matches. Try fewer letters.") : esc(o.hint || "Start typing to see the list.")}</p>` : "");
       box.hidden = (!q && !o.empty && !o.hint) || (!q && !shown.length && !o.hint);
@@ -75,8 +77,10 @@
     };
     const choose = (it) => {
       if (o.multi) { input.value = ""; picked = ""; o.onPick && o.onPick(it); if (document.activeElement === input) paint(); else box.hidden = true; return; }
-      input.value = it.label; picked = it.label; box.hidden = true; o.onPick && o.onPick(it); input.dispatchEvent(new Event("change", { bubbles: true })); };
-    input.addEventListener("input", () => { fresh = false; paint(); });
+      input.value = it.label; picked = it.label; box.hidden = true; o.onPick && o.onPick(it);
+      if (o.fireInput) { muted = true; input.dispatchEvent(new Event("input", { bubbles: true })); muted = false; }   // pages that save on "input"
+      input.dispatchEvent(new Event("change", { bubbles: true })); };
+    input.addEventListener("input", () => { if (muted) return; fresh = false; paint(); });
     input.addEventListener("focus", () => { fresh = true; if (input.value.trim() || o.empty || o.hint) paint(); });
     input.addEventListener("keydown", (e) => {
       if (o.multi && (e.key === "Enter" || e.key === ",") && input.value.trim()) {   // Enter or a comma adds the highlighted one, else what's typed
@@ -117,7 +121,7 @@
     }, 120));
     addEventListener("resize", () => !box.hidden && place());
     addEventListener("scroll", () => !box.hidden && place(), true);
-    return { set(v) { input.value = v; picked = v; }, close() { box.hidden = true; }, open() { paint(); } };
+    return { set(v) { input.value = v; picked = v; }, close() { box.hidden = true; }, open() { paint(); }, reset() { items = null; } };
   }
 
   // ── pick several (Dec 2): chips + the same list. el = an empty element to fill. ──
@@ -181,7 +185,80 @@
     return multi(box, { ...o, values: String(input.value || "").split(split).map((x) => x.trim()).filter(Boolean),
       onChange: (a) => { input.value = a.join(sep); input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true })); o.onChange && o.onChange(a); } });
   }
+
+  // ── site-wide (Dec 2, owner: "every box that is similar… be ambitious") ──
+  // 1) <input data-pick="company|school|major|place|state"> = a type-ahead from that list (your own text still allowed,
+  //    unless data-pick-strict). <input data-pick-multi="major" data-max="8"> = the pick-several chips (joined ", ").
+  // 2) Every native <select> with more than 15 options becomes searchable: the <select> stays (hidden) and keeps the value,
+  //    so page code reading .value / listening for "change" keeps working. Opt out with <select data-native>.
+  const STATES = ["Alabama|AL","Alaska|AK","Arizona|AZ","Arkansas|AR","California|CA","Colorado|CO","Connecticut|CT","Delaware|DE","District of Columbia|DC","Florida|FL","Georgia|GA","Hawaii|HI","Idaho|ID","Illinois|IL","Indiana|IN","Iowa|IA","Kansas|KS","Kentucky|KY","Louisiana|LA","Maine|ME","Maryland|MD","Massachusetts|MA","Michigan|MI","Minnesota|MN","Mississippi|MS","Missouri|MO","Montana|MT","Nebraska|NE","Nevada|NV","New Hampshire|NH","New Jersey|NJ","New Mexico|NM","New York|NY","North Carolina|NC","North Dakota|ND","Ohio|OH","Oklahoma|OK","Oregon|OR","Pennsylvania|PA","Rhode Island|RI","South Carolina|SC","South Dakota|SD","Tennessee|TN","Texas|TX","Utah|UT","Vermont|VT","Virginia|VA","Washington|WA","West Virginia|WV","Wisconsin|WI","Wyoming|WY"]
+    .map((x) => { const [n, c] = x.split("|"); return { label: n, alias: c, aliases: [c] }; });
+  const companies = async () => {
+    const [hiring, known] = await Promise.all([getJ("/api/listings?names=1"), getJ("/companies/names.json")]);
+    const seen = new Set(), out = [];
+    for (const c of (hiring && hiring.companies) || []) { const k = norm(c.company); if (c.company && !seen.has(k)) { seen.add(k); out.push({ label: c.company, sub: "Hiring on Beat the Pile", size: 1 }); } }
+    for (const [n, ...t] of known || []) { const k = norm(n); if (n && !seen.has(k)) { seen.add(k); out.push({ label: n, alias: t.join(" "), aliases: t }); } }
+    return out;
+  };
+  const majorNames = async () => ((await getJ("/jobs/majors.json")) || []).map((x) => ({ label: Array.isArray(x) ? x[0] : x }));
+  const SRC = { company: companies, school: () => schools(), major: majorNames, place: () => places(), state: async () => STATES };
+
+  function searchSelect(sel) {
+    sel.dataset.picked = "1";
+    const cs = getComputedStyle(sel), shown = cs.display !== "none" && sel.offsetParent !== null;
+    const inp = document.createElement("input"); inp.type = "text"; inp.className = sel.className + " bpk-sel"; inp.setAttribute("aria-haspopup", "listbox");
+    for (const k of ["font", "fontSize", "fontWeight", "color", "backgroundColor", "borderTop", "borderRight", "borderBottom", "borderLeft", "borderRadius",
+      "paddingTop", "paddingBottom", "paddingLeft", "minHeight", "height", "marginTop", "marginBottom", "marginLeft", "marginRight", "flex", "maxWidth", "minWidth", "alignSelf"]) inp.style[k] = cs[k];
+    inp.style.paddingRight = "34px"; inp.style.boxSizing = "border-box"; inp.style.cursor = "pointer";
+    inp.style.width = sel.style.width || (shown && sel.getBoundingClientRect().width < (sel.parentElement?.clientWidth || 0) - 4 ? cs.width : "100%");
+    if (!shown || cs.backgroundColor === "rgba(0, 0, 0, 0)") inp.style.backgroundColor = inp.style.backgroundColor || "";
+    if (sel.getAttribute("aria-label")) inp.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    if (sel.id) { inp.id = sel.id + "_pick"; document.querySelectorAll(`label[for="${sel.id}"]`).forEach((l) => l.htmlFor = inp.id); }
+    if (sel.disabled) inp.disabled = true;
+    sel.after(inp); sel.style.display = "none";
+    const text = () => { const o = sel.options[sel.selectedIndex]; return o ? o.text.trim() : ""; };
+    const items = () => [...sel.options].filter((o) => !o.disabled || o.selected).map((o) => ({ label: o.text.trim(), value: o.value, group: o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "" }));
+    const h = attach(inp, { load: async () => items(), empty: true, emptyMax: 5000, max: 80, onPick: (it) => {
+      if (!it) { sync(); return; }
+      if (sel.value !== it.value) { proto.set.call(sel, it.value); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      inp.value = text(); } });
+    const sync = () => { const t = text(); if (document.activeElement !== inp) inp.value = t; h.set(t); };
+    // keep the box in step when page code sets the <select>'s value or rebuilds its options
+    const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value"), pi = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+    Object.defineProperty(sel, "value", { configurable: true, get() { return proto.get.call(sel); }, set(v) { proto.set.call(sel, v); sync(); } });
+    Object.defineProperty(sel, "selectedIndex", { configurable: true, get() { return pi.get.call(sel); }, set(v) { pi.set.call(sel, v); sync(); } });
+    sel.addEventListener("change", sync);
+    new MutationObserver((m) => { if (m.some((x) => x.type === "childList" || x.attributeName === "selected")) { h.reset(); sync(); }
+      if (m.some((x) => x.attributeName === "class")) inp.className = sel.className + " bpk-sel";
+      if (m.some((x) => x.attributeName === "disabled")) inp.disabled = sel.disabled;
+      if (m.some((x) => x.attributeName === "hidden")) inp.hidden = sel.hidden; })
+      .observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled", "hidden", "selected"] });
+    // like a dropdown: tapping selects the current text, so typing replaces it (and the whole list shows)
+    inp.addEventListener("focus", () => setTimeout(() => { if (document.activeElement === inp) inp.select(); }, 0));
+    inp.addEventListener("mouseup", (e) => { if (inp.selectionStart === 0 && inp.selectionEnd === inp.value.length) e.preventDefault(); });
+    inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) inp.value = text(); }, 150));
+    inp.hidden = sel.hidden; sync();
+  }
+
+  function upgrade() {
+    document.querySelectorAll(".bpk").forEach((b) => { if (b._owner && !b._owner.isConnected) b.remove(); });   // lists of boxes a page re-drew
+    document.querySelectorAll("input[data-pick]:not([data-picked])").forEach((el) => { const src = SRC[el.dataset.pick]; if (!src) return; el.dataset.picked = "1";
+      attach(el, { load: src, other: !el.hasAttribute("data-pick-strict"), otherLabel: "Not listed, use", empty: el.dataset.pick === "state", fireInput: true, max: 40,
+        onPick: (it) => { if (!it) return;                    // search boxes: picking runs the search
+          if (el.hasAttribute("data-pick-submit") && el.form) setTimeout(() => el.form.requestSubmit(), 0);
+          if (el.dataset.pickClick) setTimeout(() => document.querySelector(el.dataset.pickClick)?.click(), 0); } }); });
+    document.querySelectorAll("input[data-pick-multi]:not([data-picked])").forEach((el) => { const src = SRC[el.dataset.pickMulti]; if (!src) return; el.dataset.picked = "1";
+      multiInput(el, { load: src, max: +el.dataset.max || 12, what: el.dataset.what || el.dataset.pickMulti, placeholder: el.placeholder, empty: el.dataset.pickMulti !== "place" && el.dataset.pickMulti !== "company" }); });
+    document.querySelectorAll("select:not([data-native]):not([data-picked]):not([multiple])").forEach((el) => { if (el.options.length > 15 && !el.closest(".bpk")) searchSelect(el); });
+  }
+  const css2 = document.createElement("style");
+  css2.textContent = `.bpk-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2355627A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;text-overflow:ellipsis}
+.bpk-sel:focus{cursor:text}.bpk-sel::placeholder{color:inherit}`;
+  document.head.appendChild(css2);
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(upgrade, 30); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", upgrade); else upgrade();
+  new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
   // plain lists → items: btpPick.list(["A", "B"])
   const list = (arr) => async () => (await (typeof arr === "function" ? arr() : arr) || []).map((x) => (typeof x === "string" ? { label: x } : x));
-  window.btpPick = { attach, multi, multiInput, list, schools, majors, places, rank, norm };
+  window.btpPick = { attach, multi, multiInput, list, schools, majors, places, companies, states: SRC.state, searchSelect, upgrade, rank, norm };
 })();

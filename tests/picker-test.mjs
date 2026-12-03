@@ -38,6 +38,18 @@ has(/window\.btpPick = \{ attach, multi, multiInput, list,/, "exports");
 has(/exclude: \(l\) => vals\.some/, "picked items leave the list");
 assert.ok(/up = hi - r\.bottom < bh \+ 12/.test(pick), "opens upward when there's no room below");
 
+// site-wide: nav.js loads pick.js on every page; long dropdowns become searchable; data-pick boxes get lists
+assert.ok(/k\.src = "\/pick\.js"/.test(fs.readFileSync(path.join(root, "nav.js"), "utf8")), "nav.js loads pick.js everywhere");
+// = "\/pick\.js"/, "nav.js loads pick.js everywhere");
+has(/function searchSelect\(sel\)/, "searchable long dropdowns");
+has(/el\.options\.length > 15/, "only long dropdowns change");
+has(/const SRC = \{ company: companies, school: \(\) => schools\(\), major: majorNames, place: \(\) => places\(\), state:/, "data-pick sources");
+const tagged = { "tracker/index.html": /data-pick="company"[\s\S]*data-pick="place"/, "internship/index.html": /id="c" data-pick="company"[\s\S]*id="l" data-pick="place"/,
+  "orbit/index.html": /id="wantQ" data-pick="company" data-pick-submit/, "business/home/index.html": /name="location" data-pick="place"/,
+  "business/setup/index.html": /id="hq" data-pick="place"/, "business/company/index.html": /id="hq" data-pick="place"/, "business/tour/index.html": /id="lq" data-pick="company"/,
+  "u/index.html": /data-f="location" data-pick="place"/ };
+for (const [f, re] of Object.entries(tagged)) assert.ok(re.test(fs.readFileSync(path.join(root, f), "utf8")), f + " list boxes");
+
 // the places that hold several things use it
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const okm = (src, re, msg) => assert.ok(re.test(src), msg);
