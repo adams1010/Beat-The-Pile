@@ -33,3 +33,7 @@ assert.ok(src.includes('{!acct&&<a href="/start/"') && /Claim yours →<\/a>\}<\
 assert.ok(/\{found&&found\.left>0&&<p className="d-found"/.test(src), "the founding-spots count itself still shows to everyone (Nov 19 night)");
 assert.ok(built.includes("Claim yours") && /acct && \/\*#__PURE__\*\/React\.createElement\("a"|acct && React\.createElement\("a"/.test(built), "home.js rebuilt");
 console.log("✓ homepage: no Claim yours for students who already signed up");
+// Dec 3 (owner): phones don't show New internships / Career fairs coming up
+{ const fs = await import("node:fs"); const ix = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  if (!/@media \(max-width:640px\)\{\.d-two\{display:none\}\}/.test(ix)) throw new Error("HomeMore must be hidden on phones");
+  console.log("✓ HomeMore hidden on phones"); }
