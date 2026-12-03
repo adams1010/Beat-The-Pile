@@ -389,11 +389,11 @@
   const PROMPTS = ["How I got my first internship", "Best recruiting advice I ever got", "What I wish I knew as a freshman", "A project I'm proud of, and why",
     "Something I'm working on right now", "Why I picked my major", "My go-to interview tip", "Outside of class, you'll find me"];
   const TAGS = {
-    askMe: { label: "Ask me about", hint: "Topics you're happy to talk about. These show on your Orbit card.", ph: "Type a topic, then Enter", max: 6,
+    askMe: { label: "Ask me about", hint: "Topics you're happy to talk about. These show on your Orbit card.", ph: "Type or pick a topic", max: 6,
       sug: ["Getting my internship", "Career fairs", "Switching majors", "Co-ops", "Research with professors", "Study abroad", "Clubs worth joining", "Transferring"] },
-    canHelp: { label: "I can help with", hint: "What you'd help a classmate or younger student with.", ph: "Type something, then Enter", max: 6,
+    canHelp: { label: "I can help with", hint: "What you'd help a classmate or younger student with.", ph: "Type or pick one", max: 6,
       sug: ["Resume reviews", "Interview prep", "Intro classes in my major", "Finding research", "Picking classes", "SolidWorks", "Excel", "Moving to a new city"] },
-    interests: { label: "Outside of class", hint: "Sports, music, hobbies. Shared interests start the best conversations.", ph: "Type an interest, then Enter", max: 10,
+    interests: { label: "Outside of class", hint: "Sports, music, hobbies. Shared interests start the best conversations.", ph: "Type or pick an interest", max: 10,
       sug: ["Soccer", "Gym", "Running", "Music", "Gaming", "Cooking", "Hiking", "Startups", "Investing", "Photography"] },
     courses: { label: "Courses I've taken", hint: "Students taking them next can ask you how it went.", ph: "e.g. ME 2004 Dynamics, then Enter", max: 12, sug: [] },
   };
@@ -651,12 +651,8 @@
   const blank = () => ({ photo: null, name: "", headline: "", school: "", major: "", gradYear: "", gradTerm: "", schoolId: null, degree: "", minor: "", gpa: "", honors: "", activities: "", education: [], location: "", lookingFor: "", about: "", skills: [], experience: [], projects: [], links: {}, showResume: false, openToEmployers: false, openTo: [],
     hometown: "", coffee: false, askMe: [], canHelp: [], interests: [], courses: [], prompts: [] });
   function tagBox(d, k){
-    const t = TAGS[k], list = d.p[k] || [], low = list.map((x) => x.toLowerCase());
-    const sug = t.sug.filter((x) => !low.includes(x.toLowerCase())).slice(0, 6);
-    return `<div class="tagbox"><label for="t_${k}">${t.label}</label><p class="muted small" style="margin:-2px 0 6px">${t.hint}</p>
-      ${list.length ? `<div class="chips">${list.map((x, i) => `<span class="chip">${esc(x)} <button type="button" data-rmtag="${k}" data-i="${i}" aria-label="Remove ${esc(x)}" style="border:0;background:none;cursor:pointer;color:var(--muted);padding:0 0 0 4px">×</button></span>`).join("")}</div>` : ""}
-      ${list.length < t.max ? `<input id="t_${k}" data-tagin="${k}" placeholder="${esc(t.ph)}" maxlength="${k === "courses" ? 60 : 40}" autocomplete="off">
-        ${sug.length ? `<div class="sug">${sug.map((x) => `<button type="button" data-sugtag="${k}" data-v="${esc(x)}">+ ${esc(x)}</button>`).join("")}</div>` : ""}` : ""}</div>`;
+    const t = TAGS[k];
+    return `<div class="tagbox"><label for="t_${k}">${t.label}</label><p class="muted small" style="margin:-2px 0 6px">${t.hint}</p><div data-tagbox="${k}"></div></div>`;
   }
   function editor(){
     const d = S.draft, me = S.me;
@@ -714,29 +710,27 @@
       </section>
       <section class="card" id="edu"><h2>Education</h2>
         <p class="small muted" style="margin:0 0 4px">Your main school. Students at the same school and major are your inner orbit.</p>
-        <div class="row"><div><label for="f_school">School</label><input id="f_school" list="schoollist" value="${esc(d.p.school)}" placeholder="Start typing, e.g. Virginia Tech" autocomplete="off"><datalist id="schoollist"></datalist></div>
-          <div id="majorBox"><label for="f_major">Major</label><input id="f_major" data-k="major" list="majorlist" value="${esc(d.p.major)}" placeholder="Finance"></div></div>
+        <div class="row"><div><label for="f_school">School</label><input id="f_school" value="${esc(d.p.school)}" placeholder="Start typing, e.g. Virginia Tech" autocomplete="off"></div>
+          <div id="majorBox"><label for="f_major">Major</label><input id="f_major" data-k="major" value="${esc(d.p.major)}" placeholder="Finance"></div></div>
         <p class="small muted" id="schoolNote" style="margin:4px 0 0"></p>
         <div class="row"><div><label for="f_gradTerm">Graduation</label><div style="display:flex;gap:8px"><select id="f_gradTerm" aria-label="Graduation term" style="width:auto"><option value="">Term</option>${TERMS.map((t) => `<option${d.p.gradTerm === t ? " selected" : ""}>${t}</option>`).join("")}</select>
           <input id="f_gradYear" data-k="gradYear" value="${esc(d.p.gradYear ?? "")}" placeholder="2027" inputmode="numeric" maxlength="4" aria-label="Graduation year"></div></div>
-          <div><label for="f_degree">Degree</label><input id="f_degree" data-k="degree" list="degreelist" value="${esc(d.p.degree || "")}" placeholder="Bachelor's" maxlength="60"></div></div>
+          <div><label for="f_degree">Degree</label><input id="f_degree" data-k="degree" data-degree="1" value="${esc(d.p.degree || "")}" placeholder="Bachelor's" maxlength="60"></div></div>
         <div class="row"><div><label for="f_minor">Minor <span class="muted small">(optional)</span></label><input id="f_minor" data-k="minor" value="${esc(d.p.minor || "")}" placeholder="Business" maxlength="80"></div>
           <div><label for="f_gpa">GPA <span class="muted small">(optional, shows on your profile)</span></label><input id="f_gpa" data-k="gpa" value="${esc(d.p.gpa || "")}" placeholder="3.6" inputmode="decimal" maxlength="9"></div></div>
         <label for="f_honors">Honors &amp; awards <span class="muted small">(optional)</span></label><input id="f_honors" data-k="honors" value="${esc(d.p.honors || "")}" placeholder="Dean's List, Honors College" maxlength="160">
         <label for="f_acts">Clubs &amp; activities <span class="muted small">(optional)</span></label><input id="f_acts" data-k="activities" value="${esc(d.p.activities || "")}" placeholder="Baja SAE, Society of Women Engineers, club soccer" maxlength="200">
         <div>${(d.p.education || []).map((x, i) => `
           <div class="rep"><button class="rm" data-rm="education" data-i="${i}">Remove</button>
-            <div class="row"><div><label>School</label><input data-list="education" data-i="${i}" data-f="school" list="schoollist" value="${esc(x.school)}" placeholder="Northern Virginia Community College" autocomplete="off"></div>
-            <div><label>Degree</label><input data-list="education" data-i="${i}" data-f="degree" list="degreelist" value="${esc(x.degree)}" placeholder="Associate"></div></div>
-            <div class="row"><div><label>Major or field</label><input data-list="education" data-i="${i}" data-f="major" list="majorlist" value="${esc(x.major)}" placeholder="Engineering"></div>
+            <div class="row"><div><label>School</label><input data-list="education" data-i="${i}" data-f="school" value="${esc(x.school)}" placeholder="Northern Virginia Community College" autocomplete="off"></div>
+            <div><label>Degree</label><input data-list="education" data-i="${i}" data-f="degree" data-degree="1" value="${esc(x.degree)}" placeholder="Associate"></div></div>
+            <div class="row"><div><label>Major or field</label><input data-list="education" data-i="${i}" data-f="major" value="${esc(x.major)}" placeholder="Engineering"></div>
             <div><label>When</label><input data-list="education" data-i="${i}" data-f="when" value="${esc(x.when)}" placeholder="2023 – 2025"></div></div>
             <div class="row"><div><label>Minor <span class="muted small">(optional)</span></label><input data-list="education" data-i="${i}" data-f="minor" value="${esc(x.minor || "")}" maxlength="80"></div>
             <div><label>GPA <span class="muted small">(optional)</span></label><input data-list="education" data-i="${i}" data-f="gpa" value="${esc(x.gpa || "")}" inputmode="decimal" maxlength="9"></div></div>
             <label>Honors &amp; awards <span class="muted small">(optional)</span></label><input data-list="education" data-i="${i}" data-f="honors" value="${esc(x.honors || "")}" maxlength="160">
             <label>Clubs &amp; activities <span class="muted small">(optional)</span></label><input data-list="education" data-i="${i}" data-f="activities" value="${esc(x.activities || "")}" maxlength="200"></div>`).join("")}</div>
         ${(d.p.education || []).length < 5 ? `<button class="btn" data-add="education" style="margin-top:12px">+ Add another school</button>` : ""}
-        <datalist id="degreelist">${["Bachelor's", "Associate", "Master's", "PhD", "Minor", "Certificate", "Study abroad", "Transfer", "High school"].map((x) => `<option value="${x}">`).join("")}</datalist>
-        <datalist id="majorlist"></datalist>
       </section>
       <section class="card" id="experience"><h2>Experience</h2><p class="small muted" style="margin:-4px 0 10px">Real dates put each role on your career line.</p><div id="exp">${d.p.experience.map((x, i) => { const sp = window.btpTL ? window.btpTL.parseWhen(x.when) : { start: "", end: "" }; const st = x.start || sp.start || "", en = x.end || sp.end || ""; return `
         <div class="rep"><button class="rm" data-rm="experience" data-i="${i}">Remove</button>
@@ -757,9 +751,7 @@
           <label>Description</label><textarea data-list="projects" data-i="${i}" data-f="desc" maxlength="600">${esc(x.desc)}</textarea></div>`).join("")}</div>
         ${d.p.projects.length < 8 ? `<button class="btn" data-add="projects" style="margin-top:12px">+ Add project</button>` : ""}</section>
       <section class="card"><h2>Skills</h2>
-        <div class="chips" id="chips">${d.p.skills.map((s, i) => `<span class="chip">${esc(s)} <button data-rmskill="${i}" aria-label="Remove ${esc(s)}" style="border:0;background:none;cursor:pointer;color:var(--muted);padding:0 0 0 4px">×</button></span>`).join("") || '<span class="muted small">None yet</span>'}</div>
-        <label for="f_skill">Add a skill</label><input id="f_skill" list="skilllist" placeholder="Start typing, e.g. SolidWorks, then Enter" ${d.p.skills.length >= 30 ? "disabled" : ""}>
-        <datalist id="skilllist">${SKILLS.filter((s) => !d.p.skills.includes(s)).map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+        <label for="f_skill">Your skills <span class="muted small">(up to 30, the first 3 show first)</span></label><div id="skillBox"></div>
       </section>
       <section class="card"><h2>Links</h2>
         <div class="row"><div><label for="l_linkedin">LinkedIn</label><input id="l_linkedin" data-link="linkedin" value="${esc(d.p.links.linkedin || "")}" placeholder="https://linkedin.com/in/…"></div>
@@ -807,12 +799,10 @@
         P.attach($("#f_major"), { load: () => P.majors(null), other: true, onPick: (it) => { d.p.major = it ? it.label : ""; } });
         note(d.p.school && !d.p.schoolId ? "" : ""); return;
       }
-      const other = d.p.major && !progs.includes(d.p.major);
-      box.innerHTML = `<label for="f_majorSel">Major</label><select id="f_majorSel"><option value="">Pick your major</option>${progs.map((m) => `<option${m === d.p.major ? " selected" : ""}>${esc(m)}</option>`).join("")}<option value="__other"${other ? " selected" : ""}>Not listed, type it</option></select>
-        <input id="f_major" value="${esc(d.p.major)}" placeholder="Your major" ${other ? "" : "hidden"} style="margin-top:6px">`;
-      const sel = $("#f_majorSel"), inp = $("#f_major");
-      sel.onchange = () => { if (sel.value === "__other") { inp.hidden = false; inp.value = ""; d.p.major = ""; inp.focus(); } else { inp.hidden = true; d.p.major = sel.value; } };
-      inp.oninput = () => { d.p.major = inp.value; };
+      // Dec 2: the school's own majors as a type-ahead list (tap to see them all, type to narrow), not a long native select
+      box.innerHTML = `<label for="f_major">Major</label><input id="f_major" value="${esc(d.p.major)}" placeholder="Type or pick your major">`;
+      const inp = $("#f_major"); inp.oninput = () => { d.p.major = inp.value; };
+      P.attach(inp, { load: P.list(progs), empty: true, emptyMax: 400, other: true, onPick: (it) => { d.p.major = it ? it.label : ""; } });
       note(`${progs.length} majors offered there (US Dept. of Education data).`);
     };
     si.removeAttribute("list");
@@ -828,6 +818,9 @@
       // picking a suggestion ("Blacksburg, VA") fills both boxes
       P.attach(c, { load: P.places, other: true, onPick: (it) => { const [cc, ss] = splitCS(it ? it.label : ""); c.value = cc; if (ss) st.value = ss; sync(); } });
     }
+    const DEGREES = ["Bachelor's", "Associate", "Master's", "PhD", "Minor", "Certificate", "Study abroad", "Transfer", "High school"];
+    document.querySelectorAll("[data-degree]").forEach((el) => P.attach(el, { load: P.list(DEGREES), empty: true, other: true,
+      onPick: (it) => { const v = it ? it.label : ""; if (el.dataset.list === "education") d.p.education[+el.dataset.i].degree = v; else d.p.degree = v; } }));
     document.querySelectorAll('[data-list="education"][data-f="school"]').forEach((el) => { el.removeAttribute("list");
       P.attach(el, { load: P.schools, other: true, onPick: (it) => { d.p.education[+el.dataset.i].school = it ? it.label : ""; } }); });
     document.querySelectorAll('[data-list="education"][data-f="major"]').forEach((el) => { el.removeAttribute("list");
@@ -855,18 +848,18 @@
     main.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => { (d.p[b.dataset.add] ||= []).push({ ...NEW[b.dataset.add] }); editor(); });
     wireEducation(d);
     main.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { d.p[b.dataset.rm].splice(+b.dataset.i, 1); editor(); });
-    main.querySelectorAll("[data-rmskill]").forEach((b) => b.onclick = () => { d.p.skills.splice(+b.dataset.rmskill, 1); editor(); $("#f_skill")?.focus(); });
-    const sk = $("#f_skill");
-    if (sk) { const add = () => { const v = sk.value.trim().slice(0, 40); if (v && !d.p.skills.some((s) => s.toLowerCase() === v.toLowerCase()) && d.p.skills.length < 30) { d.p.skills.push(v); editor(); $("#f_skill")?.focus(); } };
-      sk.onkeydown = (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } };
-      sk.onchange = () => { if (SKILLS.includes(sk.value.trim())) add(); }; }
-    // Nov 15: tag boxes (Ask me about, I can help with, interests, courses) + prompts + coffee chats
-    const addTag = (k, v) => { v = String(v || "").trim().slice(0, k === "courses" ? 60 : 40); const L = d.p[k];
-      if (v && !L.some((x) => x.toLowerCase() === v.toLowerCase()) && L.length < TAGS[k].max) { L.push(v); editor(); $("#t_" + k)?.focus(); } };
-    main.querySelectorAll("[data-tagin]").forEach((el) => { el.onkeydown = (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(el.dataset.tagin, el.value); } };
-      el.onblur = () => { if (el.value.trim()) addTag(el.dataset.tagin, el.value); }; });
-    main.querySelectorAll("[data-sugtag]").forEach((b) => b.onclick = () => addTag(b.dataset.sugtag, b.dataset.v));
-    main.querySelectorAll("[data-rmtag]").forEach((b) => b.onclick = () => { d.p[b.dataset.rmtag].splice(+b.dataset.i, 1); editor(); $("#t_" + b.dataset.rmtag)?.focus(); });
+    // Dec 2: skills and the tag lists use the shared pick-several box (pick.js): tap to see suggestions, type to narrow, Enter adds your own
+    const P = window.btpPick;
+    if (P) {
+      const sb = $("#skillBox"); if (sb) P.multi(sb, { id: "f_skill", values: d.p.skills, max: 30, maxLen: 40, what: "skill", placeholder: "Type or pick a skill, like SolidWorks",
+        load: P.list(SKILLS), onChange: (a) => { d.p.skills = a; } });
+      main.querySelectorAll("[data-tagbox]").forEach((el) => { const k = el.dataset.tagbox, t = TAGS[k];
+        P.multi(el, { id: "t_" + k, values: d.p[k] || [], max: t.max, maxLen: k === "courses" ? 60 : 40, what: k === "courses" ? "course" : k === "interests" ? "interest" : "topic",
+          placeholder: t.ph, load: P.list(t.sug), empty: t.sug.length > 0, otherLabel: "Add", onChange: (a) => { d.p[k] = a; } }); });
+      // clubs & activities (stored as "A, B" text, up to 200 characters)
+      main.querySelectorAll('#f_acts,[data-list="education"][data-f="activities"]').forEach((el) => P.multiInput(el, { what: "club or activity", max: 6, maxLen: 30, empty: false, otherLabel: "Add",
+        placeholder: el.id === "f_acts" ? "Type a club, like Baja SAE, then Enter" : "Type a club or activity, then Enter" }));
+    }
     main.querySelectorAll("[data-pq]").forEach((el) => el.onchange = () => { const i = +el.dataset.pq; const P = d.p.prompts; while (P.length <= i) P.push({ q: "", a: "" });
       P[i].q = el.value; if (!el.value) P.splice(i, 1); editor(); main.querySelector(`[data-pa="${i}"]`)?.focus(); });
     main.querySelectorAll("[data-pa]").forEach((el) => el.oninput = () => { const P = d.p.prompts[+el.dataset.pa]; if (P) P.a = el.value; });

@@ -366,7 +366,7 @@
         <p class="small muted" id="hpauseNote"${h.paused ? "" : " hidden"}>Your page says you're not hiring right now, and students can follow you to hear when you open roles. The rest stays saved for later.</p>
         <div id="hfields"${h.paused ? " hidden" : ""}>
         <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Computer Science, Finance">
-        <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Seattle, WA · Remote"></div>
+        <div class="row"><div><label for="lc">Locations</label><input id="lc" data-places="8" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Seattle, WA · Remote"></div>
           <div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80" placeholder="Summer internships: Sept–Dec"></div></div>
         <label for="rl">Typical roles</label><textarea id="rl" maxlength="600" placeholder="Design, test and manufacturing internships on aircraft structures…">${esc(h.roles)}</textarea>
         <label for="pk">Perks <span class="hint">· pick or type your own</span></label><input id="pk" data-perks="10" value="${esc((p.perks || []).join(", "))}" placeholder="Paid internships, Housing stipend, Mentorship program"></div></section>
@@ -409,7 +409,7 @@
         <label class="lbl">What you hire for</label><div class="togs"><label class="tog"><input type="checkbox" id="ti" ${(h.types || []).includes("intern") ? "checked" : ""}><span>Internships and co-ops</span></label>
           <label class="tog"><input type="checkbox" id="tf" ${(h.types || []).includes("fulltime") ? "checked" : ""}><span>New-grad / full-time</span></label></div>
         <label for="mj">Majors <span class="hint">· pick from the list</span></label><input id="mj" data-majors="12" value="${esc((h.majors || []).join(", "))}" placeholder="Mechanical Engineering, Finance">
-        <div class="row"><div><label for="lc">Locations</label><input id="lc" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Remote"></div><div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80"></div></div></section>
+        <div class="row"><div><label for="lc">Locations</label><input id="lc" data-places="8" value="${esc(h.locations)}" maxlength="200" placeholder="Arlington, VA · Remote"></div><div><label for="wh">When you recruit</label><input id="wh" value="${esc(h.when)}" maxlength="80"></div></div></section>
       <div class="edbar"><button class="btn pri" id="save">Save profile</button><span class="msg" id="msg" role="status"></span></div>`}`;
     const grab = () => { if (!$("#nm")) return; Object.assign(p, { name: $("#nm").value, title: $("#tt").value, company: $("#c").value, website: $("#w").value, bio: $("#bio").value });
       p.hiring = { ...h, types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value }; };

@@ -222,9 +222,10 @@
     if (c.type === "status" || c.type === "choice") return `<label>${L}<select id="${id}">${(c.type === "choice" && !c.opts.includes("") ? [""] : []).concat(c.opts).map((o) => `<option value="${esc(o)}"${o === (v ?? (c.type === "status" ? c.opts[0] : "")) ? " selected" : ""}>${esc(o || "Pick one")}</option>`).join("")}</select></label>`;
     if (c.type === "date") return `<label>${L}<input id="${id}" type="date" value="${esc(v || "")}"></label>`;
     if (c.type === "num") return `<label>${L}<input id="${id}" inputmode="numeric" value="${esc(v ?? "")}"></label>`;
-    if (c.type === "tags") return `<label class="full">${L.replace("</span>", ` <span class="hint">· separate with commas</span></span>`)}<input id="${id}" list="dlMaj" value="${esc((v || []).join(", "))}"></label>`;
+    if (c.type === "tags") return `<div class="full lbl">${L.replace("</span>", ` <span class="hint">· pick as many as you need</span></span>`)}<div class="pickbox" id="${id}" data-multi="${c.k}"></div></div>`;
     if (c.type === "link") return `<label class="full">${L}<input id="${id}" inputmode="url" placeholder="https://" value="${esc(v || "")}"></label>`;
-    if (c.type === "company") return `<label>${L}<input id="${id}" list="dlCo" value="${esc(v || "")}" autocomplete="off"></label>`;
+    if (c.type === "company") return `<label>${L}<input id="${id}" data-pick="company" value="${esc(v || "")}" placeholder="Type or pick a company"></label>`;
+    if (c.type === "major") return `<label>${L}<input id="${id}" data-pick="major" value="${esc(v || "")}" placeholder="Type or pick a major"></label>`;
     return `<label${c.k === "idea" ? ' class="full"' : ""}>${L}<input id="${id}" maxlength="200" value="${esc(v || "")}"></label>`;
   }
   function editDlg(sheet, row) {
@@ -232,13 +233,19 @@
     const going = row?.data.pickId ? goingOf(row.data.pickId) : null;
     const d = dlg(`<h2>${row ? esc(d0[cols[0].k] || "Edit") : "Add " + esc(S.one)}</h2>${row ? `<p class="sub">Last edited by ${esc(row.by || "you")}${row.updated ? `, ${esc(new Date(row.updated).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}` : ""}.</p>` : `<p class="sub">Only your office sees this.</p>`}
       <div class="form">${cols.map((c) => field(c, d0[c.k])).join("")}</div>
-      <datalist id="dlCo">${(H().S.companyNames || []).slice(0, 3000).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
-      <datalist id="dlMaj">${(H().S.schoolMajors || H().S.majorsList || []).slice(0, 600).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
       ${sheet === "events" ? (row?.data.pickId ? `<p class="linked">Posted to students${going != null ? ` · ${going} going so far` : ""}. Their RSVPs show here.</p>` : `<p class="small muted" style="margin:12px 0 0">Ready for students? Post to students makes a post for only the majors you invited, with RSVPs, and links it back here.</p>`) : ""}
       ${sheet === "events" && going ? `<p class="small" style="margin:6px 0 0"><button class="lk" type="button" id="useRsvp">Use ${going} as Registered</button></p>` : ""}
       <p class="err" id="eErr" role="alert" hidden></p>
       <div class="acts"><button class="btn pri" type="button" id="eSave">Save</button>${sheet === "events" && !row?.data.pickId ? `<button class="btn" type="button" id="ePost">Save and post to students</button>` : ""}<button class="btn" type="button" data-close>Cancel</button>${row ? `<button class="lk red" type="button" id="eDel" style="margin-left:auto">Delete</button>` : ""}</div>`);
-    const read = () => { const o = { ...d0 }; cols.forEach((c) => { const x = d.querySelector("#f_" + c.k); if (x) o[c.k] = c.type === "tags" ? x.value.split(",").map((s) => s.trim()).filter(Boolean) : x.value; }); return o; };
+    // Dec 2: majors = the pick-several box, company/major = type-ahead lists (pick.js), never a native datalist
+    const P = window.btpPick, multis = {};
+    const majorsSrc = () => H().S.schoolMajors || H().S.majorsList || [], cosSrc = () => H().S.companyNames || [];
+    if (P) {
+      d.querySelectorAll("[data-multi]").forEach((el) => { const k = el.dataset.multi;
+        multis[k] = P.multi(el, { values: d0[k] || [], max: 30, what: "major", placeholder: "Type or pick a major, like Mechanical Engineering", load: P.list(majorsSrc) }); });
+      d.querySelectorAll("[data-pick]").forEach((el) => P.attach(el, { load: P.list(el.dataset.pick === "major" ? majorsSrc : cosSrc), other: true, otherLabel: "Not listed, use", empty: true, emptyMax: 300 }));
+    }
+    const read = () => { const o = { ...d0 }; cols.forEach((c) => { if (multis[c.k]) { o[c.k] = multis[c.k].get(); return; } const x = d.querySelector("#f_" + c.k); if (x) o[c.k] = x.value; }); return o; };
     const err = (m) => { const e = d.querySelector("#eErr"); e.textContent = m; e.hidden = !m; };
     const save = async () => { const r = await H().api({ action: "office_row_save", book: T.book.id, sheet, id: row?.id, data: read() });
       const i = T.rows.findIndex((x) => x.id === r.row.id); if (i >= 0) T.rows[i] = r.row; else T.rows.push(r.row); return r.row; };

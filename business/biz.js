@@ -157,31 +157,18 @@
   const loadPick = () => window.btpPick ? Promise.resolve() : (loadPick.p ||= new Promise((ok) => { const sc = document.createElement("script"); sc.src = "/pick.js"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); }));
   let MAJORS = null;
   const majorList = () => MAJORS ||= fetch("/jobs/majors.json").then((r) => r.ok ? r.json() : []).then((a) => a.map((x) => ({ label: Array.isArray(x) ? x[0] : x })) ).catch(() => []);
-  async function majorChips(input, max = 8, src = majorList, what = "major"){
+  async function majorChips(input, max = 8, src = majorList, what = "major", sep){
     if (!input || input.dataset.chips) return; input.dataset.chips = "1";
-    if (!document.getElementById("bmcCss")) { const st = document.createElement("style"); st.id = "bmcCss"; st.textContent = `.bmc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line,#DCE2EC);border-radius:10px;background:#fff;padding:6px 8px;min-height:44px}
-.bmc:focus-within{outline:2px solid var(--green,#4A7000);outline-offset:1px}.bmc .c{display:inline-flex;align-items:center;gap:4px;background:var(--tint,#F2FADF);color:var(--green,#4A7000);font-size:13px;font-weight:600;border-radius:999px;padding:3px 4px 3px 10px}
-.bmc .c button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1}.bmc .c button:hover{background:#DDF3A8}
-.bmc input{flex:1;min-width:180px;border:0!important;outline:0!important;padding:4px!important;margin:0;font-size:14.5px;background:transparent}.bmc .n{font-size:12px;color:var(--muted,#55627A)}`; document.head.appendChild(st); }
-    const list = () => input.value.split(",").map((x) => x.trim()).filter(Boolean);
-    const box = document.createElement("div"); box.className = "bmc"; input.type = "hidden"; input.after(box);
-    const typed = document.createElement("input"); typed.placeholder = input.placeholder ? `Type a ${what}, for example ${input.placeholder.split(",")[0].trim()}` : `Type a ${what}`; typed.setAttribute("aria-label", `Add a ${what}`);
-    const set = (arr) => { input.value = [...new Set(arr)].slice(0, max).join(", "); paint(); };
-    function paint(){
-      box.querySelectorAll(".c,.n").forEach((x) => x.remove());
-      for (const m of list()) { const c = document.createElement("span"); c.className = "c"; c.textContent = m; const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + m); x.onclick = () => set(list().filter((y) => y !== m)); c.append(x); box.insertBefore(c, typed); }
-      typed.hidden = list().length >= max; if (typed.hidden) { const n = document.createElement("span"); n.className = "n"; n.textContent = `Up to ${max}`; box.append(n); }
-    }
-    box.append(typed); paint();
-    typed.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !typed.value && list().length) set(list().slice(0, -1)); });
     await loadPick(); if (!window.btpPick) return;
-    const h = window.btpPick.attach(typed, { load: src, other: true, otherLabel: "Not listed, add", anchor: box, onPick: (it) => { if (it && it.label) { set([...list(), it.label]); setTimeout(() => { h.set(""); typed.focus(); }, 0); } } });
+    // Dec 2: the shared pick-several box (pick.js): tap to open the list, type to narrow it, "Not listed, add" for anything else
+    window.btpPick.multiInput(input, { load: src, max, what, sep, empty: what !== "location", placeholder: input.placeholder ? `Type or pick a ${what}, like ${input.placeholder.split(sep ? sep.trim() : ",")[0].trim()}` : "" });
   }
   // any <input data-majors="N"> on an employer page becomes the chip picker, whenever the page draws it
   const PERKS = ["Paid internship", "Housing stipend", "Relocation help", "Mentorship program", "Return offers", "Intern events", "Hybrid or remote options",
     "Flexible hours", "Tuition help", "401(k) match", "Health insurance", "Paid time off", "Rotational program", "Training program", "Company equipment"].map((label) => ({ label }));
   const chipUp = () => { document.querySelectorAll("input[data-majors]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.majors || 8));
-    document.querySelectorAll("input[data-perks]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.perks || 10, async () => PERKS, "perk")); };
+    document.querySelectorAll("input[data-perks]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.perks || 10, async () => PERKS, "perk"));
+    document.querySelectorAll("input[data-places]:not([data-chips])").forEach((el) => majorChips(el, +el.dataset.places || 8, () => loadPick().then(() => window.btpPick.places()), "location", " · ")); };
   new MutationObserver(chipUp).observe(document.documentElement, { childList: true, subtree: true });
   // one industry list for setup and the company editor (was a dropdown in setup and free text in the editor)
   const INDUSTRIES = ["Aerospace & Defense", "Automotive", "Banking & Financial Services", "Biotech & Pharma", "Construction & Real Estate", "Consulting",

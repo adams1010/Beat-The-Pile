@@ -79,10 +79,6 @@
   .tog input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
   .tog.r span::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #9AA6BC;flex:none;box-sizing:border-box}
   .tog.r input:checked+span::before{border:4px solid var(--green)}
-  .pickbox{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
-  .pickbox input{border:0!important;padding:6px!important;flex:1 1 180px;min-width:0}
-  .pickbox .c{display:inline-flex;align-items:center;gap:4px;background:var(--tint);border:1px solid #DDF3A8;border-radius:999px;padding:3px 6px 3px 10px;font-size:13.5px;font-weight:600}
-  .pickbox .c button{border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
   .sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sugg button{font:inherit;font-size:13px;border:1px dashed #C3CBD9;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:#2B3850}
   .reach{background:var(--tint);border:1px solid #DDF3A8;border-radius:10px;padding:12px 14px;font-size:14.5px}
   .err{color:#A3261A;font-size:14px;margin:8px 0 0}.ok{color:#2E5A12;font-size:14px;margin:8px 0 0}
@@ -119,6 +115,7 @@
   <nav class="tabs" id="tabs" role="tablist" aria-label="Advisor hub sections" hidden></nav>
 </div></header>
 <main id="main"><p class="muted">Loading…</p></main>
+<script src="/pick.js"></script>
 <script src="/business/biz.js"></script>
 <script>
 (() => {
@@ -206,7 +203,7 @@
     Object.assign(F, { kind: p?.kind || "event", majors: [...(p?.majors || [])], years: [...(p?.years || [])], companies: [...(p?.companies || [])], only: p ? !!p.only : true });
   }
   const isOpp = (k) => OPP.some(([v]) => v === k);
-  function chipsBox(id, list, ph) { return `<div class="pickbox" id="${id}">${list.map((x, i) => `<span class="c">${esc(x)}<button type="button" aria-label="Remove ${esc(x)}" data-rm="${i}">×</button></span>`).join("")}<input placeholder="${esc(ph)}" list="${id}L" autocomplete="off"></div><datalist id="${id}L"></datalist>`; }
+  function chipsBox(id, list, ph) { return `<div class="pickbox" id="${id}" data-ph="${esc(ph)}"></div>`; }
   function reachLine() {
     const r = S.reach; if (!r) return "";
     const ms = F.majors.map((x) => x.toLowerCase()), ys = F.years;
@@ -218,7 +215,6 @@
   }
   function postForm() {
     const p = S.edit || {}, k = F.kind, opp = isOpp(k);
-    const majOpts = (S.schoolMajors || S.majorsList || []).slice(0, 400);
     $("#main").innerHTML = `<section class="card"><h2>${S.edit ? "Edit your post" : "New post"}</h2><p class="sub">Posted as ${esc(S.mine.label)}. Students see it right away${F.only ? ", but only the ones you pick" : ""}.</p>
       <form class="form" id="pf" novalidate>
         <div class="full lbl">What is it?<div class="togs" role="radiogroup" aria-label="Type">${TYPES.map(([v, n]) => `<label class="tog r"><input type="radio" name="t" value="${v}" ${(v === "opp" ? opp : v === k) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
@@ -228,7 +224,7 @@
           <label class="full">Where <span class="hint">· optional</span><input name="place" maxlength="120" value="${esc(p.place || "")}" placeholder="Goodwin Hall 155, or Zoom"></label>` : ""}
         ${k === "deadline" || opp ? `<label>${k === "deadline" ? "Deadline" : "Deadline"} ${opp ? `<span class="hint">· optional</span>` : ""}<input name="deadline" type="date" value="${esc(p.deadline || "")}"></label>` : ""}
         <label class="${k === "event" ? "full" : ""}">Link <span class="hint">· ${opp ? "where students apply" : "optional: sign-up, details or Zoom"}</span><input name="url" inputmode="url" maxlength="600" value="${esc(p.url || "")}" placeholder="https://"></label>
-        ${k === "event" || k === "announcement" ? `<div class="full lbl">Companies attending <span class="hint">· optional, students love knowing who's coming</span>${chipsBox("coBox", F.companies, "Type a company and press Enter")}</div>` : ""}
+        ${k === "event" || k === "announcement" ? `<div class="full lbl">Companies attending <span class="hint">· optional, students love knowing who's coming</span>${chipsBox("coBox", F.companies, "Type or pick a company")}</div>` : ""}
         <div class="full lbl">Who should see it?
           <div class="togs" role="radiogroup" aria-label="Who sees it"><label class="tog r"><input type="radio" name="aud" value="only" ${F.only ? "checked" : ""}><span>Only the majors and years I pick</span></label><label class="tog r"><input type="radio" name="aud" value="all" ${F.only ? "" : "checked"}><span>Everyone at ${esc(S.mine.school)}</span></label></div></div>
         <div class="full lbl">Majors <span class="hint">· ${F.only ? "only these majors see it" : "shown to these majors first"}${F.majors.length ? "" : ", leave empty for every major"}</span>${chipsBox("mjBox", F.majors, "Type a major, like Mechanical Engineering")}
@@ -245,8 +241,8 @@
     pf.querySelector("select[name=kind]") && (pf.querySelector("select[name=kind]").onchange = (e) => { F.kind = e.target.value; });
     pf.querySelectorAll("input[name=aud]").forEach((r) => r.onchange = () => { F.only = r.value === "only"; keep(); postForm(); });
     pf.querySelectorAll("input[name=yr]").forEach((c) => c.onchange = () => { F.years = [...pf.querySelectorAll("input[name=yr]:checked")].map((x) => +x.value); $("#reach").innerHTML = reachLine(); });
-    wireChips("mjBox", F.majors, majOpts, () => { $("#reach").innerHTML = reachLine(); paintSugg(); });
-    if ($("#coBox")) wireChips("coBox", F.companies, S.companyNames || [], () => {});
+    wireChips("mjBox", F.majors, () => S.schoolMajors || S.majorsList || [], () => { $("#reach").innerHTML = reachLine(); paintSugg(); }, "major");
+    if ($("#coBox")) wireChips("coBox", F.companies, () => S.companyNames || [], () => {}, "company");
     function paintSugg() {   // the majors with the most students at this school, one tap to add
       const box = $("#mjSugg"); if (!box || !S.reach) return;
       const top = S.reach.majors.filter((m) => !F.majors.some((x) => x.toLowerCase() === String(m.name).toLowerCase())).slice(0, 6);
@@ -266,16 +262,11 @@
       catch (er) { S.err = er.message; postForm(); }
     };
   }
-  function wireChips(id, arr, opts, onChange) {
-    const box = $("#" + id), inp = box.querySelector("input"), dl = $("#" + id + "L");
-    dl.innerHTML = opts.slice(0, 600).map((o) => `<option value="${esc(o)}">`).join("");
-    const add = () => { const v = inp.value.trim().replace(/,$/, ""); if (!v) return; if (!arr.some((x) => x.toLowerCase() === v.toLowerCase()) && arr.length < 24) arr.push(v); inp.value = ""; redraw(); };
-    const redraw = () => { box.querySelectorAll(".c").forEach((c) => c.remove()); inp.insertAdjacentHTML("beforebegin", arr.map((x, i) => `<span class="c">${esc(x)}<button type="button" aria-label="Remove ${esc(x)}" data-rm="${i}">×</button></span>`).join(""));
-      box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { arr.splice(+b.dataset.rm, 1); redraw(); onChange(); }); onChange(); };
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } else if (e.key === "Backspace" && !inp.value && arr.length) { arr.pop(); redraw(); } });
-    inp.addEventListener("change", () => { if (opts.includes(inp.value)) add(); });
-    inp.addEventListener("blur", add);
-    box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { arr.splice(+b.dataset.rm, 1); redraw(); onChange(); });
+  // Dec 2: the shared pick-several box (pick.js): tap to see the list, type to narrow it, picked ones become chips
+  function wireChips(id, arr, opts, onChange, what) {
+    const box = $("#" + id); if (!box || !window.btpPick) return;
+    window.btpPick.multi(box, { values: arr, max: 24, what: what || "item", placeholder: box.dataset.ph, load: window.btpPick.list(() => typeof opts === "function" ? opts() : opts),
+      onChange: (next) => { arr.splice(0, arr.length, ...next); onChange(); } });
   }
   let flashMsg = ""; const flash = (t) => { flashMsg = t; }; const takeFlash = () => { const t = flashMsg; flashMsg = ""; return t; };
 
