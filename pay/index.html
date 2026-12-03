@@ -19,6 +19,8 @@
 <meta name="theme-color" content="#060A2C">
 <link rel="stylesheet" href="/fonts/geist.css">
 <link rel="stylesheet" href="/data-pages.css">
+<style>/* Dec 3 (owner): on phones "What a summer pays" comes first */
+@media (max-width:900px){#main>.grid{display:flex;flex-direction:column;gap:14px}#main>.grid>div{display:contents}#summerCalc{order:-1}#main>.grid .card{margin:0}}</style>
 </head>
 <body>
 <script src="/nav.js"></script>
@@ -51,7 +53,7 @@
       </section>
     </div>
     <div>
-      <section class="card">
+      <section class="card" id="summerCalc">
         <h2>What a summer pays</h2>
         <p class="sub">Before taxes. Change the numbers to match an offer.</p>
         <div class="calc">

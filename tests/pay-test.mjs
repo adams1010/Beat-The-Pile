@@ -75,3 +75,7 @@ const bots = await import("../lib/bots.js");
 for (const id of ["pay", "pulse"]) { assert.ok(bots.BOT_IDS.includes(id)); assert.ok(bots.STALE_MIN[id] >= 24 * 60); assert.equal(bots.RESTART[id], "data-bots.yml"); }
 assert.ok(read(".github/workflows/data-bots.yml").includes("scripts/pay-finder.mjs"));
 console.log("✓ pay: posted pay only (units, US dollars, no bonuses/stipends-for-housing), stats, /jobs tags, new pages wired");
+// Dec 3 (owner): on phones "What a summer pays" is the first card
+{ const fs = await import("node:fs"); const pg = fs.readFileSync(new URL("../pay/index.html", import.meta.url), "utf8");
+  if (!pg.includes('id="summerCalc"') || !pg.includes("#summerCalc{order:-1}")) throw new Error("summer calculator must lead on phones");
+  console.log("✓ pay: summer calculator first on phones"); }
