@@ -38,7 +38,7 @@ jobs:
         if: always()
         run: |
           CHROME=$(which google-chrome) node scripts/overflow-audit.mjs http://localhost:8790 320,390,1280 --advisor \
-            "/advisors/#overview" "/advisors/#post" "/advisors/#posts" "/advisors/#students" "/advisors/#fairs" "/advisors/#share" "/picks/?school=233921"
+            "/advisors/#overview" "/advisors/#office-dash" "/advisors/#office-events" "/advisors/#office-outreach" "/advisors/#office-contacts" "/advisors/#post" "/advisors/#posts" "/advisors/#students" "/advisors/#fairs" "/advisors/#share" "/picks/?school=233921"
       - name: Signed in as a company
         if: always()
         run: |

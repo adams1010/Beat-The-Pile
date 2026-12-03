@@ -48,6 +48,7 @@ import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { mutate, loadRow, Conflict } from "../lib/userdata.js";
 import { picksAction, schoolPicks, pickClick, keepPicks } from "../lib/picks.js";
 import { advFairs } from "../lib/advisors.js";
+import { officeAction, OFFICE_ACTIONS } from "../lib/office.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
@@ -607,6 +608,11 @@ export default async function handler(req, res) {
       const { isAdmin } = await import("../lib/employer.js");
       const out = await advFairs(uid, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) });
       return res.status(out.status).json(out.body);
+    }
+    if (OFFICE_ACTIONS.includes(action)) {   // Dec 2: Advisor Office (lib/office.js, supabase/office.sql)
+      if (!(await rateOk(`office:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again." });
+      try { const out = await officeAction(uid, action, body || {}, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) }); return res.status(out.status).json(out.body); }
+      catch (e) { console.error("[office]", action, e?.message); return res.status(503).json({ error: "The Office couldn't load right now. Try again in a minute.", setup: /adv_(books|rows)/.test(String(e?.message || "")) }); }
     }
     if (action === "picks_mine" || action === "picks_save" || action === "picks_delete" || action === "picks_rsvp" || action === "adv_reach") {
       if (!(await rateOk(`picks:${uid}`, 60, 30))) return res.status(429).json({ error: "Slow down a little and try again" });

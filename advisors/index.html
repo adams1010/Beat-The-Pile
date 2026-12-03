@@ -123,8 +123,8 @@
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), esc = biz.esc;
-  const TABS = [["overview", "Overview"], ["post", "New post"], ["posts", "Your posts"], ["students", "Your students"], ["fairs", "Career fairs"], ["share", "Share"]];
-  const S = { tab: (location.hash.slice(1) || "overview"), mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {}, showPast: (() => { try { return localStorage.getItem("btp_adv_past") === "1"; } catch { return false; } })() };
+  const TABS = [["overview", "Overview"], ["office", "Office"], ["post", "New post"], ["posts", "Your posts"], ["students", "Your students"], ["fairs", "Career fairs"], ["share", "Share"]];
+  const S = { tab: (location.hash.slice(1).split("-")[0] || "overview"), officeSub: location.hash.slice(1).split("-")[1] || "", mine: null, reach: null, fairs: null, edit: null, err: "", msg: "", majorsList: null, schoolMajors: null, fairMajor: "", hits: {}, showPast: (() => { try { return localStorage.getItem("btp_adv_past") === "1"; } catch { return false; } })() };
   const token = async () => { try { return await biz.clerk().session.getToken(); } catch { return null; } };
   async function api(body) {
     const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify(body) });
@@ -157,7 +157,7 @@
     } else { $("#tabs").hidden = true; $("#bacts").innerHTML = ""; }
     document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
   }
-  function go(t) { if (!TABS.some(([k]) => k === t)) t = "overview"; if (t !== "post") S.edit = null; else if (!S.edit) formState(null); S.tab = t; S.err = S.msg = ""; history.replaceState(null, "", "#" + t); header(); render(); window.scrollTo({ top: 0 }); }
+  function go(t) { if (String(t).startsWith("office-")) { S.officeSub = t.split("-")[1]; t = "office"; } if (!TABS.some(([k]) => k === t)) t = "overview"; if (t !== "post") S.edit = null; else if (!S.edit) formState(null); S.tab = t; S.err = S.msg = ""; history.replaceState(null, "", "#" + (t === "office" && S.officeSub ? "office-" + S.officeSub : t)); header(); render(); window.scrollTo({ top: 0 }); }
 
   // ── not signed in / not verified ──────────────────────────────────────────
   const FEATS = `<div class="feat">
@@ -260,7 +260,9 @@
       const v = S.edit, pick = { id: v.id, kind: F.kind, title: v.title, org: v.org, url: v.url, date: v.date, time: v.time, place: v.place, deadline: v.deadline, note: v.note,
         majors: F.majors, years: F.years, companies: F.companies, only: F.only, rsvp: F.kind === "event" ? !!new FormData(pf).get("rsvp") : false };
       if (F.kind === "event" && !pick.date) { S.err = "Pick the event date."; postForm(); return; }
-      try { await api({ action: "picks_save", pick }); S.msg = ""; S.edit = null; await loadMine(); flash(v.id ? "Saved." : "Sent. Students it's for can see it now, and it'll be in their weekly email."); go("posts"); }
+      try { const res = await api({ action: "picks_save", pick }); S.msg = ""; S.edit = null;
+        if (S.afterPost && res.pick) { const fn = S.afterPost; S.afterPost = null; try { await fn(res.pick); } catch {} await loadMine(); flash("Sent to students. It's linked to the event in your Office."); go("office"); return; }
+        await loadMine(); flash(v.id ? "Saved." : "Sent. Students it's for can see it now, and it'll be in their weekly email."); go("posts"); }
       catch (er) { S.err = er.message; postForm(); }
     };
   }
@@ -275,7 +277,7 @@
     inp.addEventListener("blur", add);
     box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { arr.splice(+b.dataset.rm, 1); redraw(); onChange(); });
   }
-  let flashMsg = ""; const flash = (t) => { flashMsg = t; };
+  let flashMsg = ""; const flash = (t) => { flashMsg = t; }; const takeFlash = () => { const t = flashMsg; flashMsg = ""; return t; };
 
   // ── your posts ────────────────────────────────────────────────────────────
   function csv(p) {
@@ -377,6 +379,7 @@
   function render() {
     const m = S.mine; if (!m) return;
     if (!m.can) { notVerified(); return; }
+    if (S.tab === "office") { if (window.btpOfficeUI) window.btpOfficeUI.render($("#main")); else $("#main").innerHTML = `<p class="muted">Loading…</p>`; return; }
     ({ overview, post: postForm, posts, students, fairs: fairsTab, share }[S.tab] || overview)();
   }
   async function loadMine() { S.mine = await api({ action: "picks_mine" }); }
@@ -387,7 +390,11 @@
     fetch("/schools/official.json").then((r) => r.json()).then((o) => { const l = o[String(S.mine.schoolId)]; if (Array.isArray(l)) S.schoolMajors = l; if (S.tab === "post") postForm(); }).catch(() => {});
     fetch("/api/listings?names=1").then((r) => r.json()).then((d) => { S.companyNames = (d.companies || []).map((c) => c.company).filter(Boolean).sort(); }).catch(() => {});
   }
-  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab && S.mine?.can) go(t); });
+  window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t && t !== S.tab && !(S.tab === "office" && t === "office-" + S.officeSub) && S.mine?.can) go(t); });
+  // the Office (/advisors/office.js) uses these: the hub's own sign-in, data and "Post to students"
+  window.advHub = { api, esc, S, go, render, yearName, YEARS,
+    startPost(prefill, after) { formState(prefill); S.edit = { ...prefill, _new: true }; S.afterPost = after; go2post(); },
+    reload: async () => { await loadMine(); }, takeFlash };
 
   biz.start(async (u) => {
     if (!u) { header(); signedOut(); return; }
@@ -397,6 +404,8 @@
   });
 })();
 </script>
+<script src="/lib/officesheets.js"></script>
+<script src="/advisors/office.js"></script>
 <script src="/ph.js" defer></script>
 <script src="/feedback.js" defer></script>
 </body>
