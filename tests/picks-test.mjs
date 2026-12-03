@@ -125,3 +125,7 @@ console.log("✓ advisor hub: verified staff post to only the majors/years they 
   const no = sc.decisionEmail("rejected", { role: "Professor", school: "VT" }, "not a directory page");
   assert.ok(no.text.includes("not a directory page") && no.html.includes("Try again"), "rejection email says why");
   console.log("✓ advisors sign up on /start/?role=advisor and verify on the hub; emails both ways"); }
+// Dec 3 (owner): owners see a box on the hub with the two ways to go through it like an advisor
+{ const fs = await import("node:fs"); const h = fs.readFileSync(new URL("../advisors/index.html", import.meta.url), "utf8");
+  for (const k of ["You're seeing this as the Beat the Pile team", "/advisors/?setup=demo", "/business/admin/#staffAdmin", "Make a real test advisor account"]) if (!h.includes(k)) throw new Error("owner box missing " + k);
+  console.log("✓ owners: test-advisor box on the hub"); }

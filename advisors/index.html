@@ -107,6 +107,7 @@
   .sbar li.on{border-color:var(--green);color:var(--ink);font-weight:600}.sbar li.on span{background:var(--green);color:#fff}.sbar li.done span{background:#DDF3A8;color:#2F4A00}
   .vrow{display:flex;gap:8px;flex-wrap:wrap}.vrow input{flex:1 1 240px;min-width:0;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
   .small a{color:var(--green)}.again{margin-top:12px;font-size:14px}.again summary{cursor:pointer;color:var(--green);font-weight:600}
+  .ownbox{border:1px dashed #4A7000}
   .demo{background:#FFF7E0;border:1px solid #F1D48A;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 12px}.demo a{color:var(--green);font-weight:600}
   .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted)}.chk input{margin-top:3px}
   table.go{width:100%;border-collapse:collapse;font-size:14px}table.go th,table.go td{text-align:left;padding:7px 6px;border-top:1px solid #EEF1F6}table.go th{font-size:12.5px;color:var(--faint);border-top:0}
@@ -268,7 +269,13 @@
     const m = S.mine, r = S.reach || {}, livePosts = m.picks.filter(live), going = livePosts.reduce((n, p) => n + (p.going || 0), 0), opens = m.picks.reduce((n, p) => n + (p.clicks?.d30 || 0), 0);
     const up = livePosts.filter((p) => p.date || p.deadline).sort((a, b) => (a.date || a.deadline).localeCompare(b.date || b.deadline)).slice(0, 5);
     const fairs = (S.fairs?.fairs || []).slice(0, 3);
-    $("#main").innerHTML = `<div class="tiles">
+    // Dec 3 (owner: "make it so Maddox and I can make an advisor page so we can easily go through it")
+    const ownerBox = m.label === "Beat the Pile team" ? `<section class="card ownbox"><h2>You're seeing this as the Beat the Pile team</h2>
+        <p class="sub">Owners always have the hub, so you never see an advisor's setup. Two ways to go through it like an advisor:</p>
+        <ol class="hsteps"><li><b>Click through the setup screens</b><span>The same 4 screens with example info. Nothing is saved.</span></li>
+        <li><b>Make a real test advisor account</b><span>In a private window, sign up with a second email and pick "I work at a school". Use your own school email for the code (it only checks the domain) and any page on your school's site as the directory link. Then approve it on Admin. Delete it later under Admin, Your accounts.</span></li></ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/advisors/?setup=demo">See the setup screens</a><a class="btn" href="/start/?role=advisor&next=%2Fadvisors%2F" target="_blank" rel="noopener">Advisor sign-up page</a><a class="btn" href="/business/admin/#staffAdmin">Approve advisors</a></div></section>` : "";
+    $("#main").innerHTML = `${ownerBox}<div class="tiles">
         <div class="tile"><b>${r.total ?? "…"}</b><span>${esc(m.school)} students on Beat the Pile</span></div>
         <div class="tile"><b>${r.alerts ?? "…"}</b><span>get the weekly email your posts go into</span></div>
         <div class="tile"><b>${livePosts.length}</b><span>live posts</span></div>
