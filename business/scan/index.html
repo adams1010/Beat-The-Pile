@@ -39,6 +39,34 @@
   .live .big{font-size:40px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
   .live .ppl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.live .ppl span{background:#121A4A;border-radius:999px;padding:4px 12px;font-size:13.5px}.live .ppl b{color:var(--lime);margin-left:4px;font-variant-numeric:tabular-nums}
   .live small{color:#C9D2E3;font-size:12.5px}
+  /* Dec 4 (owner): after a scan the resume comes first; draw on it with a finger; the conversation card is under it */
+  .rv{padding:0}.rv .pages{border-radius:0 0 0 0}.rvbar{border-radius:12px 12px 0 0}
+  .rvbar{position:sticky;z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:10px 12px}
+  .rvbar .t{font-weight:600;font-size:15px;margin-right:auto;min-width:0;overflow-wrap:anywhere}
+  .tool{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+  .tool[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
+  .tool.draw[aria-pressed=true]{background:var(--lime);color:#060A2C;border-color:var(--lime)}
+  .tool[disabled]{opacity:.45;cursor:default}
+  .sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line);cursor:pointer;padding:0}
+  .sw[aria-pressed=true]{outline:3px solid #060A2C}
+  .pens{display:none;gap:6px;align-items:center;flex-wrap:wrap;width:100%}
+  .rv.drawing .pens{display:flex}
+  .pages{background:#E4E8F0;padding:10px;display:grid;gap:10px}
+  .pg{position:relative;background:#fff;box-shadow:0 0 0 1px #D3D9E4;line-height:0}
+  .pg canvas{width:100%;height:auto;display:block}
+  .pg canvas.ink{position:absolute;inset:0;height:100%;pointer-events:none}
+  .rv.drawing .pg canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+  .rvfoot{padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+  .rvfoot .small{margin-right:auto}
+  .rvnone{padding:18px;color:var(--muted)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .chips button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .chips button[aria-pressed=true]{background:var(--tint);border-color:var(--green);color:var(--green);font-weight:600}
+  .stagepick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+  .stagepick button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .stagepick button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
+  .who.slim{gap:12px;align-items:flex-start}.who.slim .av{width:44px;height:44px;font-size:15px;flex:none}.who.slim h2{font-size:18px;line-height:1.25}.who.slim .m{font-size:13.5px}
+  #lastCard{padding:14px 16px}#lastCard .ok2{margin:8px 0 0;font-size:14px}#lastCard .atsline{margin:4px 0 0;font-size:13.5px}
   .howto{font-size:14px;color:#2B3850}.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
 </style>
 </head>
@@ -77,25 +105,177 @@
   function render(){
     const l = ST.last, todays = ST.leads.filter((x) => x.via === "scan" && String(x.updated || x.at).slice(0, 10) === today);
     $("main").innerHTML = `${l && l.error ? `<section class="card"><h2>Couldn't save that one</h2><p class="sub">${esc(l.error)}</p><div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}</div></section>` : ""}
-      ${l && !l.error ? `<section class="card" id="lastCard"><div class="who">${av(l.lead)}<div><h2>${esc(l.lead.name)}</h2><div class="m">${esc(sub(l.lead))}</div>${l.lead.email ? `<div class="m">${esc(l.lead.email)}</div>` : ""}</div></div>
-        <div class="ok2">${l.again ? "Already in your leads (scanned again)" : "Saved to your leads"}</div>
-        ${l.lead.ats ? (l.lead.ats.status === "sent" ? `<p class="atsline">Sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}.</p>` : `<p class="atsline bad">Not sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}: ${esc(l.lead.ats.error || "")} You can send it again from <a href="/business/leads/">Leads</a>.</p>`)
-          : ST.ats ? `<p class="atsline">${ST.ats.auto ? "" : `Send it to ${esc(ST.ats.name)} from <a href="/business/leads/">Leads</a>.`}</p>` : `<p class="atsline"><a href="/business/leads/#ats">Connect your ATS</a> to send every scan there automatically.</p>`}
-        <label>How was it?</label><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${n <= (l.lead.rating || 0)}" aria-label="${n} of 5">★</button>`).join("")}</div>
-        <label for="note">Note <span class="hint">(only your team sees it)</span></label><textarea id="note" maxlength="1000" placeholder="What stood out? Role they want, follow-up, anything to remember.">${esc(l.lead.note || "")}</textarea>
-        <div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}${l.lead.resume ? `<a class="btn" href="${esc(l.lead.resume)}" target="_blank" rel="noopener">Open resume</a>` : ""}${l.lead.profile ? `<a class="btn" href="${esc(l.lead.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<span class="msg" id="saved"></span></div></section>` : ""}
+      ${l && !l.error ? lastHtml(l) : ""}
       ${!l ? `<section class="card ready"><h2>Ready to scan</h2>
         ${canCam() ? `<button class="btn pri camgo big" type="button" data-cam>${CAM_ICON}Open camera</button>` : ""}
         <div class="howto"><ol><li>Pick your school and fair at the top.</li><li>Tap <b>Open camera</b> and point it at the QR in the student's Beat the Pile app.</li><li>They're saved here the moment it reads${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}.</li></ol>
         <p class="small muted">Camera blocked? Your phone's own camera app works too: the QR link opens this page.</p></div></section>` : ""}
       <div id="camBox"></div>
       <section class="card live" id="live" aria-live="polite">${liveHtml()}</section>
-      <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><b>${esc(x.name)}</b><small>${esc(sub(x))}${x.by && !x.mine ? " · " + esc(x.by) : ""}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
+      <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><a href="?lead=${esc(x.id)}" data-open="${esc(x.id)}" style="color:inherit;font-weight:600;text-decoration:none">${esc(x.name)}</a><small>${esc(sub(x))}${x.by && !x.mine ? " · " + esc(x.by) : ""}</small></div>${x.rating ? `<span class="tag2">${"★".repeat(x.rating)}</span>` : ""}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
         <p class="small" style="margin:12px 0 0"><a href="/business/leads/">See every lead, export or send to your ATS</a></p></section>`;
     document.querySelectorAll("[data-cam]").forEach((b) => b.onclick = startCam);
     document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => save({ rating: +b.dataset.rate === l.lead.rating ? 0 : +b.dataset.rate }));
+    document.querySelectorAll("[data-stage]").forEach((b) => b.onclick = () => save({ stage: b.dataset.stage }));
+    document.querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => { const n = $("#note"); n.value = toggleTag(n.value, b.dataset.tag); b.setAttribute("aria-pressed", String(hasTag(n.value, b.dataset.tag))); save({ note: n.value }); });
     const n = $("#note"); if (n) n.onblur = () => { if (n.value !== (l.lead.note || "")) save({ note: n.value }); };
+    document.querySelectorAll("[data-open]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openLead(+a.dataset.open); });
+    if (l && !l.error) wireResume(l.lead);
   }
+  // ── the scanned student: who + saved line, then the resume (draw on it), then the conversation ──
+  const TAGS = ["Strong fit", "Follow up", "Interview", "Wants an internship", "Wants full-time", "Great communicator", "Technical", "Not a fit"];
+  const hasTag = (note, tg) => new RegExp("(^|[\\s.·])" + tg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.(\\s|$)").test(note || "");
+  const toggleTag = (note, tg) => hasTag(note, tg) ? String(note).replace(new RegExp("(^|\\s)" + tg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.(\\s|$)"), "$1").replace(/\s{2,}/g, " ").trim() : (String(note || "").trim() + " " + tg + ".").trim();
+  function lastHtml(l){
+    const L = l.lead;
+    return `<section class="card" id="lastCard"><div class="who slim">${av(L)}<div style="min-width:0"><h2>${esc(L.name)}</h2><div class="m">${esc(sub(L))}</div>${L.email ? `<div class="m">${esc(L.email)}</div>` : ""}</div></div>
+        ${l.viewing ? "" : `<div class="ok2">${l.again ? "Already in your leads (scanned again)" : "Saved to your leads"}</div>`}
+        ${L.ats ? (L.ats.status === "sent" ? `<p class="atsline">Sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}.</p>` : `<p class="atsline bad">Not sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}: ${esc(L.ats.error || "")} You can send it again from <a href="/business/leads/">Leads</a>.</p>`)
+          : l.viewing ? "" : ST.ats ? `<p class="atsline">${ST.ats.auto ? "" : `Send it to ${esc(ST.ats.name)} from <a href="/business/leads/">Leads</a>.`}</p>` : `<p class="atsline"><a href="/business/leads/#ats">Connect your ATS</a> to send every scan there automatically.</p>`}
+</section>
+      <section class="card rv" id="resumeCard"><div class="rvbar" id="rvbar"><span class="t">Resume</span>
+          <button class="tool draw" type="button" id="drawBtn" aria-pressed="false" disabled>${PEN_ICON}Draw</button>
+          <button class="tool" type="button" id="undoBtn" disabled>Undo</button>
+          <div class="pens" role="group" aria-label="Pen">${PEN_COLORS.map((c, i) => `<button class="sw" type="button" data-color="${c[0]}" aria-label="${c[1]}" aria-pressed="${i === 0}" style="background:${c[0]}"></button>`).join("")}
+            <button class="tool" type="button" id="hlBtn" aria-pressed="false">Highlight</button><button class="tool" type="button" id="clearBtn">Clear all</button></div></div>
+        <div id="rvPages" class="pages"><div class="skel" style="height:420px;background:#fff;border-radius:4px"></div></div>
+        <div class="rvfoot"><span class="small muted" id="rvMsg">Tap Draw to circle, underline or write on it with your finger. Only your team sees your marks; the student's file doesn't change.</span>
+          <button class="btn" type="button" id="dlBtn" disabled>Save marked-up PDF</button>${L.resume ? `<a class="btn" href="${esc(L.resume)}" target="_blank" rel="noopener">Open original</a>` : ""}</div></section>
+      <section class="card" id="talkCard"><h2>Your conversation</h2>
+        <label>How was it?</label><div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${n}" aria-pressed="${n <= (L.rating || 0)}" aria-label="${n} of 5">★</button>`).join("")}</div>
+        <label>Quick notes</label><div class="chips" role="group" aria-label="Quick notes">${TAGS.map((tg) => `<button type="button" data-tag="${esc(tg)}" aria-pressed="${hasTag(L.note, tg)}">${esc(tg)}</button>`).join("")}</div>
+        <label for="note">Note <span class="hint">(only your team sees it)</span></label><textarea id="note" maxlength="1000" placeholder="What stood out? Role they want, follow-up, anything to remember.">${esc(L.note || "")}</textarea>
+        ${ST.stages ? `<label>Stage</label><div class="stagepick" role="group" aria-label="Stage">${Object.entries(ST.stages).map(([k, v]) => `<button type="button" data-stage="${k}" aria-pressed="${(L.stage || "new") === k}">${esc(v)}</button>`).join("")}</div>` : ""}
+        <div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}${L.profile ? `<a class="btn" href="${esc(L.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<a class="btn" href="/business/leads/">All leads</a><span class="msg" id="saved"></span></div></section>`;
+  }
+  function paintTalk(){
+    const L = ST.last && ST.last.lead; if (!L) return;
+    document.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.rate <= (L.rating || 0))));
+    document.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", String((L.stage || "new") === b.dataset.stage)));
+    const n = $("#note"); document.querySelectorAll("[data-tag]").forEach((b) => b.setAttribute("aria-pressed", String(hasTag(n ? n.value : L.note, b.dataset.tag))));
+  }
+  function openLead(id){
+    const lead = ST.leads.find((x) => x.id === id); if (!lead) return;
+    stopCam(); ST.last = { lead, viewing: true }; render(); toStudent();
+  }
+
+  // ── Resume viewer + finger drawing (Dec 4). pdf.js + jsPDF are self-hosted in /vendor/ and load only here. ──
+  const PEN_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>`;
+  const PEN_COLORS = [["#D92D20", "Red pen"], ["#1E3A8A", "Blue pen"], ["#4A7000", "Green pen"], ["#060A2C", "Black pen"]];
+  const HL = "#F5C400";
+  const vend = {};
+  const loadScript = (src, ok) => vend[src] || (vend[src] = new Promise((res, bad) => { if (ok()) return res(ok()); const sc = document.createElement("script"); sc.src = src; sc.onload = () => ok() ? res(ok()) : bad(new Error("load")); sc.onerror = () => { delete vend[src]; bad(new Error("load")); }; document.head.appendChild(sc); }));
+  const pdfjs = async () => { const lib = await loadScript("/vendor/pdf-3.11.174.min.js", () => window.pdfjsLib); lib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker-3.11.174.min.js"; return lib; };
+  const jsPDF = () => loadScript("/vendor/jspdf-2.5.1.umd.min.js", () => window.jspdf && window.jspdf.jsPDF);
+  const RV = { id: null, pages: [], marks: { v: 1, pages: {} }, undo: [], color: PEN_COLORS[0][0], hl: false, drawing: false, server: true, timer: null, name: "Resume" };
+  const localKey = (id) => "btp_marks_" + id;
+  function rvMsg(t){ const m = $("#rvMsg"); if (m) m.textContent = t; }
+  async function wireResume(L){
+    const id = L.id, box = $("#rvPages"); if (!box) return;
+    const bar = $("#rvbar"), nav = document.querySelector(".btpnav"); if (bar) bar.style.top = (nav ? nav.offsetHeight : 0) + "px";
+    const same = RV.id === id && RV.pages.length;
+    if (same) { box.replaceChildren(...RV.pages.map((p) => p.el)); return wireTools(); }
+    Object.assign(RV, { id, pages: [], undo: [], drawing: false, hl: false, name: (L.name || "Student") + " - Resume" });
+    let d;
+    try { d = await biz.api({ action: "lead_resume", id }); } catch (e) { d = { ok: false, reason: e.message || "Couldn't open the resume right now." }; }
+    if (RV.id !== id) return;
+    RV.server = d.canMark !== false;
+    let local = null; try { local = JSON.parse(localStorage.getItem(localKey(id)) || "null"); } catch {}
+    RV.marks = (d.marks && Object.keys(d.marks.pages || {}).length ? d.marks : local) || { v: 1, pages: {} };
+    if (!d.ok) { box.outerHTML = `<div class="rvnone" id="rvPages">${esc(d.reason || "No resume to show.")}</div>`; $("#drawBtn") && ($("#drawBtn").hidden = true); $("#undoBtn") && ($("#undoBtn").hidden = true); $("#dlBtn") && ($("#dlBtn").hidden = true); rvMsg("Scroll down to rate them and jot notes."); return; }
+    try {
+      const lib = await pdfjs();
+      const bytes = Uint8Array.from(atob(d.pdf), (c) => c.charCodeAt(0));
+      const doc = await lib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      const n = Math.min(doc.numPages, 12), dpr = Math.min(2, window.devicePixelRatio || 1), cssW = Math.max(280, box.clientWidth - 20);
+      const els = [];
+      for (let i = 1; i <= n; i++) {
+        const page = await doc.getPage(i), v1 = page.getViewport({ scale: 1 }), scale = (cssW * dpr) / v1.width, vp = page.getViewport({ scale });
+        const el = document.createElement("div"); el.className = "pg";
+        const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.setAttribute("aria-label", `Resume page ${i}`); cv.setAttribute("role", "img");
+        await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        const ink = document.createElement("canvas"); ink.className = "ink"; ink.width = cv.width; ink.height = cv.height;
+        el.append(cv, ink); els.push(el);
+        RV.pages.push({ n: i, el, cv, ink, wPt: v1.width, hPt: v1.height });
+        if (RV.id !== id) return;
+      }
+      box.replaceChildren(...els);
+      RV.pages.forEach((p) => { paintInk(p); wireInk(p); });
+      if (doc.numPages > n) rvMsg(`Showing the first ${n} pages. Open the original for the rest.`);
+      if (!RV.server) rvMsg("Your marks save on this phone for now. Sharing them with your team switches on after one quick database update.");
+      wireTools();
+    } catch { box.outerHTML = `<div class="rvnone" id="rvPages">Couldn't show the resume here. Use Open original.</div>`; }
+  }
+  function wireTools(){
+    const db = $("#drawBtn"), ub = $("#undoBtn"), dl = $("#dlBtn"), card = $("#resumeCard");
+    if (!db || !RV.pages.length) return;
+    db.disabled = false; dl.disabled = false; ub.disabled = !RV.undo.length;
+    db.setAttribute("aria-pressed", String(RV.drawing)); card.classList.toggle("drawing", RV.drawing);
+    db.onclick = () => { RV.drawing = !RV.drawing; db.setAttribute("aria-pressed", String(RV.drawing)); card.classList.toggle("drawing", RV.drawing);
+      rvMsg(RV.drawing ? "Drawing is on: your finger draws on the page. Tap Draw again to scroll." : "Tap Draw to circle, underline or write on it with your finger."); };
+    ub.onclick = () => { const last = RV.undo.pop(); if (!last) return; const list = RV.marks.pages[last] || []; list.pop(); if (!list.length) delete RV.marks.pages[last];
+      const p = RV.pages.find((x) => String(x.n) === last); if (p) paintInk(p); ub.disabled = !RV.undo.length; saveMarks(); };
+    document.querySelectorAll("[data-color]").forEach((b) => { b.setAttribute("aria-pressed", String(!RV.hl && b.dataset.color === RV.color));
+      b.onclick = () => { RV.color = b.dataset.color; RV.hl = false; $("#hlBtn").setAttribute("aria-pressed", "false"); document.querySelectorAll("[data-color]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }; });
+    const hb = $("#hlBtn"); hb.setAttribute("aria-pressed", String(RV.hl));
+    hb.onclick = () => { RV.hl = !RV.hl; hb.setAttribute("aria-pressed", String(RV.hl)); document.querySelectorAll("[data-color]").forEach((x) => x.setAttribute("aria-pressed", String(!RV.hl && x.dataset.color === RV.color))); };
+    const cb = $("#clearBtn"); let armed = 0;
+    cb.onclick = () => { if (Date.now() - armed > 3000) { armed = Date.now(); cb.textContent = "Tap again to clear"; setTimeout(() => { cb.textContent = "Clear all"; }, 3000); return; }
+      RV.marks = { v: 1, pages: {} }; RV.undo = []; RV.pages.forEach(paintInk); cb.textContent = "Clear all"; ub.disabled = true; saveMarks(); };
+    dl.onclick = downloadMarked;
+  }
+  function paintInk(p){
+    const x = p.ink.getContext("2d"), W = p.ink.width, H = p.ink.height; x.clearRect(0, 0, W, H);
+    for (const st of RV.marks.pages[p.n] || []) strokeOn(x, st, W, H);
+  }
+  function strokeOn(x, st, W, H){
+    x.save(); x.lineCap = "round"; x.lineJoin = "round";
+    x.strokeStyle = st.h ? HL : st.c; x.globalAlpha = st.h ? 0.35 : 1; x.lineWidth = (st.h ? 16 : st.w) * W / 600;
+    if (st.h) x.globalCompositeOperation = "multiply";
+    x.beginPath(); st.p.forEach(([a, b], i) => i ? x.lineTo(a * W, b * H) : x.moveTo(a * W, b * H));
+    if (st.p.length === 1) x.lineTo(st.p[0][0] * W + 0.5, st.p[0][1] * H);
+    x.stroke(); x.restore();
+  }
+  function wireInk(p){
+    let cur = null;
+    const pt = (e) => { const r = p.ink.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * 1000) / 1000, Math.round(((e.clientY - r.top) / r.height) * 1000) / 1000]; };
+    p.ink.addEventListener("pointerdown", (e) => { if (!RV.drawing) return; e.preventDefault(); p.ink.setPointerCapture(e.pointerId);
+      cur = { c: RV.color, w: 3, ...(RV.hl ? { h: true } : {}), p: [pt(e)] }; });
+    p.ink.addEventListener("pointermove", (e) => { if (!cur) return; e.preventDefault(); const q = pt(e), l = cur.p[cur.p.length - 1];
+      if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) < 0.002 || cur.p.length >= 600) return; cur.p.push(q);
+      const x = p.ink.getContext("2d"); strokeOn(x, { ...cur, p: [l, q] }, p.ink.width, p.ink.height); });
+    const end = () => { if (!cur) return; const k = String(p.n); (RV.marks.pages[k] = RV.marks.pages[k] || []).push(cur); RV.undo.push(k); cur = null;
+      paintInk(p); const ub = $("#undoBtn"); if (ub) ub.disabled = false; saveMarks(); };
+    p.ink.addEventListener("pointerup", end); p.ink.addEventListener("pointercancel", end); p.ink.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") end(); });
+  }
+  function saveMarks(){
+    clearTimeout(RV.timer); const id = RV.id;
+    RV.timer = setTimeout(async () => {
+      try { localStorage.setItem(localKey(id), JSON.stringify(RV.marks)); } catch {}
+      if (!RV.server) return rvMsg("Saved on this phone.");
+      try { await biz.api({ action: "lead_update", id, marks: RV.marks }); rvMsg("Marks saved. Your team sees them on this lead."); try { localStorage.removeItem(localKey(id)); } catch {} }
+      catch (e) { if (e.status === 503 || /database update/.test(e.message || "")) { RV.server = false; rvMsg("Saved on this phone. Sharing marks with your team switches on after one quick database update."); } else rvMsg(e.message || "Couldn't save your marks. They're kept on this phone."); }
+    }, 900);
+  }
+  async function downloadMarked(){
+    const dl = $("#dlBtn"); dl.disabled = true; dl.textContent = "Making PDF…";
+    try {
+      const J = await jsPDF(); let doc = null;
+      for (const p of RV.pages) {
+        const c = document.createElement("canvas"); c.width = p.cv.width; c.height = p.cv.height; const x = c.getContext("2d");
+        x.drawImage(p.cv, 0, 0); x.drawImage(p.ink, 0, 0);
+        const o = p.wPt > p.hPt ? "l" : "p";
+        if (!doc) doc = new J({ unit: "pt", format: [p.wPt, p.hPt], orientation: o }); else doc.addPage([p.wPt, p.hPt], o);
+        doc.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, p.wPt, p.hPt);
+      }
+      const name = RV.name.replace(/[^\w .-]+/g, "").slice(0, 80) + " (notes).pdf", blob = doc.output("blob"), file = new File([blob], name, { type: "application/pdf" });
+      // Phones: the share sheet opens it in Files, Markup, Acrobat or any app that edits PDFs. Elsewhere: a download.
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ files: [file], title: name }); } catch {} }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+    } catch { rvMsg("Couldn't make the PDF. Try Open original instead."); }
+    dl.disabled = false; dl.textContent = "Save marked-up PDF";
+  }
+
   // Nov 30: live fair-day counter: scans today at this fair, per teammate (leads_today, every 30 s while the page is open)
   let LIVE = null;
   function liveHtml(){
@@ -109,9 +289,10 @@
     try { LIVE = await biz.api({ action: "leads_today", fair: fairNow() || undefined, since: mid.toISOString() }); const el = $("#live"); if (el) el.innerHTML = liveHtml(); } catch {}
   }
   async function save(patch){
+    if (!ST.last || !ST.last.lead) return;
     try { const r = await biz.api({ action: "lead_update", id: ST.last.lead.id, ...patch }); ST.last.lead = { ...ST.last.lead, ...r.lead }; ST.leads = ST.leads.map((x) => x.id === r.lead.id ? r.lead : x);
-      const keep = $("#note") && $("#note").value; render(); if (keep !== false && $("#note") && patch.rating !== undefined) $("#note").value = keep; const s = $("#saved"); if (s) s.textContent = "Saved"; }
-    catch (e) { alert(e.message); }
+      const keep = $("#note") && $("#note").value; paintTalk(keep); const s = $("#saved"); if (s) { s.textContent = "Saved"; setTimeout(() => { if (s.textContent === "Saved") s.textContent = ""; }, 2500); } }
+    catch (e) { const s = $("#saved"); if (s) s.textContent = e.message; }
   }
   async function scan(ref){
     stopCam();
@@ -119,8 +300,10 @@
       const r = await biz.api({ action: "lead_scan", ...ref, fair: fairNow() || undefined });
       ST.last = r; ST.ats = r.ats; ST.leads = [r.lead, ...ST.leads.filter((x) => x.id !== r.lead.id)];
     } catch (e) { ST.last = { error: e.message }; if (e.data && e.data.pending) ST.last.error = e.message; }
-    render(); scrollTo({ top: 0 }); pollLive();
+    render(); toStudent(); pollLive();
   }
+  // the resume comes first: skip past the band to the student + their resume
+  function toStudent(){ const c = $("#lastCard") || $("#main"); const nav = document.querySelector(".btpnav"); requestAnimationFrame(() => scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) - 8) })); }
   // in-page scanning on every phone (camera button in the band + the Ready card); the phone's camera app still works too (opens /r/ → here)
   let stream = null, timer = null;
   function stopCam(){ if (timer) clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; const c = $("#camBox"); if (c) c.innerHTML = ""; }
@@ -165,10 +348,13 @@
       const e = list.error; head();
       $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Scanning isn't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; return;
     }
-    ST.leads = list.leads || []; ST.ats = list.ats; ST.mine = list.fairs || []; ST.company = list.company;
+    ST.leads = list.leads || []; ST.ats = list.ats; ST.stages = list.stages || null; ST.mine = list.fairs || []; ST.company = list.company;
     head();
     const t = qs.get("t"), h = qs.get("h");
-    if (t || h) { history.replaceState(null, "", location.pathname); await scan(t ? { token: t } : { handle: h }); } else render();
+    const lid = +qs.get("lead");
+    if (t || h) { history.replaceState(null, "", location.pathname); await scan(t ? { token: t } : { handle: h }); }
+    else if (lid && ST.leads.some((x) => x.id === lid)) { ST.last = { lead: ST.leads.find((x) => x.id === lid), viewing: true }; render(); toStudent(); }
+    else render();
     pollLive(); setInterval(pollLive, 30000); document.addEventListener("visibilitychange", pollLive);
   });
 })();

@@ -78,6 +78,10 @@
   .gravity a{color:#B0F701}
   .feed h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4A7000;margin-right:8px;vertical-align:middle}
   .grid2{grid-template-columns:minmax(0,1fr) 340px}
+  /* Dec 4 (owner: "messages get lost"): requests + messages sit at the top, above the orbit; the bell in the top bar opens them from any page */
+  .inboxrow{display:grid;gap:14px;margin:0 0 14px}.inboxrow.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  @media (max-width:860px){.inboxrow.two{grid-template-columns:minmax(0,1fr)}}
+  .inboxrow .card{margin:0}.thmore{font:inherit;font-size:13.5px;font-weight:600;color:var(--green);background:none;border:0;padding:8px 0 0;cursor:pointer}
   .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}.acts .btn{margin-top:0}
   .lnk{font-size:12.5px;color:var(--muted);margin-top:8px;text-decoration:none}.lnk:hover{text-decoration:underline;color:var(--ink)}
   .btn[disabled]{opacity:.6;cursor:default;background:#fff}
@@ -430,17 +434,16 @@
       ? `<div class="it"><div class="k">New opening · ${esc(ago(f.at))}</div><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.title)}</a><div>${esc(f.company)}${f.location ? " · " + esc(f.location) : ""}</div></div>`
       : `<div class="it"><div class="k">${esc(f.name)} posted${f.category ? " in " + esc(f.category) : ""} · ${esc(ago(f.at))}</div><div class="tx">${esc(f.text)}</div></div>`).join("")
       : `<p class="empty">Quiet for now. Follow companies with ☆ on <a href="/jobs/">Jobs</a> and their new openings land here.</p>`;
-    $("main").innerHTML = `
+    $("main").innerHTML = `${inboxRow(o, "Students in your orbit, plus employers if you turned on “Let employers find me”.")}
       <div class="sky" data-btp-keep><div><h1>Your orbit</h1><p class="sub">The people around your search, closest first. Tap anyone to see their profile.</p>${sky(o, skySets(o, sets[ring]))}</div>
         <div><div class="legend">${LEGEND.map(([k, t, d, col]) => `<button type="button" data-ring="${k}" aria-pressed="${k === ring}"><i style="border-color:${col}"></i><span>${t}<small>${d}</small></span><b>${sets[k].length}</b></button>`).join("")}</div>
           <div class="gravity">${gravity}</div>
           </div></div>
       <div class="grid grid2">
-        <div><div id="invSlotM"></div>${findBox()}${requests(o)}
+        <div><div id="invSlotM"></div>${findBox()}
         ${expNudge(m)}
         <section class="card" id="ringList"><h2>${title}</h2><p class="sub">${desc}${ring === "inner" && m.hasSchool ? ` · ${esc(m.major || "")} at ${esc(m.school)}` : ring === "campus" && m.hasSchool ? ` · ${esc(m.school)}` : ""}</p>${ring === "insiders" ? wantBox(o) : ""}${people(sets[ring], empty[ring])}</section></div>
         <aside class="feedcol"><div id="invSlot"></div>
-          <section class="card" id="messages"><h2>Messages${o.unread ? `<span class="count">${o.unread}</span>` : ""}</h2><p class="sub">Students in your orbit, plus employers if you turned on “Let employers find me”.</p><div id="threads"><p class="empty">Loading…</p></div></section>
           ${fairBox(o)}
           <section class="card feed"><h2>Signals</h2><p class="sub">New openings at companies you follow, and posts from students.</p>${feed}<p style="margin:12px 0 0"><a href="/#wall" style="color:#4A7000;font-weight:600;text-decoration:none">Community: tips from other students →</a></p></section></aside>
       </div>`;
@@ -532,16 +535,15 @@
       conn: `No one yet. <a href="/business/talent/">Find talent</a> and tap Join orbit.` };
     const [, title, desc] = BRINGS.find((r) => r[0] === ring);
     const pend = m.status !== "verified" ? `<span>Your company is still being verified. You can view your orbit, and you can contact students once it's approved.</span>` : `<span>Only students who chose to be found by employers appear here.</span>`;
-    $("main").innerHTML = `
+    $("main").innerHTML = `${inboxRow(o, "Students you've written to, and students in your orbit.")}
       <div class="sky" data-btp-keep><div><h1>${m.kind === "recruiter" ? `${esc(m.name || "Your")}'s orbit` : `${esc(m.company || "Your company")}'s orbit`}</h1><p class="sub">${m.kind === "recruiter" ? `You, at ${esc(m.company || "your company")}. Students close to your company, closest first.` : "Students already close to your company, closest first."}</p>
         ${sky(o, sets, BRINGS.slice(0, 3), m.kind === "recruiter" ? { text: initials(m.name) || "You", label: "You", photo: m.photo } : { text: initials(m.company) || "Co", label: m.company || "Your company", photo: m.logo })}</div>
         <div><div class="legend">${[BRINGS[4], ...BRINGS.slice(0, 4)].map(([k, t, d, col]) => `<button type="button" data-ring="${k}" aria-pressed="${k === ring}"><i style="border-color:${col}"></i><span>${t}<small>${d}</small></span><b>${sets[k].length}</b></button>`).join("")}</div>
           <div class="gravity">${pend}</div></div></div>
       <div class="grid grid2">
-        <div>${findBox()}${requests(o)}
+        <div>${findBox()}
         <section class="card" id="ringList"><h2>${title}</h2><p class="sub">${desc}</p>${people(sets[ring], empty[ring])}</section></div>
         <aside class="feedcol">
-          <section class="card" id="messages"><h2>Messages${o.unread ? `<span class="count">${o.unread}</span>` : ""}</h2><p class="sub">Students you've written to, and students in your orbit.</p><div id="threads"><p class="empty">Loading…</p></div></section>
           <section class="card"><h2>Grow your orbit</h2><p class="sub">Students land in your orbit when they follow your company, list you as an internship, or go to the same fair.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/business/talent/">Find talent</a><a class="btn" href="/business/fairs/">Career fairs</a><a class="btn" href="/business/company/">Company page</a></div></section></aside>
       </div>`;
@@ -550,11 +552,16 @@
     try { window.btpOrbitBadge && window.btpOrbitBadge((o.unread || 0) + (o.requests || []).length); } catch {}
   }
 
+  // Dec 4: requests + messages first on the page (both pages)
+  function inboxRow(o, sub){
+    const req = requests(o);
+    return `<div class="inboxrow${req ? " two" : ""}">${req}<section class="card" id="messages"><h2>Messages${o.unread ? `<span class="count">${o.unread}</span>` : ""}</h2><p class="sub">${sub}</p><div id="threads"><p class="empty">Loading…</p></div></section></div>`;
+  }
   // ── Part 2: requests, connect buttons, messages, same fair ──
   function requests(o){
     const r = o.requests || [];
     if (!r.length) return "";
-    return `<section class="card reqs"><h2>Orbit requests<span class="count">${r.length}</span></h2><p class="sub">Accept to message each other.</p>
+    return `<section class="card reqs" id="requests"><h2>Orbit requests<span class="count">${r.length}</span></h2><p class="sub">Accept to message each other.</p>
       ${r.map((p) => `<div class="row">${av(p)}<div class="who"><b>${esc(p.name)} wants to join your orbit</b><span>${esc(p.headline || [p.major, p.school].filter(Boolean).join(" · "))}</span></div>
         <button class="btn pri" data-accept="${esc(to(p))}">Accept</button><button class="btn" data-remove="${esc(to(p))}">Ignore</button></div>`).join("")}</section>`;
   }
@@ -578,9 +585,11 @@
     const el = $("#threads"); if (!el) return;
     try {
       const d = await api({ action: "orbit_inbox" });
-      el.innerHTML = d.threads.length ? d.threads.map((t) => `<button type="button" class="thr" data-msg="${esc(t.key)}">${av(t)}
-        <span class="who"><b>${esc(t.name)}</b><span>${t.last.mine ? "You: " : ""}${esc(t.last.body)}</span></span>${t.unread ? '<i class="dot" aria-label="Unread"></i>' : ""}</button>`).join("")
+      const SHOW = 4, row = (t, i) => `<button type="button" class="thr" data-msg="${esc(t.key)}"${i >= SHOW ? " hidden" : ""}>${av(t)}
+        <span class="who"><b>${esc(t.name)}</b><span>${t.last.mine ? "You: " : ""}${esc(t.last.body)}</span></span>${t.unread ? '<i class="dot" aria-label="Unread"></i>' : ""}</button>`;
+      el.innerHTML = d.threads.length ? d.threads.map(row).join("") + (d.threads.length > SHOW ? `<button type="button" class="thmore" id="thMore">Show all ${d.threads.length} conversations</button>` : "")
         : `<p class="empty">No messages yet. Bring someone into your orbit, then say hi.</p>`;
+      const tm = $("#thMore"); if (tm) tm.onclick = () => { el.querySelectorAll(".thr[hidden]").forEach((b) => b.hidden = false); tm.remove(); };
       wire(el);
     } catch { el.innerHTML = `<p class="empty">Couldn't load messages. Refresh in a minute.</p>`; }
   }
@@ -701,7 +710,7 @@
     } catch { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; }
   }
   window.__orbitRender = render;   // used by the offline preview test
-  if (location.hash === "#messages") addEventListener("load", () => setTimeout(() => $("#messages")?.scrollIntoView(), 1200));
+  if (/^#(messages|requests)$/.test(location.hash)) addEventListener("load", () => setTimeout(() => $(location.hash)?.scrollIntoView(), 1200));
   loadClerk();
 })();
 </script>

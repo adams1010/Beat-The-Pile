@@ -184,6 +184,7 @@
     season: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>',
     tracker: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5V20"/><path d="m5.6 6.9.9.9 1.6-1.6"/><path d="M12 14.5h6"/><path d="M12 17.5h4"/>',   // Nov 12: Tracker — a sheet with a ticked box
     profile: '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20c.9-3.6 3.9-5.75 7.5-5.75s6.6 2.15 7.5 5.75"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     msg: '<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
     scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',   // Nov 30: scan a student QR
     pkg: '<path d="M20.5 13.5 13.5 20.5a1.5 1.5 0 0 1-2.1 0L3.5 12.6V3.5h9.1l7.9 7.9a1.5 1.5 0 0 1 0 2.1z"/><circle cx="8" cy="8" r="1.4"/>',
@@ -309,7 +310,22 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav details.acct.btphiring summary.me{border-color:#B0F701}
 .btpnav details.acct.btphiring::after{content:"Hiring";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:700 9px/1.3 "Geist",sans-serif;color:#060A2C;background:#B0F701;border:2px solid #060A2C;border-radius:999px;padding:0 5px;pointer-events:none;white-space:nowrap}
 .btpnav .btpsignin{font:600 13px "Geist",sans-serif;background:var(--n-acc);color:#060A2C;border-radius:999px;padding:8px 16px;text-decoration:none;white-space:nowrap}
-.btpnav .btpsignin[hidden],.btpnav details.acct[hidden]{display:none}
+.btpnav .btpsignin[hidden],.btpnav details.acct[hidden],.btpnav details.bell[hidden]{display:none}
+/* Dec 4 (owner: "messages and notifications get lost on Orbit"): one bell next to your picture on every page = orbit requests + messages */
+.btpnav details.bell summary{width:36px;height:36px;border-radius:50%;justify-content:center;cursor:pointer;color:var(--n-dim)}
+.btpnav details.bell summary:hover,.btpnav details.bell[open] summary{color:#fff;background:#16223A}
+.btpnav details.bell .btpic{width:22px;height:22px}
+.btpnav .bellmenu{width:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;padding:0}
+.btpnav .bellhd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;border-bottom:1px solid #EEF1F6}
+.btpnav .bellhd b{font-size:15px}.btpnav .bellhd a{padding:0;font-size:13.5px;font-weight:600;color:#4A7000}.btpnav .bellhd a:hover{background:none;box-shadow:none;text-decoration:underline}
+.btpnav .bellsec{padding:10px 14px 2px;font-size:12px;font-weight:600;color:#5E6A80}
+.btpnav .bellmenu a.bi{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:0}
+.btpnav .bi .me{width:38px;height:38px;font-size:13px;border:0;flex:none}
+.btpnav .bi .t{flex:1;min-width:0}.btpnav .bi .t b{font-size:14px;overflow-wrap:anywhere}.btpnav .bi .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btpnav .bi.unread .t b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4A7000;margin-left:6px;vertical-align:1px}
+.btpnav .bi .go{flex:none;font:600 12.5px "Geist",sans-serif;color:#4A7000;border:1px solid #4A7000;border-radius:999px;padding:4px 10px}
+.btpnav .bellnone{margin:0;padding:16px 14px;color:#55627A;font-size:14px}
+.btpnav .bellfoot{display:block;text-align:center;border-top:1px solid #EEF1F6;padding:11px;font-weight:600;color:#4A7000!important}
 .btpnav .acctmenu{min-width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain}
 .btpnav .mobmore{display:none}
 .btpnav .acchead{display:flex;gap:10px;align-items:center;padding:10px 10px 12px}
@@ -453,6 +469,8 @@ html,body{overflow-x:clip}`;
     <details class="mob"><summary>Menu<i class="btpbadge" data-noi18n hidden></i></summary><div class="menu" role="menu">${MAIN.map(([h, t, k]) => `<a role="menuitem" href="${h}"><b>${t}</b>${k === "orbit" ? '<i class="btpbadge" data-noi18n hidden></i>' : ""}</a>`).join("")}${TOOLS.length ? `<div class="sep"></div>${TOOLS.map(([h, t]) => `<a role="menuitem" href="${h}"><b>${t}</b></a>`).join("")}` : ""}</div></details>
     <div class="right" id="btpRight">
       <a class="btpsignin" id="btpSignIn" href="/start/?next=${encodeURIComponent(location.pathname + location.search)}" hidden>Sign in</a>
+      <details class="bell" id="btpBell" hidden><summary id="btpBellBtn" aria-label="Notifications"><span class="btpbw">${svg("bell")}<i class="btpbadge" data-noi18n hidden></i></span></summary>
+        <div class="menu bellmenu" role="menu"><div class="bellhd"><b>Notifications</b></div><div id="btpBellBody"><p class="bellnone">Loading…</p></div></div></details>
       <details class="acct" id="btpAcct" hidden><summary class="me" id="btpMe" aria-label="Your account menu"></summary>
         <div class="menu acctmenu" role="menu">
           <div class="mobmore" id="btpMoreTop"></div>
@@ -493,7 +511,7 @@ html,body{overflow-x:clip}`;
     const box = nav.querySelector("#btpAcct"), si = nav.querySelector("#btpSignIn"); if (!box) return;
     let me = null; try { me = JSON.parse(localStorage.getItem("btp_me") || "null"); } catch {}
     const u = ACCT.user, signedIn = u ? true : u === null ? false : !!me;
-    nav.classList.toggle("signedin", signedIn); box.hidden = !signedIn; si.hidden = signedIn || (u === undefined && seenSignIn()) || path.startsWith("/start");   // already on the sign-in page
+    nav.classList.toggle("signedin", signedIn); box.hidden = !signedIn; { const bl = nav.querySelector("#btpBell"); if (bl) bl.hidden = !signedIn; } si.hidden = signedIn || (u === undefined && seenSignIn()) || path.startsWith("/start");   // already on the sign-in page
     if (!signedIn) { window.__btpMeTab = { signedIn: false, pic: "" }; window.btpPaintMeTab && window.btpPaintMeTab(); return; }
     const email = u?.primaryEmailAddress?.emailAddress || "";
     const name = [u?.firstName, u?.lastName].filter(Boolean).join(" ") || (me && me.n) || email.split("@")[0] || "Your account";
@@ -609,11 +627,11 @@ html,body{overflow-x:clip}`;
     for (const det of nav.querySelectorAll("details")) {
       const place = () => { const r = det.querySelector("summary").getBoundingClientRect(), m = det.querySelector(".menu");
         m.style.top = r.bottom + "px";
-        if (det.classList.contains("acct")) m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px";
+        if (det.classList.contains("acct") || det.classList.contains("bell")) m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px";
         else if (!det.classList.contains("mob")) m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px"; };
-      det.addEventListener("toggle", () => { if (det.open) place();
+      det.addEventListener("toggle", () => { if (det.open) place(); if (det.open && det.classList.contains("bell")) bellLoad();
         // Nov 21 (owner): phones: lock the page while the top-right menu is open, so a swipe scrolls the menu, not the page
-        if (det.classList.contains("acct")) document.documentElement.classList.toggle("btp-menu-open", det.open && matchMedia("(max-width:640px)").matches); });
+        if (det.classList.contains("acct") || det.classList.contains("bell")) document.documentElement.classList.toggle("btp-menu-open", det.open && matchMedia("(max-width:640px)").matches); });
       document.addEventListener("click", (e) => { if (det.open && !det.contains(e.target)) det.open = false; });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") det.open = false; });
       addEventListener("resize", () => det.open && place());
@@ -688,9 +706,9 @@ html,body{overflow-x:clip}`;
   // Orbit tab badge (Talent tab for employers): unread messages + people asking to join your orbit ("10+" past 9).
   let lastBadge = 0; window.btpBadgeRepaint = () => paintBadge(lastBadge);
   const paintBadge = (n) => { n = Number(n) || 0; lastBadge = n;
-    document.querySelectorAll(".btpnav .btpbadge,.btptab .btpbadge").forEach((b) => { b.hidden = n <= 0; b.textContent = n >= 10 ? "10+" : String(n); });
-    const a = nav.querySelector('.links a[href="/orbit/"],.links a[href="/business/talent/"]');
-    if (a) { const t = (a.querySelector(":scope > span:last-child") || a).textContent.trim(); a.setAttribute("aria-label", n > 0 ? `${t}, ${n >= 10 ? "10 or more" : n} new` : t); } };
+    // Dec 4 (owner): the number lives on the bell next to your picture, on every page; the Orbit tab no longer repeats it
+    document.querySelectorAll(".btpnav .btpbadge,.btptab .btpbadge").forEach((b) => { const on = !!b.closest("#btpBell"); b.hidden = !on || n <= 0; if (on) b.textContent = n >= 10 ? "10+" : String(n); });
+    const s = nav.querySelector("#btpBellBtn"); if (s) s.setAttribute("aria-label", n > 0 ? `Notifications, ${n >= 10 ? "10 or more" : n} new` : "Notifications"); };
   window.btpOrbitBadge = (n) => { try { sessionStorage.setItem("btp_orbit_n", JSON.stringify({ n, at: Date.now() })); } catch {} paintBadge(n); };
   // Checked on every page load (cached 15 s so quick page hops don't re-ask), then every 30 s while the tab is open
   // and visible, and again whenever you come back to the tab — so it shows up without visiting Orbit or refreshing.
@@ -715,7 +733,31 @@ html,body{overflow-x:clip}`;
     try { if (sessionStorage.getItem("btp_school_skip")) return; } catch {}
     location.href = "/start/?school=1&next=" + encodeURIComponent(location.pathname + location.search + location.hash);
   }
+  // The bell's list: people asking to join your orbit, then your newest conversations (orbit_inbox). Loaded when it opens.
+  let BELL_C = null;
+  const bellEsc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const bellAv = (p) => `<span class="me">${p.photo ? `<img alt="" src="${bellEsc(p.photo)}">` : bellEsc(String(p.name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span>`;
+  const bellAgo = (iso) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  async function bellLoad(){
+    const body = nav.querySelector("#btpBellBody"); if (!body) return;
+    const C = BELL_C || window.Clerk; if (!C || !C.session) { body.innerHTML = `<p class="bellnone">Sign in to see your messages.</p>`; return; }
+    try {
+      const t = await C.session.getToken();
+      const post = (action) => fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action }) }).then((r) => r.ok ? r.json() : Promise.reject(r.status));
+      const [inb, cnt] = await Promise.all([post("orbit_inbox"), post("orbit_count").catch(() => ({}))]);
+      const chat = (k) => (BIZ ? "/business/messages/?chat=" : "/orbit/?chat=") + encodeURIComponent(k);
+      const asks = cnt.asks || 0, th = (inb.threads || []).slice(0, 8);
+      let h = "";
+      if (asks) h += `<div class="bellsec">Orbit requests</div><a class="bi" role="menuitem" href="${BIZ ? "/business/orbit/" : "/orbit/#requests"}"><span class="me" style="background:#060A2C;color:#B0F701">${asks >= 10 ? "9+" : asks}</span><span class="t"><b>${asks === 1 ? "1 person wants" : asks + " people want"} to join your orbit</b><small>Accept to message each other</small></span><span class="go">Review</span></a>`;
+      h += `<div class="bellsec">Messages</div>` + (th.length ? th.map((x) => `<a class="bi${x.unread ? " unread" : ""}" role="menuitem" href="${chat(x.key)}">${bellAv(x)}<span class="t"><b data-noi18n>${bellEsc(x.name)}</b><small data-noi18n>${x.last && x.last.mine ? "You: " : ""}${bellEsc(x.last ? x.last.body : "")}${x.last ? " · " + bellAgo(x.last.at) : ""}</small></span></a>`).join("")
+        : `<p class="bellnone">No messages yet. ${BIZ ? "Find students on Talent and say hi." : "Bring someone into your orbit, then say hi."}</p>`);
+      h += `<a class="bellfoot" role="menuitem" href="${BIZ ? "/business/messages/" : "/orbit/#messages"}">See all messages</a>`;
+      body.innerHTML = h;
+      body.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { const d = nav.querySelector("#btpBell"); if (d) d.open = false; document.documentElement.classList.remove("btp-menu-open"); }));
+    } catch { body.innerHTML = `<p class="bellnone">Couldn't load your messages. Try again in a minute.</p>`; }
+  }
   function startBadge(C){
+    BELL_C = C;
     orbitBadge(C);
     setInterval(() => { if (document.visibilityState === "visible") orbitBadge(C, true); }, 30000);   // Nov 18: 30 s on Vercel Pro (Nov 15: was 15 s, Nov 17: 120 s (Vercel CPU at 90% of the free 4 h/month); tab focus still re-checks at once
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") orbitBadge(C); });

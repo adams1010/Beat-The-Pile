@@ -42,6 +42,7 @@ r = await call("u_ana", { action: "orbit_connect", to: "ben" }); assert.deepEqua
 assert.equal(f.T("orbit_links").length, 1);
 assert.equal((await call("u_ana", { action: "orbit_send", to: "ben", body: "hey" })).code, 403, "no messages before accept");
 assert.equal((await call("u_ben", { action: "orbit_count" })).body.n, 1, "badge counts the request");
+assert.equal((await call("u_ben", { action: "orbit_count" })).body.asks, 1, "Dec 4: the bell shows requests on their own");
 assert.equal((await call("u_ana", { action: "orbit_count" })).body.n, 0, "your own request isn't a notification");
 r = await call("u_ben", { action: "orbit" });
 assert.equal(r.body.requests.length, 1); assert.equal(r.body.requests[0].handle, "ana");
