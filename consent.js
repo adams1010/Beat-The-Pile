@@ -31,6 +31,7 @@
     + ".btpcookie button:focus-visible,.btpfoot a:focus-visible,.btpfoot button:focus-visible{outline:2px solid #4A7000;outline-offset:2px}"
     + ".btpfoot{border-top:1px solid #E3E7ED;margin-top:40px;padding:18px 16px 26px;font:13.5px/1.6 Geist,-apple-system,Segoe UI,Roboto,sans-serif;color:#4A5568;text-align:center}"
     + ".btpfoot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,170px));justify-content:center;gap:16px 28px;text-align:left;margin:0 auto 18px;max-width:900px}.btpfoot .cols h2{font-size:13.5px;margin:0 0 6px;color:#060A2C;font-weight:600}.btpfoot .cols a,.btpfoot .cols button{display:block;margin:3px 0;text-align:left}@media(max-width:640px){.btpfoot .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.btpfoot a,.btpfoot button{color:#3A5A00;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}"
+    + ".btpfoot.ondark{color:#C9D2E3;border-top-color:#22304D}.btpfoot.ondark .cols h2{color:#fff}.btpfoot.ondark a,.btpfoot.ondark button{color:#DDF3A8}.btpfoot.ondark a:focus-visible,.btpfoot.ondark button:focus-visible{outline-color:#B0F701}"
     + ".btpfoot a:hover,.btpfoot button:hover{text-decoration:underline}@media print{.btpcookie,.btpfoot{display:none}}";
   function banner(force) {
     if (document.querySelector(".btpcookie")) return;
@@ -49,6 +50,9 @@
       + "<div>© " + new Date().getFullYear() + " CuzzoCore LLC. Beat the Pile is a service of CuzzoCore LLC. Job listings come from each employer's own job board. Company names and logos belong to their owners.</div>";
     f.querySelector(".btpcset").onclick = function () { banner(true); };
     document.body.appendChild(f);
+    // Dec 4: on navy pages (/start/, …) the footer's dark green links were unreadable: light text there
+    try { var m = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+      if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 90 && (m[3] === undefined || +m[3] > 0)) f.classList.add("ondark"); } catch (e) {}
   }
   window.btpConsent = { analytics: analytics, set: set, open: function () { banner(true); } };
   function ready() {

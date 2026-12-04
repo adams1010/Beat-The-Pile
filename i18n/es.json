@@ -1,6 +1,10 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+ "No code yet? Check your Junk or Spam folder. School email often puts it there.": "¿Aún no te llega el código? Revisa tu carpeta de correo no deseado o spam. El correo de la escuela suele enviarlo ahí.",
+ "← Picked the wrong one? I'm not a student": "← ¿Elegiste mal? No soy estudiante",
+ "← Picked the wrong one? I'm not school staff": "← ¿Elegiste mal? No trabajo en una escuela",
+ "← Picked the wrong one? I'm a student or I work at a school": "← ¿Elegiste mal? Soy estudiante o trabajo en una escuela",
  "Scroll left": "Desplazar a la izquierda",
  "Scroll right": "Desplazar a la derecha",
  "Jobs you may also like": "Empleos que también te pueden gustar",

@@ -23,6 +23,7 @@
   .logo-row{display:flex;gap:14px;align-items:center;margin-top:12px}
   .code{font-size:26px;letter-spacing:8px;text-align:center;font-variant-numeric:tabular-nums;max-width:220px}
   .next li{margin:6px 0}
+  .wrongpick{margin:12px 0 0;font-size:14px}.wrongpick a{color:#DDF3A8}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@
 
   // Nov 9: recruiter (a person, own profile + orbit) or company page — picked at sign-up (?kind=), saved as profile.kind
   const KIND = () => B?.profile?.kind === "recruiter" || (!B?.profile?.company && new URLSearchParams(location.search).get("kind") === "recruiter") ? "recruiter" : "company";
-  function steps(n){ biz.head({ narrow: true, title: KIND() === "recruiter" ? "Set up your recruiter profile" : "Set up your company", sub: "Three quick steps. We check every company before it can message students, usually within a day.", extra: `<div class="steps">${[KIND() === "recruiter" ? "You" : "Your company", "Work email", "Verification"].map((t, i) => `<span class="${i + 1 === n ? "on" : i + 1 < n ? "done" : ""}">${i + 1} · ${t}</span>`).join("")}</div>` }); return ""; }
+  function steps(n){ biz.head({ narrow: true, title: KIND() === "recruiter" ? "Set up your recruiter profile" : "Set up your company", sub: "Three quick steps. We check every company before it can message students, usually within a day.", extra: `<div class="steps">${[KIND() === "recruiter" ? "You" : "Your company", "Work email", "Verification"].map((t, i) => `<span class="${i + 1 === n ? "on" : i + 1 < n ? "done" : ""}">${i + 1} · ${t}</span>`).join("")}</div>${n === 1 && !new URLSearchParams(location.search).get("badge") && B?.status !== "verified" ? `<p class="wrongpick"><a href="/start/?pick=1">← Picked the wrong one? I'm a student or I work at a school</a></p>` : ""}` }); return ""; }
   function render(){
     const p = B.profile || {};
     const step = !p.company ? 1 : !B.emailVerified ? 2 : 3;

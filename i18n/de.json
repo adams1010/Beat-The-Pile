@@ -1,6 +1,10 @@
 {
  "lang": "de",
  "strings": {
+ "No code yet? Check your Junk or Spam folder. School email often puts it there.": "Noch kein Code? Sieh in deinem Junk- oder Spam-Ordner nach. Schul-E-Mail landet oft dort.",
+ "← Picked the wrong one? I'm not a student": "← Falsch gewählt? Ich bin kein Student",
+ "← Picked the wrong one? I'm not school staff": "← Falsch gewählt? Ich arbeite an keiner Schule",
+ "← Picked the wrong one? I'm a student or I work at a school": "← Falsch gewählt? Ich bin Student oder arbeite an einer Schule",
  "Scroll left": "Nach links scrollen",
  "Scroll right": "Nach rechts scrollen",
  "Jobs you may also like": "Jobs, die dir auch gefallen könnten",

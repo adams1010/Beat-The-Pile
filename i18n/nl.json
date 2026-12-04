@@ -1,6 +1,10 @@
 {
  "lang": "nl",
  "strings": {
+ "No code yet? Check your Junk or Spam folder. School email often puts it there.": "Nog geen code? Kijk in je map Ongewenst of Spam. Schoolmail zet hem daar vaak neer.",
+ "← Picked the wrong one? I'm not a student": "← Verkeerd gekozen? Ik ben geen student",
+ "← Picked the wrong one? I'm not school staff": "← Verkeerd gekozen? Ik werk niet op een school",
+ "← Picked the wrong one? I'm a student or I work at a school": "← Verkeerd gekozen? Ik ben student of werk op een school",
  "Scroll left": "Naar links scrollen",
  "Scroll right": "Naar rechts scrollen",
  "Jobs you may also like": "Banen die je ook leuk kunt vinden",
