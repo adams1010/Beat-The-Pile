@@ -2,7 +2,7 @@
 // Each run: refresh the candidate list, then try ~24 queued companies: find their job board,
 // prove it's theirs, and enable it. Results (good or bad, with reasons) go to company_candidates.
 import { CANDIDATES } from "../lib/candidates.js";
-import { COMPANIES, boardKey } from "../lib/companies.js";
+import { COMPANIES, boardKey, boardKeys } from "../lib/companies.js";
 import { discoverOne, findAltBoard } from "../lib/discover.js";
 import { isPaused } from "../lib/fetchers/workday.js";
 import { db, isAuthorizedCron } from "../lib/db.js";
@@ -54,8 +54,8 @@ export default async function handler(req, res) {
       const listings = await r.json();
       const rows = await db.selectAllAsAdmin("company_candidates?select=id,company,ats,config");
       const names = new Set([...rows, ...COMPANIES].map((c) => normName(c.company)));
-      const boards = new Set(COMPANIES.map(boardKey));
-      for (const x of rows) if (x.ats && x.config) boards.add(boardKey({ ats: x.ats, ...x.config }));
+      const boards = new Set(COMPANIES.flatMap(boardKeys));
+      for (const x of rows) if (x.ats && x.config) boardKeys({ ats: x.ats, ...x.config }).forEach((k) => boards.add(k));
       const fresh = pickCompanies(listings, names, boards, { anyMajor: true });   // all majors (Nov 2026)
       // + the new-grad list (Nov 9). A failure there never costs the internship import.
       let ng = [];
@@ -134,8 +134,8 @@ export default async function handler(req, res) {
   try { promoted = await refillFromBacklog(); } catch (e) { marks.push("backlog-error:" + String(e.message).slice(0, 80)); }
   // 2) Boards already live (hand-verified + previously discovered) → never add the same board twice
   const liveRows = await db.selectAllAsAdmin("company_candidates?select=id,ats,config&enabled=eq.true");
-  const taken = new Map(COMPANIES.map((c) => [boardKey(c), c.company]));
-  for (const r of liveRows) if (r.ats && r.config) taken.set(boardKey({ ats: r.ats, ...r.config }), r.id);
+  const taken = new Map(COMPANIES.flatMap((c) => boardKeys(c).map((k) => [k, c.company])));
+  for (const r of liveRows) if (r.ats && r.config) boardKeys({ ats: r.ats, ...r.config }).forEach((k) => taken.set(k, r.id));
 
   if (mark("taken")) return res.status(200).json({ marks });
   // 2b) Dec 1: live companies stuck on a paused Workday cluster → look for another board of theirs (runs beside step 3)
