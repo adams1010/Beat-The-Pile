@@ -1,4 +1,4 @@
-/* built from src/home.jsx 48fd2f5af3525a76 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx e95d58c77e8276a8 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -1023,9 +1023,8 @@ function HeroMap({
       color: "#fff",
       fontFamily: "Geist,sans-serif",
       minWidth: 0,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap"
+      overflowWrap: "anywhere",
+      lineHeight: 1.35
     }
   }, j.company, " ", React.createElement("span", {
     style: {
@@ -1095,9 +1094,7 @@ function HomeMore({
   };
   const line = {
     display: "block",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap"
+    overflowWrap: "anywhere"
   };
   const more = {
     display: "inline-block",
@@ -10208,9 +10205,7 @@ function App() {
         fontWeight: 600,
         fontSize: 14,
         color: "#060A2C",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
+        overflowWrap: "anywhere"
       }
     }, c.role || "Internship"), isLikelyNational(c) && React.createElement("span", {
       style: {
@@ -10252,9 +10247,7 @@ function App() {
       style: {
         fontSize: 12,
         color: "#4A5568",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
+        overflowWrap: "anywhere"
       }
     }, "at ", React.createElement("b", {
       style: {
@@ -11196,17 +11189,13 @@ Thank you for your time,
         fontWeight: 600,
         fontSize: 14,
         color: "#060A2C",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
+        overflowWrap: "anywhere"
       }
     }, c.role || "Internship"), React.createElement("p", {
       style: {
         fontSize: 12,
         color: "#4A5568",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
+        overflowWrap: "anywhere"
       }
     }, "at ", React.createElement("b", {
       style: {
@@ -13850,9 +13839,7 @@ Thank you for your time,
       fontWeight: 700,
       fontSize: 14,
       color: "#060A2C",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap"
+      overflowWrap: "anywhere"
     }
   }, j.name), React.createElement("p", {
     style: {
@@ -14109,9 +14096,7 @@ Thank you for your time,
           fontWeight: 700,
           fontSize: 13.5,
           color: "#060A2C",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
+          overflowWrap: "anywhere",
           minWidth: 0
         }
       }, a.company), React.createElement("div", {
@@ -14151,9 +14136,7 @@ Thank you for your time,
           fontSize: 11.5,
           color: "#6B7280",
           marginTop: 2,
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap"
+          overflowWrap: "anywhere"
         }
       }, a.role), React.createElement("p", {
         style: {

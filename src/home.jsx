@@ -213,7 +213,7 @@ function HeroMap({near,fresh,sum,sumErr}){
     <div style={{borderTop:"1px solid #22304D",marginTop:10,paddingTop:8}}>
       <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:"#8D9AB3",fontFamily:"Geist,sans-serif",marginBottom:2}}><span>Just found</span><span>{sum?`${fmt(sum.allMajors)} internships · ${fmt((sum.fulltime||0)+(sum.hourly||0))} jobs${sum.shadow?` · ${fmt(sum.shadow)} shadowing`:""} · ${fmt(sum.hiringNow)} companies`:""}</span></div>
       {(fresh||[]).slice(0,3).map(j=>(<a key={j.id} href={j.url} target="_blank" rel="noopener noreferrer" style={{display:"flex",justifyContent:"space-between",gap:12,padding:"7px 0",borderTop:"1px solid #1A2640",textDecoration:"none",fontSize:13}}>
-        <span style={{color:"#fff",fontFamily:"Geist,sans-serif",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{j.company} <span style={{color:"#8D9AB3"}}>· {j.title}</span></span><span style={{color:"#B0F701",flexShrink:0}}>{dAgo(j.first_seen)}</span></a>))}
+        <span style={{color:"#fff",fontFamily:"Geist,sans-serif",minWidth:0,overflowWrap:"anywhere",lineHeight:1.35}}>{j.company} <span style={{color:"#8D9AB3"}}>· {j.title}</span></span><span style={{color:"#B0F701",flexShrink:0}}>{dAgo(j.first_seen)}</span></a>))}
     </div>
   </aside>);
 }
@@ -241,7 +241,7 @@ function HomeMore({fresh}){
   const box={background:"#fff",border:"1px solid #DCE2EC",borderRadius:10,padding:"18px 20px 16px",minWidth:0};
   const h3={fontSize:18,fontWeight:600,letterSpacing:"-0.01em",margin:"0 0 6px",color:"#060A2C"};
   const row={display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"10px 0",borderTop:"1px solid #EEF1F6",textDecoration:"none",color:"#060A2C"};
-  const line={display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"};
+  const line={display:"block",overflowWrap:"anywhere"};
   const more={display:"inline-block",marginTop:8,fontSize:14,fontWeight:500,color:"#4A7000",textDecoration:"none"};
   const day=(s)=>new Date(s+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric"});
   const solo=showJobs!==showFairs?{gridColumn:"1/-1"}:{};
@@ -3775,12 +3775,12 @@ function App(){
                         <span style={{fontSize:20,fontWeight:700,color:G,minWidth:48}}>{c.match}%</span>
                         <div style={{flex:1,minWidth:0}}>
                           <div style={{display:"flex",alignItems:"center",gap:6}}>
-                            <p style={{fontWeight:600,fontSize:14,color:"#060A2C",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.role||"Internship"}</p>
+                            <p style={{fontWeight:600,fontSize:14,color:"#060A2C",overflowWrap:"anywhere"}}>{c.role||"Internship"}</p>
                             {isLikelyNational(c)&&<span style={{flexShrink:0,fontSize:9.5,fontWeight:700,color:"#2563EB",background:"#2563EB15",padding:"2px 7px",borderRadius:99,letterSpacing:"0.3px"}}>Big name</span>}
                             {c.personalized&&<span style={{flexShrink:0,fontSize:9.5,fontWeight:700,color:GD,background:GL,padding:"2px 7px",borderRadius:99,letterSpacing:"0.3px"}}>Personalized</span>}
                             {(()=>{const b=bandLabel(c.locationBand,c.mi);return b?<span style={{flexShrink:0,fontSize:9.5,fontWeight:700,color:b.color,background:b.bg,padding:"2px 7px",borderRadius:99,letterSpacing:"0.3px"}}>{b.text}</span>:null;})()}
                           </div>
-                          <p style={{fontSize:12,color:"#4A5568",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}</p>
+                          <p style={{fontSize:12,color:"#4A5568",overflowWrap:"anywhere"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}</p>
                         </div>
                         <button onClick={()=>openApply(c)} style={{background:`${G}`,border:"none",color:"#fff",padding:"8px 16px",borderRadius:var_r,cursor:"pointer",fontFamily:"var(--font)",fontSize:12.5,fontWeight:700,flexShrink:0}}>Apply ↗</button>
                       </div>
@@ -4032,8 +4032,8 @@ Thank you for your time,
                     {alsoLike.map((c,i)=>(
                       <div key={c.listingId||i} style={{display:"flex",alignItems:"center",gap:12,border:"1px solid #E2E8F0",borderRadius:var_rl,padding:"10px 14px"}}>
                         <div style={{flex:1,minWidth:0}}>
-                          <p style={{fontWeight:600,fontSize:14,color:"#060A2C",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.role||"Internship"}</p>
-                          <p style={{fontSize:12,color:"#4A5568",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}{c.mi!=null?` · ${c.mi} mi`:c.remote?" · Remote":""}</p>
+                          <p style={{fontWeight:600,fontSize:14,color:"#060A2C",overflowWrap:"anywhere"}}>{c.role||"Internship"}</p>
+                          <p style={{fontSize:12,color:"#4A5568",overflowWrap:"anywhere"}}>at <b style={{fontWeight:600,color:"#060A2C"}}>{c.name}</b>{c.location?` · ${D_loc(c.location)}`:""}{c.mi!=null?` · ${c.mi} mi`:c.remote?" · Remote":""}</p>
                           {c.area&&<span style={{display:"inline-block",marginTop:4,fontSize:11,fontWeight:600,color:GD,background:GL,padding:"2px 8px",borderRadius:99}}>{c.area}</span>}
                         </div>
                         <button onClick={()=>openApply(c)} style={{background:`${G}`,border:"none",color:"#fff",padding:"8px 16px",borderRadius:var_r,cursor:"pointer",fontFamily:"var(--font)",fontSize:12.5,fontWeight:700,flexShrink:0}}>Apply ↗</button>
@@ -4780,7 +4780,7 @@ Thank you for your time,
             {savedJobs.map((j,i)=>(
               <div key={i} style={{padding:"0.85rem 1.25rem",borderBottom:i<savedJobs.length-1?"1px solid #E9D5FF":"none",display:"flex",alignItems:"center",gap:12}}>
                 <div style={{flex:1,minWidth:0}}>
-                  <p style={{fontWeight:700,fontSize:14,color:"#060A2C",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{j.name}</p>
+                  <p style={{fontWeight:700,fontSize:14,color:"#060A2C",overflowWrap:"anywhere"}}>{j.name}</p>
                   <p style={{fontSize:12.5,color:"#6B7280",marginTop:2}}>{j.role} · {j.location}</p>
                 </div>
                 <span style={{fontSize:12,fontWeight:700,color:"#1E3A8A",background:"#E3E9F6",padding:"3px 10px",borderRadius:99,flexShrink:0}}>{j.match}% interview chance</span>
@@ -4848,13 +4848,13 @@ Thank you for your time,
                           onDragEnd={()=>{setDragCompany(null);setDragOverStage(null);}}
                           style={{background:"#fff",border:`1.5px solid ${GL}`,borderLeft:a.flag?`3px solid ${AM}`:"3px solid transparent",borderRadius:var_r,padding:"9px 10px",cursor:"grab",opacity:isDragging?0.5:1,transform:isDragging?"scale(1.02)":"none",boxShadow:"none",transition:"box-shadow 0.12s ease,transform 0.12s ease"}}>
                           <div style={{display:"flex",justifyContent:"space-between",gap:6,alignItems:"flex-start"}}>
-                            <p style={{fontWeight:700,fontSize:13.5,color:"#060A2C",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{a.company}</p>
+                            <p style={{fontWeight:700,fontSize:13.5,color:"#060A2C",overflowWrap:"anywhere",minWidth:0}}>{a.company}</p>
                             <div style={{display:"flex",gap:3,flexShrink:0}}>
                               <button onClick={()=>toggleFlag(i)} title={a.flag?"Unflag":"Flag for follow-up"} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:a.flag?AM:"#CBD5E0",padding:0,lineHeight:1}}></button>
                               <button onClick={()=>{if(window.confirm(`Remove ${a.company}?`))setTracked(p=>p.filter((x,j)=>j!==i));}} title="Remove" style={{background:"none",border:"none",cursor:"pointer",fontSize:12,color:"#CBD5E0",padding:0,lineHeight:1}}>✕</button>
                             </div>
                           </div>
-                          <p style={{fontSize:11.5,color:"#6B7280",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.role}</p>
+                          <p style={{fontSize:11.5,color:"#6B7280",marginTop:2,overflowWrap:"anywhere"}}>{a.role}</p>
                           <p style={{fontSize:10.5,color:"#6B7280",marginTop:3}}>{col.key==="Saved"?"Saved":`Applied ${a.date||""}`}</p>
                           {a.deadline&&<p style={{fontSize:10.5,fontWeight:700,color:dl<0?"#6B7280":dl<=2?CR:dl<=5?AM:GD,marginTop:2}}>{a.deadline}{dl!==null&&(dl<0?" (passed)":dl===0?" (today!)":` · ${dl}d`)}</p>}
 
