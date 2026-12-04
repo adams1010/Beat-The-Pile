@@ -341,7 +341,6 @@ function LandingD({onQuiz,onPage}){
      </div>
      <aside className="d-tools" data-btp-tools=""/>
     </main>
-    <footer style={{textAlign:"center",padding:"1.5rem",color:"#55627A",fontSize:13,borderTop:"1px solid #DCE2EC",background:"#fff"}}>© 2026 Beat the Pile · Built for students · <a href="/privacy/" style={{color:"#55627A"}}>Privacy</a> · <button type="button" onClick={()=>window.iqReport&&window.iqReport()} style={{background:"none",border:"none",color:"#55627A",cursor:"pointer",font:"inherit",textDecoration:"underline",padding:0}}>Report a problem</button></footer>
   </>);
 }
 // Real student quotes go here once real students give them (with permission). Never invent these.

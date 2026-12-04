@@ -1,4 +1,4 @@
-/* built from src/home.jsx e95d58c77e8276a8 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 5a7f33faab01c702 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -1614,33 +1614,7 @@ function LandingD({
   })), React.createElement("aside", {
     className: "d-tools",
     "data-btp-tools": ""
-  })), React.createElement("footer", {
-    style: {
-      textAlign: "center",
-      padding: "1.5rem",
-      color: "#55627A",
-      fontSize: 13,
-      borderTop: "1px solid #DCE2EC",
-      background: "#fff"
-    }
-  }, "\xA9 2026 Beat the Pile \xB7 Built for students \xB7 ", React.createElement("a", {
-    href: "/privacy/",
-    style: {
-      color: "#55627A"
-    }
-  }, "Privacy"), " \xB7 ", React.createElement("button", {
-    type: "button",
-    onClick: () => window.iqReport && window.iqReport(),
-    style: {
-      background: "none",
-      border: "none",
-      color: "#55627A",
-      cursor: "pointer",
-      font: "inherit",
-      textDecoration: "underline",
-      padding: 0
-    }
-  }, "Report a problem")));
+  })));
 }
 const TESTIMONIALS = [];
 const UNIVERSITIES = ["American University", "Appalachian State University", "Arizona State University", "Auburn University", "Ball State University", "Baylor University", "Binghamton University", "Boise State University", "Boston College", "Boston University", "Bowling Green State University", "Brandeis University", "Brigham Young University", "Brown University", "Bucknell University", "Butler University", "Cal Poly SLO", "California State University, Fullerton", "California State University, Long Beach", "Carnegie Mellon University", "Case Western Reserve University", "Chapman University", "Clemson University", "Colgate University", "College of Charleston", "College of William & Mary", "Colorado School of Mines", "Colorado State University", "Columbia University", "Cornell University", "Creighton University", "Dartmouth College", "DePaul University", "Drexel University", "Duke University", "East Carolina University", "Elon University", "Emory University", "Fairfield University", "Florida Atlantic University", "Florida Gulf Coast University", "Florida International University", "Florida State University", "Fordham University", "George Mason University", "George Washington University", "Georgetown University", "Georgia State University", "Georgia Tech", "Gonzaga University", "Harvard University", "High Point University", "Hofstra University", "Howard University", "Illinois State University", "Indiana University Bloomington", "Iowa State University", "James Madison University", "Johns Hopkins University", "Kansas State University", "Kennesaw State University", "Kent State University", "Lafayette College", "Lehigh University", "Louisiana State University", "Loyola Marymount University", "Loyola University Chicago", "Marquette University", "MIT", "Miami University (Ohio)", "Michigan State University", "Mississippi State University", "Missouri State University", "Montclair State University", "NC State University", "New York University (NYU)", "Northeastern University", "Northern Arizona University", "Northern Illinois University", "Northwestern University", "Notre Dame", "Oakland University", "Ohio State University", "Ohio University", "Oklahoma State University", "Old Dominion University", "Oregon State University", "Pace University", "Penn State University", "Pepperdine University", "Princeton University", "Purdue University", "Quinnipiac University", "Rensselaer Polytechnic Institute (RPI)", "Rice University", "RIT", "Rowan University", "Rutgers University", "Saint Joseph's University", "Saint Louis University", "Salisbury University", "San Diego State University", "San Jose State University", "Santa Clara University", "Seton Hall University", "Southern Methodist University (SMU)", "Stanford University", "Stevens Institute of Technology", "Stony Brook University", "SUNY Albany", "Syracuse University", "Temple University", "Texas A&M University", "Texas Christian University (TCU)", "Texas State University", "Texas Tech University", "Towson University", "Tufts University", "Tulane University", "UC Berkeley", "UC Davis", "UC Irvine", "UC Riverside", "UC San Diego", "UC Santa Barbara", "UCLA", "University at Buffalo", "University of Alabama", "University of Arizona", "University of Arkansas", "University of Central Florida", "University of Chicago", "University of Cincinnati", "University of Colorado Boulder", "University of Connecticut", "University of Dayton", "University of Delaware", "University of Denver", "University of Florida", "University of Georgia", "University of Houston", "University of Illinois Chicago", "University of Illinois Urbana-Champaign", "University of Iowa", "University of Kansas", "University of Kentucky", "University of Louisville", "University of Maryland", "UMass Amherst", "University of Miami", "University of Michigan", "University of Minnesota", "University of Mississippi (Ole Miss)", "University of Missouri", "University of Nebraska-Lincoln", "University of Nevada, Las Vegas", "University of New Hampshire", "UNC Chapel Hill", "University of North Carolina at Charlotte", "University of North Texas", "University of Oklahoma", "University of Oregon", "University of Pennsylvania", "University of Pittsburgh", "University of Rhode Island", "University of Richmond", "University of Rochester", "University of San Diego", "University of South Carolina", "University of South Florida", "University of Southern California", "University of Tennessee", "UT Austin", "University of Texas at Dallas", "University of Utah", "University of Vermont", "University of Virginia", "University of Washington", "UW-Madison", "Vanderbilt University", "Villanova University", "Virginia Commonwealth University", "Virginia Tech", "Wake Forest University", "Washington University in St. Louis", "Wayne State University", "West Virginia University", "Western Michigan University", "Yale University", "Borough of Manhattan Community College", "Broward College", "Cuyahoga Community College", "Dallas College", "De Anza College", "Foothill College", "Houston Community College", "Lone Star College", "Miami Dade College", "Mt. San Antonio College", "Northern Virginia Community College (NOVA)", "Pasadena City College", "Santa Monica College", "Tarrant County College", "Valencia College", "Wake Tech Community College", "Other Community College", "Other"].sort();
