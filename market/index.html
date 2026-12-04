@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your market | Beat the Pile</title>
+<meta name="description" content="How many companies are hiring your major near you right now: internships, entry-level jobs, who's hiring, what they pay, and who opens next. Live numbers from each company's own job board.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beat the Pile">
+<meta property="og:title" content="Your market | Beat the Pile">
+<meta property="og:description" content="How many companies are hiring your major near you right now. Live numbers from each company's own job board.">
+<meta property="og:url" content="https://www.beatthepile.com/market/">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.beatthepile.com/market/">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/fonts/geist.css">
+<link rel="stylesheet" href="/data-pages.css">
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:8px;margin-top:16px;background:#fff;border-radius:12px;padding:8px}
+.ask label{display:block;min-width:0;font-size:12px;color:var(--muted);padding:2px 6px 0}
+.ask input,.ask select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;border:0;padding:4px 6px 6px;background:transparent;color:var(--ink);outline:0}
+.ask .f{border-right:1px solid var(--line);min-width:0}
+.ask .f:focus-within{outline:2px solid var(--green);outline-offset:-2px;border-radius:8px}
+.ask button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:999px;background:#B0F701;color:var(--navy);padding:0 22px;cursor:pointer;min-height:44px}
+@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ask .f{border-right:0;border-bottom:1px solid var(--line)}.ask .f:first-child{grid-column:1/-1}.ask button{grid-column:1/-1}}
+.yr{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:14px;color:#AEB9CC}
+.yr button{font:inherit;font-size:14px;border:1px solid #2B3A5C;background:transparent;color:#fff;border-radius:999px;padding:5px 13px;cursor:pointer}
+.yr button[aria-pressed=true]{background:#B0F701;color:var(--navy);border-color:#B0F701;font-weight:600}
+@media(max-width:560px){header h1{font-size:24px;line-height:1.2}}
+.take{margin-top:14px;background:#0E1440;border:1px solid #22304D;border-radius:10px;padding:10px 14px;color:#DDE5F2;font-size:15px}
+.take b{color:#B0F701;font-weight:600}
+.tile small{display:block;font-size:12.5px;color:#8FA0BC;margin-top:2px}
+.up{color:#B0F701}.down{color:#FFB4A8}
+.rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.rings{grid-template-columns:minmax(0,1fr)}}
+.rings svg{width:100%;height:auto;max-width:300px;display:block;margin:0 auto}
+.rings svg circle.r{fill:none;stroke:#C9D3E2;stroke-width:1.5;cursor:pointer}
+.rings svg circle.r.on{stroke:var(--green);stroke-width:3}
+.rings svg circle.dot{fill:var(--green)}
+.rings svg text{font:12px var(--font);fill:var(--muted)}
+.rlist{display:grid;gap:6px}
+.rlist button{all:unset;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;font-size:14.5px}
+.rlist button:hover,.rlist button:focus-visible{background:#F5F7FA}
+.rlist button[aria-pressed=true]{background:var(--tint)}
+.rlist .bar{height:10px;background:#F1F4F8;border-radius:999px;position:relative;overflow:hidden}
+.rlist .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:999px}
+.rlist b{font-weight:600}
+.co{list-style:none;margin:0;padding:0}
+.co li{display:flex;gap:10px;padding:10px 0;border-top:1px solid #EEF1F5;align-items:flex-start}
+.co li:first-child{border-top:0}
+.co .t{flex:1;min-width:0}
+.co .t a.n{color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.co .t a.n:hover{text-decoration:underline}
+.co .t .m{font-size:13.5px;color:var(--muted)}
+.co .t .rl{font-size:13px;color:var(--faint);margin-top:2px;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--tint);color:var(--green-dark);margin-left:6px;vertical-align:1px;white-space:nowrap}
+.big{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.mini div{background:#F5F7FA;border-radius:10px;padding:10px 12px;min-width:0}
+.mini b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mini span{font-size:13px;color:var(--muted)}
+.vbars{display:grid;gap:3px}
+.vbars div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13.5px;padding:2px 4px;border-radius:6px}
+.vbars div.me{background:var(--tint);font-weight:600}
+.vbars .tr{height:9px;background:#F1F4F8;border-radius:999px;position:relative}
+.vbars .tr i{position:absolute;inset:0 auto 0 0;background:#9AA8BE;border-radius:999px}
+.vbars div.me .tr i{background:var(--green)}
+.vbars span:last-child{text-align:right}
+.vbars span:first-child{overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:560px){.vbars div{grid-template-columns:minmax(0,1fr) 50px}.vbars .tr{grid-column:1/-1;grid-row:2}}
+.est{font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.empty{background:#F5F7FA;border-radius:10px;padding:14px;color:var(--muted);font-size:14.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn2{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font:inherit;font-weight:600;border-radius:999px;padding:8px 15px;font-size:14.5px;cursor:pointer}
+.btn2:hover{border-color:var(--green)}
+.start{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center}
+.start h2{margin:0 0 6px}
+#shareOk{color:var(--green-dark);font-size:14px;margin-left:6px}
+.early-first #earlyCard{order:-1}
+#colR{display:flex;flex-direction:column}
+#colR>.card{order:0}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header>
+  <div class="wrap">
+    <h1 id="h1">Your market</h1>
+    <p id="lead">How many companies are hiring your major near you right now. Live numbers from each company's own job board.</p>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="f"><label for="majorIn">Your major</label><input id="majorIn" placeholder="Construction Management, Nursing, Finance…" autocomplete="off"></div>
+      <div class="f"><label for="nearIn">Near</label><input id="nearIn" placeholder="City, ST or ZIP" autocomplete="off"></div>
+      <div class="f"><label for="miSel">Within</label><select id="miSel" data-native><option value="10">10 mi</option><option value="25">25 mi</option><option value="50" selected>50 mi</option><option value="100">100 mi</option><option value="150">150 mi</option><option value="200">200 mi</option></select></div>
+      <button type="submit">Show my market</button>
+    </form>
+    <div class="yr" id="yr" role="group" aria-label="Your year in school">I'm a <button type="button" data-y="1">Freshman</button><button type="button" data-y="2">Sophomore</button><button type="button" data-y="3">Junior</button><button type="button" data-y="4">Senior or grad</button></div>
+    <div class="tiles" id="tiles" aria-live="polite" hidden></div>
+    <div class="take" id="take" hidden></div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div id="err" class="err" hidden></div>
+  <div id="startBox" class="start" hidden>
+    <h2>Pick your major and where you'd work</h2>
+    <p class="note">We count every company hiring your major within the distance you pick, from the jobs open on their own job boards right now.</p>
+  </div>
+  <div class="grid" id="body" hidden>
+    <div>
+      <section class="card">
+        <h2>How far you'd go</h2>
+        <p class="sub">Companies hiring your major at each distance. Tap a ring to change your radius.</p>
+        <div class="rings"><div id="ringSvg"></div><div class="rlist" id="ringList"></div></div>
+      </section>
+      <section class="card">
+        <h2 id="topH">Who's hiring near you</h2>
+        <p class="sub" id="topSub">Most internships and entry-level jobs first.</p>
+        <ul class="co" id="top"></ul>
+        <div class="acts" id="topActs"></div>
+      </section>
+      <section class="card">
+        <h2>Newest near you</h2>
+        <p class="sub">Internships and entry-level jobs our robot found most recently.</p>
+        <ul class="jobs" id="fresh"></ul>
+      </section>
+    </div>
+    <div id="colR">
+      <section class="card" id="earlyCard">
+        <h2>Open to freshmen and sophomores</h2>
+        <p class="sub">Internships that say outright they take first- or second-year students. Most internships don't say either way, so apply to those too.</p>
+        <div id="early"></div>
+      </section>
+      <section class="card">
+        <h2>What it pays</h2>
+        <p class="sub" id="paySub">Pay employers posted in their own job ads. Jobs without posted pay are left out.</p>
+        <div id="pay"></div>
+      </section>
+      <section class="card">
+        <h2>Opening soon <span class="est">Estimates</span></h2>
+        <p class="sub">Companies that hired interns in your area before and usually open around now, from our Opening Radar. Dates are estimates from past seasons.</p>
+        <div id="radar"></div>
+      </section>
+      <section class="card">
+        <h2>Your major across the country</h2>
+        <p class="sub" id="natSub">Every open job in your areas, anywhere in the US.</p>
+        <div class="mini" id="natMini"></div>
+        <div class="vbars" id="bars"></div>
+        <p class="note" style="margin-top:8px">Open internships by job area. Yours is highlighted.</p>
+      </section>
+      <section class="card">
+        <h2>Send it to a classmate</h2>
+        <p class="sub">Real numbers, with a link to the same view.</p>
+        <p id="shareText" class="note" style="color:var(--ink)"></p>
+        <div class="acts"><button class="btn" id="shareBtn" type="button">Share</button><button class="btn2" id="copyBtn" type="button">Copy link</button><span id="shareOk" aria-live="polite"></span></div>
+      </section>
+      <section class="card">
+        <h2>Where these numbers come from</h2>
+        <p class="note">Every count is a job open right now on the company's own job board, read by our robots and proven to belong to that company. "Near" means the job's city is within your distance of the place you picked (city center to city center). Jobs that are remote or don't say which city aren't on the map, so they aren't in the near-you numbers. Your major is matched to job areas by the job title, so a few jobs land in a neighboring area. Opening Radar dates are estimates from past seasons. Pay only counts jobs whose employer posted it.</p>
+        <p class="note" id="asof"></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/pick.js"></script>
+<script src="/logos.js" defer></script>
+<script src="/feedback.js" defer></script>
+<script src="/ph.js" defer></script>
+<script type="module">
+import { FIELD_LIST } from "/lib/fields.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (n) => Number(n || 0).toLocaleString("en-US");
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const track = (e, p) => { try { window.posthog && window.posthog.capture(e, p); } catch {} };
+const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const AREA = Object.fromEntries(FIELD_LIST);
+const ENG = "mechanical,electrical,civil,chemical,industrial,engineering";
+const okFields = (f) => /^[a-z_,]+$/.test(f || "") && f.split(",").length <= 6 && f.split(",").every((x) => AREA[x]);
+const S = { fields: "", name: "", near: "", mi: 50, year: +store.get("btp_market_year") || 0, data: null, busy: 0 };
+
+// ── defaults: the link, then this device's /jobs choices, then your school's city ──
+function defaults() {
+  const u = new URLSearchParams(location.search);
+  let f = (u.get("major") || "").toLowerCase(), n = (u.get("mn") || "").slice(0, 80);
+  if (!f) { f = store.get("btp_major") || ""; if (store.get("btp_major_name_key") === f) n = store.get("btp_major_name") || ""; }
+  if (f === "eng") { f = ENG; n = n || "Engineering"; }
+  if (okFields(f)) { S.fields = f; S.name = n || f.split(",").map((x) => AREA[x]).join(" + "); }
+  S.near = (u.get("near") || store.get("btp_near") || "").slice(0, 60);
+  const mi = +(u.get("mi") || store.get("btp_mi") || 50); S.mi = [10, 25, 50, 100, 150, 200].includes(mi) ? mi : 50;
+}
+async function schoolCity() {
+  const id = +store.get("btp_school_id"); if (!id) return "";
+  try { const rows = await (await fetch("/schools/index.json")).json(); const r = (Array.isArray(rows) ? rows : []).find((x) => x[0] === id); return r ? `${r[3]}, ${r[4]}` : ""; } catch { return ""; }
+}
+
+// ── the form: a major box over every major we know (+ job areas), a place box, the radius ──
+let MAJORS = null;
+async function majorItems() {
+  if (!MAJORS) {
+    let list = []; try { list = await (await fetch("/jobs/majors.json")).json(); } catch {}
+    const seen = new Set(), areas = [];
+    for (const [k, label] of FIELD_LIST) if (!seen.has(k) && k !== "other") { seen.add(k); areas.push({ label, sub: "Job area", f: k }); }
+    MAJORS = list.map(([label, f]) => ({ label, f })).filter((x) => okFields(x.f)).concat(areas);
+  }
+  return MAJORS;
+}
+function wireForm() {
+  const mIn = $("majorIn"), nIn = $("nearIn");
+  mIn.value = S.name; nIn.value = S.near; $("miSel").value = String(S.mi);
+  if (window.btpPick) {
+    window.btpPick.attach(mIn, { load: majorItems, other: false, onPick: (it) => { if (it && it.f) { S.fields = it.f; S.name = it.label; } } });
+    window.btpPick.attach(nIn, { load: window.btpPick.places, other: true, otherLabel: "Use", noBlurPick: true, onPick: (it) => { if (it) S.near = it.label; } });
+  }
+  mIn.addEventListener("input", () => { if (mIn.value.trim() !== S.name) S.fields = ""; });
+  $("ask").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!S.fields) {   // typed but not picked: take the first match
+      const q = mIn.value.trim().toLowerCase(); const hit = q && (await majorItems()).find((x) => x.label.toLowerCase().startsWith(q)) || (await majorItems()).find((x) => x.label.toLowerCase().includes(q));
+      if (hit) { S.fields = hit.f; S.name = hit.label; mIn.value = hit.label; }
+    }
+    S.near = nIn.value.trim().slice(0, 60); S.mi = +$("miSel").value || 50;
+    if (!S.fields) { showErr("Pick your major from the list."); mIn.focus(); return; }
+    if (!S.near) { showErr("Type a city and state or a ZIP code."); nIn.focus(); return; }
+    store.set("btp_major", S.fields); store.set("btp_major_name", S.name); store.set("btp_major_name_key", S.fields);
+    store.set("btp_near", S.near); store.set("btp_mi", String(S.mi));
+    load();
+  });
+  $("miSel").addEventListener("change", () => { S.mi = +$("miSel").value || 50; if (S.data) load(); });
+  for (const b of $("yr").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(+b.dataset.y === S.year));
+    b.addEventListener("click", () => { S.year = +b.dataset.y === S.year ? 0 : +b.dataset.y; store.set("btp_market_year", String(S.year));
+      $("yr").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.y === S.year))); if (S.data) render(); });
+  }
+}
+function showErr(msg, choices) {
+  const el = $("err"); el.hidden = !msg; if (!msg) return;
+  el.innerHTML = esc(msg) + (choices && choices.length ? '<div class="acts">' + choices.slice(0, 12).map((c) => '<button class="btn2" type="button" data-c="' + esc(c) + '">' + esc(c) + "</button>").join("") + "</div>" : "");
+  el.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => { S.near = b.dataset.c; $("nearIn").value = S.near; store.set("btp_near", S.near); load(); }));
+}
+function syncUrl() {
+  const u = new URLSearchParams({ major: S.fields, mn: S.name, near: S.near, mi: String(S.mi) });
+  history.replaceState(null, "", "/market/?" + u.toString());
+}
+
+// ── load ──
+async function load() {
+  showErr(""); syncUrl();
+  const my = ++S.busy;
+  $("startBox").hidden = true; $("body").hidden = false; $("tiles").hidden = false;
+  $("tiles").innerHTML = '<div class="skel" style="height:72px"></div>'.repeat(4);
+  ["top", "fresh"].forEach((id) => ($(id).innerHTML = '<li><div class="skel" style="height:60px;width:100%"></div></li>'));
+  ["early", "pay", "radar", "bars", "ringSvg"].forEach((id) => ($(id).innerHTML = '<div class="skel" style="height:80px"></div>'));
+  let d;
+  try {
+    const r = await fetch(`/api/listings?market=1&field=${encodeURIComponent(S.fields)}&near=${encodeURIComponent(S.near)}&mi=${S.mi}`);
+    d = await r.json().catch(() => ({}));
+    if (my !== S.busy) return;
+    if (!r.ok) { $("body").hidden = true; $("tiles").hidden = true; $("take").hidden = true; showErr(d.error || "Couldn't load your market right now. Try again in a minute.", d.choices); return; }
+  } catch { if (my !== S.busy) return; $("body").hidden = true; $("tiles").hidden = true; showErr("Couldn't load your market right now. That's on our side, not a sign nobody's hiring. Try again in a minute."); return; }
+  S.data = d; render();
+  track("market_viewed", { fields: S.fields, mi: S.mi, companies: d.near?.companies || 0 });
+}
+
+// ── render ──
+const KIND = { intern: "internship", fulltime: "entry-level", hourly: "part-time", shadow: "shadowing" };
+const plural = (n, one, many) => nf(n) + " " + (n === 1 ? one : many);
+function render() {
+  const d = S.data, n = d.near, nat = d.national, place = d.places.map((p) => p.fixedTo || p.q).join(" + ");
+  const label = S.name || d.areas.map((a) => a.label).join(" + ");
+  document.title = `${label} near ${place} | Your market | Beat the Pile`;
+  $("h1").textContent = `${label} near ${place}`;
+  $("lead").textContent = `Who's hiring within ${d.mi} miles right now, from each company's own job board.`;
+  const diff = n.new7 - n.prev7;
+  $("tiles").innerHTML =
+    tile(nf(n.companies), `${n.companies === 1 ? "company" : "companies"} hiring within ${d.mi} mi`) +
+    tile(nf(n.intern), "internships", n.shadow ? `+ ${nf(n.shadow)} shadowing` : "") +
+    tile(nf(n.fulltime), "entry-level jobs", n.hourly ? `+ ${nf(n.hourly)} part-time & hourly` : "") +
+    tile(nf(n.new7), "new this week", n.prev7 || n.new7 ? `<span class="${diff >= 0 ? "up" : "down"}">${diff >= 0 ? "+" : "−"}${nf(Math.abs(diff))}</span> vs last week` : "");
+  takeLine(d);
+  document.querySelector(".grid").classList.toggle("early-first", S.year === 1 || S.year === 2);
+  rings(d); top(d); fresh(d); early(d); pay(d); radar(d); national(d); share(d);
+  $("asof").textContent = d.lastSync ? "Jobs last read " + new Date(d.lastSync).toLocaleString("en-US", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) + "." : "";
+}
+const tile = (b, span, small) => `<div class="tile"><b>${b}</b><span>${span}</span>${small ? `<small>${small}</small>` : ""}</div>`;
+function takeLine(d) {
+  const n = d.near, out = [];
+  const career = n.intern + n.fulltime;
+  if (!n.companies) out.push(`Nobody near ${esc(d.places[0].q)} is posting ${esc(S.name || "your major")} jobs right now. Try a bigger radius or add the city you'd move to for a summer.`);
+  else if (n.companies >= 25) out.push(`<b>${nf(n.companies)} companies</b> near you are hiring your major. You have options: compare offers instead of taking the first one.`);
+  else if (n.companies >= 8) out.push(`<b>${nf(n.companies)} companies</b> near you are hiring your major. Apply to several so you have more than one offer to choose from.`);
+  else out.push(`Only <b>${nf(n.companies)}</b> ${n.companies === 1 ? "company is" : "companies are"} hiring your major this close. Widening to ${nextRing(d)} miles shows more.`);
+  if (S.year === 1 || S.year === 2) out.push(n.earlyN ? `<b>${nf(n.earlyN)}</b> near you say they take ${S.year === 1 ? "freshmen" : "sophomores"} or first-years outright.` : `Most internships don't say what year they want. Juniors get most offers, but plenty hire earlier: apply anyway.`);
+  else if (career && n.new7) out.push(`<b>${nf(n.new7)}</b> new this week. Early applicants get read first.`);
+  $("take").hidden = false; $("take").innerHTML = "Our take: " + out.join(" ");
+}
+const nextRing = (d) => (d.rings.find((r) => r > d.mi) || d.mi);
+
+function rings(d) {
+  const rs = d.near.rings; if (!rs.length) { $("ringSvg").innerHTML = ""; $("ringList").innerHTML = ""; return; }
+  const W = 260, C = 130, R0 = 38, step = (C - 10 - R0) / Math.max(1, rs.length - 1);
+  const circ = rs.map((r, i) => ({ ...r, rad: R0 + i * step })).reverse();
+  $("ringSvg").innerHTML = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Companies hiring your major at each distance">` +
+    circ.map((r) => `<circle class="r${r.mi === d.mi ? " on" : ""}" cx="${C}" cy="${C}" r="${r.rad}" data-mi="${r.mi}"><title>${r.mi} mi: ${r.companies} companies</title></circle>` +
+      `<text x="${C}" y="${C - r.rad + 13}" text-anchor="middle">${r.mi} mi · ${r.companies}</text>`).join("") +
+    `<circle class="dot" cx="${C}" cy="${C}" r="5"></circle></svg>`;
+  const max = Math.max(1, ...rs.map((r) => r.companies));
+  $("ringList").innerHTML = rs.map((r) => `<button type="button" data-mi="${r.mi}" aria-pressed="${r.mi === d.mi}"><span>${r.mi} mi</span><span class="bar"><i style="width:${(r.companies / max * 100).toFixed(1)}%"></i></span><span><b>${nf(r.companies)}</b> ${r.companies === 1 ? "company" : "companies"}</span></button>`).join("");
+  document.querySelectorAll("#ringSvg [data-mi], #ringList [data-mi]").forEach((el) => el.addEventListener("click", () => {
+    const mi = +el.dataset.mi; if (mi === S.mi) return; S.mi = mi;
+    if ([10, 25, 50, 100, 150, 200].includes(mi)) $("miSel").value = String(mi); store.set("btp_mi", String(mi)); track("market_ring", { mi }); load(); }));
+}
+const jobsUrl = (extra) => "/jobs/?" + new URLSearchParams({ major: S.fields, mn: S.name, near: S.near, mi: String(Math.min(S.mi, 200)), ...extra }).toString();
+function top(d) {
+  const list = d.near.top;
+  $("topH").textContent = `Who's hiring near you`;
+  $("top").innerHTML = list.length ? list.map((c) => {
+    const parts = [c.intern && plural(c.intern, "internship", "internships"), c.fulltime && plural(c.fulltime, "entry-level job", "entry-level jobs"), c.hourly && plural(c.hourly, "part-time job", "part-time jobs"), c.shadow && plural(c.shadow, "shadowing spot", "shadowing spots")].filter(Boolean);
+    return `<li><span class="ini" data-logo-id="${esc(c.id)}">${esc(ini(c.company))}</span><span class="t"><a class="n" href="/jobs/?company=${encodeURIComponent(c.id)}&mode=list&kind=all">${esc(c.company)}</a>${c.new7 ? `<span class="pill">${nf(c.new7)} new</span>` : ""}` +
+      `<div class="m">${parts.join(" · ")} · ${c.mi ? nf(c.mi) + " mi" : "nearby"}</div><div class="rl">${c.roles.map(esc).join(" · ")}</div></span></li>`;
+  }).join("") : `<li class="empty">No companies hiring your major within ${d.mi} miles right now.</li>`;
+  $("topActs").innerHTML = d.near.companies ? `<a class="btn" href="${esc(jobsUrl({ kind: "intern" }))}">See every internship near you</a><a class="btn2" href="${esc(jobsUrl({ kind: "fulltime" }))}">Entry-level jobs</a>` : "";
+}
+function jobRow(j, withMi = true) {
+  return `<li><span class="ini" data-logo-id="${esc(j.company_id)}">${esc(ini(j.company))}</span><span class="t"><a href="${esc(j.url)}" target="_blank" rel="noopener nofollow">${esc(j.title)}</a><span>${esc(j.company)} · ${esc(KIND[j.kind] || "job")}${withMi && j.mi != null ? " · " + nf(j.mi) + " mi" : ""}</span></span></li>`;
+}
+function fresh(d) {
+  const f = d.near.fresh;
+  $("fresh").innerHTML = f.length ? f.map((j) => jobRow(j)).join("") : `<li class="empty">Nothing new near you yet.</li>`;
+}
+function early(d) {
+  const n = d.near, us = d.national.early;
+  let h = "";
+  if (n.early.length) h += `<p class="note"><b style="color:var(--ink)">${nf(n.earlyN)} near you</b></p><ul class="jobs">${n.early.map((j) => jobRow(j)).join("")}</ul>`;
+  else h += `<div class="empty">None near you say it outright right now.${us && us.n ? ` Across the US, <b>${nf(us.n)}</b> internships in your area do, at ${plural(us.companies, "company", "companies")}:` : ""}</div>`;
+  if (us && us.list.length) h += `${n.early.length ? `<p class="note" style="margin-top:10px">Across the US: <b>${nf(us.n)}</b> at ${plural(us.companies, "company", "companies")}.</p>` : ""}<ul class="jobs">${us.list.slice(0, n.early.length ? 4 : 8).map((j) => jobRow(j, false)).join("")}</ul>`;
+  $("early").innerHTML = h;
+}
+function pay(d) {
+  const p = d.pay, money = (v) => "$" + (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
+  if (p && p.med) {
+    $("paySub").textContent = `Internships near you whose employer posted pay (${nf(p.n)} postings). Per hour, yearly pay turned into hourly at 2,080 hours.`;
+    $("pay").innerHTML = `<div class="big">${money(p.med)}/hr</div><p class="note">Median. The middle half of postings pay ${money(p.p25)} to ${money(p.p75)} an hour. A 12-week summer at 40 hours at the median is about $${nf(Math.round(p.med * 40 * 12 / 100) * 100)} before taxes.</p>`;
+  } else if (d.payUs && d.payUs.length) {
+    $("paySub").textContent = `Too few internships near you show pay${p && p.n ? ` (${p.n})` : ""}, so here's the whole country for your areas. Per hour.`;
+    $("pay").innerHTML = d.payUs.map((b) => `<p style="margin:0 0 8px"><b>${money(b.med)}/hr</b> <span class="note">median · ${esc(b.label)} · middle half ${money(b.p25)}–${money(b.p75)} · ${nf(b.n)} postings</span></p>`).join("") + `<a href="/pay/">See all internship pay</a>`;
+  } else $("pay").innerHTML = `<div class="empty">Not enough internships in your areas show pay yet. <a href="/pay/">See internship pay overall</a></div>`;
+}
+function radar(d) {
+  const r = d.radar, fmt = (s) => new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  $("radar").innerHTML = (r.soon.length ? `<ul class="co">${r.soon.map((c) => `<li><span class="ini" data-logo-id="${esc(c.id)}">${esc(ini(c.name))}</span><span class="t"><a class="n" href="/radar/?q=${encodeURIComponent(c.name)}">${esc(c.name)}</a><div class="m">Usually opens around ${fmt(c.typical)} · ${c.seasons > 1 ? c.seasons + " seasons of history" : "1 season of history"}</div></span></li>`).join("")}</ul>` : `<div class="empty">No companies in your areas are expected to open in the next couple of months.</div>`) +
+    (r.openedN ? `<p class="note" style="margin-top:8px">${plural(r.openedN, "company", "companies")} in your areas already opened this season.</p>` : "") + `<a href="/radar/">Open the Opening Radar</a>`;
+}
+function national(d) {
+  const n = d.national;
+  $("natSub").textContent = `Every open job in ${S.name ? S.name + "'s" : "your"} areas, anywhere in the US.`;
+  $("natMini").innerHTML = `<div><b>${nf(n.companies)}</b><span>companies</span></div><div><b>${nf(n.intern)}</b><span>internships</span></div><div><b>${nf(n.fulltime)}</b><span>entry-level jobs</span></div>`;
+  const max = Math.max(1, ...n.bars.map((b) => b.intern));
+  $("bars").innerHTML = (n.rank ? `<p class="note" style="margin:0 0 6px">${esc(n.rankArea)} is <b style="color:var(--ink)">#${n.rank} of ${n.of}</b> areas for open internships.</p>` : "") +
+    n.bars.filter((b) => b.intern || b.mine).map((b) => `<div class="${b.mine ? "me" : ""}"><span>${esc(b.label)}</span><span class="tr"><i style="width:${(b.intern / max * 100).toFixed(1)}%"></i></span><span>${nf(b.intern)}</span></div>`).join("");
+}
+function share(d) {
+  const url = location.origin + "/market/?" + new URLSearchParams({ major: S.fields, mn: S.name, near: S.near, mi: String(S.mi) }).toString();
+  const text = d.near.companies ? `${d.near.companies} ${d.near.companies === 1 ? "company is" : "companies are"} hiring ${S.name || "my major"} within ${d.mi} mi of ${d.places[0].q} right now. See yours:` : d.share;
+  $("shareText").textContent = text;
+  $("shareBtn").onclick = async () => { track("market_share", { how: navigator.share ? "share" : "copy" });
+    if (navigator.share) { try { await navigator.share({ title: "Your market", text, url }); return; } catch { return; } }
+    copy(text + " " + url); };
+  $("copyBtn").onclick = () => { track("market_share", { how: "copy" }); copy(url); };
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); $("shareOk").textContent = "Copied"; } catch { $("shareOk").textContent = t; } setTimeout(() => ($("shareOk").textContent = ""), 3000); }
+
+// ── start ──
+defaults();
+if (!S.near) { S.near = await schoolCity(); }
+wireForm();
+if (S.fields && S.near) load(); else { $("startBox").hidden = false; (S.fields ? $("nearIn") : $("majorIn")).focus({ preventScroll: true }); }
+</script>
+</body>
+</html>

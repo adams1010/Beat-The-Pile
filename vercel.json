@@ -41,7 +41,7 @@
   ],
   "functions": {
     "api/listings.js": {
-      "includeFiles": "{radar/radar.json,data/us-places.json,data/us-zips.json}"
+      "includeFiles": "{radar/radar.json,pay/jobs.json,pay/stats.json,data/us-places.json,data/us-zips.json}"
     },
     "api/sync.js": {
       "includeFiles": "data/us-places.json"

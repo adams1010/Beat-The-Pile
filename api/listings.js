@@ -26,6 +26,10 @@ import { geoAlbersUsa } from "d3-geo";
 const PROJ = geoAlbersUsa().scale(1300).translate([487.5, 305]);
 export const project = (lat, lng) => { const xy = PROJ([lng, lat]); return xy ? [Math.round(xy[0] * 10) / 10, Math.round(xy[1] * 10) / 10] : null; };
 import { zipToState } from "../lib/geo.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { areasOf, areaLabels, summarizeNear, nationalOf, radarSoon, payNear, shareLine, earlyNational, RINGS } from "../lib/market.js";
 
 const FIELD_KEYS = new Set([...FIELDS.map(([k]) => k), "other"]);
 const STATES = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR".split(" "));
@@ -132,31 +136,35 @@ function majorFilter(p) {
 /** "Within N miles of a ZIP / city": nearest first, each listing with its distance (city center to city center).
  *  Only listings whose location names a real US city are on the map; remote and "4 Locations" postings are counted
  *  separately so the page can say so instead of quietly hiding or guessing them. */
-async function nearby(p, res) {
+/** Typed places ("Blacksburg, VA|24060") → points. {places} or {status, body} to answer with. */
+function resolvePlaces(p) {
   // Nov 13: forgiving — typos ("washingdon dc"), missing commas, misspelled states, bare big-city names (lib/geocode.js resolvePlace)
   // Nov 20: up to 5 places ("near=A|B"); a job counts when it's within mi of ANY of them, and says which one is closest.
   const places = [];
   for (const typed of p.near.split("|")) {
     const R = resolvePlace(typed);
-    if (R?.choices?.length) { res.setHeader("Cache-Control", "s-maxage=86400");
-      return res.status(400).json({ error: R.fixed ? "Did you mean one of these?" : `There's more than one ${R.choices[0].split(",")[0]}. Which state?`, choices: R.choices.slice(0, 30), place: typed }); }
-    if (!R?.pt) { res.setHeader("Cache-Control", "no-store"); return res.status(400).json({ error: `We couldn't find ${p.near.includes("|") ? `“${typed}”` : "that place"}. Try a city and state (Blacksburg, VA) or a 5-digit ZIP code.`, place: typed }); }
+    if (R?.choices?.length) return { status: 400, cache: "s-maxage=86400", body: { error: R.fixed ? "Did you mean one of these?" : `There's more than one ${R.choices[0].split(",")[0]}. Which state?`, choices: R.choices.slice(0, 30), place: typed } };
+    if (!R?.pt) return { status: 400, cache: "no-store", body: { error: `We couldn't find ${p.near.includes("|") ? `“${typed}”` : "that place"}. Try a city and state (Blacksburg, VA) or a 5-digit ZIP code.`, place: typed } };
     const q = /^\d{5}$/.test(typed) ? typed : R.q;
     const st = /^\d{5}$/.test(q) ? zipToState(q) : geocodeOne(q)?.state || null;
     places.push({ q, typed, fixedTo: R.fixed ? R.q : null, others: R.others || [], center: R.pt, state: st });
   }
+  return { places };
+}
+/** Every live listing (p's major/kind/word filters) within mi of ANY place, each with .mi (+ .from with 2+ places, .at for multi-site). */
+async function nearHits(p, places, mi = p.mi, cols = COLS) {
   const multi = places.length > 1;
   const r4 = (x) => Math.round(x * 1e4) / 1e4;
-  const boxes = places.map(({ center }) => { const dLat = p.mi / 69, dLng = p.mi / (69 * Math.cos((center[0] * Math.PI) / 180));
+  const boxes = places.map(({ center }) => { const dLat = mi / 69, dLng = mi / (69 * Math.cos((center[0] * Math.PI) / 180));
     return `and(geo_lat.gte.${r4(center[0] - dLat)},geo_lat.lte.${r4(center[0] + dLat)},geo_lng.gte.${r4(center[1] - dLng)},geo_lng.lte.${r4(center[1] + dLng)})`; });
-  const q = `listings?select=${COLS},geo_pts&${LIVE}${majorFilter(p)}&and=(or(${boxes.join(",")},geo_n.gt.1)${hasGroups(p) ? "," + wordGroups(p).join(",") : ""})&order=first_seen.desc,id.asc`;
+  const q = `listings?select=${cols},geo_pts&${LIVE}${majorFilter(p)}&and=(or(${boxes.join(",")},geo_n.gt.1)${hasGroups(p) ? "," + wordGroups(p).join(",") : ""})&order=first_seen.desc,id.asc`;
   const cand = [];
   for (let off = 0; off < 20000; off += 1000) { const page = await db.select(`${q}&limit=1000&offset=${off}`); cand.push(...page); if (page.length < 1000) break; }
   const hits = [];
   for (const l of cand) {
     let d = Infinity, from = null, near = null;
     for (const pl of places) for (const pt of l.geo_pts || []) { const m = miles(pl.center, pt); if (m < d) { d = m; from = pl.q; near = pt; } }
-    if (d <= p.mi) {
+    if (d <= mi) {
       const { geo_pts, ...rest } = l;
       // Nov 29: a posting open in several places says which one the distance is to (`at`); the card shows that place,
       // not the first one ("Peraton · Herndon, VA · 2 mi" near Blacksburg was its Blacksburg-area site)
@@ -164,6 +172,13 @@ async function nearby(p, res) {
       hits.push({ ...rest, mi: Math.round(d), ...(multi ? { from } : {}), ...(at ? { at } : {}) });
     }
   }
+  return hits;
+}
+async function nearby(p, res) {
+  const R = resolvePlaces(p);
+  if (!R.places) { res.setHeader("Cache-Control", R.cache); return res.status(R.status).json(R.body); }
+  const places = R.places;
+  const hits = await nearHits(p, places);
   hits.sort((a, b) => a.mi - b.mi || (a.first_seen < b.first_seen ? 1 : -1));
   const states = [...new Set(places.map((x) => x.state).filter(Boolean))];
   const [remote, unplaced, lastRun] = await Promise.all([
@@ -177,6 +192,55 @@ async function nearby(p, res) {
   return res.status(200).json({ listings: withKind(page), meta: { count: hits.length, kind: p.kind, lastSync: lastRun?.[0]?.ran_at || null,
     near: one(places[0]), places: places.map(one), states, remote, unplacedInState: unplaced,
     ...(p.limit != null ? { limit: p.limit, offset: p.offset, more: p.offset + p.limit < hits.length } : {}) } });
+}
+
+/** A repo json file (Vercel: includeFiles in vercel.json; local/tests: next to lib/), read once per instance for 10 min. */
+const HERE = path.dirname(fileURLToPath(import.meta.url));   // not URL.pathname: "/C:/…" on Windows
+const fileMemo = {};
+function repoJson(rel) {
+  const m = fileMemo[rel]; if (m && Date.now() - m.at < 600000) return m.data;
+  let data = null;
+  for (const f of [path.join(process.cwd(), rel), path.join(HERE, "..", rel)]) { try { if (fs.existsSync(f)) { data = JSON.parse(fs.readFileSync(f, "utf8")); break; } } catch {} }
+  fileMemo[rel] = { at: Date.now(), data };
+  return data;
+}
+
+/** Dec 4: "Your market" (/market/). GET ?market=1&field=civil&near=Blacksburg, VA&mi=50 → how many companies are hiring
+ *  this major near this place right now (every job type, split by type), rings out to the farthest ring we read, top
+ *  companies, newest roles, internships that name first/second-year students, posted pay, the whole country for the same
+ *  areas, where the areas rank, and Radar estimates. Live listings only (lib/market.js). */
+async function market(p, res) {
+  const areas = areasOf(p.field);
+  if (!areas.length) return res.status(400).json({ error: "Pick a major first" });
+  if (!p.near) return res.status(400).json({ error: "Pick a place: a city and state or a ZIP code" });
+  const R = resolvePlaces(p);
+  if (!R.places) { res.setHeader("Cache-Control", R.cache); return res.status(R.status).json(R.body); }
+  const places = R.places;
+  const readMi = Math.min(300, Math.max(p.mi, 100));
+  const P = { ...p, kind: "all", field: areas.join(","), words: [], cat: null };
+  // Internships anywhere in the US that name first/second-year students (title words; lib/market.js EARLY_YEAR re-checks)
+  const EARLY_Q = ["freshm", "sophomore", "first-year", "first year", "1st year", "underclass", "early insight", "explore intern", "explore program", "discovery program", "pre-intern", "rising junior"];
+  const earlyQ = `listings?select=id,company_id,company,title,location,url,kind,first_seen&${LIVE}&kind=eq.intern&field=in.(${areas.join(",")})&or=(${EARLY_Q.map((w) => `title.ilike.*${w.replace(/ /g, "%20")}*`).join(",")})&order=first_seen.desc&limit=200`;
+  const [rows, groups, lastRun, earlyUs] = await Promise.all([
+    nearHits(P, places, readMi, "id,company_id,company,title,location,url,kind,first_seen,field"),
+    scanAll(),
+    db.select("feed_runs?select=ran_at&order=ran_at.desc&limit=1"),
+    db.select(earlyQ).catch(() => null),
+  ]);
+  const near = summarizeNear(rows, { mi: p.mi, readMi });
+  const radar = radarSoon(repoJson("radar/radar.json")?.companies, areas);
+  const pay = payNear(rows.filter((r) => r.mi <= p.mi), repoJson("pay/jobs.json")?.j);
+  const payUs = (repoJson("pay/stats.json")?.byField || []).filter((b) => areas.includes(b.key) && b.n >= 5);
+  const label = areaLabels(areas).map((a) => a.label).join(" + ");
+  const place = places.map((x) => x.q).join(" + ");
+  res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=86400");
+  return res.status(200).json({
+    areas: areaLabels(areas), place, places: places.map((x) => ({ q: x.q, typed: x.typed, fixedTo: x.fixedTo, state: x.state })),
+    mi: p.mi, readMi, rings: RINGS.filter((x) => x <= readMi),
+    near, national: { ...nationalOf(groups, areas), early: earlyUs ? earlyNational(earlyUs) : null }, radar, pay, payUs,
+    share: shareLine({ label, place, mi: p.mi, near }),
+    lastSync: lastRun?.[0]?.ran_at || null, at: new Date().toISOString(),
+  });
 }
 
 /** One pass over every open internship: company_id → {company, n}, plus counts per field (major). */
@@ -342,6 +406,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ listings: withKind(rows).map((l) => ({ ...l, open: !l.closed_at && l.link_ok !== false })), meta: { count: rows.length } });
     }
 
+    if (q0.market === "1") return await market(p, res);
     if (p.near) return await nearby(p, res);
     if (req.query?.dots === "1") return await dots(p, res);
 

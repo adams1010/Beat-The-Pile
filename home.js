@@ -1,4 +1,4 @@
-/* built from src/home.jsx 5a7f33faab01c702 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx 983d9e9791290b68 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -1050,6 +1050,182 @@ function D_upcomingFairs(fairs, own, today) {
     mine: mine.length > 0
   };
 }
+function HomeMarket() {
+  const [m, setM] = React.useState(null);
+  React.useEffect(() => {
+    const get = k => {
+      try {
+        return localStorage.getItem(k) || "";
+      } catch (e) {
+        return "";
+      }
+    };
+    let f = get("btp_major"),
+      name = get("btp_major_name_key") === f ? get("btp_major_name") : "";
+    if (f === "eng") {
+      f = "mechanical,electrical,civil,chemical,industrial,engineering";
+      name = name || "Engineering";
+    }
+    if (!/^[a-z_,]+$/.test(f) || f === "all") {
+      setM({
+        ask: true
+      });
+      return;
+    }
+    const near = get("btp_near"),
+      mi = [10, 25, 50, 100, 150, 200].includes(+get("btp_mi")) ? +get("btp_mi") : 50;
+    const go = place => {
+      if (!place) {
+        setM({
+          ask: true
+        });
+        return;
+      }
+      fetch(`/api/listings?market=1&field=${encodeURIComponent(f)}&near=${encodeURIComponent(place)}&mi=${mi}`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => setM({
+        d,
+        name: name || (d.areas || []).map(a => a.label).join(" + "),
+        place,
+        mi,
+        f
+      })).catch(() => setM({
+        ask: true
+      }));
+    };
+    if (near) {
+      go(near);
+      return;
+    }
+    const sid = +get("btp_school_id");
+    if (!sid) {
+      setM({
+        ask: true
+      });
+      return;
+    }
+    fetch("/schools/index.json").then(r => r.json()).then(rows => {
+      const r = (rows || []).find(x => x[0] === sid);
+      go(r ? `${r[3]}, ${r[4]}` : "");
+    }).catch(() => setM({
+      ask: true
+    }));
+  }, []);
+  if (!m) return null;
+  const fmt = n => Number(n || 0).toLocaleString();
+  const box = {
+    background: "#060A2C",
+    borderRadius: 10,
+    padding: "18px 20px",
+    color: "#fff",
+    minWidth: 0
+  };
+  if (m.ask) return React.createElement("section", {
+    style: box
+  }, React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 600,
+      letterSpacing: "-0.01em",
+      margin: "0 0 4px"
+    }
+  }, "How many companies are hiring your major near you?"), React.createElement("p", {
+    style: {
+      margin: "0 0 12px",
+      color: "#AEB9CC",
+      fontSize: 15
+    }
+  }, "Pick your major and a city. Live counts from each company's own job board."), React.createElement("a", {
+    href: "/market/",
+    style: {
+      display: "inline-block",
+      background: "#B0F701",
+      color: "#060A2C",
+      fontWeight: 600,
+      borderRadius: 999,
+      padding: "9px 18px",
+      textDecoration: "none",
+      fontSize: 15
+    }
+  }, "See your market"));
+  const n = m.d.near,
+    url = "/market/?" + new URLSearchParams({
+      major: m.f,
+      mn: m.name,
+      near: m.place,
+      mi: String(m.mi)
+    }).toString();
+  const t = (b, s) => React.createElement("div", {
+    style: {
+      background: "#0E1440",
+      border: "1px solid #22304D",
+      borderRadius: 10,
+      padding: "10px 12px",
+      minWidth: 0
+    }
+  }, React.createElement("b", {
+    style: {
+      ...DM,
+      display: "block",
+      fontSize: 24,
+      fontWeight: 600,
+      color: "#B0F701",
+      letterSpacing: "-0.02em"
+    }
+  }, fmt(b)), React.createElement("span", {
+    style: {
+      fontSize: 13,
+      color: "#AEB9CC"
+    }
+  }, s));
+  return React.createElement("section", {
+    style: box
+  }, React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      gap: 12,
+      flexWrap: "wrap",
+      marginBottom: 12
+    }
+  }, React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 600,
+      letterSpacing: "-0.01em",
+      margin: 0,
+      minWidth: 0,
+      overflowWrap: "anywhere"
+    }
+  }, "Your market: ", React.createElement("span", {
+    "data-noi18n": true
+  }, m.name), " near ", React.createElement("span", {
+    "data-noi18n": true
+  }, m.place)), React.createElement("a", {
+    href: url,
+    style: {
+      color: "#B0F701",
+      fontWeight: 600,
+      textDecoration: "none",
+      fontSize: 14.5
+    }
+  }, "See your market \u2192")), React.createElement("div", {
+    className: "d-mkt",
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(4,minmax(0,1fr))",
+      gap: 8
+    }
+  }, t(n.companies, `companies within ${m.mi} mi`), t(n.intern, "internships"), t(n.fulltime, "entry-level jobs"), t(n.new7, "new this week")), n.top.length > 0 && React.createElement("p", {
+    style: {
+      margin: "12px 0 0",
+      fontSize: 14,
+      color: "#AEB9CC",
+      overflowWrap: "anywhere"
+    }
+  }, "Hiring most: ", React.createElement("span", {
+    "data-noi18n": true
+  }, n.top.slice(0, 3).map(c => c.company).join(" · "))));
+}
 function HomeMore({
   fresh
 }) {
@@ -1609,7 +1785,7 @@ function LandingD({
       fontSize: 15,
       color: "#55627A"
     }
-  }, n == null ? "" : fmt(n)))))), React.createElement(HomeMore, {
+  }, n == null ? "" : fmt(n)))))), React.createElement(HomeMarket, null), React.createElement(HomeMore, {
     fresh: fresh
   })), React.createElement("aside", {
     className: "d-tools",

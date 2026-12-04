@@ -229,6 +229,41 @@ function D_upcomingFairs(fairs,own,today){
   const mine=own?up.filter(f=>String(f.unitid)===String(own)):[];
   return {list:(mine.length?mine:up).slice(0,4),mine:mine.length>0};
 }
+// Dec 4: "Your market" on the homepage. Knows your major + place (this device's /jobs or /market/ choices, else your
+// school's city) → 4 live numbers + the top 3 companies; doesn't → one line that opens /market/. Same request as /market/.
+function HomeMarket(){
+  const [m,setM]=React.useState(null);
+  React.useEffect(()=>{
+    const get=(k)=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
+    let f=get("btp_major"),name=get("btp_major_name_key")===f?get("btp_major_name"):"";
+    if(f==="eng"){f="mechanical,electrical,civil,chemical,industrial,engineering";name=name||"Engineering";}
+    if(!/^[a-z_,]+$/.test(f)||f==="all"){setM({ask:true});return;}
+    const near=get("btp_near"),mi=[10,25,50,100,150,200].includes(+get("btp_mi"))?+get("btp_mi"):50;
+    const go=(place)=>{if(!place){setM({ask:true});return;}
+      fetch(`/api/listings?market=1&field=${encodeURIComponent(f)}&near=${encodeURIComponent(place)}&mi=${mi}`).then(r=>r.ok?r.json():Promise.reject(r.status))
+        .then(d=>setM({d,name:name||(d.areas||[]).map(a=>a.label).join(" + "),place,mi,f})).catch(()=>setM({ask:true}));};
+    if(near){go(near);return;}
+    const sid=+get("btp_school_id"); if(!sid){setM({ask:true});return;}
+    fetch("/schools/index.json").then(r=>r.json()).then(rows=>{const r=(rows||[]).find(x=>x[0]===sid);go(r?`${r[3]}, ${r[4]}`:"");}).catch(()=>setM({ask:true}));
+  },[]);
+  if(!m)return null;
+  const fmt=(n)=>Number(n||0).toLocaleString();
+  const box={background:"#060A2C",borderRadius:10,padding:"18px 20px",color:"#fff",minWidth:0};
+  if(m.ask)return(<section style={box}><h2 style={{fontSize:20,fontWeight:600,letterSpacing:"-0.01em",margin:"0 0 4px"}}>How many companies are hiring your major near you?</h2>
+    <p style={{margin:"0 0 12px",color:"#AEB9CC",fontSize:15}}>Pick your major and a city. Live counts from each company's own job board.</p>
+    <a href="/market/" style={{display:"inline-block",background:"#B0F701",color:"#060A2C",fontWeight:600,borderRadius:999,padding:"9px 18px",textDecoration:"none",fontSize:15}}>See your market</a></section>);
+  const n=m.d.near,url="/market/?"+new URLSearchParams({major:m.f,mn:m.name,near:m.place,mi:String(m.mi)}).toString();
+  const t=(b,s)=>(<div style={{background:"#0E1440",border:"1px solid #22304D",borderRadius:10,padding:"10px 12px",minWidth:0}}><b style={{...DM,display:"block",fontSize:24,fontWeight:600,color:"#B0F701",letterSpacing:"-0.02em"}}>{fmt(b)}</b><span style={{fontSize:13,color:"#AEB9CC"}}>{s}</span></div>);
+  return(<section style={box}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:12,flexWrap:"wrap",marginBottom:12}}>
+      <h2 style={{fontSize:20,fontWeight:600,letterSpacing:"-0.01em",margin:0,minWidth:0,overflowWrap:"anywhere"}}>Your market: <span data-noi18n>{m.name}</span> near <span data-noi18n>{m.place}</span></h2>
+      <a href={url} style={{color:"#B0F701",fontWeight:600,textDecoration:"none",fontSize:14.5}}>See your market →</a></div>
+    <div className="d-mkt" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:8}}>
+      {t(n.companies,`companies within ${m.mi} mi`)}{t(n.intern,"internships")}{t(n.fulltime,"entry-level jobs")}{t(n.new7,"new this week")}</div>
+    {n.top.length>0&&<p style={{margin:"12px 0 0",fontSize:14,color:"#AEB9CC",overflowWrap:"anywhere"}}>Hiring most: <span data-noi18n>{n.top.slice(0,3).map(c=>c.company).join(" · ")}</span></p>}
+  </section>);
+}
+
 function HomeMore({fresh}){
   const [fairs,setFairs]=React.useState(null);
   React.useEffect(()=>{
@@ -332,6 +367,8 @@ function LandingD({onQuiz,onPage}){
             <a key={k} className={i>=4?"d-more":undefined} href={`/jobs/?major=${k}&state=all`} style={{...card,borderRadius:10,textDecoration:"none",color:"#060A2C",padding:18,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}><span style={{fontWeight:600,fontSize:17.5}}>{D_FIELD[k]}</span><span style={{...DM,fontSize:15,color:"#55627A"}}>{n==null?"":fmt(n)}</span></a>))}
         </div>
       </section>
+
+      <HomeMarket/>
 
       <HomeMore fresh={fresh}/>
 
