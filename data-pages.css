@@ -57,6 +57,7 @@ a.row:hover{background:#F5F7FA}
 .jobs .t a:hover{text-decoration:underline}
 .jobs .t span{font-size:13.5px;color:var(--muted)}
 .pay{flex:none;font-weight:600;color:var(--green-dark);background:var(--tint);border-radius:999px;padding:3px 10px;font-size:13.5px;white-space:nowrap}
+@media (max-width:420px){.jobs li{flex-wrap:wrap;row-gap:6px}.jobs li .t{flex:1 1 calc(100% - 44px)}.jobs li .pay{margin-left:44px}}
 /* calculator */
 .calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:520px){.calc{grid-template-columns:minmax(0,1fr)}}
