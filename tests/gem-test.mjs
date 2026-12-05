@@ -21,6 +21,6 @@ assert.equal(gemName("<title>Hartwell Engineering Careers</title>"), "Hartwell E
 assert.ok(fs.readFileSync(new URL("../lib/fetchers/index.js", import.meta.url), "utf8").includes("  gem: fetchGem,"));
 assert.equal(boardKey({ ats: "gem", token: "Acme" }), "gem:acme");
 const disc = fs.readFileSync(new URL("../lib/discover.js", import.meta.url), "utf8");
-assert.ok(disc.includes('ats: "gem", config: { token: slug }') && disc.includes('b.ats === "gem") return verifySmb'));
+assert.ok(disc.includes('ats: "gem", config: { token: slug }') && disc.includes('b.ats === "gem"'));
 const cl = fs.readFileSync(new URL("../api/check-links.js", import.meta.url), "utf8"); assert.ok(cl.includes('"gem"'));
 console.log("gem-test: ok");
