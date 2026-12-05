@@ -76,7 +76,7 @@
     } else {
       SCHOOL = "";
       biz.head({ title: "Career fairs", sub: "Pick a school, then tick the fairs you'll be at. Students who are going and open to employers show up in your Orbit.",
-        acts: `<a class="btn lime" href="/business/packages/">Get featured at a fair</a>` });
+        acts: `<a class="btn lime" href="/business/packages/">Get featured at a fair</a><a class="btn" href="/business/schools/">Compare schools</a>` });
       const q = SQ.toLowerCase(), names = [...bySchool.keys()].filter((n) => !q || n.toLowerCase().includes(q)).sort((a, b) => (bySchool.get(b).some((f) => C.mine.includes(f.id)) - bySchool.get(a).some((f) => C.mine.includes(f.id))) || a.localeCompare(b));   // Nov 30: your schools first, then A–Z
       body = `${mineUp.length ? `<section class="card"><h2>Your fairs</h2>${mineUp.map(row).join("")}</section>` : ""}
         <section class="card"><h2>Pick a school</h2><p class="sub">${bySchool.size} schools have upcoming fairs on Beat the Pile.</p>

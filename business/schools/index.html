@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compare schools | Beat the Pile Business</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/schools/ (Dec 5 2026, owner: "employers like the fact that we're splitting up by school"): one row per school,
+     live counts only (POST /api/me {action:"biz_schools"} → lib/bizschools.js). The first live piece of the Orbit galaxy idea. */
+  .srow{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr)) minmax(0,1.6fr);gap:12px;align-items:center;padding:12px 8px;border-top:1px solid #EEF1F6}
+  .srow.h{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding-top:0}
+  .srow .num{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}.srow.h .num{font-size:12.5px}
+  button.srow{width:100%;background:#fff;border:0;border-top:1px solid #EEF1F6;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}
+  button.srow:hover{background:#F7F9FC}button.srow[aria-expanded="true"]{background:#F2FADF}
+  .sn{display:flex;gap:10px;align-items:center;min-width:0}.sn b{font-size:15px;overflow-wrap:anywhere}
+  .ini{width:34px;height:34px;border-radius:8px;background:#060A2C;color:#B0F701;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .yours{font-size:11.5px;font-weight:600;color:#4A7000;background:#F2FADF;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .fair small{display:block;color:var(--muted);font-size:12.5px}
+  .det{padding:6px 8px 18px;border-top:1px solid #EEF1F6;background:#FBFCFE}
+  .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media (max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+  .det h3{font-size:14px;margin:10px 0 8px}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:3px 10px;font-size:13px;margin-bottom:8px}.bar span:last-of-type{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar i{grid-column:1/3;height:7px;border-radius:999px;background:#EEF1F6;display:block}.bar i b{display:block;height:7px;border-radius:999px;background:#4A7000}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .note{font-size:13px;color:var(--muted);line-height:1.55}
+  @media (max-width:820px){
+    .srow{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px;align-items:end}.srow.h{display:none}.srow.h+button.srow{border-top:0}
+    .srow .sn{grid-column:1/-1}.srow .fair{grid-column:1/-1}
+    .srow .num{text-align:left}.srow .num::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--muted)}
+  }
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Compare schools</h1><p>Every school is its own pool of students. See where yours are.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (iso) => { const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : MON[d.getMonth()] + " " + d.getDate(); };
+  const n = (x) => x == null ? "–" : Number(x).toLocaleString("en-US");
+  const ini = (s) => String(s || "").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter((w) => w && !/^(of|the|and|at)$/i.test(w)).slice(0, 3).map((w) => w[0]).join("").toUpperCase() || "?";
+  let D = null, OPEN = null;
+  try { OPEN = sessionStorage.getItem("btp_cmp_open") || null; } catch {}
+  function bars(list, label = (x) => x){
+    if (!list.length) return `<p class="empty">Fewer than 3 students in any one group yet.</p>`;
+    const top = Math.max(...list.map((x) => x.n));
+    return list.map((x) => `<div class="bar"><span>${esc(label(x.name))}</span><span>${n(x.n)}</span><i><b style="width:${Math.round(x.n / top * 100)}%"></b></i></div>`).join("");
+  }
+  function detail(s){
+    const fairs = s.fairs.length ? s.fairs.map((f) => `<div class="r" style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #EEF1F6;font-size:14px"><span><b data-noi18n>${esc(f.name)}</b> ${f.mine ? '<span class="yours">You\'re going</span>' : ""}<small class="muted" style="display:block">${esc(day(f.date))}</small></span><span style="text-align:right"><b>${n(f.plan)}</b><small class="muted" style="display:block">on their plan</small></span></div>`).join("")
+      : `<p class="empty">No upcoming fairs we know of. <button type="button" class="linkish" data-add="fair">Add one</button></p>`;
+    return `<div class="det" id="det-${esc(s.key)}"><div class="dgrid">
+      <div><h3>Majors (open to employers)</h3>${bars(s.majors)}</div>
+      <div><h3>Class years (open to employers)</h3>${bars(s.years, (y) => "Class of " + y)}</div>
+      <div><h3>Upcoming career fairs</h3>${fairs}</div></div>
+      <div class="acts"><a class="btn pri" href="/business/talent/?school=${encodeURIComponent(s.name)}">See these students in Find talent</a>
+        <a class="btn" href="/business/fairs/?school=${encodeURIComponent(s.name)}">Career fairs at ${esc(s.name)}</a></div></div>`;
+  }
+  function render(){
+    const d = D, S = d.schools;
+    biz.head({ title: "Compare schools", sub: `Where the students are, school by school. Live counts across ${n(d.totals.students)} students on Beat the Pile.`,
+      acts: `<a class="btn lime" href="/business/talent/">Find talent</a><a class="btn" href="/business/fairs/">Career fairs</a>` });
+    if (!S.length) { $("main").innerHTML = `<div class="card center"><h2>No schools to compare yet</h2><p class="sub">A school shows here once 3 or more of its students are on Beat the Pile, or as soon as you pick one of its fairs.</p><a class="btn pri" href="/business/fairs/">Pick your career fairs</a></div>`; return; }
+    const rows = S.map((s) => {
+      const f = s.fairs[0], open = OPEN === s.key;
+      return `<button type="button" class="srow" data-k="${esc(s.key)}" aria-expanded="${open}" aria-controls="det-${esc(s.key)}">
+        <span class="sn"><span class="ini" aria-hidden="true">${esc(ini(s.name))}</span><span style="min-width:0"><b data-noi18n>${esc(s.name)}</b>${s.yours ? ' <span class="yours">Your fair</span>' : ""}</span></span>
+        <span class="num" data-l="On Beat the Pile">${n(s.total)}</span>
+        <span class="num" data-l="Open to employers"><b>${n(s.open)}</b></span>
+        <span class="num" data-l="In what you hire">${d.hireSet ? n(s.inFields) : "–"}</span>
+        <span class="num" data-l="Follow you">${n(s.followers)}</span>
+        <span class="fair">${f ? `<span data-noi18n>${esc(f.name)}</span><small>${esc(day(f.date))}${f.plan ? ` · ${n(f.plan)} on their plan` : ""}</small>` : '<small>No fair coming up</small>'}</span>
+      </button>${open ? detail(s) : ""}`;
+    }).join("");
+    $("main").innerHTML = `${d.hireSet ? "" : `<div class="card" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span class="note"><b style="color:#060A2C">Say which majors you hire</b> and each school shows how many open-to-employer students study them.</span><a class="btn" href="/business/company/#hiring">Add majors</a></div>`}
+      <section class="card" style="padding-bottom:8px">
+        <div class="srow h" aria-hidden="true"><span>School</span><span class="num">On Beat the Pile</span><span class="num">Open to employers</span><span class="num">In what you hire</span><span class="num">Follow you</span><span>Next fair</span></div>
+        ${rows}
+        ${d.counted > S.length ? `<p class="small muted" style="margin:10px 8px 4px">Showing the top ${S.length} of ${n(d.counted)} schools.</p>` : ""}
+      </section>
+      <section class="card note"><h2 style="font-size:16px;color:#060A2C">How it's counted</h2>
+        <p><b>On Beat the Pile</b>: students who picked that school on their profile. <b>Open to employers</b>: of those, the ones with a public profile who turned on "Let employers find me". They're the same students you can message in Find talent.</p>
+        <p><b>In what you hire</b>: open-to-employer students whose major is one you listed under Who you hire, or close to it (same job areas). <b>On their plan</b>: students who starred you in Career Fair Mode and go to that fair or that school.</p>
+        <p>Counts only. Majors and class years show in groups of 3 or more, and we never show who.</p></section>`;
+    document.querySelectorAll("button.srow").forEach((b) => b.onclick = () => {
+      OPEN = OPEN === b.dataset.k ? null : b.dataset.k;
+      try { OPEN ? sessionStorage.setItem("btp_cmp_open", OPEN) : sessionStorage.removeItem("btp_cmp_open"); } catch {}
+      render(); const el = document.querySelector(`button.srow[data-k="${CSS.escape(b.dataset.k)}"]`); el && el.focus();
+    });
+    document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => window.btpSchoolAdd?.open({ type: "fair" }));
+  }
+  biz.start(async (u) => {
+    if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Compare schools", "Sign in to your company account to compare the schools you recruit at."); return; }
+    try { D = await biz.api({ action: "biz_schools" }); render(); }
+    catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Compare schools isn't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
+  });
+})();
+</script>
+<script src="/school-add.js" defer></script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
