@@ -34,8 +34,8 @@
   .sch:hover{border-color:var(--green)}.sch b{font-size:15.5px}.sch small{color:var(--muted);font-size:13px}.sch .mine{color:var(--green);font-weight:600;font-size:12.5px}
   .sfind{max-width:420px;margin:0 0 14px}
   .crumb{display:flex;gap:10px;align-items:center;margin:0 0 6px}.crumb button{background:none;border:0;font:inherit;color:var(--green);font-weight:600;cursor:pointer;padding:0}
-  .nofair{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.nofair>div{min-width:0;flex:1 1 260px}
-  .nofairtog{display:inline-flex;margin:0 0 14px;cursor:pointer}.tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tog input:focus-visible+span{outline:2px solid #4A7000;outline-offset:2px}
+  .nofair{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px}.nofair>div{min-width:0;flex:1 1 260px}
+  .nofairq{margin:22px 0 4px;font-size:13px;color:var(--faint,#5E6A80);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nofairq input{width:16px;height:16px;accent-color:#4A7000;margin:0}.nofairq label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}.tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tog input:focus-visible+span{outline:2px solid #4A7000;outline-offset:2px}
   .tog span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #C9D2E3;border-radius:999px;font-size:14px;font-weight:500;color:#2B3850;background:#fff}
   .tog span::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #9AA6BC;flex:none;box-sizing:border-box}
 </style>
@@ -86,13 +86,14 @@
     }
     // Dec 2 (owner): a company can say it won't be at any career fairs (counts as done on Business home; ticking a fair undoes it)
     const none = !!(B && B.profile && B.profile.noFairs), noneBox = none
-      ? `<section class="card nofair"><div><b>You won't be at any career fairs</b><p class="sub" style="margin:2px 0 0">Your company page doesn't list any fairs. Tick a fair below any time and this goes away.</p></div><button type="button" class="btn" id="noFairsUndo">Undo</button></section>`
-      : !C.mine.length ? `<label class="tog nofairtog"><input type="checkbox" id="noFairs"><span>We won't be at any career fairs</span></label>` : "";
-    $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}${noneBox}<div class="grid"><div>${body}
+      ? `<section class="card nofair"><div><b>You won't be at any career fairs</b><p class="sub" style="margin:2px 0 0">Your company page doesn't list any fairs. Tick a fair above any time and this goes away.</p></div><button type="button" class="btn" id="noFairsUndo">Undo</button></section>`
+      : !C.mine.length ? `<p class="nofairq"><label><input type="checkbox" id="noFairs"><span>We won't be at any career fairs this season</span></label></p>` : "";
+    // Dec 5 (owner): keep this at the very bottom, quiet; we don't promote skipping fairs
+    $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}<div class="grid"><div>${body}
       ${past.length && !SCHOOL ? `<section class="card"><h2>Past fairs you went to</h2>${past.map(row).join("")}</section>` : ""}
       </div><aside><section class="card"><h2>How it works</h2><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.6">
         <li>Student counts are students who said they're going in their Orbit.</li><li>You only see names of students who are going <b>and</b> chose to be found by employers.</li>
-        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>`;
+        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>${noneBox}`;
     document.querySelectorAll("[data-school]").forEach((b) => b.onclick = () => { SCHOOL = b.dataset.school; keepSchool(SCHOOL); history.replaceState(null, "", "?school=" + encodeURIComponent(SCHOOL)); render(); scrollTo({ top: 0 }); });
     document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => window.btpSchoolAdd?.open({ type: "fair" }));
     $("#allSch") && ($("#allSch").onclick = () => { SCHOOL = ""; keepSchool(""); history.replaceState(null, "", location.pathname); render(); });
