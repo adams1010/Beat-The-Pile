@@ -19,7 +19,7 @@ export const config = { maxDuration: 60 };
 const PER_RUN = 60;               // most checks finish in a few seconds (queued companies come with a board link)
 const START_BUDGET_MS = 22000;   // don't start a company after this
 const HARD_STOP_MS = 50000;      // give up on any company still running (Vercel kills the function at 60s)
-const READERS_UPDATED_AT = "2026-12-05T12:00:00Z";   // Dec 5 pm: + Gem   // Dec 5: + Phenom, UKG on *.rec.pro.ukg.net, Oracle links with :443   // Dec 4: + Rippling, Breezy, JazzHR   // Nov 23: Taleo links that only show apply/account pages (+ portal id), Jibe on jibeapply.com   // Nov 20 night: misfiled iCIMS/Eightfold (staff logins, \u002F links, Eightfold on own domain)   // Nov 20: + Jobvite   // Nov 13: re-test Ashby/iCIMS/Eightfold/SmartRecruiters/ADP/Taleo companies parked as "needs a new scraper"   // bump when a new reader ships → re-test companies parked before it
+const READERS_UPDATED_AT = "2026-12-05T14:00:00Z";   // Dec 5 pm: + Gem, ApplicantPro   // Dec 5: + Phenom, UKG on *.rec.pro.ukg.net, Oracle links with :443   // Dec 4: + Rippling, Breezy, JazzHR   // Nov 23: Taleo links that only show apply/account pages (+ portal id), Jibe on jibeapply.com   // Nov 20 night: misfiled iCIMS/Eightfold (staff logins, \u002F links, Eightfold on own domain)   // Nov 20: + Jobvite   // Nov 13: re-test Ashby/iCIMS/Eightfold/SmartRecruiters/ADP/Taleo companies parked as "needs a new scraper"   // bump when a new reader ships → re-test companies parked before it
 // Failed checks are retried after 14 days — 7 in peak hiring season (Aug–Feb), when boards fill up fast — up to 6 tries.
 const inSeason = (d = new Date()) => { const m = d.getUTCMonth(); return m >= 7 || m <= 1; };
 const RETRY_AFTER_DAYS = inSeason() ? 7 : 14;
@@ -112,7 +112,7 @@ export default async function handler(req, res) {
 
   if (mark("hints")) return res.status(200).json({ marks });
   // 1c) A job system we just learned to read → re-test every company parked as "unsupported" on it
-  const NOW_READABLE = /\b(iCIMS|Oracle|Ashby|Eightfold|SmartRecruiters|Paylocity|ADP|Jibe|Taleo|UKG|BambooHR|Workable|Avature|Jobvite|JazzHR|Rippling|Breezy|Gem)\b/;   // add a system here when a new reader ships
+  const NOW_READABLE = /\b(iCIMS|Oracle|Ashby|Eightfold|SmartRecruiters|Paylocity|ADP|Jibe|Taleo|UKG|BambooHR|Workable|Avature|Jobvite|JazzHR|Rippling|Breezy|Gem|ApplicantPro)\b/;   // add a system here when a new reader ships
   // Only companies parked BEFORE the latest readers shipped — otherwise ones that are still unreadable loop forever
   const parked = await db.selectAllAsAdmin(`company_candidates?select=id,detail&status=eq.unsupported&checked_at=lt.${READERS_UPDATED_AT}`);
   const unpark = parked.filter((r) => NOW_READABLE.test(r.detail || "")).map((r) => r.id);
