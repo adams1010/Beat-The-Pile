@@ -257,6 +257,10 @@
   .corole li a{color:#060A2C;font-weight:500;text-decoration:none}.corole li a:hover{text-decoration:underline}.corole li span{font-size:12.5px;color:var(--muted)}
   .cogrp .coall{display:inline-block;margin:0 0 14px 80px;font-weight:600;color:#3A5A00;text-decoration:none}
   @media (max-width:640px){.cogrp .corole{padding-left:18px}.cogrp .coall{margin-left:18px}}
+  .listbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px}
+  .listbar .grpsw{margin:0}
+  .sortlbl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-left:auto}
+  .sortlbl select{font:inherit;font-size:13.5px;font-weight:600;color:#060A2C;border:1px solid #C9D1DE;background:#fff;border-radius:999px;padding:6px 30px 6px 12px;cursor:pointer;max-width:100%}
   .grpsw{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13.5px;color:var(--muted)}
   .grpsw button{font:inherit;font-size:13.5px;font-weight:600;border:1px solid #C9D1DE;background:#fff;color:#060A2C;border-radius:999px;padding:6px 14px;cursor:pointer}
   .grpsw button[aria-pressed="true"]{background:#060A2C;border-color:#060A2C;color:#fff}
@@ -453,6 +457,7 @@
 <script src="/lib/place.js"></script>
 <script src="/lib/resumecheck.js"></script>
 <script type="module">import * as C from "/lib/categories.js"; window.btpCats = C; dispatchEvent(new Event("btpcats"));</script>
+<script type="module">import * as F from "/lib/quizfit.js"; window.btpFit = F; dispatchEvent(new Event("btpfit"));</script>
 <script src="/resume-file.js"></script>
 <header>
   <div class="wrap">
@@ -563,7 +568,7 @@
   // Nov 13: where the work happens, read from the posting's title + location ("Remote", "Hybrid"); everything else is in person
   const workOf = (j) => { const t = `${j.title} ${j.location || ""}`; return /\bhybrid\b/i.test(t) ? "hybrid" : (/\b(remote|work from home|wfh|telecommute|virtual)\b/i.test(t) || j.geo_kind === "remote") ? "remote" : "onsite"; };
   const WORK_NAME = { remote: "Remote", hybrid: "Hybrid", onsite: "In person" };
-  const state = { cat: null, relCat: null, relRows: [], work: "any", payOnly: false, swipe: true, kind: "intern", near: null, nearMeta: null, all: [], savedRows: [], followRows: [], major: "all", st: "ALL", meOnly: false, q: "", savedOnly: false, followOnly: false,   // st: array of states, or "ALL"
+  const state = { sort: "best", cat: null, relCat: null, relRows: [], work: "any", payOnly: false, swipe: true, kind: "intern", near: null, nearMeta: null, all: [], savedRows: [], followRows: [], major: "all", st: "ALL", meOnly: false, q: "", savedOnly: false, followOnly: false,   // st: array of states, or "ALL"
                   user: null, clerk: null, mine: { saved: new Set(), applied: new Set(), starred: new Set(), seenAt: null } };
   const NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
   const statesOf = (j) => String(j.state || "").split(",").filter(Boolean);
@@ -728,6 +733,44 @@
     fetch("/pay/jobs.json").then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.j) { PAY = d.j; render(); } }).catch(() => {});
   }
   setTimeout(loadPay, 600);
+  // ── Sort (Dec 5) ── best = our fit estimate for you (or the search order when you searched), new, pay, near, az
+  const SORTS = [["best", "Best fit for you"], ["new", "Newest"], ["pay", "Highest pay"], ["near", "Closest"], ["az", "Company A to Z"]];
+  const SORT_TIP = { best: "Our estimate: the job title fits your major, open to your class year, closer, newer, and companies you follow first. With a search, the closest match to your words first.",
+    new: "Newest posted first.", pay: "Highest pay the employer posted, per hour. Jobs that don't post pay come after, newest first.", near: "Nearest to the place you searched.", az: "Companies A to Z." };
+  const effSort = () => state.sort === "near" && !state.near ? "best" : state.sort;
+  const PER_HR = { h: 1, y: 1 / 2080, m: 1 / 173, w: 1 / 40 };
+  const payHr = (j) => { const p = payOf(j.id); return p && PER_HR[p[2]] ? (p[0] + p[1]) / 2 * PER_HR[p[2]] : -1; };
+  function fitCtx(){
+    const F = window.btpFit; if (!F) return null;
+    const pr = state.profile || {}, label = MAJOR_LABEL() || pr.major || "";
+    const skills = Array.isArray(pr.skills) ? pr.skills : String(pr.skills || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const now = new Date(), summer = now.getMonth() >= 8 ? now.getFullYear() + 1 : now.getFullYear();
+    let year = 0;
+    const gy = +(pr.gradYear || pr.grad?.year || 0), gt = String(pr.gradTerm || pr.grad?.term || "Spring");
+    if (gy) year = F.classYearAt(`${/fall|winter|dec/i.test(gt) ? "Dec" : "May"} ${gy}`, `Summer ${summer}`);
+    else { try { year = { Freshman: 1, Sophomore: 2, Junior: 3, Senior: 4 }[localStorage.getItem("btp_market_year")] || 0; } catch {} }
+    return { words: state.major === "all" && !pr.major ? [] : F.majorWords(label), fields: state.major === "all" ? [] : state.major.split(","), majorLabel: label, skills, year, term: `Summer ${summer}`, now: Date.now() };
+  }
+  function sortRows(list){
+    const k = effSort();
+    if (k === "best") {
+      if (state.q) return list;                              // a search keeps the closest match to your words first
+      const ctx = fitCtx(); if (!ctx) return list;
+      const fol = (j) => state.mine.starred.has(j.company_id) ? 6 : 0;
+      const sc = new Map(list.map((j) => [j.id, window.btpFit.fitOf({ title: j.title, field: j.field, mi: state.near ? j.mi : null, remote: j.geo_kind === "remote", first_seen: j.first_seen }, ctx).fit + fol(j) + (payOf(j.id) ? 2 : 0)]));
+      return list.slice().sort((a, b) => (sc.get(b.id) - sc.get(a.id)) || (sortKey(b) - sortKey(a)));
+    }
+    if (k === "new") return list.slice().sort((a, b) => sortKey(b) - sortKey(a));
+    if (k === "pay") return list.slice().sort((a, b) => (payHr(b) - payHr(a)) || (sortKey(b) - sortKey(a)));
+    if (k === "near") return list.slice().sort((a, b) => ((a.mi ?? 1e9) - (b.mi ?? 1e9)) || (sortKey(b) - sortKey(a)));
+    if (k === "az") return list.slice().sort((a, b) => String(a.company).localeCompare(String(b.company)) || niceTitle(a.title).localeCompare(niceTitle(b.title)));
+    return list;
+  }
+  addEventListener("btpfit", () => { if (state.loaded && effSort() === "best") render(); });
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "sortSel") return;
+    state.sort = e.target.value; store.set("btp_sort", state.sort); LIST.sig = ""; syncUrl(); render(); track("jobs_sort", { by: state.sort });
+  });
   function render(){
     try { renderRails(); } catch (e) { console.error("[jobs] rails", e); }
     if (!state.loaded) { if (state.swipe) { $("list").hidden = true; $("swipeBox").hidden = false; paintSwipe(); } return; }
@@ -758,6 +801,8 @@
       document.querySelectorAll("[data-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.kind === "all")));
       syncUrl(); loadScope(); return;
     }
+    // Dec 5 (owner: "sort by pay, best fit… so they see their top ones at the top"): one Sort menu over the results.
+    S.exact = sortRows(S.exact);
     const fresh = state.followRows.filter(newForMe).length;
     $("followN").textContent = state.mine.starred.size ? `(${state.mine.starred.size})` : "";
     $("alert").innerHTML = fresh && !state.followOnly ? `<button class="alert" id="alertBtn"><span>${fresh} new internship${fresh > 1 ? "s" : ""} from companies you follow</span><span>See →</span></button>` : "";
@@ -786,7 +831,7 @@
     const wider = state.near ? { 25: 50, 50: 100, 100: 200 }[state.near.mi] : null;
     const nearFixedNote = (nm ? (nm.places || [nm.near]) : []).filter((x) => x?.fixedTo && x.typed).map((x) => `Showing results for <b data-noi18n>${esc(x.fixedTo)}</b> (you typed “<span data-noi18n>${esc(x.typed)}</span>”). `).join("");
     const nmSt = nm ? (nm.states || [nm.near.state]).filter(Boolean) : [], nmStName = nmSt.map((x) => NAMES[x] || x).join(" & ");
-    const nearNote = nm ? nearFixedNote + `Within ${state.near.mi} mi, nearest first.${wider ? ` <button class="linkbtn" data-widen="${wider}">Show within ${wider} mi</button>` : ""} Distances are city center to city center. ${nm.unplacedInState && nmSt.length ? `Some jobs in ${esc(nmStName)} don't say which city. <button class="linkbtn" data-near-st="${esc(nmSt.join(","))}">See all of ${esc(nmStName)}</button> ` : ""}${nm.remote ? `Remote jobs aren't included here. ` : ""}` : "";
+    const nearNote = nm ? nearFixedNote + `Within ${state.near.mi} mi${effSort() === "near" ? ", nearest first" : ""}.${wider ? ` <button class="linkbtn" data-widen="${wider}">Show within ${wider} mi</button>` : ""} Distances are city center to city center. ${nm.unplacedInState && nmSt.length ? `Some jobs in ${esc(nmStName)} don't say which city. <button class="linkbtn" data-near-st="${esc(nmSt.join(","))}">See all of ${esc(nmStName)}</button> ` : ""}${nm.remote ? `Remote jobs aren't included here. ` : ""}` : "";
     const pathKey = /^path_/.test(state.cat || "") ? state.cat.slice(5) : null;   // Nov 20: from /grad/
     const pathNote = pathKey ? `<b>${esc(window.btpCats?.CAT?.[state.cat]?.label || "Path jobs")}:</b> jobs that count toward grad school applications. <a href="/grad/?path=${esc(pathKey)}">Your hours and timeline</a>. ` : "";
     $("note").innerHTML = pathNote + nearNote + (state.st !== "ALL" && !state.savedOnly && !state.followOnly
@@ -883,7 +928,7 @@
       </article>`);
     // Nov 8: paint the list in pages of 40 and add more as you scroll (thousands of cards at once made scrolling choppy).
     // A filter change starts over at the top page; re-renders from Save/Apply clicks keep what you've already scrolled through.
-    const sig = [state.cat, state.relCat, state.kind, state.major, state.q, state.st === "ALL" ? "ALL" : state.st.join(","), state.near?.q, state.near?.mi, state.meOnly, state.savedOnly, state.followOnly, state.company, state.payOnly].join("|");
+    const sig = [state.cat, state.relCat, state.kind, state.major, state.q, state.st === "ALL" ? "ALL" : state.st.join(","), state.near?.q, state.near?.mi, state.meOnly, state.savedOnly, state.followOnly, state.company, state.payOnly, state.sort].join("|");
     if (sig !== LIST.sig) { LIST.sig = sig; LIST.shown = PAGE; }
     // Nov 19 (owner): a company with 3+ matching roles shows as ONE card (its best match) with "+N more roles" under it.
     // Role cards stay the default for everyone else; "Show every role separately" turns it off (remembered on this device).
@@ -899,7 +944,9 @@
       return out; };
     const mainRows = groupOn ? grouped(rows) : rows, nGrouped = mainRows.filter((j) => j._more).length;
     const showGrp = rows.length > 1 && !state.company && !state.savedOnly && !state.followOnly;
-    const grpBar = showGrp ? `<div class="grpsw" role="group" aria-label="How to show companies"><span>Show</span><button type="button" data-grp="co" aria-pressed="${groupOn}">By company</button><button type="button" data-grp="all" aria-pressed="${!groupOn}">Every role</button></div>` : "";
+    const grpBtns = showGrp ? `<span class="grpsw" role="group" aria-label="How to show companies"><span>Show</span><button type="button" data-grp="co" aria-pressed="${groupOn}">By company</button><button type="button" data-grp="all" aria-pressed="${!groupOn}">Every role</button></span>` : "";
+    const sortOpts = SORTS.filter((o) => o[0] !== "near" || state.near).map(([v, label]) => `<option value="${v}"${v === effSort() ? " selected" : ""}>${label}</option>`).join("");
+    const grpBar = rows.length > 1 ? `<div class="listbar">${grpBtns}<label class="sortlbl" title="${esc(SORT_TIP[effSort()] || "")}">Sort <select id="sortSel" data-native aria-label="Sort jobs">${sortOpts}</select></label></div>` : "";
     LIST.rows = mainRows.concat(simRows, relRows); LIST.swRows = rows.concat(simRows, relRows); LIST.tpl = tpl;
     const fixedNote = S.fixed ? `<div class="simhead"><b>Showing results for “${esc(S.fixed)}”</b><span>You typed “${esc(state.q)}”.</span></div>` : "";
     const KNAME = { intern: "Internships", fulltime: "Entry-level", hourly: "Part-time & hourly", shadow: "Shadowing & volunteer" };
@@ -1247,6 +1294,7 @@
     if (state.kind !== "intern") p.set("kind", state.kind);
     if (state.work !== "any") p.set("work", state.work);
     if (state.payOnly) p.set("pay", "1");
+    if (state.sort !== "best") p.set("sort", state.sort);
     if (state.swipe) p.set("mode", "swipe");   // Nov 28 (owner): List is the default again; Swipe is the switch (?mode=swipe)
     if (state.meOnly && STRICT_OK()) p.set("me", "1");
     if (state.q) p.set("q", state.q);
@@ -1280,6 +1328,7 @@
     state.q = (p.get("q") || "").slice(0, 80); $("q").value = state.q; state.qSubmitted = state.q;
     state.cat = /^[a-z_]{2,30}$/.test(p.get("cat") || "") ? p.get("cat") : null;   // Nov 14: job category chips (lib/categories.js)
     if (state.q && !p.get("state")) state.st = "ALL";              // a search link (e.g. from the Radar) looks nationwide
+    { const so = p.get("sort") || store.get("btp_sort") || "best"; state.sort = ["best", "new", "pay", "near", "az"].includes(so) ? so : "best"; }
     state.payOnly = p.get("pay") === "1"; $("payOnly").setAttribute("aria-pressed", String(state.payOnly)); if (state.payOnly) loadPay();
     state.swipe = p.get("mode") === "swipe"; document.querySelectorAll("#modeSeg [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === (state.swipe ? "swipe" : "list"))));
     state.savedOnly = p.get("view") === "saved"; state.followOnly = p.get("view") === "following";

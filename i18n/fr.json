@@ -1,6 +1,12 @@
 {
  "lang": "fr",
  "strings": {
+ "Sort": "Trier",
+ "Best fit for you": "Les plus adaptés à vous",
+ "Newest": "Les plus récents",
+ "Highest pay": "Les mieux payés",
+ "Closest": "Les plus proches",
+ "Company A to Z": "Entreprise de A à Z",
  "No code yet? Check your Junk or Spam folder. School email often puts it there.": "Pas encore de code ? Vérifie ton dossier Courrier indésirable ou Spam. La messagerie de l'école l'y met souvent.",
  "← Picked the wrong one? I'm not a student": "← Mauvais choix ? Je ne suis pas étudiant",
  "← Picked the wrong one? I'm not school staff": "← Mauvais choix ? Je ne travaille pas dans une école",

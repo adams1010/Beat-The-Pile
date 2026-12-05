@@ -1,6 +1,12 @@
 {
  "lang": "de",
  "strings": {
+ "Sort": "Sortieren",
+ "Best fit for you": "Passt am besten zu dir",
+ "Newest": "Neueste",
+ "Highest pay": "Höchste Bezahlung",
+ "Closest": "Am nächsten",
+ "Company A to Z": "Unternehmen A bis Z",
  "No code yet? Check your Junk or Spam folder. School email often puts it there.": "Noch kein Code? Sieh in deinem Junk- oder Spam-Ordner nach. Schul-E-Mail landet oft dort.",
  "← Picked the wrong one? I'm not a student": "← Falsch gewählt? Ich bin kein Student",
  "← Picked the wrong one? I'm not school staff": "← Falsch gewählt? Ich arbeite an keiner Schule",

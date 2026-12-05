@@ -1,6 +1,12 @@
 {
  "lang": "nl",
  "strings": {
+ "Sort": "Sorteren",
+ "Best fit for you": "Past het best bij jou",
+ "Newest": "Nieuwste",
+ "Highest pay": "Hoogste salaris",
+ "Closest": "Dichtstbij",
+ "Company A to Z": "Bedrijf A tot Z",
  "No code yet? Check your Junk or Spam folder. School email often puts it there.": "Nog geen code? Kijk in je map Ongewenst of Spam. Schoolmail zet hem daar vaak neer.",
  "← Picked the wrong one? I'm not a student": "← Verkeerd gekozen? Ik ben geen student",
  "← Picked the wrong one? I'm not school staff": "← Verkeerd gekozen? Ik werk niet op een school",
