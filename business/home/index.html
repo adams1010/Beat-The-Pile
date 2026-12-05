@@ -153,6 +153,9 @@
             <p class="n"><b>${fmt(going)}</b> student${going === 1 ? "" : "s"} on Beat the Pile going</p>
             ${(() => { const pl = (d.plans || []).find((x) => x.fair === next.id); return pl ? `<p class="n" title="Students who starred you in Career Fair Mode and go to this school or said they're going to this fair"><b>${fmt(pl.n)}</b> student${pl.n === 1 ? " has" : "s have"} you on their plan</p>${pl.majors.length ? `<p class="small muted" style="margin:2px 0 0">${pl.majors.slice(0, 3).map((m) => `${esc(m.name)} · ${m.n}`).join(", ")}</p>` : ""}` : ""; })()}
             <p class="links" style="margin:12px 0 0;display:flex;flex-direction:column;gap:6px"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? `<a href="/business/leads/">Your booth QR and leads</a><a href="/business/results/">Your results, week by week</a>` : ""}<a href="/business/schools/">Compare schools</a></p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
+          ${d.status === "verified" ? `<section class="card" id="recap"><h2>Monday recap email</h2><p class="small muted" style="margin:0 0 10px">Last week's Apply clicks, students you met, your next fair and your top schools, in one short email to your work address. Counts only.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ${d.recapOn ? "" : "pri"}" data-recap="${d.recapOn ? "off" : "on"}" aria-pressed="${d.recapOn ? "true" : "false"}">${d.recapOn ? "Turn it off" : "Email me every Monday"}</button><button type="button" class="btn" data-recaptest>Send me one now</button></div>
+            <p class="small muted" id="recapMsg" role="status" style="margin:8px 0 0">${d.recapOn ? "On. It comes Monday mornings." : ""}</p></section>` : ""}
           <section class="card"><h2>Your company</h2>
             <div class="mini"><span>Roles from your job board</span><b>${fmt(s.liveJobs)}</b></div>
             <div class="mini"><span>Former interns on Beat the Pile</span><b>${fmt(s.alumni)}</b></div>
@@ -160,6 +163,16 @@
         </div>
       </div>`;
     document.querySelectorAll("[data-post]").forEach((b) => b.onclick = () => editPost(null));
+    // Dec 5: employer Monday recap (opt-in, lib/bizmail.js)
+    const rmsg = (t) => { const m = $("recapMsg"); if (m) m.textContent = t; };
+    document.querySelectorAll("[data-recap]").forEach((b) => b.onclick = async () => {
+      b.disabled = true; const on = b.dataset.recap === "on";
+      try { await biz.api({ action: "biz_recap", on }); d.recapOn = on; render(d, fairs, counts, pk); rmsg(on ? "On. It comes Monday mornings." : "Off. Turn it back on anytime."); }
+      catch (e) { b.disabled = false; rmsg(e.message); } });
+    document.querySelectorAll("[data-recaptest]").forEach((b) => b.onclick = async () => {
+      b.disabled = true; rmsg("Sending…");
+      try { const r = await biz.api({ action: "biz_recap_test" }); rmsg(`Sent to ${r.to}. Check your inbox (and Junk).`); }
+      catch (e) { rmsg(e.message); } finally { b.disabled = false; } });
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => editPost(b.dataset.edit));
     document.querySelectorAll("[data-jt]").forEach((b) => b.onclick = () => { ST.tab = b.dataset.jt; render(); });
     document.querySelectorAll("[data-set]").forEach((b) => b.onclick = () => savePosts(posts.map((j) => j.id === b.dataset.set ? { ...j, status: b.dataset.to } : j)));

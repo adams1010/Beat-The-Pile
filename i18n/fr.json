@@ -1,6 +1,10 @@
 {
  "lang": "fr",
  "strings": {
+ "Monday recap email": "E-mail récapitulatif du lundi",
+ "Email me every Monday": "M'envoyer un e-mail chaque lundi",
+ "Send me one now": "M'en envoyer un maintenant",
+ "Turn it off": "Le désactiver",
  "Compare schools": "Comparer les écoles",
  "Open to employers": "Ouverts aux employeurs",
  "In what you hire": "Dans vos recrutements",

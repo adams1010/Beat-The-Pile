@@ -52,6 +52,7 @@ import { picksAction, schoolPicks, pickClick, keepPicks } from "../lib/picks.js"
 import { advFairs } from "../lib/advisors.js";
 import { officeAction, OFFICE_ACTIONS, checkinInfo, checkinDo, deleteCheckins } from "../lib/office.js";
 import { runAdvisorDigest, advMailAction } from "../lib/advisormail.js";
+import { runBizRecap, bizRecapAction } from "../lib/bizmail.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
@@ -318,26 +319,29 @@ async function publicProfile(req, res) {
 async function unsubscribe(req, res) {
   const t = String(req.query.unsub || "");
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  const alerts = req.query.k === "alerts", advisor = req.query.k === "advisor";
-  const what = advisor ? "the Monday advisor email" : alerts ? "weekly job alert emails" : "follow-up reminder emails";
+  const alerts = req.query.k === "alerts", advisor = req.query.k === "advisor", bizrecap = req.query.k === "bizrecap";
+  const what = bizrecap ? "the Monday recap email" : advisor ? "the Monday advisor email" : alerts ? "weekly job alert emails" : "follow-up reminder emails";
   // Nov 17 audit: a plain visit only ASKS. Email link scanners (Outlook Safe Links, school mail filters) open every link in an
   // email, which used to unsubscribe students silently. The button (and Gmail's one-click List-Unsubscribe-Post) is a POST.
   if (req.method !== "POST") {
     if (!TOKEN_OK.test(t)) return res.status(404).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link expired</title><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:40px;text-align:center;color:#060A2C">This unsubscribe link isn't valid.`);
-    const action = `/api/me?unsub=${encodeURIComponent(t)}${alerts ? "&k=alerts" : advisor ? "&k=advisor" : ""}`;
+    const action = `/api/me?unsub=${encodeURIComponent(t)}${alerts ? "&k=alerts" : advisor ? "&k=advisor" : bizrecap ? "&k=bizrecap" : ""}`;
     return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unsubscribe | Beat the Pile</title>
 <body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#FBFBFC;color:#060A2C">
 <form method="post" action="${action}" style="text-align:center;padding:24px"><div style="color:#4A7000;font-weight:700">Beat the Pile</div><h1 style="font-size:22px">Stop ${what}?</h1>
 <button type="submit" style="font:inherit;font-weight:700;background:#4A7000;color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer">Unsubscribe</button></form>`);
   }
-  if (TOKEN_OK.test(t) && advisor) {   // Dec 2: the advisor setting lives in the profile (kept by keepPicks)
+  if (TOKEN_OK.test(t) && bizrecap) {   // Dec 5: the employer recap setting lives raw on the employers row (profile.recap)
+    const r = (await db.selectAsAdmin(`employers?select=clerk_user_id,profile&profile->recap->>tok=eq.${encodeURIComponent(t)}&limit=1`).catch(() => []))[0];
+    if (r) await db.update(`employers?clerk_user_id=eq.${encodeURIComponent(r.clerk_user_id)}`, { profile: { ...(r.profile || {}), recap: { ...(r.profile?.recap || {}), on: false } } });
+  } else if (TOKEN_OK.test(t) && advisor) {   // Dec 2: the advisor setting lives in the profile (kept by keepPicks)
     const r = (await db.selectAsAdmin(`user_jobs?select=clerk_user_id&remind_unsub=eq.${encodeURIComponent(t)}&limit=1`).catch(() => []))[0];
     if (r) await mutate(r.clerk_user_id, (x) => ({ profile: { ...(x.profile || {}), advMail: { ...(x.profile?.advMail || {}), off: true } } }));
   } else if (TOKEN_OK.test(t)) await db.updateReturning(`user_jobs?remind_unsub=eq.${encodeURIComponent(t)}`, alerts ? { alert_on: false } : { remind_email: false });
   return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed</title>
 <body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#FBFBFC;color:#060A2C">
 <div style="text-align:center;padding:24px"><div style="color:#4A7000;font-weight:700">Beat the Pile</div><h1 style="font-size:22px">You're unsubscribed</h1>
-<p style="color:#5B6675">${advisor ? `No more Monday advisor emails. Turn it back on anytime in the <a href="/advisors/" style="color:#3A5A00">Advisor hub</a>.` : alerts ? `No more weekly job alert emails. Turn them back on anytime on <a href="/jobs/" style="color:#3A5A00">Jobs</a>.` : `No more follow-up reminder emails. Turn them back on anytime in <a href="/season/" style="color:#3A5A00">My Season</a>.`}</p></div>`);
+<p style="color:#5B6675">${bizrecap ? `No more Monday recap emails. Turn it back on anytime on <a href="/business/home/" style="color:#3A5A00">Business home</a>.` : advisor ? `No more Monday advisor emails. Turn it back on anytime in the <a href="/advisors/" style="color:#3A5A00">Advisor hub</a>.` : alerts ? `No more weekly job alert emails. Turn them back on anytime on <a href="/jobs/" style="color:#3A5A00">Jobs</a>.` : `No more follow-up reminder emails. Turn them back on anytime in <a href="/season/" style="color:#3A5A00">My Season</a>.`}</p></div>`);
 }
 
 // Nov 23: "How did you hear about Beat the Pile?" from the one-time email. The token is random (user_jobs.heard_token, set
@@ -470,9 +474,12 @@ export default async function handler(req, res) {
       // Dec 2: Monday email to verified advisors (lib/advisormail.js; skips itself on other days)
       let ad = { sent: 0 };
       try { ad = await runAdvisorDigest(Date.now(), { mutate }); } catch (e) { ad = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
-      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed;
-      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad });
-      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad });
+      // Dec 5: the employer Monday recap (opt-in only, lib/bizmail.js; skips itself on other days)
+      let br = { sent: 0 };
+      try { br = await runBizRecap(Date.now()); } catch (e) { br = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed && !br.failed;
+      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}${br.skipped ? "" : ` · employer Monday recap: ${br.sent}`}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br });
+      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
   if (req.query?.heard !== undefined) {
@@ -629,6 +636,10 @@ export default async function handler(req, res) {
       const { isAdmin } = await import("../lib/employer.js");
       const out = await advFairs(uid, { loadRow, isAdmin: (id) => isAdmin(id, { clerkUser }) });
       return res.status(out.status).json(out.body);
+    }
+    if (action === "biz_recap" || action === "biz_recap_test") {   // Dec 5: employer Monday recap on/off + send me one now (opt-in only)
+      try { const out = await bizRecapAction(uid, action, body || {}, { loadEmp, rateOk }); return res.status(out.status).json(out.body); }
+      catch (e) { return res.status(503).json({ error: "Couldn't do that right now. Try again in a minute." }); }
     }
     if (action === "adv_mail" || action === "adv_mail_test") {   // Dec 2: advisor Monday email on/off + send me a test
       try { const out = await advMailAction(uid, action, body || {}, { loadRow, mutate, rateOk }); return res.status(out.status).json(out.body); }

@@ -1,6 +1,10 @@
 {
  "lang": "de",
  "strings": {
+ "Monday recap email": "Montags-Zusammenfassung per E-Mail",
+ "Email me every Monday": "Jeden Montag per E-Mail senden",
+ "Send me one now": "Jetzt eine senden",
+ "Turn it off": "Ausschalten",
  "Compare schools": "Hochschulen vergleichen",
  "Open to employers": "Offen für Arbeitgeber",
  "In what you hire": "In Ihren Bereichen",
