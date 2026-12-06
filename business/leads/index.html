@@ -25,6 +25,9 @@
   .st button{all:unset;cursor:pointer;padding:0 1px}
   .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap;display:inline-block}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
   .ra{display:flex;gap:6px;justify-content:flex-end}.ra .btn{padding:5px 12px;font-size:13px}
+  .card2{grid-column:2/-1;font-size:13px;color:#55627A;line-height:1.45}
+  .ovtag{font-size:12.5px;border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-block;background:#F1F4F9;color:#2B3850}
+  .ovtag.good{background:var(--tint);color:var(--green-d)}.ovtag.mid{background:#FFF4DB;color:#8A5A00}.ovtag.bad{background:#FDECEA;color:#A3261A}.ovtag.none{color:#55627A;font-weight:500}
   .note2{grid-column:2/-1;font-size:13.5px;color:#2B3850;background:#F6F8FB;border-radius:8px;padding:8px 10px;white-space:pre-wrap}
   .err2{grid-column:2/-1;font-size:13px;color:#A3261A}
   .row2 .c6 select{width:100%;padding:6px 8px;font-size:13px;border-radius:8px}
@@ -62,13 +65,16 @@
   const { esc, $ } = biz;
   // same columns as CSV_COLUMNS in lib/leads.js (tests/leads-test.mjs checks they match)
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
-    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Source", "Scanned"];
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
   const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: (() => { try { return localStorage.getItem("btp_leads_fair") || ""; } catch { return ""; } })(), status: "", min: 0, stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
     STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" } };
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
+  // Dec 6: the company's booth scorecard (lib/scorecard.js): its Overall question fills Rating, its first notes box fills Notes
+  const ovF = () => S.card && S.card.fields.find((f) => f.type === "rating" && f.overall);
+  const noteF = () => S.card && S.card.fields.find((f) => f.type === "note");
   const shown = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
     && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by].join(" ").toLowerCase().includes(S.q.toLowerCase())));
@@ -97,13 +103,14 @@
           ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
             <div class="who">${av(l)}<div style="min-width:0"><b>${esc(l.name)}</b><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}</div></div>
             <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.by && S.team > 1 ? ` · ${l.mine ? "you scanned" : "scanned by " + esc(l.by)}` : "") + (l.scans > 1 ? ` · ${l.scans} scans` : "") : l.via === "rsvp" ? " · RSVP'd" : " · shared with you"}</small></div>
-            <div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>
+            ${ovF() && ovF().scale !== "stars5" ? `<div class="c4"><a class="ovtag ${l.overall ? esc(l.overall.tone) : "none"}" href="/business/scan/?lead=${esc(l.id)}" title="Open their scorecard">${l.overall ? esc(l.overall.label) : "Not scored"}</a></div>`
+              : `<div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>`}
             <div class="c6"><select data-stage="${esc(l.id)}" aria-label="Stage for ${esc(l.name)}">${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}"${(l.stage || "new") === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
             <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
-            <div class="ra">${l.resume ? `<a class="btn" href="/business/scan/?lead=${esc(l.id)}" title="Open the resume, mark it up, rate and add notes">Resume</a>` : ""}<button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
-            ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
+            <div class="ra"><a class="btn" href="/business/scan/?lead=${esc(l.id)}" title="Open the resume and your scorecard">${l.resume ? "Resume & card" : "Scorecard"}</a><button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
+            ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.cardText ? `<div class="card2">${esc(l.cardText)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
         : `<h2>No leads yet</h2><p class="sub">At the fair, open <a href="/business/scan/">Scan students</a> on your phone and point the camera at a student's Beat the Pile QR. Each one lands here with their school, major, graduation, email and resume.</p><p class="sub">Students who scan your booth QR (below) and choose to share show up here too.</p>
-          <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Rate and add a note</b>Stars and a line while you still remember them.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
+          <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Fill in your scorecard</b>Your own <a href="/business/scorecard/">scorecard</a> next to their resume. Write on it with an Apple Pencil.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
       </section>
       ${boothCard()}
       ${eventsCard()}
@@ -204,8 +211,9 @@
     document.querySelectorAll("[data-csv-sel]").forEach((b) => b.onclick = () => csv(S.leads.filter((l) => S.sel.has(String(l.id)))));
     document.querySelectorAll("[data-push]").forEach((b) => b.onclick = () => push([]));
     document.querySelectorAll("[data-push-sel]").forEach((b) => b.onclick = () => push([...S.sel], true));
-    document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rate); upd(l.id, { rating: +b.dataset.n === l.rating ? 0 : +b.dataset.n }); });
-    document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, { note: n }); });
+    document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rate), n = +b.dataset.n === l.rating ? 0 : +b.dataset.n;
+      upd(l.id, ovF() ? { card: { [ovF().id]: n ? String(n) : null } } : { rating: n }); });
+    document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, noteF() ? { card: { [noteF().id]: n } } : { note: n }); });
     document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rm); if (!confirm(`Remove ${l.name} from your leads? (It doesn't remove them from your ATS.)`)) return;
       try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); re(); } catch (e) { alert(e.message); } });
     biz.fairPickWire("rfair", (v) => { S.rfair = v; re(); });
@@ -253,7 +261,7 @@
     const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };   // no formulas in spreadsheets
     const split = (n) => { const w = String(n || "").trim().split(/\s+/); return [w[0] || "", w.slice(1).join(" ")]; };
     const lines = [CSV_COLUMNS.map(cell).join(",")].concat(rows.map((l) => { const [fn, ln] = split(l.name);
-      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", S.STAGES[l.stage || "new"], l.note, "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
+      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", S.STAGES[l.stage || "new"], l.note, l.cardText || "", "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -261,7 +269,7 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
-    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; if (S.fair && !S.leads.some((l) => fairMatch(l.fair, S.fair))) S.fair = ""; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages;
+    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; if (S.fair && !S.leads.some((l) => fairMatch(l.fair, S.fair))) S.fair = ""; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages; S.card = r.scorecard || null;
       if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });

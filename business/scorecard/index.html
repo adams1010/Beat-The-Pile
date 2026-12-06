@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scorecard | Beat the Pile Business</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/scorecard/ (Dec 6 2026, Maddox: "the employer has an editable document … that'll vary based off each company …
+     give options the company can choose from"). The company builds the card its team fills in after scanning a student
+     (/business/scan/): start from a template (lib/scorecard.js TEMPLATES), change any question, pick any rating system,
+     see it live. Saved on the company's row (scorecard_save); the whole team uses it. */
+  main{max-width:1440px}
+  .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:24px;align-items:start}
+  @media (max-width:1100px){.ed{grid-template-columns:minmax(0,1fr)}}
+  .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .tpl{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px;min-width:0}
+  .tpl b{font-size:14.5px}.tpl span{font-size:13px;color:var(--muted);line-height:1.4}
+  .tpl small{font-size:12px;color:var(--green);font-weight:600;margin-top:2px}
+  .tpl[aria-pressed=true]{border-color:var(--green);background:var(--tint)}
+  .fe{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px;background:#fff}
+  .fe.open{border-color:#B9C3D3}
+  .feh{display:flex;align-items:center;gap:8px;min-width:0}
+  .feh .n{width:26px;height:26px;border-radius:50%;background:#F1F4F9;font-size:13px;font-weight:650;display:inline-grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
+  .feh .lb{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;cursor:pointer;background:none;border:0;font:inherit;font-weight:600;text-align:left;color:var(--ink);padding:4px 0}
+  .feh .ty{font-size:12px;color:var(--muted);background:#F1F4F9;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .feh .ty.ov{background:var(--tint);color:var(--green-d)}
+  .ia{display:flex;gap:4px;flex:none}
+  .ib{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-grid;place-items:center;padding:0}
+  .ib[disabled]{opacity:.35;cursor:default}.ib.del:hover{border-color:#A3261A;color:#A3261A}
+  .feb{margin-top:6px}
+  .feb[hidden]{display:none}
+  .opts{display:grid;gap:6px;margin-top:4px}
+  .opt{display:flex;gap:6px;align-items:center}.opt input{flex:1;min-width:0}.opt select{width:auto;max-width:48%}
+  .addopt{font:inherit;font-size:13.5px;font-weight:600;border:1px dashed #B9C3D3;background:#fff;color:var(--green);border-radius:10px;padding:8px 12px;cursor:pointer;margin-top:6px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:14px;margin-top:12px;cursor:pointer}.check input{width:18px;height:18px;margin:2px 0 0;flex:none}
+  .adds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+  .add{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+  .add b{display:block;font-size:14px}.add span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .add:hover,.tpl:hover{border-color:#B9C3D3}
+  .pv{position:sticky;top:84px}
+  .pvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+  .seg{display:inline-flex;background:#E4E8F0;border-radius:999px;padding:3px}
+  .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+  .dev{background:#060A2C;border-radius:22px;padding:12px;margin:0 auto}
+  .dev.phone{max-width:400px}
+  .scr{background:#EEF1F6;border-radius:14px;overflow:auto;max-height:calc(100vh - 220px);min-height:420px}
+  .scr .stu{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;gap:10px;align-items:center}
+  .scr .stu .av{width:38px;height:38px;border-radius:50%;background:#060A2C;color:#B0F701;display:inline-grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .scr .stu b{display:block;font-size:14.5px}.scr .stu small{color:var(--muted);font-size:12.5px}
+  .scr .cardbox{background:#fff;margin:10px;border-radius:10px;border:1px solid var(--line);padding:16px}
+  .scr .cardbox h3{font-size:15px;margin:0 0 12px}
+  .tab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;padding:10px}
+  .tab.stack{grid-template-columns:minmax(0,1fr)}
+  .tab .cardbox{margin:0}
+  .fakepage{background:#fff;border-radius:6px;border:1px solid var(--line);padding:18px 16px;aspect-ratio:8.5/11;display:flex;flex-direction:column;gap:7px}
+  .fakepage i{display:block;height:7px;border-radius:3px;background:#E4E8F0}.fakepage i.h{height:12px;width:55%;background:#C9D1DE}.fakepage i.s{width:70%}.fakepage i.g{height:4px;background:transparent}
+  .fakepage em{font-style:normal;font-size:11px;color:var(--muted);text-align:center;margin-top:auto}
+  .pvnote{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+  .how{font-size:14px;color:#2B3850}.how ul{margin:6px 0 0;padding-left:18px;line-height:1.7}
+  .state{font-size:13.5px;color:#C9D2E3;margin-top:10px}.state b{color:#fff}
+  .savebar{display:none}
+  @media (max-width:1100px){.pv{position:static}.scr{max-height:none}}
+  @media (max-width:640px){
+    .savebar{display:flex;position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:12px}
+    .savebar .msg{flex:1;margin:0;min-width:0}
+    .ia .ib{width:32px;height:32px}
+    .tpls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .dev{padding:8px;border-radius:18px}
+  }
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Scorecard</h1><p>What your team fills in after scanning a student. Start from a template, then change anything.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script type="module">
+import { SCALES, SCALE_KEYS, TYPES, TYPE_KEYS, TEMPLATES, STAGE_KEYS, STAGE_NAMES, cleanScorecard, MAX_FIELDS, MAX_OPTS, MAX_ROWS } from "/lib/scorecard.js";
+import { mountCard, CSS as CARD_CSS } from "/business/scorecard-ui.js";
+import { CSS as INK_CSS } from "/business/ink.js";
+const { esc, $ } = biz;
+const st = document.createElement("style"); st.textContent = CARD_CSS + INK_CSS; document.head.appendChild(st);
+const S = { def: null, saved: "", from: "default", kind: "company", open: null, view: matchMedia("(min-width:700px)").matches ? "tablet" : "phone", busy: false, pvAns: {} };
+const rid = (p) => p + Math.random().toString(36).slice(2, 7);
+const dirty = () => JSON.stringify(cleanScorecard(S.def)) !== S.saved;
+const ICON = {
+  up: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  dup: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
+  del: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg>',
+};
+const NEW = {
+  rating: () => ({ type: "rating", label: "Overall", scale: "stars5" }),
+  grid: () => ({ type: "grid", label: "Skills", scale: "stars5", rows: [{ id: rid("r"), label: "Technical knowledge" }, { id: rid("r"), label: "Communication" }, { id: rid("r"), label: "Interest in us" }] }),
+  next: () => ({ type: "next", label: "Next step", options: [{ id: rid("o"), label: "Interview them", stage: "interview" }, { id: rid("o"), label: "Phone screen", stage: "contacted" }, { id: rid("o"), label: "Keep on file", stage: "new" }, { id: rid("o"), label: "Not a fit", stage: "pass" }] }),
+  tags: () => ({ type: "tags", label: "Quick tags", options: ["Strong fit", "Follow up", "Great communicator"].map((label) => ({ id: rid("o"), label })) }),
+  choice: () => ({ type: "choice", label: "Role they want", options: ["Internship", "Co-op", "Full-time"].map((label) => ({ id: rid("o"), label })) }),
+  check: () => ({ type: "check", label: "Must-haves", options: ["Meets our GPA bar", "Authorized to work in the US"].map((label) => ({ id: rid("o"), label })) }),
+  yesno: () => ({ type: "yesno", label: "Would you hire them today?" }),
+  number: () => ({ type: "number", label: "GPA they told you", placeholder: "3.5" }),
+  text: () => ({ type: "text", label: "Role they want" }),
+  note: () => ({ type: "note", label: "Notes" }),
+  ink: () => ({ type: "ink", label: "Notes (write by hand)", size: "m" }),
+};
+const sample = (k) => { const s = SCALES[k]; return s.kind === "stars" ? "★★★★★" : s.kind === "num" ? `1 to ${s.opts.length}` : s.opts.map((o) => o[1]).join(" / "); };
+
+function head(){
+  const d = dirty();
+  const state = S.from === "mine" ? (S.kind === "recruiter" ? "You're using <b>your own card</b>. Your company's card is untouched." : "<b>Your whole team</b> uses this card when they scan.")
+    : S.from === "team" ? "You're using <b>your company's card</b>. Saving here makes your own copy."
+    : "Not saved yet. Your team sees the <b>Quick stars</b> card until you save one.";
+  biz.head({ title: "Scorecard", sub: "What your team fills in after scanning a student. Start from a template, then change anything.",
+    acts: `<button class="btn lime" type="button" data-save ${d || S.from === "default" ? "" : "disabled"}>${S.busy ? "Saving…" : d ? "Save card" : S.from === "default" ? "Save card" : "Saved"}</button><a class="btn" href="/business/scan/">Open Scan</a>`,
+    extra: `<p class="state">${state}${S.from === "mine" && S.kind === "recruiter" ? ` <button class="btn" type="button" data-reset style="margin-left:6px;padding:5px 12px">Use my company's card</button>` : ""}</p>` });
+  document.querySelectorAll("[data-save]").forEach((b) => b.onclick = save);
+  const r = document.querySelector("[data-reset]"); if (r) r.onclick = reset;
+}
+function optRows(f, i, key, max){
+  const list = f[key] || [];
+  return `<div class="opts">${list.map((o, j) => `<div class="opt"><input data-i="${i}" data-list="${key}" data-o="${j}" data-ok="label" value="${esc(o.label)}" maxlength="40" aria-label="${key === "rows" ? "Thing to rate" : "Option"} ${j + 1}">${
+    f.type === "next" && key === "options" ? `<select data-i="${i}" data-list="${key}" data-o="${j}" data-ok="stage" aria-label="Moves the lead to">${STAGE_KEYS.map((s) => `<option value="${s}"${o.stage === s ? " selected" : ""}>Moves to: ${esc(STAGE_NAMES[s])}</option>`).join("")}</select>` : ""
+    }<button type="button" class="ib del" data-rmopt="${i}" data-list="${key}" data-o="${j}" aria-label="Remove" ${list.length < 2 ? "disabled" : ""}>${ICON.del}</button></div>`).join("")}</div>
+    ${list.length < max ? `<button type="button" class="addopt" data-addopt="${i}" data-list="${key}">+ Add ${key === "rows" ? "something to rate" : "an option"}</button>` : ""}`;
+}
+function fieldEditor(f, i){
+  const n = S.def.fields.length, open = S.open === f.id;
+  let body = `<label for="lb${i}">Question</label><input id="lb${i}" data-i="${i}" data-k="label" value="${esc(f.label)}" maxlength="80">`;
+  if (f.type === "rating" || f.type === "grid") body += `<label for="sc${i}">Rating system</label><select id="sc${i}" data-i="${i}" data-k="scale">${SCALE_KEYS.map((k) => `<option value="${k}"${f.scale === k ? " selected" : ""}>${esc(SCALES[k].name)}</option>`).join("")}</select>`;
+  if (f.type === "rating") body += `<label class="check"><input type="checkbox" data-i="${i}" data-k="overall" ${f.overall ? "checked" : ""}><span>Overall score: it sorts and filters your leads, and goes in the Rating column of exports</span></label>`;
+  if (f.type === "grid") body += `<label>Things to rate</label>${optRows(f, i, "rows", MAX_ROWS)}`;
+  if (["choice", "tags", "check"].includes(f.type)) body += `<label>${f.type === "check" ? "Boxes" : "Options"}</label>${optRows(f, i, "options", MAX_OPTS)}`;
+  if (f.type === "next") body += `<label>Options</label><p class="small muted" style="margin:0 0 4px">Picking one moves the student to that stage in your Leads.</p>${optRows(f, i, "options", 8)}`;
+  if (["number", "text", "note"].includes(f.type)) body += `<label for="ph${i}">Example text in the box <span class="hint">(optional)</span></label><input id="ph${i}" data-i="${i}" data-k="placeholder" value="${esc(f.placeholder || "")}" maxlength="80">`;
+  if (f.type === "ink") body += `<label for="sz${i}">Box size</label><select id="sz${i}" data-i="${i}" data-k="size">${[["s", "Small (a line or two)"], ["m", "Medium"], ["l", "Large (half a page)"]].map(([k, l]) => `<option value="${k}"${f.size === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  body += `<label for="hp${i}">Hint under the question <span class="hint">(optional)</span></label><input id="hp${i}" data-i="${i}" data-k="help" value="${esc(f.help || "")}" maxlength="140" placeholder="${f.type === "rating" ? "e.g. 5 = interview on the spot" : ""}">`;
+  const tyName = f.type === "rating" ? `Rating · ${SCALES[f.scale] ? SCALES[f.scale].name : ""}` : f.type === "grid" ? `Rate several · ${SCALES[f.scale] ? SCALES[f.scale].name : ""}` : TYPES[f.type].name;
+  return `<div class="fe${open ? " open" : ""}" data-fe="${i}">
+    <div class="feh"><span class="n">${i + 1}</span><button type="button" class="lb" data-toggle="${esc(f.id)}" aria-expanded="${open}">${esc(f.label || TYPES[f.type].name)}</button>
+      <span class="ty${f.overall ? " ov" : ""}">${f.overall ? "Overall · " : ""}${esc(tyName)}</span>
+      <span class="ia"><button type="button" class="ib" data-move="${i}" data-d="-1" aria-label="Move up" ${i ? "" : "disabled"}>${ICON.up}</button><button type="button" class="ib" data-move="${i}" data-d="1" aria-label="Move down" ${i < n - 1 ? "" : "disabled"}>${ICON.down}</button>
+        <button type="button" class="ib" data-dup="${i}" aria-label="Duplicate" ${n >= MAX_FIELDS ? "disabled" : ""}>${ICON.dup}</button><button type="button" class="ib del" data-del="${i}" aria-label="Delete">${ICON.del}</button></span></div>
+    <div class="feb" ${open ? "" : "hidden"}>${body}</div></div>`;
+}
+function render(){
+  head();
+  const cur = TEMPLATES.find((t) => JSON.stringify(cleanScorecard(t.def).fields.map((f) => [f.type, f.label])) === JSON.stringify(cleanScorecard(S.def).fields.map((f) => [f.type, f.label])));
+  $("main").innerHTML = `<div class="ed"><div>
+    <section class="card"><h2>Start from a template</h2><p class="sub">Each one is how a lot of recruiters already do it on paper. Pick one, then change anything below.</p>
+      <div class="tpls">${TEMPLATES.map((t) => `<button type="button" class="tpl" data-tpl="${t.id}" aria-pressed="${cur && cur.id === t.id}"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span>${t.def.fields.length ? `<small>${t.def.fields.length} question${t.def.fields.length === 1 ? "" : "s"}</small>` : ""}</button>`).join("")}</div></section>
+    <section class="card"><h2>Your card</h2>
+      <div class="row"><div><label for="cname">Card name <span class="hint">(only your team sees it)</span></label><input id="cname" data-k="name" value="${esc(S.def.name)}" maxlength="60"></div>
+        <div><label for="clay">On a tablet</label><select id="clay" data-k="layout"><option value="side"${S.def.layout !== "stack" ? " selected" : ""}>Card next to the resume</option><option value="stack"${S.def.layout === "stack" ? " selected" : ""}>Card under the resume</option></select></div></div>
+      <div id="fields">${S.def.fields.length ? S.def.fields.map(fieldEditor).join("") : `<p class="sub" style="margin:14px 0 0">No questions yet. Add one below.</p>`}</div>
+      ${S.def.fields.length < MAX_FIELDS ? `<h3 style="margin:22px 0 0">Add a question</h3><div class="adds">${TYPE_KEYS.map((k) => `<button type="button" class="add" data-add="${k}"><b>${esc(TYPES[k].name)}</b><span>${esc(TYPES[k].blurb)}</span></button>`).join("")}</div>` : `<p class="small muted">That's the most questions a card can have (${MAX_FIELDS}).</p>`}
+      <div class="savebar"><span class="msg" id="sbMsg">${dirty() ? "Unsaved changes" : "Saved"}</span><button class="btn pri" type="button" data-save ${dirty() || S.from === "default" ? "" : "disabled"}>Save card</button></div>
+    </section>
+    <section class="card how"><h2>Where the answers go</h2><ul>
+      <li>Your team opens this card right after scanning a student, next to their resume. Every tap saves right away.</li>
+      <li>The <b>Overall</b> question fills the Rating column: it sorts and filters Leads and goes in your export.</li>
+      <li><b>Next step</b> moves the student to that stage in Leads.</li>
+      <li>The first <b>Typed notes</b> box fills the Notes column. Every answer is in the export's Scorecard column.</li>
+      <li>Change the card any time. Answers already given stay on those students.</li></ul></section>
+  </div>
+  <aside class="pv"><div class="pvh"><h2 style="margin:0">Preview</h2><div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="phone" aria-pressed="${S.view === "phone"}">Phone</button><button type="button" data-view="tablet" aria-pressed="${S.view === "tablet"}">Tablet</button></div></div>
+    <div class="dev ${S.view}"><div class="scr"><div class="stu"><span class="av">JR</span><div><b>Jordan Rivera <span class="muted" style="font-weight:400">(Example)</span></b><small>Virginia Tech · Mechanical Engineering · Class of 2028</small></div></div>
+      ${S.view === "tablet" ? `<div class="tab ${S.def.layout === "stack" ? "stack" : ""}"><div class="fakepage"><i class="h"></i><i class="s"></i><i class="g"></i><i></i><i></i><i class="s"></i><i class="g"></i><i class="h" style="width:35%"></i><i></i><i></i><i class="s"></i><i></i><i class="g"></i><i class="h" style="width:40%"></i><i></i><i class="s"></i><em>Their resume, ready to write on</em></div><div class="cardbox"><h3>${esc(S.def.name)}</h3><div id="pvCard"></div></div></div>`
+        : `<div class="cardbox"><h3>${esc(S.def.name)}</h3><div id="pvCard"></div></div>`}
+    </div></div><p class="pvnote">Try it: taps here are only a preview and aren't saved.</p></aside></div>`;
+  paintPreview(); wire();
+}
+let pvT = 0;
+function paintPreview(){ const el = $("#pvCard"); if (!el) return; const def = cleanScorecard(S.def); mountCard(el, def, S.pvAns, { onChange: (p) => { for (const [k, v] of Object.entries(p)) { if (v == null) delete S.pvAns[k]; else S.pvAns[k] = v; } } }); }
+function soon(){ clearTimeout(pvT); pvT = setTimeout(() => { paintPreview(); head(); const m = $("#sbMsg"); if (m) m.textContent = dirty() ? "Unsaved changes" : "Saved"; document.querySelectorAll(".savebar [data-save]").forEach((b) => b.disabled = !dirty() && S.from !== "default"); }, 180); }
+function relabel(i){ const f = S.def.fields[i], b = document.querySelector(`[data-fe="${i}"] .lb`); if (b) b.textContent = f.label || TYPES[f.type].name; }
+function wire(){
+  const m = $("main");
+  m.querySelectorAll("[data-tpl]").forEach((b) => b.onclick = () => {
+    const t = TEMPLATES.find((x) => x.id === b.dataset.tpl);
+    if (S.def.fields.length && !confirm(`Replace your card with “${t.name}”? You can still change anything before you save.`)) return;
+    S.def = JSON.parse(JSON.stringify({ ...t.def, layout: S.def.layout })); S.def.fields.forEach((f) => { f.id = f.id || rid("f"); });
+    S.open = null; S.pvAns = {}; render();
+  });
+  m.querySelectorAll("[data-view]").forEach((b) => b.onclick = () => { S.view = b.dataset.view; render(); });
+  m.querySelectorAll("[data-toggle]").forEach((b) => b.onclick = () => { S.open = S.open === b.dataset.toggle ? null : b.dataset.toggle; render(); const el = document.querySelector(`[data-toggle="${CSS.escape(b.dataset.toggle)}"]`); if (el && S.open) el.focus(); });
+  m.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+    const f = { id: rid("f"), ...NEW[b.dataset.add]() };
+    if (f.type === "rating" && !S.def.fields.some((x) => x.type === "rating")) f.overall = true;
+    S.def.fields.push(f); S.open = f.id; render();
+    const el = document.querySelector(`[data-fe="${S.def.fields.length - 1}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  m.querySelectorAll("[data-move]").forEach((b) => b.onclick = () => { const i = +b.dataset.move, j = i + +b.dataset.d, a = S.def.fields; [a[i], a[j]] = [a[j], a[i]]; render(); });
+  m.querySelectorAll("[data-dup]").forEach((b) => b.onclick = () => { const i = +b.dataset.dup, c = JSON.parse(JSON.stringify(S.def.fields[i])); c.id = rid("f"); delete c.overall;
+    for (const k of ["options", "rows"]) if (c[k]) c[k].forEach((o) => o.id = rid(k === "rows" ? "r" : "o")); c.label = c.label + " (copy)"; S.def.fields.splice(i + 1, 0, c); S.open = c.id; render(); });
+  m.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { const i = +b.dataset.del, f = S.def.fields[i];
+    if (!confirm(`Delete “${f.label}”? Answers already given to it stay on those students.`)) return; S.def.fields.splice(i, 1); render(); });
+  m.querySelectorAll("[data-addopt]").forEach((b) => b.onclick = () => { const f = S.def.fields[+b.dataset.addopt], k = b.dataset.list;
+    f[k].push(f.type === "next" && k === "options" ? { id: rid("o"), label: "", stage: "new" } : { id: rid(k === "rows" ? "r" : "o"), label: "" }); render();
+    const ins = document.querySelectorAll(`[data-i="${b.dataset.addopt}"][data-list="${k}"][data-ok="label"]`); if (ins.length) ins[ins.length - 1].focus(); });
+  m.querySelectorAll("[data-rmopt]").forEach((b) => b.onclick = () => { const f = S.def.fields[+b.dataset.rmopt]; f[b.dataset.list].splice(+b.dataset.o, 1); render(); });
+  m.oninput = m.onchange = (e) => {
+    const el = e.target;
+    if (el.id === "cname") { S.def.name = el.value; soon(); return; }
+    if (el.id === "clay") { S.def.layout = el.value; render(); return; }
+    if (el.dataset.i === undefined) return;
+    const i = +el.dataset.i, f = S.def.fields[i]; if (!f) return;
+    if (el.dataset.list) { const o = f[el.dataset.list][+el.dataset.o]; o[el.dataset.ok] = el.value; soon(); return; }
+    const k = el.dataset.k;
+    if (k === "overall") { S.def.fields.forEach((x) => delete x.overall); if (el.checked) f.overall = true; if (e.type === "change") render(); return; }
+    f[k] = el.value; if (k === "label") relabel(i);
+    if (k === "scale" && e.type === "change") { render(); return; }
+    soon();
+  };
+  m.onkeydown = (e) => { const el = e.target; if (e.key === "Enter" && el.dataset && el.dataset.list && el.dataset.ok === "label") { e.preventDefault();
+    const add = m.querySelector(`[data-addopt="${el.dataset.i}"][data-list="${el.dataset.list}"]`); if (add) add.click(); } };
+  document.querySelectorAll("[data-save]").forEach((b) => b.onclick = save);
+}
+async function save(){
+  if (S.busy) return;
+  const def = cleanScorecard(S.def);
+  S.busy = true; head();
+  try { const r = await biz.api({ action: "scorecard_save", scorecard: def });
+    S.def = JSON.parse(JSON.stringify(r.scorecard)); S.saved = JSON.stringify(cleanScorecard(r.scorecard)); S.from = r.from; S.busy = false; render();
+    const m = $("#sbMsg"); if (m) m.textContent = "Saved. Your team sees it on their next scan.";
+  } catch (e) { S.busy = false; head(); alert(e.message || "Couldn't save the card. Try again."); }
+}
+async function reset(){
+  if (!confirm("Go back to your company's card? Your own copy is removed.")) return;
+  try { const r = await biz.api({ action: "scorecard_save", reset: true }); load(r); } catch (e) { alert(e.message || "Couldn't do that right now."); }
+}
+function load(r){ S.def = JSON.parse(JSON.stringify(r.scorecard)); S.saved = JSON.stringify(cleanScorecard(r.scorecard)); S.from = r.from; S.kind = r.kind || "company"; S.pvAns = {}; render(); }
+addEventListener("beforeunload", (e) => { if (S.def && dirty()) { e.preventDefault(); e.returnValue = ""; } });
+biz.start(async (u) => {
+  if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+  if (!u) { $("main").innerHTML = biz.signInCard("Scorecard", "Sign in to your company account to build the card your team fills in at the booth."); return; }
+  try { load(await biz.api({ action: "scorecard_get" })); }
+  catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "The scorecard isn't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
+});
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

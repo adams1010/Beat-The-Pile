@@ -8,7 +8,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { installFake, makeKeys, env } from "../tests/fakedb.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -120,7 +120,7 @@ f.T("fair_leads").push({ id: 1, employer_key: EMP, student_id: USER, fair_id: "v
 // ── the real API handlers ──
 const HANDLERS = {};
 for (const name of fs.readdirSync(path.join(ROOT, "api"))) if (name.endsWith(".js")) HANDLERS[name.slice(0, -3)] = null;
-async function handlerFor(name) { if (!(name in HANDLERS)) return null; return HANDLERS[name] ||= (await import(path.join(ROOT, "api", name + ".js"))).default; }
+async function handlerFor(name) { if (!(name in HANDLERS)) return null; return HANDLERS[name] ||= (await import(pathToFileURL(path.join(ROOT, "api", name + ".js")).href)).default; }   // a file:// URL, so it runs on Windows too
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png",
   ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain" };

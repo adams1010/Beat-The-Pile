@@ -55,7 +55,9 @@
   .empty{color:var(--muted);font-size:13.5px;padding:6px 0}
   .findf{display:flex;gap:8px;margin:0 0 12px}.findf input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
   .empty a{color:var(--green);font-weight:600}
-  .feed .it{padding:12px 0;border-top:1px solid #EEF1F6;font-size:13.5px} .feed .it:first-of-type{border-top:0}
+  .feed .it{padding:10px 0;border-top:1px solid #EEF1F6;font-size:13.5px} .feed .it:first-of-type{border-top:0}
+  .feed .it[hidden]{display:none}
+  .feedmore{font:inherit;font-size:13.5px;font-weight:600;color:#4A7000;background:#F2FADF;border:1px solid #DDF3A8;border-radius:999px;padding:7px 14px;cursor:pointer;margin-top:10px}
   .feed .k{font-size:12px;color:var(--muted)} .feed a{color:var(--ink);font-weight:600;text-decoration:none} .feed a:hover{text-decoration:underline}
   .feed .tx{white-space:pre-wrap;overflow-wrap:anywhere}
   .center{text-align:center;padding:40px 24px}
@@ -446,7 +448,7 @@
         <section class="card" id="ringList"><h2>${title}</h2><p class="sub">${desc}${ring === "inner" && m.hasSchool ? ` · ${esc(m.major || "")} at ${esc(m.school)}` : ring === "campus" && m.hasSchool ? ` · ${esc(m.school)}` : ""}</p>${ring === "insiders" ? wantBox(o) : ""}${people(sets[ring], empty[ring])}</section></div>
         <aside class="feedcol"><div id="invSlot"></div>
           ${fairBox(o)}
-          <section class="card feed"><h2>Signals</h2><p class="sub">New openings at companies you follow, and posts from students.</p>${feed}<p style="margin:12px 0 0"><a href="/#wall" style="color:#4A7000;font-weight:600;text-decoration:none">Community: tips from other students →</a></p></section></aside>
+          <section class="card feed"><h2>Signals</h2><p class="sub">New openings at companies you follow, and posts from students.</p>${feed}<button type="button" class="feedmore" hidden></button><p style="margin:12px 0 0"><a href="/#wall" style="color:#4A7000;font-weight:600;text-decoration:none">Community: tips from other students →</a></p></section></aside>
       </div>`;
     if (window.btpInvite) window.btpInvite.mount(document.getElementById(matchMedia("(max-width:720px)").matches ? "invSlotM" : "invSlot"), token);   // Nov 16: invite classmates (top of the page on phones)
     document.querySelectorAll("[data-ring]").forEach((b) => b.onclick = () => pickRing(b.dataset.ring, render));
@@ -454,9 +456,34 @@
       gp.disabled = true;
       try { await api({ action: "onboard", show: true }); await refresh(); }
       catch { location.href = "/u/#visibility"; } };
-    wire($("main")); wireFind(); wireWant(); loadThreads(); loadFairs();
+    wire($("main")); wireFind(); wireWant(); loadThreads(); loadFairs(); fitFeed();
     try { window.btpOrbitBadge && window.btpOrbitBadge((o.unread || 0) + (o.requests || []).length); } catch {}
   }
+
+  // Dec 6 (Maddox: "Signals goes too far down … cut it off where the orbit people cut off"): on wide screens the Signals list
+  // stops at the bottom of the people column (at least 1 shown); on phones it shows 5. The rest sit behind "Show N more".
+  let feedAll = false, feedRO = null, feedRaf = 0;
+  function fitFeed(){
+    cancelAnimationFrame(feedRaf);
+    feedRaf = requestAnimationFrame(() => {
+      const grid = document.querySelector(".grid.grid2"); if (!grid) return;
+      const left = grid.children[0], aside = grid.children[1], feed = aside && aside.querySelector(".feed"); if (!feed) return;
+      const items = [...feed.querySelectorAll(".it")], more = feed.querySelector(".feedmore");
+      items.forEach((i) => { i.hidden = false; }); if (more) more.hidden = true;
+      if (feedAll || !more || items.length <= 1) return;
+      const twoCols = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      let shown = items.length;
+      if (!twoCols) shown = Math.min(5, items.length);
+      else { more.hidden = false; const limit = left.getBoundingClientRect().bottom + 1;
+        while (shown > 1 && feed.getBoundingClientRect().bottom > limit) items[--shown].hidden = true; }
+      items.forEach((it, i) => { it.hidden = i >= shown; });
+      more.hidden = shown >= items.length; more.textContent = `Show ${items.length - shown} more`;
+      more.onclick = () => { feedAll = true; fitFeed(); };
+      if (!feedRO && window.ResizeObserver) { feedRO = new ResizeObserver(() => fitFeed()); }
+      if (feedRO) { feedRO.disconnect(); feedRO.observe(left); [...aside.children].filter((c) => c !== feed).forEach((c) => feedRO.observe(c)); }
+    });
+  }
+  addEventListener("resize", () => fitFeed());
 
   // ── Insiders: companies you want. Followed ★ and your Tracker count on their own; ones typed here stay on this device. ──
   const TKEY = "btp_orbit_targets";
