@@ -66,6 +66,7 @@
   const checks = [
     { id: "feed", name: "Jobs feed", what: "Job search and listings" },
     { id: "sync", name: "Job board reads", what: "When our robots last saved new jobs" },
+    { id: "newest", name: "Newest internship", what: "How long ago our robots found the newest internship (goal: under 4 hours)" },
     { id: "map", name: "Job map", what: "The map on the homepage" },
     { id: "pay", name: "Pay data", what: "Pay tags on Jobs and the Internship pay page" },
     { id: "pulse", name: "Hiring pulse", what: "This week's numbers" },
@@ -87,6 +88,10 @@
     const last = d.meta && d.meta.lastSync;
     if (!last) R.sync = { s: "warn", note: "No recent read found" };
     else { const h = (Date.now() - Date.parse(last)) / 36e5; R.sync = { s: h < 6 ? "ok" : h < 24 ? "warn" : "bad", note: "Last saved " + ago(last) }; }
+    // Dec 6 (owner): the newest internship should never be more than 4 hours old. Weekends are slower: employers post less.
+    const top = (d.listings || [])[0];
+    if (!top || !top.first_seen) R.newest = { s: "warn", note: "Couldn't read the newest internship" };
+    else { const h = (Date.now() - Date.parse(top.first_seen)) / 36e5; R.newest = { s: h <= 4 ? "ok" : h <= 12 ? "warn" : "bad", note: "Found " + ago(top.first_seen) + (top.company ? " · " + top.company : "") }; }
     paint();
   }).catch((e) => { R.feed = { s: "bad", note: "Not answering (" + e.message + ")" }; R.sync = { s: "warn", note: "Couldn't check" }; paint(); });
   fetch("/map/dots-all.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject(new Error(r.status)))

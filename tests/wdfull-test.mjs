@@ -19,7 +19,7 @@ function board(total) {
 }
 let calls = board(140);
 let jobs = await fetchWorkday({ id: "imh", host: "imh.wd108.myworkdayjobs.com", tenant: "imh", site: "Careers" });
-assert.ok(calls.keyword <= 3, "small board: only the intern fallback searches, no early-career ones");
+assert.ok(calls.keyword <= 6, "small board: only the intern fallback searches (+3 more internship words, Dec 6), no early-career ones");
 assert.equal(jobs.length, 80, "4 of every 7 titles fit");
 assert.ok(jobs.every((j) => kindOf(j.title)));
 assert.ok(!jobs.some((j) => /Nurse|Physician|Supervisor/.test(j.title)));
