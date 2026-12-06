@@ -10,7 +10,8 @@ assert.match(nav, /\/business\/messages\/\?chat=/, "employers go to their Messag
 assert.match(nav, /const on = !!b\.closest\("#btpBell"\)/, "only the bell shows the number (no repeat on the Orbit tab)");
 assert.match(nav, /bl\.hidden = !signedIn/, "signed-out visitors don't see it");
 const orbit = readFileSync(new URL("../orbit/index.html", import.meta.url), "utf8");
-assert.equal((orbit.match(/\$\{inboxRow\(o, /g) || []).length, 2, "both the student and the employer Orbit open with requests + messages");
-assert.ok(orbit.indexOf("${inboxRow(o, ") < orbit.indexOf('<div class="sky" data-btp-keep>'), "above the orbit itself");
+assert.equal((orbit.match(/\$\{inboxRow\(o, /g) || []).length, 2, "both the student and the employer Orbit show requests + messages");
+assert.ok(orbit.indexOf("${inboxRow(o, ") > orbit.indexOf('<div class="sky" data-btp-keep>'), "right below the orbit itself (owner, Dec 6)");
+assert.ok(orbit.indexOf("${inboxRow(o, ") < orbit.indexOf('<div class="grid grid2">', orbit.indexOf("${inboxRow(o, ")), "before the people lists");
 assert.match(orbit, /id="requests"/); assert.match(orbit, /#\(messages\|requests\)/);
-console.log("✓ Bell next to your picture on every page; requests + messages first on Orbit");
+console.log("✓ Bell next to your picture on every page; requests + messages right below the orbit");
