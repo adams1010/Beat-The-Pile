@@ -1,8 +1,752 @@
 {
  "built": "2026-11-26",
- "why": "Big employers that hire for entry-level and part-time jobs (hospital systems, banks, insurers, schools, retailers, restaurants, hotels; since Nov 15 also golf courses, resorts, parks, childcare, pet care) — the finder proves each board before anything goes live; Nov 16 also gyms, physical therapy, sports brands, nursing hospitals, psychology/behavioral health Nov 23: + central US (owner: 'nothing in the central US') — big employers in AR, LA, MS, OK, NM, MO, KS, NE, IA, SD, ND, MT, WY, ID, UT, TX, plus state flagship universities, priority 80. Nov 26: + 41 of the biggest US hourly employers we had never tried (restaurants, logistics, auto service, salons, pest control, USPS…), priority 70; staffing agencies left out on purpose.",
- "count": 795,
+ "why": "Big employers that hire for entry-level and part-time jobs (hospital systems, banks, insurers, schools, retailers, restaurants, hotels; since Nov 15 also golf courses, resorts, parks, childcare, pet care) — the finder proves each board before anything goes live; Nov 16 also gyms, physical therapy, sports brands, nursing hospitals, psychology/behavioral health Nov 23: + central US (owner: 'nothing in the central US') — big employers in AR, LA, MS, OK, NM, MO, KS, NE, IA, SD, ND, MT, WY, ID, UT, TX, plus state flagship universities, priority 80. Nov 26: + 41 of the biggest US hourly employers we had never tried (restaurants, logistics, auto service, salons, pest control, USPS…), priority 70; staffing agencies left out on purpose. Dec 7 overnight: + 124 big employers that were not in the finder at all (health systems in thin central states, grocers, restaurants, hotels, senior care, call centers, food processing), checked against the live company list first; staffing agencies and HCA/Kroger/Albertsons banners left out.",
+ "count": 919,
  "companies": [
+  {
+   "company": "Emplify Health",
+   "domain": "emplifyhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Hillcrest HealthCare System",
+   "domain": "hillcrest.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "UAMS",
+   "domain": "uams.edu",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Franciscan Missionaries of Our Lady Health System",
+   "domain": "fmolhs.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "UNM Health",
+   "domain": "unmhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Bozeman Health",
+   "domain": "bozemanhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Valleywise Health",
+   "domain": "valleywisehealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "JPS Health Network",
+   "domain": "jpshealthnet.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "AnMed",
+   "domain": "anmed.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Halifax Health",
+   "domain": "halifaxhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Infirmary Health",
+   "domain": "infirmaryhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "St. Elizabeth Healthcare",
+   "domain": "stelizabeth.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "MetroHealth",
+   "domain": "metrohealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Summa Health",
+   "domain": "summahealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Parkview Health",
+   "domain": "parkview.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Deaconess Health System",
+   "domain": "deaconess.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Loyola Medicine",
+   "domain": "loyolamedicine.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Hospital Sisters Health System",
+   "domain": "hshs.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Freeman Health System",
+   "domain": "freemanhealth.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Boone Health",
+   "domain": "boone.health",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "MU Health Care",
+   "domain": "muhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Regional West Health Services",
+   "domain": "rwhs.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Great Plains Health",
+   "domain": "gphealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Salina Regional Health Center",
+   "domain": "srhc.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Washington Regional Medical System",
+   "domain": "wregional.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Northwest Health",
+   "domain": "northwesthealth.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Ochsner LSU Health Shreveport",
+   "domain": "ochsnerlsuhs.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Thibodaux Regional Health System",
+   "domain": "thibodaux.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Rush Health Systems",
+   "domain": "rushhealthsystems.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Anderson Regional Health System",
+   "domain": "andersonregional.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "San Juan Regional Medical Center",
+   "domain": "sanjuanregional.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Memorial Medical Center",
+   "domain": "mmclc.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "St. Peter's Health",
+   "domain": "sphealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Cheyenne Regional Medical Center",
+   "domain": "cheyenneregional.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Kootenai Health",
+   "domain": "kh.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Portneuf Medical Center",
+   "domain": "portneuf.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "WinCo Foods",
+   "domain": "wincofoods.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Waffle House",
+   "domain": "wafflehouse.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Great Wolf Resorts",
+   "domain": "greatwolf.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Kiddie Academy",
+   "domain": "kiddieacademy.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "XPO",
+   "domain": "xpo.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Southeastern Freight Lines",
+   "domain": "sefl.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "R+L Carriers",
+   "domain": "rlcarriers.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Americold",
+   "domain": "americold.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Geodis",
+   "domain": "geodis.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "NFI Industries",
+   "domain": "nfiindustries.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Les Schwab Tire Centers",
+   "domain": "lesschwab.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Mister Car Wash",
+   "domain": "mistercarwash.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "American Family Insurance",
+   "domain": "amfam.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Shelter Insurance",
+   "domain": "shelterinsurance.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Great Southern Bank",
+   "domain": "greatsouthernbank.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Central Bank",
+   "domain": "centralbank.net",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Brookshire Grocery Company",
+   "domain": "brookshires.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Dierbergs",
+   "domain": "dierbergs.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Homeland Stores",
+   "domain": "homelandstores.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Lowes Foods",
+   "domain": "lowesfoods.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Harps Food Stores",
+   "domain": "harpsfood.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Rouses Markets",
+   "domain": "rouses.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Food Lion",
+   "domain": "foodlion.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "WVU Medicine",
+   "domain": "wvumedicine.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Vandalia Health",
+   "domain": "vandaliahealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Mountain Health Network",
+   "domain": "mountainhealthnetwork.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Mon Health",
+   "domain": "monhealth.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Conway Regional Health System",
+   "domain": "conwayregional.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "White River Health",
+   "domain": "whiteriverhealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Jefferson Regional",
+   "domain": "jrmc.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "NEA Baptist",
+   "domain": "neabaptist.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Stillwater Medical",
+   "domain": "stillwater-medical.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Norman Regional Health System",
+   "domain": "normanregional.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Duncan Regional Hospital",
+   "domain": "duncanregional.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Gerald Champion Regional Medical Center",
+   "domain": "gcrmc.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Hutchinson Regional Healthcare System",
+   "domain": "hutchregional.com",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "LMH Health",
+   "domain": "lmh.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Olathe Health",
+   "domain": "olathehealth.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Mary Lanning Healthcare",
+   "domain": "marylanning.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Faith Regional Health Services",
+   "domain": "frhs.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Broadlawns Medical Center",
+   "domain": "broadlawns.org",
+   "priority": 90,
+   "region": "health"
+  },
+  {
+   "company": "Price Chopper",
+   "domain": "pricechopper.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Tops Markets",
+   "domain": "topsmarkets.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Stop & Shop",
+   "domain": "stopandshop.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Raley's",
+   "domain": "raleys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Stater Bros. Markets",
+   "domain": "staterbros.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Save Mart",
+   "domain": "savemart.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Bashas'",
+   "domain": "bashas.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Southeastern Grocers",
+   "domain": "segrocers.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Festival Foods",
+   "domain": "festfoods.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Woodman's Markets",
+   "domain": "woodmans-food.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Coborn's",
+   "domain": "coborns.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Lunds & Byerlys",
+   "domain": "lundsandbyerlys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Golden Corral",
+   "domain": "goldencorral.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Bob Evans Restaurants",
+   "domain": "bobevans.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Denny's",
+   "domain": "dennys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Freddy's Frozen Custard & Steakburgers",
+   "domain": "freddys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Slim Chickens",
+   "domain": "slimchickens.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Andy's Frozen Custard",
+   "domain": "eatandys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Chuy's",
+   "domain": "chuys.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Torchy's Tacos",
+   "domain": "torchystacos.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Hooters",
+   "domain": "hooters.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "BJ's Restaurants",
+   "domain": "bjsrestaurants.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Scooter's Coffee",
+   "domain": "scooterscoffee.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Aimbridge Hospitality",
+   "domain": "aimbridgehospitality.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Pyramid Global Hospitality",
+   "domain": "pyramidglobal.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Harkins Theatres",
+   "domain": "harkins.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Bowlero",
+   "domain": "bowlero.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Andretti Indoor Karting & Games",
+   "domain": "andrettikarting.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Herschend Family Entertainment",
+   "domain": "hfecorp.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "ScionHealth",
+   "domain": "scionhealth.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "PruittHealth",
+   "domain": "pruitthealth.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Alorica",
+   "domain": "alorica.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Foundever",
+   "domain": "foundever.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Prosegur",
+   "domain": "prosegur.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "ISS Facility Services",
+   "domain": "issworld.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Life Care Centers of America",
+   "domain": "lcca.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Benedictine Living Communities",
+   "domain": "benedictineliving.org",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Presbyterian Homes & Services",
+   "domain": "preshomes.org",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Ecumen",
+   "domain": "ecumen.org",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "OK Foods",
+   "domain": "okfoods.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "JCPenney",
+   "domain": "jcpenney.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Cavender's",
+   "domain": "cavenders.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Atwoods",
+   "domain": "atwoods.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Orscheln Farm and Home",
+   "domain": "orschelnfarmhome.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Mills Fleet Farm",
+   "domain": "fleetfarm.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Nebraska Furniture Mart",
+   "domain": "nfm.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
+  {
+   "company": "Wayne-Sanderson Farms",
+   "domain": "waynesandersonfarms.com",
+   "priority": 90,
+   "region": "hourly-big"
+  },
   {
    "company": "Dillard's",
    "domain": "dillards.com",
