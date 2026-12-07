@@ -311,7 +311,7 @@ Measured by our code, not by you (use these, do not recompute or contradict them
 
 Grade ONLY the content, like a real recruiter: 3 = solid, 5 = rare.
 "relevance" 0-5 = answers the actual question. ${shape} "specifics" 0-5 = real details: names, tools, numbers, outcomes.
-Rules: never invent facts about the student; every suggestion must use what they said or say [add your own example]. Quote at most 12 of their words at a time.
+Rules: never invent facts about the student; every suggestion must use what they said or say [add your own example]. Never make up a number, grade or result for them: write it as [your number] or [your result]. Quote at most 12 of their words at a time.
 
 Return ONLY this JSON, no other text:
 {"relevance":0-5,"structure":0-5,"specifics":0-5,"star":${mode === "pitch" || mode === "technical" ? "null" : "{...}"},
