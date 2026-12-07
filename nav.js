@@ -300,7 +300,7 @@
     wrapped: '<rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M9.5 6.5h5"/><path d="M9 15l2-3 2 2 2-4"/>',
     tools: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   };
-  const TOOL_ICON = { "/internship/": "intern", "/grad/": "grad", "/companies/": "business", "/radar/": "radar", "/clubs/": "clubs", "/picks/": "picks", "/owners/": "owners", "/#quiz": "quiz", "/#interview": "mic", "/#resumebuilder": "doc", "/#score": "check", "/#wall": "community", "/demo/": "play", "/about/": "about", "/pay/": "pay", "/pulse/": "pulse", "/help/": "help", "/jobs/?mode=swipe": "swipe", "/play/": "game", "/vibe/": "vibe", "/wrapped/": "wrapped" };
+  const TOOL_ICON = { "/internship/": "intern", "/grad/": "grad", "/companies/": "business", "/radar/": "radar", "/clubs/": "clubs", "/picks/": "picks", "/owners/": "owners", "/#quiz": "quiz", "/#interview": "mic", "/interview/": "mic", "/#resumebuilder": "doc", "/#score": "check", "/#wall": "community", "/demo/": "play", "/about/": "about", "/pay/": "pay", "/pulse/": "pulse", "/help/": "help", "/jobs/?mode=swipe": "swipe", "/play/": "game", "/vibe/": "vibe", "/wrapped/": "wrapped" };
   const svg = (k) => `<svg class="btpic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   // Account type (chosen once after sign-in on /start/ or in the welcome sheet below): "student" | "employer" | null
   let ROLE = null; try { ROLE = localStorage.getItem("btp_role"); } catch {}
@@ -323,7 +323,7 @@
   // Orbit, Help + Try it → footer and this account menu. Pay Guess is off the menus (owner: later).
   const TOOLS = BIZ ? [] : [
     ["/#resumebuilder", "Resume", "Build one, check it against a job, tailor it"],
-    ["/#interview", "Interview practice", "Talk it out against a timer, get graded"],
+    ["/interview/", "Interview practice", "Record an answer, watch it back, get graded"],
     ["/#quiz", "Match quiz", "Real openings matched to your major"],
     ["/companies/", "Companies", "Look up companies and when they open internships"],
     ["/pay/", "Pay & trends", "What jobs really pay and what opened this week"],

@@ -3,7 +3,7 @@
 // So nobody can use this endpoint as a free general-purpose Claude.
 //
 //   POST /api/generate { feature, input }   → { text }
-//   features: fit_grade · reasons · resume_builder · cover_letter · followup · score · interview_prep · interview_turn · intel · profile_fill · intern_bullets
+//   features: fit_grade · reasons · resume_builder · cover_letter · followup · score · interview_prep · interview_turn · interview_review · intel · profile_fill · intern_bullets
 //
 // Controls (all shared across every server, stored in Postgres):
 //   - Origin/Referer must be our own site. That only stops other websites' browsers — it is NOT authentication.
@@ -285,6 +285,41 @@ ${done ? `That was the last question. Reply with ONLY this JSON:
 : asked ? `Reply with ONLY this JSON: {"feedback":"2-3 sentences on the LAST answer: what worked, one concrete way to make it stronger (e.g. use STAR, add a number, name the tool)",${rubric},"next":"the next interview question (question ${asked + 1} of ${total})"}`
 : `Reply with ONLY this JSON: {"next":"your opening question (question 1 of ${total})"}`}
 Never invent facts about the student. If an answer is empty or off-topic, say so kindly and move on.` };
+  },
+
+  // Dec 6 (owner: "make interview practice like VMock"): /interview/ studio. The student records an answer on their own
+  // device; only the transcript and the delivery numbers our code measured are sent. The AI grades the CONTENT only.
+  interview_review(i) {
+    const mode = ["pitch", "behavioral", "technical", "company"].includes(i?.mode) ? i.mode : "behavioral";
+    const q = str(i?.question, 400), said = str(i?.transcript, 6000), company = str(i?.company, 100), role = str(i?.role, 120) || "intern", major = str(i?.major, 100);
+    if (!q) throw new AIError("Which question?", 400);
+    if (said.split(/\s+/).filter(Boolean).length < 8) throw new AIError("We didn't catch enough of your answer. Try again a little closer to the mic, or type what you said.", 400);
+    const m = i?.metrics || {}, secs = num(m.secs, 0, 900, 0), wpm = num(m.wpm, 0, 400, 0), fillers = num(m.fillers, 0, 500, 0), pauses = num(m.pauses, 0, 200, 0);
+    const shape = mode === "pitch"
+      ? `"structure" = a clear 3-part pitch: who they are (year, major, school), what they've done (1-2 specific experiences), what they want next and why. "star": null.`
+      : mode === "technical"
+      ? `"structure" = clear reasoning: restates the problem, explains the approach step by step, checks the answer or names a trade-off. "star": null.`
+      : `"structure" = STAR: Situation, Task, Action (what THEY did, "I" not only "we"), Result (ideally a number or a clear outcome). "star": {"situation":true|false,"task":true|false,"action":true|false,"result":true|false} for what the answer actually contains.`;
+    return { maxTokens: 900, temperature: 0.2, prompt: `You are an honest, encouraging career coach reviewing ONE recorded mock-interview answer by a college student${major ? ` studying ${major}` : ""}, for ${/intern/i.test(role) ? "an internship" : `a ${role} role`}${company ? ` at ${company}` : ""}.
+
+Question: ${q}
+Mode: ${mode === "pitch" ? "elevator pitch (30-60 seconds)" : mode}
+What they said (auto-transcribed from speech, so ignore spelling and small transcription mistakes; um/uh are often missing from it):
+"""${said}"""
+
+Measured by our code, not by you (use these, do not recompute or contradict them): ${secs}s long, ${wpm} words per minute, ${fillers} filler words caught, ${pauses} pauses of 2+ seconds.
+
+Grade ONLY the content, like a real recruiter: 3 = solid, 5 = rare.
+"relevance" 0-5 = answers the actual question. ${shape} "specifics" 0-5 = real details: names, tools, numbers, outcomes.
+Rules: never invent facts about the student; every suggestion must use what they said or say [add your own example]. Quote at most 12 of their words at a time.
+
+Return ONLY this JSON, no other text:
+{"relevance":0-5,"structure":0-5,"specifics":0-5,"star":${mode === "pitch" || mode === "technical" ? "null" : "{...}"},
+ "summary":"one honest sentence",
+ "strengths":["2 specific things that worked, each under 20 words"],
+ "fixes":[{"what":"short name of the problem","how":"one concrete way to fix it, under 30 words"}],
+ "opening":"a stronger first sentence they could say, built only from what they said"}
+At most 3 fixes.` };
   },
 
   intel(i) {
