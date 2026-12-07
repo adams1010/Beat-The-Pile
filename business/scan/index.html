@@ -27,15 +27,14 @@
   .cam .camtip{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 2px #000}
   .camgo{display:inline-flex;align-items:center;justify-content:center;gap:8px}.camgo svg{flex:none}
   .camgo.big{width:100%;padding:14px 18px;font-size:17px;margin:4px 0 14px}
-  .fairpick .fpick select{background:#0E1440;color:#fff;border-color:#2A3566}
   @media (max-width:640px){#bhead .acts .camgo{flex:1 1 auto}.fairpick label{width:100%}.fairpick .fpick{width:100%}}
   .today .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F6}.today .it:first-child{border-top:0}
   .today .av{width:40px;height:40px;font-size:13px}.today .t{flex:1;min-width:0}.today small{color:var(--muted);display:block;font-size:13px}
-  .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
-  .live{background:#060A2C;color:#fff;border-color:#060A2C}.live h2{color:#fff;margin:0;font-size:15px;font-weight:600}
-  .live .big{font-size:40px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
-  .live .ppl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.live .ppl span{background:#121A4A;border-radius:999px;padding:4px 12px;font-size:13.5px}.live .ppl b{color:var(--lime);margin-left:4px;font-variant-numeric:tabular-nums}
-  .live small{color:#C9D2E3;font-size:12.5px}
+  .tag2{font-size:12px;border-radius:6px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
+  .live{background:#fff;border-left:3px solid var(--green)}.live h2{color:var(--ink);margin:0;font-size:15px;font-weight:600}
+  .live .big{font-size:40px;font-weight:650;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0}
+  .live .ppl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.live .ppl span{background:#F1F3F6;border-radius:6px;padding:4px 10px;font-size:13.5px}.live .ppl b{color:var(--green);margin-left:4px;font-variant-numeric:tabular-nums}
+  .live small{color:var(--muted);font-size:12.5px}
   /* Dec 4 (owner): after a scan the resume comes first. Dec 6 (Maddox): the company's own scorecard (/business/scorecard/) sits
      next to the resume on a tablet; an Apple Pencil writes on the resume (finger scrolls), and a blank "back of the page" takes
      handwritten notes. business/ink.js = the pen, business/scorecard-ui.js = the card. */
@@ -54,12 +53,12 @@
   .rvnone{padding:12px 14px 0;color:var(--muted);font-size:14px;line-height:1.45}
   .talkh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}.talkh h2{margin:0}
   .stagepick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-  .stagepick button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
-  .stagepick button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
+  .stagepick button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .stagepick button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--green);font-weight:600}
   .donebar .btn.pri{min-height:46px;padding:10px 22px;font-size:15px}
   .donecard{border-color:var(--tint2);background:var(--tint)}.donecard h2{overflow-wrap:anywhere}
   .saveline{font-size:13px;color:var(--muted);margin-left:auto}.saveline.bad{color:#A3261A}
-  .ovtag{font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:600}
+  .ovtag{font-size:12px;border-radius:6px;padding:2px 9px;white-space:nowrap;font-weight:600}
   .ovtag.good{background:var(--tint);color:var(--green-d)}.ovtag.mid{background:#FFF4DB;color:#8A5A00}.ovtag.bad{background:#FDECEA;color:#A3261A}
   /* Dec 6 (owner: "absolutely perfect on iPads, especially career fair stuff on the company side"): iPads in portrait
      (760-999px) keep the resume and the card side by side too, so the recruiter rates without scrolling past the page */

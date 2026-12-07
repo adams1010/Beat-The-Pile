@@ -14,26 +14,26 @@
      Export CSV (columns every ATS import can map: CSV_COLUMNS in lib/leads.js, same list below). */
   .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-  .bar input[type=search]{flex:1;min-width:200px;border-radius:999px}.bar select{width:auto;min-width:150px}
+  .bar input[type=search]{flex:1;min-width:200px;border-radius:8px}.bar select{width:auto;min-width:150px}
   .row2{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1.1fr) 120px 140px minmax(0,.8fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF1F6}
-  .row2.hd{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding-top:0}
+  .row2.hd{border-top:0;font-size:12.5px;color:var(--muted);font-weight:600;padding:9px 0;background:var(--soft);border-bottom:1px solid var(--line);margin:0 -24px;padding-left:24px;padding-right:24px}
   .row2 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--green)}
   .row2 .who{display:flex;gap:10px;align-items:center;min-width:0}.row2 .av{width:40px;height:40px;font-size:13px}
   .row2 small.fname{white-space:normal;overflow:visible}
   .row2 b{display:block;font-size:14.5px;overflow-wrap:break-word}.row2 small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .st{font-size:16px;color:#B9C3D3;letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--green)}
   .st button{all:unset;cursor:pointer;padding:0 1px}
-  .tag2{font-size:12px;border-radius:999px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap;display:inline-block}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
+  .tag2{font-size:12px;border-radius:6px;padding:2px 9px;background:#F1F4F9;color:#2B3850;white-space:nowrap;display:inline-block}.tag2.ok{background:var(--tint);color:var(--green)}.tag2.no{background:#FDECEA;color:#A3261A}
   .ra{display:flex;gap:6px;justify-content:flex-end}.ra .btn{padding:5px 12px;font-size:13px}
   .card2{grid-column:2/-1;font-size:13px;color:#55627A;line-height:1.45}
-  .ovtag{font-size:12.5px;border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-block;background:#F1F4F9;color:#2B3850}
+  .ovtag{font-size:12.5px;border-radius:6px;padding:3px 10px;white-space:nowrap;font-weight:600;text-decoration:none;display:inline-block;background:#F1F4F9;color:#2B3850}
   .ovtag.good{background:var(--tint);color:var(--green-d)}.ovtag.mid{background:#FFF4DB;color:#8A5A00}.ovtag.bad{background:#FDECEA;color:#A3261A}.ovtag.none{color:#55627A;font-weight:500}
   .note2{grid-column:2/-1;font-size:13.5px;color:#2B3850;background:#F6F8FB;border-radius:8px;padding:8px 10px;white-space:pre-wrap}
   .err2{grid-column:2/-1;font-size:13px;color:#A3261A}
   .row2 .c6 select{width:100%;padding:6px 8px;font-size:13px;border-radius:8px}
-  .pipe{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.pipe button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#2B3850}
-  .pipe button b{font-variant-numeric:tabular-nums;margin-left:4px}.pipe button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
-  dialog.msgd{border:0;border-radius:12px;padding:0;max-width:560px;width:calc(100% - 24px)}dialog.msgd::backdrop{background:rgba(6,10,44,.55)}
+  .pipe{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.pipe button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:#2B3850}
+  .pipe button b{font-variant-numeric:tabular-nums;margin-left:4px}.pipe button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--green);font-weight:600}
+  dialog.msgd{border:1px solid var(--line);border-radius:10px;padding:0;max-width:560px;width:calc(100% - 24px)}dialog.msgd::backdrop{background:rgba(6,10,44,.55)}
   dialog.msgd form{padding:22px}dialog.msgd textarea{min-height:150px}
   .evs .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid #EEF1F6}.evs .r:first-of-type{border-top:0}
   @media (max-width:860px){.row2{grid-template-columns:28px minmax(0,1fr) auto}.row2 .c3,.row2 .c4,.row2 .c5,.row2 .c6{grid-column:2/-1}.row2.hd{display:none}.ra{justify-content:flex-start}.row2 .ra{grid-column:2/-1}.row2 .c6 select{max-width:260px}}

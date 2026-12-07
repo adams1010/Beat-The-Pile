@@ -73,7 +73,9 @@
     let MODE = null, P = null, SC = null;
     const touched = new Set(), SET = new WeakMap(), STATE = new WeakMap(), sheetBackups = [];
     const SKIP = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME", "PICTURE", "SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "BR", "SOURCE", "TEMPLATE"]);
-    const KEEP = ".btpnav,.btptab,[data-btp-keep]";
+    // Dec 7 (business redesign): employers get a light top bar + sidebar, so dark mode treats them like any light surface
+    let KEEP = ".btpnav,.btptab,[data-btp-keep]";
+    try { if (localStorage.getItem("btp_role") === "employer") KEEP = "[data-btp-keep]"; } catch {}
 
     const parse = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(s || ""); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
     const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
@@ -316,6 +318,12 @@
   const MAIN = BIZ
     ? [["/business/home/", "Home", "home"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/packages/", "Packages", "pkg"]]
     : [["/", "Home", "home"], ["/jobs/", "Jobs", "jobs"], ["/fair/", "Career Fair", "fair"], ["/orbit/", "Orbit", "orbit"], ["/season/", "My Season", "season"], ["/tracker/", "Tracker", "tracker"]];
+  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a left sidebar in
+  // groups. The 8 MAIN pages stay the tabs on tablets and the phone picks; the extra rows (x) show only in the sidebar.
+  const SIDE = BIZ ? [["/business/home/", "Home", "home"],
+    ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/schools/", "Compare schools", "clubs", 1],
+    ["Career fairs"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/scan/", "Scan students", "scan", 1], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/results/", "Results", "pulse", 1],
+    ["Company"], ["/business/company/", "Company page", "business", 1], ["/business/packages/", "Packages", "pkg"]] : null;
   // Your profile (or company page), switching between student and business, language and sign-out all live in the
   // menu behind your picture on the right — like Instagram's "switch to professional account".
   // Nov 29 (owner): 19 tools → 8. Merged: Resume = builder + check (tabs), Pay & trends = pay + pulse (tabs), Companies has an
@@ -334,6 +342,56 @@
   ];
   const path = location.pathname.replace(/index\.html$/, "");
   const cur = (h) => h === path || h.slice(0, -1) === path;
+  // Dec 7 (business redesign): the employer chrome. Light top bar with hairline rule, ink text, dark-lime active state;
+  // desktop (≥1101px) = a left sidebar of grouped pages; tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
+  const BIZCSS = `
+html.btp-biz .btpnav{--n-bg:#FFFFFF;--n-fg:#060A2C;--n-dim:#46526A;--n-line:#E3E7EE;--n-acc:#4A7000;background:#fff;color:#060A2C}
+html.btp-biz .btpnav .in{max-width:none;min-height:60px}
+html.btp-biz .btpnav .logo img{height:34px}
+html.btp-biz .btpnav .btpbiz{background:#060A2C;color:#fff;border-radius:6px;padding:4px 8px;font-size:11.5px}
+html.btp-biz .btpnav .q{background:#F4F6F9;border-color:#E3E7EE;max-width:440px}
+html.btp-biz .btpnav .q input{color:#060A2C}html.btp-biz .btpnav .q input::placeholder{color:#5E6A80}
+html.btp-biz .btpnav .q:focus-within{border-color:#4A7000;background:#fff}
+html.btp-biz .btpnav .q kbd{color:#5E6A80;border-color:#D5DBE5;background:#fff}
+html.btp-biz .btpnav .q svg{stroke:#5E6A80}
+html.btp-biz .btpnav .grp{display:none}
+html.btp-biz .btpnav .links .x{display:none}
+html.btp-biz .btpnav .links a:hover,html.btp-biz .btpnav summary:hover{color:#060A2C;background:#F4F6F9}
+html.btp-biz .btpnav .links>a[aria-current=page]{color:#060A2C;background:transparent;border-bottom-color:#4A7000}
+html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#4A7000}
+html.btp-biz .btpnav details.bell summary{color:#46526A}
+html.btp-biz .btpnav details.bell summary:hover,html.btp-biz .btpnav details.bell[open] summary{color:#060A2C;background:#F4F6F9}
+html.btp-biz .btpnav .btpbadge{background:#4A7000;color:#fff}
+html.btp-biz .btpnav .me{border-color:#E3E7EE}
+html.btp-biz .btpnav .me:hover,html.btp-biz .btpnav .me.cur,html.btp-biz .btpnav details.acct[open] summary.me{border-color:#4A7000}
+html.btp-biz .btpnav details.acct.btphiring summary.me{border-color:#4A7000}
+html.btp-biz .btpnav details.acct.btphiring::after{background:#4A7000;color:#fff;border-color:#fff}
+html.btp-biz .btpnav :focus-visible{outline-color:#4A7000}
+html.btp-biz .btpnav .menu{border-color:#E3E7EE}
+@media (min-width:1101px){
+  html.btp-biz body.btp-has-nav{padding-left:232px}
+  html.btp-biz .btpnav{margin-left:-232px}
+  html.btp-biz .btpnav .in{padding-left:20px}
+  html.btp-biz .btpnav .logo{width:196px;margin-right:16px}
+  html.btp-biz .btpnav .links{position:fixed;top:61px;left:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
+    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#FAFBFC;border-right:1px solid #E3E7EE;z-index:49}
+  html.btp-biz .btpnav .links .x{display:flex}
+  html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#5E6A80;padding:18px 12px 8px}
+  html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:8px 12px;font-size:14px;font-weight:500;line-height:1.25;
+    color:#2B3850;border:0;border-radius:6px;white-space:normal}
+  html.btp-biz .btpnav .links>a .btpic{width:19px;height:19px;color:#5E6A80}
+  html.btp-biz .btpnav .links>a:hover{background:#EEF1F5;color:#060A2C}
+  html.btp-biz .btpnav .links>a[aria-current=page]{background:#EEF5DF;color:#060A2C;font-weight:600;box-shadow:inset 3px 0 0 #4A7000}
+  html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#4A7000}
+  html.btp-biz .btpnav .btpbw .btpbadge{left:11px}
+  html.btp-biz .btpnav .right{margin-left:auto}
+  html.btp-biz .btpfoot{border-top-color:#E3E7EE}}
+@media (max-width:640px){
+  html.btp-biz .btpnav .logo img{height:32px}
+  html.btp-biz .btptab{background:#fff;border-top:1px solid #E3E7EE}
+  html.btp-biz .btptab>a,html.btp-biz .btptab>details>summary{color:#46526A}
+  html.btp-biz .btptab>a[aria-current="page"],html.btp-biz .btptab>details[open]>summary{color:#4A7000;font-weight:600}
+  html.btp-biz .btptab .btpbadge{background:#4A7000;color:#fff}}`;
   const css = `
 .btpsub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .btpsub a{font:600 14px/1 "Geist",sans-serif;padding:9px 16px;border-radius:999px;text-decoration:none;color:#060A2C;background:#fff;border:1.5px solid #DCE2EC}
@@ -532,7 +590,8 @@ body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
 :focus-visible{outline:2px solid #4A7000;outline-offset:2px}.btpnav :focus-visible{outline-color:#B0F701}
 /* Dec 1 (owner): a page must never slide sideways on a phone. clip (never hidden: hidden breaks the sticky top bar) */
 html,body{overflow-x:clip}`;
-  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  const st = document.createElement("style"); st.textContent = css + (BIZ ? BIZCSS : ""); document.head.appendChild(st);
+  if (BIZ) document.documentElement.classList.add("btp-biz");
   // Site language (English / Español): /i18n.js translates the page when Spanish is picked.
   // Nov 12: cookie choice + legal footer (Privacy · Terms · Cookies · Refunds · Accessibility) on every page
   if (!document.querySelector('script[src="/consent.js"]')) { const c = document.createElement("script"); c.src = "/consent.js"; document.head.appendChild(c); }
@@ -549,10 +608,10 @@ html,body{overflow-x:clip}`;
   }
   const nav = document.createElement("nav"); nav.className = "btpnav"; nav.setAttribute("aria-label", "Main");
   nav.innerHTML = `<a class="btpskip" href="#main">Skip to content</a><div class="in">
-    <a class="logo" href="${BIZ ? "/business/home/" : "/"}" aria-label="Beat the Pile ${BIZ ? "Business home" : "home"}"><picture><source media="(max-width:640px)" srcset="/brand/mark-white.png"><img src="/brand/logo-white.png" alt="Beat the Pile" width="95" height="38"></picture>${BIZ ? '<span class="btpbiz">Business</span>' : ""}</a>
+    <a class="logo" href="${BIZ ? "/business/home/" : "/"}" aria-label="Beat the Pile ${BIZ ? "Business home" : "home"}"><picture><source media="(max-width:640px)" srcset="/brand/mark${BIZ ? "" : "-white"}.png"><img src="/brand/logo${BIZ ? "" : "-white"}.png" alt="Beat the Pile" width="95" height="38"></picture>${BIZ ? '<span class="btpbiz">Business</span>' : ""}</a>
     ${BIZ ? `<form class="q" role="search" action="/business/talent/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D9AB3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input name="q" aria-label="Search students" placeholder="Search students by skill, major or school"><kbd>/</kbd></form>`
       : `<form class="q" role="search" action="/jobs/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D9AB3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input name="q" aria-label="Search jobs, companies or people" placeholder="Search jobs, companies or people" autocomplete="off"><input type="hidden" name="state" value="all"><kbd>/</kbd><div class="qs" role="listbox" hidden></div></form>`}
-    <div class="links">${MAIN.map(([h, t, k]) => `<a href="${h}"${cur(h) ? ' aria-current="page"' : ""}>${k === "orbit" ? `<span class="btpbw">${svg(k)}<i class="btpbadge" data-noi18n hidden></i></span>` : svg(k)}<span>${t}</span></a>`).join("")}
+    <div class="links">${(SIDE || MAIN).map(([h, t, k, x]) => !t ? `<span class="grp">${h}</span>` : `<a href="${h}"${cur(h) ? ' aria-current="page"' : ""}${x ? ' class="x"' : ""}>${k === "orbit" ? `<span class="btpbw">${svg(k)}<i class="btpbadge" data-noi18n hidden></i></span>` : svg(k)}<span>${t}</span></a>`).join("")}
       ${TOOLS.length ? `<details><summary>${svg("tools")}<span class="lbl">Tools</span></summary><div class="menu toolsmenu" role="menu">${TOOLS.map(([h, t, d]) => `<a role="menuitem" href="${h}">${svg(TOOL_ICON[h] || "tools")}<span><b>${t}</b><small>${d}</small></span></a>`).join("")}</div></details>` : ""}</div>
     <details class="mob"><summary>Menu<i class="btpbadge" data-noi18n hidden></i></summary><div class="menu" role="menu">${MAIN.map(([h, t, k]) => `<a role="menuitem" href="${h}"><b>${t}</b>${k === "orbit" ? '<i class="btpbadge" data-noi18n hidden></i>' : ""}</a>`).join("")}${TOOLS.length ? `<div class="sep"></div>${TOOLS.map(([h, t]) => `<a role="menuitem" href="${h}"><b>${t}</b></a>`).join("")}` : ""}</div></details>
     <div class="right" id="btpRight">
