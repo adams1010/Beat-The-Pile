@@ -436,6 +436,13 @@
   .deck .statesel{padding-right:10px}.deck .statesel option{color:#060A2C;background:#fff}
   .deck .ddb:hover,.deck .statesel:hover,.deck .chip:hover,.deck .toggle:hover{border-color:rgba(255,255,255,.6)}
   .deck .ddb.on,.deck .statesel.on,.deck .chip[aria-pressed="true"],.dd.open .ddb{border-color:#B0F701;background:rgba(176,247,1,.12);color:#fff}
+  /* Dec 6 (iPad pass): Within / workplace pills look like every other pill; the real select sits on top, invisible, at 16px
+     (iPads at 768px force 16px selects so iOS doesn't zoom, which made these two pills bigger than the rest) */
+  .deck .selpill{position:relative;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;font:500 13.5px Geist,system-ui,sans-serif;white-space:nowrap}
+  .deck .selpill:hover{border-color:rgba(255,255,255,.6)}.deck .selpill.on{border-color:#B0F701;background:rgba(176,247,1,.12)}
+  .deck .selpill:focus-within{outline:2px solid #B0F701;outline-offset:2px}
+  .deck .selpill svg{width:12px;height:12px;flex:none}
+  .deck .selpill select{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important;cursor:pointer;border:0;padding:0!important;-webkit-appearance:none;appearance:none}
   .deck .toggle input{accent-color:#B0F701}
   .ddk{color:#AEB8CC;font-weight:500}.ddv{font-weight:650;max-width:220px;overflow:hidden;text-overflow:ellipsis}
   .chev{width:12px;height:12px;opacity:.8}.dd.open .chev{transform:rotate(180deg)}
@@ -1541,6 +1548,18 @@
       .sort((a, b) => NAMES[a].localeCompare(NAMES[b])).map((s) => `<option value="${s}">${esc(NAMES[s])}</option>`).join("") + "</optgroup>";
   }
 
+
+  // Dec 6 (iPad pass): dress the two native pill selects so they match the other pills at every width
+  ["miSel", "workSel"].forEach((id) => {
+    const sel = $(id); if (!sel || sel.parentElement.classList.contains("selpill")) return;
+    const w = document.createElement("span"); w.className = "selpill"; sel.parentNode.insertBefore(w, sel);
+    const v = document.createElement("span"); v.className = "sv"; v.setAttribute("aria-hidden", "true");
+    w.append(v); w.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'); w.append(sel);
+    const sync = () => { const o = sel.options[sel.selectedIndex]; v.textContent = o ? o.textContent : ""; w.classList.toggle("on", sel.classList.contains("on")); };
+    for (const k of ["value", "selectedIndex"]) { const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, k);
+      Object.defineProperty(sel, k, { configurable: true, get() { return d.get.call(this); }, set(x) { d.set.call(this, x); sync(); } }); }
+    sel.addEventListener("change", sync); new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ["class"] }); sync();
+  });
   // ── Dec 6: Where ▾ picker — several states and whole regions at once (?state=VA,PA). Applied with "Show jobs". ──
   const ST = { pick: new Set() };
   function stateBoxText(){

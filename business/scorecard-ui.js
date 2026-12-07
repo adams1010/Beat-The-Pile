@@ -95,10 +95,10 @@ export const CSS = `
 .sq .sql{font-weight:650;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .sq .sqh{color:#55627A;font-size:13px;margin:-3px 0 7px}
 .sov{font-size:11.5px;font-weight:600;background:#F2FADF;color:#3A5A00;border-radius:999px;padding:1px 8px}
-.sstars{display:flex;gap:6px}
-.sstars button{font:inherit;font-size:24px;line-height:1;width:48px;height:48px;border-radius:10px;border:1px solid #DCE2EC;background:#fff;cursor:pointer;color:#C4CCDA;padding:0}
+.sstars{display:grid;grid-template-columns:repeat(5,minmax(0,48px));gap:6px}
+.sstars button{font:inherit;font-size:24px;line-height:1;width:100%;height:auto;aspect-ratio:1;min-height:40px;border-radius:10px;border:1px solid #DCE2EC;background:#fff;cursor:pointer;color:#C4CCDA;padding:0}
 .sstars button[aria-pressed=true]{color:#4A7000;border-color:#4A7000;background:#F2FADF}
-.sstars.sm button{width:36px;height:36px;font-size:18px;border-radius:8px}
+.sstars.sm{grid-template-columns:repeat(5,minmax(0,36px))}.sstars.sm button{min-height:32px;font-size:18px;border-radius:8px}
 .snums{display:flex;gap:6px;flex-wrap:wrap}
 .snums button{font:inherit;font-weight:650;font-size:16px;font-variant-numeric:tabular-nums;width:48px;height:48px;border-radius:10px;border:1px solid #DCE2EC;background:#fff;color:#060A2C;cursor:pointer;padding:0}
 .snums.ten button{width:42px;height:44px}

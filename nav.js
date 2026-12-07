@@ -439,6 +439,9 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 body.btp-has-nav header .top,body.btp-has-nav header .topbar{display:none}
 .btpnav .mob{display:none}
 @media (max-width:900px){.btpnav .q{display:none}}
+/* Dec 6 (owner: "everything must fit perfectly on iPads"): between phone and desktop every tab fits without scrolling */
+@media (min-width:641px) and (max-width:1100px){.btpnav .links>a,.btpnav .links>details>summary{padding:6px 7px 5px;min-width:0;font-size:11.5px}.btpnav .in{gap:4px}}
+@media (min-width:641px) and (max-width:860px){.btpnav .btpbiz{font-size:11px;padding:2px 7px}}
 @media (max-width:640px){.btpnav .logo img{height:34px;width:auto}.btpnav .logo{margin-right:6px}
   .btpnav #acct span,.btpnav #acct .who{display:none}
   .btpnav .links{display:none}.btpnav .mob{display:block;margin-left:auto}.btpnav .mob summary{color:#fff;border:1px solid rgba(255,255,255,.18);padding:7px 10px}

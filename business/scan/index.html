@@ -59,6 +59,14 @@
   .saveline{font-size:13px;color:var(--muted);margin-left:auto}.saveline.bad{color:#A3261A}
   .ovtag{font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:600}
   .ovtag.good{background:var(--tint);color:var(--green-d)}.ovtag.mid{background:#FFF4DB;color:#8A5A00}.ovtag.bad{background:#FDECEA;color:#A3261A}
+  /* Dec 6 (owner: "absolutely perfect on iPads, especially career fair stuff on the company side"): iPads in portrait
+     (760-999px) keep the resume and the card side by side too, so the recruiter rates without scrolling past the page */
+  @media (min-width:760px) and (max-width:999px){
+    main.wide{max-width:none!important}
+    .lv.side{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+    .lv.side .talk{position:sticky;top:calc(var(--navh,64px) + 10px);max-height:calc(100vh - var(--navh,64px) - 20px);overflow:auto;overscroll-behavior:contain;padding:14px}
+    .lv.side .talk .stagepick button{padding:6px 10px}
+  }
   @media (min-width:1000px){
     main.wide{max-width:1360px!important}
     .lv.side{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
