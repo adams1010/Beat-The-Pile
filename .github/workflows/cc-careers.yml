@@ -3,7 +3,7 @@
 name: cc-careers
 on:
   schedule:
-    - cron: "0 9 * * 0"     # Sundays ~4 AM ET (a new crawl comes out about monthly)
+    - cron: "0 9 * * *"     # Sundays ~4 AM ET (a new crawl comes out about monthly)
   workflow_dispatch:
     inputs:
       args: { description: "e.g. --dry --limit=300", required: false, default: "" }

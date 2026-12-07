@@ -328,7 +328,9 @@
   .radarc a.rr:hover span{text-decoration:underline}
   .radarc .rgo{display:block;margin:12px 0 0;text-align:center;background:#B0F701;color:#060A2C;border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;text-decoration:none}
   .radarc .rgo:focus-visible,.radarc a.rr:focus-visible{outline:2px solid #B0F701;outline-offset:2px}
-  #radarR{display:none}@media (max-width:1180px){#radarR:not([hidden]){display:block}}
+  #radarR,#dropsR{display:none}@media (max-width:1180px){#radarR:not([hidden]),#dropsR:not([hidden]){display:block}}
+  .radarc a.rr.seen span{color:#AEB8CC}
+  .dropc .rh svg{color:#B0F701}
   .radars{display:none}
   @media (max-width:860px){.radars:not([hidden]){display:flex;align-items:center;gap:10px;background:#060A2C;color:#fff;border-radius:10px;padding:11px 12px;margin:0 0 12px;text-decoration:none;font-size:14px;line-height:1.35}
     .radars svg{flex:none;width:22px;height:22px;color:#B0F701}.radars span{flex:1;min-width:0}.radars b{color:#B0F701;font-weight:600}.radars small{font-size:13px;color:#C9D2E3}.radars i{font-style:normal;flex:none;font-weight:600;color:#B0F701}}
@@ -539,6 +541,7 @@
   <div class="wrap layout">
     <aside class="rail left" aria-label="You">
       <section class="radarc" id="radarL" hidden aria-label="Opening Radar"></section>
+      <section class="radarc dropc" id="dropsL" hidden aria-label="Fresh drops: companies that just posted"></section>
       <section class="panel prof" id="prof"></section>
       <section class="panel"><h3>Your season</h3>
         <div class="stats"><div><b id="stSaved">0</b><span>saved</span></div><div><b id="stApplied">0</b><span>applied</span></div><div><b id="stFollow">0</b><span>following</span></div></div>
@@ -599,7 +602,6 @@
   <div class="bd" id="tlBody"></div>
 </dialog>
       <a class="radars" id="radarS" hidden href="/radar/"></a>
-      <section class="drops" id="drops" hidden aria-label="Fresh drops: companies that just posted"></section>
       <section class="advp" id="advp" hidden aria-label="Advisor picks at your school"></section>
       <section class="swipebox" id="swipeBox" hidden aria-label="Swipe through jobs"></section>
       <div class="list" id="list">
@@ -609,6 +611,7 @@
     </div>
     <aside class="rail right" aria-label="Tools">
       <section class="radarc" id="radarR" hidden aria-label="Opening Radar"></section>
+      <section class="radarc dropc" id="dropsR" hidden aria-label="Fresh drops: companies that just posted"></section>
       <section data-btp-tools></section>
     </aside>
   </div>
@@ -1105,52 +1108,21 @@
   }
   let dropsSeen = new Set(); try { dropsSeen = new Set(JSON.parse(localStorage.getItem("btp_drops_seen") || "[]")); } catch {}
   function paintDrops(){
-    const box = $("drops"); if (!box) return;
-    if (!state.loaded || state.savedOnly || state.followOnly || state.company) { box.hidden = true; return; }
+    // Dec 6 (owner: "get rid of the fresh drops circles and just put that on the left side"): a rail card like Opening Radar
+    const off = () => { for (const id of ["dropsL", "dropsR"]) { const el = $(id); if (el) el.hidden = true; } };
+    if (!state.loaded || state.savedOnly || state.followOnly || state.company) { off(); return; }
     const since = Date.now() - 48 * 36e5, by = new Map();
     for (const j of LIST.rows) { if (!j.company_id || Date.parse(j.first_seen) < since) continue; const g = by.get(j.company_id) || { id: j.company_id, name: j.company, n: 0 }; g.n++; by.set(j.company_id, g); }
     const list = [...by.values()].sort((a, b) => b.n - a.n).slice(0, 16);   // steady order; ones you opened turn grey
-    if (list.length < 3) { box.hidden = true; return; }
-    box.hidden = false;
+    if (list.length < 3) { off(); return; }
     const short = (s) => { let t = String(s).replace(/\s*\(.*?\)\s*/g, " ").trim(); for (let i = 0; i < 2; i++) t = t.replace(/,?\s+(inc|llc|l\.?p|ltd|plc|corp(oration)?|co|company|group|holdings|international|industries|incorporated|health system|healthcare)\.?$/i, ""); return t || String(s); };
     const kindQ = state.kind !== "intern" ? `&kind=${encodeURIComponent(state.kind)}` : "";
-    box.innerHTML = `<div class="dh"><b>Fresh drops</b><span>Posted in the last 2 days</span></div><div class="dwrap"><button type="button" class="dnav l" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="drow" role="list">${list.map((g) =>
-      `<a class="drop${dropsSeen.has(g.id) ? " seen" : ""}" role="listitem" href="/jobs/?company=${encodeURIComponent(g.id)}${kindQ}&mode=list" data-drop="${esc(g.id)}" aria-label="${esc(g.name)}: ${g.n} new"><span class="ring"><span class="lg" data-logo-id="${esc(g.id)}">${esc(initials(g.name))}</span></span><span class="nm" data-noi18n>${esc(short(g.name))}</span><span class="n">${g.n} new</span></a>`).join("")}</div><button type="button" class="dnav r" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
-    try { window.btpLogos && window.btpLogos(); } catch {}
-    dropsEdges();
+    const html = `<div class="rh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><b>Fresh drops</b></div><p class="rs">Companies in this search that posted in the last 2 days.</p>`
+      + list.slice(0, 8).map((g) => `<a class="rr${dropsSeen.has(g.id) ? " seen" : ""}" href="/jobs/?company=${encodeURIComponent(g.id)}${kindQ}&mode=list" data-drop="${esc(g.id)}"><span data-noi18n>${esc(short(g.name))}</span><small>${g.n} new</small></a>`).join("");
+    for (const id of ["dropsL", "dropsR"]) { const el = $(id); if (el) { el.innerHTML = html; el.hidden = false; } }
   }
-  // Sideways scrolling that works with a mouse too: arrows, the wheel, and click-and-drag
-  function dropsEdges(){
-    const w = document.querySelector("#drops .dwrap"), r = w && w.querySelector(".drow"); if (!r) return;
-    w.classList.toggle("more-l", r.scrollLeft > 4);
-    w.classList.toggle("more-r", r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
-  }
-  $("drops").addEventListener("scroll", dropsEdges, true);
-  addEventListener("resize", dropsEdges);
-  $("drops").addEventListener("wheel", (e) => {
-    const r = e.target.closest(".drow"); if (!r || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const max = r.scrollWidth - r.clientWidth; if (max <= 0) return;
-    if ((e.deltaY > 0 && r.scrollLeft >= max - 1) || (e.deltaY < 0 && r.scrollLeft <= 0)) return;   // at the end: let the page scroll on
-    e.preventDefault(); r.scrollBy({ left: e.deltaY, behavior: "auto" });
-  }, { passive: false });
-  let dDrag = null;
-  $("drops").addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest(".drow")) e.preventDefault(); });   // links/logos would start a browser drag instead
-  $("drops").addEventListener("pointerdown", (e) => {
-    const r = e.target.closest(".drow"); if (!r || e.pointerType !== "mouse" || e.button !== 0) return;
-    dDrag = { r, x: e.clientX, left: r.scrollLeft, moved: false };
-  });
-  addEventListener("pointermove", (e) => {
-    if (!dDrag) return; const dx = e.clientX - dDrag.x;
-    if (!dDrag.moved && Math.abs(dx) < 6) return;
-    dDrag.moved = true; dDrag.r.classList.add("drag"); dDrag.r.scrollLeft = dDrag.left - dx;
-  });
-  addEventListener("pointerup", () => { if (dDrag) { dDrag.r.classList.remove("drag"); if (dDrag.moved) { const r = dDrag.r; r.dataset.dragged = "1"; setTimeout(() => delete r.dataset.dragged, 60); } dDrag = null; } });
-  $("drops").addEventListener("click", (e) => {   // the link does the navigating; this only greys the circle next time
-    const nav = e.target.closest(".dnav");
-    if (nav) { const r = nav.parentElement.querySelector(".drow"); r.scrollBy({ left: (nav.classList.contains("r") ? 1 : -1) * Math.max(200, r.clientWidth * 0.8) }); return; }
-    const row = e.target.closest(".drow");
-    if (row && row.dataset.dragged) { delete row.dataset.dragged; e.preventDefault(); return; }   // a drag isn't a tap
-    const b = e.target.closest("[data-drop]"); if (!b) return;
+  document.addEventListener("click", (e) => {   // the link does the navigating; this only greys the row next time
+    const b = e.target.closest(".dropc [data-drop]"); if (!b) return;
     dropsSeen.add(b.dataset.drop);
     try { localStorage.setItem("btp_drops_seen", JSON.stringify([...dropsSeen].slice(-300))); } catch {}
     track("drops_open", { to: "company" });

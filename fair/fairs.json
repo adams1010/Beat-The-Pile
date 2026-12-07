@@ -18,10 +18,10 @@
    "name": "CS | Source Career Fair",
    "school": "Virginia Tech",
    "term": "Spring 2027",
-   "date": "2027-02-09",
-   "when": "Feb 9, 2027",
-   "where": "Blacksburg, VA",
-   "source": "https://career.vt.edu/resources/career-fairs/",
+   "date": "2027-02-08",
+   "when": "Feb 8, 2027 · 1-6 pm",
+   "where": "Commonwealth Ballroom, Squires Student Center, Blacksburg, VA",
+   "source": "https://website.cs.vt.edu/engage/industry/career-fair.html",
    "companies": [],
    "unitid": 233921
   },
@@ -1045,7 +1045,9 @@
    "term": "Fall 2026",
    "unitid": 233921,
    "map": "https://sec.vt.edu/expo/resources/exhibitor/booth-specs-maps.html",
-   "boothNote": "The Expo posts booth numbers in its event app (Swapcard) and on the map at check-in."
+   "boothNote": "The Expo posts booth numbers in its event app (Swapcard) and on the map at check-in.",
+   "date": "2026-09-15",
+   "source": "https://www.sec.vt.edu/expo.html"
   },
   {
    "id": "vt-aero-defense",
@@ -1233,7 +1235,9 @@
     }
    ],
    "term": "Fall 2026",
-   "unitid": 233921
+   "unitid": 233921,
+   "date": "2026-09-22",
+   "source": "https://www.aoe.vt.edu/undergraduate/Career-Fair.html"
   },
   {
    "id": "vt-construction",
@@ -1861,7 +1865,8 @@
    ],
    "term": "Spring 2026",
    "unitid": 233921,
-   "boothNote": "Booth numbers are on the fair's Handshake page and on the map at check-in."
+   "boothNote": "Booth numbers are on the fair's Handshake page and on the map at check-in.",
+   "date": "2026-02-18"
   },
   {
    "id": "psu-spring-career-days-s27",
@@ -3521,6 +3526,222 @@
    "source": "https://careers.vcu.edu/career-fairs---events",
    "companies": [],
    "unitid": 234030
+  },
+  {
+   "id": "vt-cee-s27",
+   "name": "Civil and Environmental Engineering Career Fair",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-02-17",
+   "when": "Feb 17, 2027",
+   "where": "The Inn at Virginia Tech, Blacksburg, VA",
+   "source": "https://cee.vt.edu/Employer_Connection.html",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-packaging-s27",
+   "name": "Packaging Job Fair (PackJam)",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-02-18",
+   "when": "Feb 18, 2027 · 1:30-4 pm",
+   "where": "Squires Student Center, Blacksburg, VA",
+   "source": "https://sbio.vt.edu/undergraduate/packaging-systems-design-major/job-expo.html",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-arch-design-s27",
+   "name": "School of Architecture and School of Design Career Day",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-02-22",
+   "when": "Feb 22, 2027",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-mse-s27",
+   "name": "Materials Science and Engineering Career Fair",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-02-24",
+   "when": "Feb 24, 2027",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-campus-jobs-s27",
+   "name": "Campus Student Employment Fair",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-04-08",
+   "when": "Apr 8, 2027",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-campus-jobs-f26",
+   "name": "Campus Student Employment Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-08-31",
+   "when": "Aug 31, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-meet-firms-f26",
+   "name": "Meet the Firms (Public Accounting)",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-09-08",
+   "when": "Sep 8, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-business-horizons-f26",
+   "name": "Business Horizons Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-09-09",
+   "when": "Sep 9–10, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://pamplin.vt.edu/students/career-services/bh.html",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-cs-source-f26",
+   "name": "CS | Source Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-09-14",
+   "when": "Sep 14, 2026",
+   "where": "Commonwealth Ballroom, Squires Student Center, Blacksburg, VA",
+   "source": "https://website.cs.vt.edu/engage/industry/career-fair.html",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-data-science-f26",
+   "name": "Data Science Connections Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-09-22",
+   "when": "Sep 22, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-anrls-f26",
+   "name": "Agriculture, Natural Resources, and Life Sciences Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-09-24",
+   "when": "Sep 24, 2026",
+   "where": "Latham Ballroom, The Inn at Virginia Tech, Blacksburg, VA",
+   "source": "https://cals.vt.edu/career-fair.html",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-careerscope-f26",
+   "name": "Careerscope Career Fair (Hospitality)",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-01",
+   "when": "Oct 1, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://www.vthma.com/careerscope",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-cee-f26",
+   "name": "Civil and Environmental Engineering Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-05",
+   "when": "Oct 5–6, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-mining-f26",
+   "name": "Mining and Minerals Engineering Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-07",
+   "when": "Oct 7, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-cc-business-f26",
+   "name": "Career Connections Virtual Fair: Business, Marketing, Communication, Hospitality",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-14",
+   "when": "Oct 14, 2026",
+   "where": "Virtual on Handshake",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-cc-tech-f26",
+   "name": "Career Connections Virtual Fair: Technology, Engineering, Data, Built Environments",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-15",
+   "when": "Oct 15, 2026",
+   "where": "Virtual on Handshake",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-socomm-f26",
+   "name": "School of Communication Career and Internship Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-16",
+   "when": "Oct 16, 2026",
+   "where": "Blacksburg, VA",
+   "source": "https://socommcareerfair.weebly.com/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-construction-f26",
+   "name": "Construction Industry Career Fair",
+   "school": "Virginia Tech",
+   "term": "Fall 2026",
+   "date": "2026-10-20",
+   "when": "Oct 20, 2026",
+   "where": "The Inn at Virginia Tech and Skelton Conference Center, Blacksburg, VA",
+   "source": "https://mlsoc.vt.edu/engage/careers/career-fair.html",
+   "companies": [],
+   "unitid": 233921
   }
  ],
  "note": "Spring 2027 dates from each school's own career-fair page (the source link on every fair), read Nov 14 2026. Employer lists are added when schools post them."

@@ -8,8 +8,7 @@ assert.match(nav, /html,body\{overflow-x:clip\}/, "no page may slide sideways (c
 assert.doesNotMatch(nav, /html,body\{overflow-x:hidden/);
 const sstrip = u.match(/\.sstrip button\{[^}]*\}/)[0];
 assert.ok(!/nowrap/.test(sstrip) && /\.sstrip\{[^}]*flex-wrap:wrap/.test(u), "profile strength 'Next:' line wraps instead of running off the card");
-assert.ok(/class="dnav l"/.test(jobs) && /class="dnav r"/.test(jobs), "Fresh drops have arrow buttons");
-assert.ok(/addEventListener\("wheel"/.test(jobs) && /addEventListener\("dragstart"/.test(jobs), "mouse wheel + drag scroll the drops row");
+assert.ok(/id="dropsL"/.test(jobs) && !/class="dnav l"/.test(jobs), "Fresh drops live in the side rail (Dec 6), no sideways row");
 assert.match(jobs, /\.drop \.nm\{[^}]*-webkit-line-clamp:3/, "drop names get up to 3 lines");
 assert.doesNotMatch(jobs.match(/\.drop \.nm\{[^}]*\}/)[0], /text-overflow:ellipsis/, "no '…' on drop names");
 assert.match(jobs, /join\("&nbsp;· "\)/, "a '·' separator never starts a line");
@@ -25,4 +24,4 @@ for (const p of files) for (const m of read(p).matchAll(/grid-template-columns\s
 }
 assert.deepEqual(bare, [], "use minmax(0,1fr), never a bare fr column:\n" + bare.join("\n"));
 assert.ok(fs.existsSync(new URL("../.github/workflows/layout-check.yml", import.meta.url)), "layout check runs on every push");
-console.log("✓ overflow: no sideways pages, profile strip wraps, Fresh drops scroll with a mouse, tour fits phones, no bare fr grid columns");
+console.log("✓ overflow: no sideways pages, profile strip wraps, Fresh drops in the rail, tour fits phones, no bare fr grid columns");
