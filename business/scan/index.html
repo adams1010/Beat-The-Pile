@@ -56,6 +56,8 @@
   .stagepick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
   .stagepick button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
   .stagepick button[aria-pressed=true]{background:#060A2C;color:#fff;border-color:#060A2C}
+  .donebar .btn.pri{min-height:46px;padding:10px 22px;font-size:15px}
+  .donecard{border-color:var(--tint2);background:var(--tint)}.donecard h2{overflow-wrap:anywhere}
   .saveline{font-size:13px;color:var(--muted);margin-left:auto}.saveline.bad{color:#A3261A}
   .ovtag{font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:600}
   .ovtag.good{background:var(--tint);color:var(--green-d)}.ovtag.mid{background:#FFF4DB;color:#8A5A00}.ovtag.bad{background:#FDECEA;color:#A3261A}
@@ -121,7 +123,8 @@
     $("main").classList.toggle("wide", open && !!ST.card && ST.card.layout !== "stack");
     $("main").innerHTML = `${l && l.error ? `<section class="card"><h2>Couldn't save that one</h2><p class="sub">${esc(l.error)}</p><div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}</div></section>` : ""}
       ${open ? lastHtml(l) : ""}
-      ${!l ? `<section class="card ready"><h2>Ready to scan</h2>
+      ${!l && ST.done ? doneHtml() : ""}
+      ${!l && !ST.done ? `<section class="card ready"><h2>Ready to scan</h2>
         ${canCam() ? `<button class="btn pri camgo big" type="button" data-cam>${CAM_ICON}Open camera</button>` : ""}
         <div class="howto"><ol><li>Pick your school and fair at the top.</li><li>Tap <b>Open camera</b> and point it at the QR in the student's Beat the Pile app.</li><li>They're saved here the moment it reads${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}. Their resume and your <a href="/business/scorecard/">scorecard</a> open right after.</li></ol>
         <p class="small muted">Camera blocked? Your phone's own camera app works too: the QR link opens this page.</p></div></section>` : ""}
@@ -132,6 +135,7 @@
     document.querySelectorAll("[data-cam]").forEach((b) => b.onclick = startCam);
     document.querySelectorAll("[data-stage]").forEach((b) => b.onclick = () => { want(l.lead.id, { patch: { stage: b.dataset.stage } }); l.lead.stage = b.dataset.stage; paintStages(); });
     document.querySelectorAll("[data-open]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openLead(+a.dataset.open); });
+    document.querySelectorAll("[data-done]").forEach((b) => b.onclick = finish);
     if (open) { const nav = document.querySelector(".btpnav"); document.body.style.setProperty("--navh", (nav ? nav.offsetHeight : 64) + "px"); mountCardFor(l.lead); wireResume(l.lead); }
   }
   // ── the scanned student: who + saved line, then the resume (write on it) next to the company's scorecard ──
@@ -149,8 +153,30 @@
       <section class="card talk" id="talkCard"><div class="talkh"><h2>${esc(ST.card ? ST.card.name : "Scorecard")}</h2><a class="small" href="/business/scorecard/">Edit card</a></div>
         <div id="cardMount"></div>
         ${!hasNext && ST.stages ? `<label style="margin-top:16px">Stage</label><div class="stagepick" role="group" aria-label="Stage">${Object.entries(ST.stages).map(([k, v]) => `<button type="button" data-stage="${k}" aria-pressed="${(L.stage || "new") === k}">${esc(v)}</button>`).join("")}</div>` : ""}
-        <div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}${L.profile ? `<a class="btn" href="${esc(L.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<a class="btn" href="/business/leads/">All leads</a><span class="saveline" id="saved" aria-live="polite"></span></div></section>
+        <div class="acts donebar"><button class="btn pri" type="button" data-done>Done with ${esc(first(L.name))}</button>${canCam() ? `<button class="btn camgo" type="button" data-cam>${CAM_ICON}Scan next</button>` : ""}${L.profile ? `<a class="btn" href="${esc(L.profile)}" target="_blank" rel="noopener">Profile</a>` : ""}<span class="saveline" id="saved" aria-live="polite"></span></div></section>
       </div>`;
+  }
+  // Dec 6 (Maddox: "make sure you can finish that student … then they can go into Leads"): Done saves everything still waiting,
+  // closes the student and shows what was saved, with Scan next / Go to Leads / Open them again.
+  const first = (n) => String(n || "this student").replace(/^@/, "").split(/\s+/)[0];
+  function doneHtml(){
+    const d = ST.done, bits = [d.overall ? d.overall.label : d.rating ? "★".repeat(d.rating) : "", ST.stages && d.stage ? ST.stages[d.stage] : ""].filter(Boolean);
+    return `<section class="card donecard" aria-live="polite"><h2>${esc(d.name)} is saved</h2>
+      <p class="sub" style="margin:4px 0 0">${bits.length ? esc(bits.join(" · ")) + ". " : ""}${d.offline ? "No connection right now: it's kept on this device and sends as soon as you're back online." : "Your scorecard, notes and marks are in your leads."}</p>
+      <div class="acts">${canCam() ? `<button class="btn pri camgo" type="button" data-cam>${CAM_ICON}Scan next student</button>` : ""}<a class="btn" href="/business/leads/">Go to Leads</a><a class="btn" href="?lead=${esc(d.id)}" data-open="${esc(d.id)}">Open ${esc(first(d.name))} again</a></div></section>`;
+  }
+  async function finish(){
+    const L = ST.last && ST.last.lead; if (!L) return;
+    const b = document.querySelector("[data-done]"); if (b) { b.disabled = true; b.textContent = "Saving…"; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // a typed answer still waiting goes now
+    await new Promise((r) => setTimeout(r, 30));
+    clearTimeout(ftimer);
+    for (let i = 0; i < 60 && (busy || PEND.size); i++) { if (!busy) { await flush(); if (lastFail) break; } else await new Promise((r) => setTimeout(r, 150)); }
+    const fresh = ST.leads.find((x) => x.id === L.id) || L;
+    ST.done = { id: L.id, name: fresh.name, overall: fresh.overall, rating: fresh.rating, stage: fresh.stage, offline: PEND.has(L.id) };
+    stopCam(); ST.last = null; render();
+    const c = document.querySelector(".donecard"), nav = document.querySelector(".btpnav");
+    if (c) scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) - 8) });
   }
   function paintStages(){
     const L = ST.last && ST.last.lead; if (!L) return;
@@ -167,7 +193,7 @@
   const inkOf = (card) => { const o = {}; for (const [k, v] of Object.entries(card || {})) if (v && Array.isArray(v.p)) o[k] = v.p; return o; };
   function openLead(id){
     const lead = ST.leads.find((x) => x.id === id); if (!lead) return;
-    stopCam(); ST.last = { lead, viewing: true }; render(); toStudent();
+    stopCam(); ST.done = null; ST.last = { lead, viewing: true }; render(); toStudent();
   }
 
   // ── saving: one queue per lead, so the pen and the card never overwrite each other. Bad fair Wi-Fi: it's kept on this
@@ -175,7 +201,7 @@
   const PEND = new Map();
   try { for (const [k, v] of JSON.parse(localStorage.getItem("btp_scan_pend") || "[]")) PEND.set(+k, v); } catch {}
   const keepPend = () => { try { localStorage.setItem("btp_scan_pend", JSON.stringify([...PEND].slice(-40))); } catch {} };
-  let ftimer = 0, busy = false, again = false, retry = 0;
+  let ftimer = 0, busy = false, again = false, retry = 0, lastFail = false;
   function want(id, part){
     const e = PEND.get(id) || { card: {}, patch: {} };
     if (part.card) Object.assign(e.card, part.card);
@@ -205,7 +231,7 @@
         failed = true;
       }
     }
-    keepPend(); busy = false;
+    keepPend(); busy = false; lastFail = failed;
     if (failed) { saveMsg("No connection. Kept on this device, sending again…", true); clearTimeout(retry); retry = setTimeout(flush, 5000); }
     else if (!PEND.size) saveMsg("Saved");
     if (again) { again = false; flush(); }
@@ -333,7 +359,7 @@
     stopCam(); flush();
     try {
       const r = await biz.api({ action: "lead_scan", ...ref, fair: fairNow() || undefined });
-      ST.last = r; ST.ats = r.ats; if (r.scorecard) ST.card = r.scorecard; ST.leads = [r.lead, ...ST.leads.filter((x) => x.id !== r.lead.id)];
+      ST.done = null; ST.last = r; ST.ats = r.ats; if (r.scorecard) ST.card = r.scorecard; ST.leads = [r.lead, ...ST.leads.filter((x) => x.id !== r.lead.id)];
     } catch (e) { ST.last = { error: e.message }; if (e.data && e.data.pending) ST.last.error = e.message; }
     render(); toStudent(); pollLive();
   }

@@ -664,7 +664,7 @@ html,body{overflow-x:clip}`;
   const PICKS = [...MAIN, ...(BIZ ? [["/business/scan/", "Scan", "scan"]] : []), ...TOOLS.map(([h, t]) => [h, t, TOOL_ICON[h] || "tools"])];   // Nov 30: recruiters can pin Scan
   const MAXP = 4;
   const TKEY = BIZ ? "btp_tabs_biz" : "btp_tabs";
-  const DEF = BIZ ? ["/business/home/", "/business/scan/", "/business/leads/", "/business/fairs/"] : ["/", "/jobs/", "/orbit/", "/tracker/"];
+  const DEF = BIZ ? ["/business/home/", "/business/scan/", "/business/leads/", "/business/fairs/"] : ["/", "/jobs/", "/orbit/", "/fair/"];   // Dec 6 (Maddox): students start with Home · Jobs · Orbit · Fair · More (Tracker moves to More); a saved choice (btp_tabs) still wins
   const readPins = () => { try { const v = JSON.parse(localStorage.getItem(TKEY) || "null"); const ok = Array.isArray(v) ? v.filter((h) => PICKS.some(([x]) => x === h)).slice(0, MAXP) : []; return ok.length ? ok : DEF; } catch { return DEF; } };
   let PINS = readPins(), editing = false;
   const tab = document.createElement("nav"); tab.className = "btptab"; tab.setAttribute("aria-label", "Main (phone)");

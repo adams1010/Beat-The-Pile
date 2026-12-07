@@ -122,6 +122,8 @@ const scan = read("business/scan/index.html");
 assert.match(scan, /import\("\/business\/ink\.js"\)/); assert.match(scan, /import\("\/business\/scorecard-ui\.js"\)/);
 assert.match(scan, /backPage\(/, "the back of the page for handwritten notes"); assert.match(scan, /btp_scan_pend/, "answers kept on the device when the Wi-Fi drops");
 assert.match(scan, /\.lv\.side\{display:grid/, "card next to the resume on a tablet");
+assert.match(scan, /data-done>Done with/, "Done finishes the student"); assert.match(scan, /function finish\(\)/); assert.match(scan, /Go to Leads/);
+assert.match(read("nav.js"), /: \["\/", "\/jobs\/", "\/orbit\/", "\/fair\/"\];/, "students' phone bar starts Home · Jobs · Orbit · Fair");
 const leads = read("business/leads/index.html");
 assert.match(leads, /l\.cardText/); assert.match(leads, /"Scorecard", "Source"/);
 assert.match(read("lib/employer.js"), /\.\.\.\(scorecard \? \{ scorecard \} : \{\}\)/, "saving the company page keeps the scorecard");
