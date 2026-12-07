@@ -21,17 +21,18 @@
      (business/packages.json), the CSV columns (same list as lib/leads.js CSV_COLUMNS), the fair count (fair/fairs.json).
      Every screen picture is labeled Example and uses made-up people. ?for=school puts the school chapters first. */
   body{background:var(--bg)}
-  .thead{background:var(--navy);color:#fff}
+  /* Dec 7 redesign: white page header on the business look; example screens below keep the look students see */
+  .thead{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
   .thead .in{max-width:1440px;margin:0 auto;padding:34px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
-  .thead h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.1;margin:0 0 8px;color:#fff}
-  .thead h1 em{font-style:normal;color:var(--lime)}
-  .thead p{color:#C9D2E3;font-size:16px;max-width:60em;margin:0 0 18px}
+  .thead h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.15;margin:0 0 8px;color:var(--ink)}
+  .thead h1 em{font-style:normal;color:var(--green)}
+  .thead p{color:var(--muted);font-size:16px;max-width:60em;margin:0 0 18px}
   .thead .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .thead .btn{border-color:rgba(255,255,255,.3);background:transparent;color:#fff}.thead .btn:hover{background:#141B4D}
-  .thead .btn.lime{background:var(--lime);color:var(--navy);border-color:var(--lime)}
-  .aud{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px;margin-right:6px}
-  .aud button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:#C9D2E3;border-radius:999px;padding:7px 14px;cursor:pointer}
-  .aud button[aria-pressed=true]{background:#fff;color:var(--navy)}
+  
+  
+  .aud{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:3px;margin-right:6px;background:var(--soft)}
+  .aud button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:7px 14px;cursor:pointer}
+  .aud button[aria-pressed=true]{background:#fff;color:var(--ink);outline:1px solid var(--line2)}
   .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
   @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
   @media (max-width:560px){.ch{padding:20px 16px}}
@@ -40,7 +41,7 @@
   .toc a span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px;min-width:18px}
   .toc a:hover{background:#F4F6FA}.toc a.on{background:var(--tint);color:var(--green);font-weight:600}
   .ch{background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px;margin-bottom:18px;scroll-margin-top:84px}
-  .ch .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--lime);font-weight:700;font-size:13.5px;margin-bottom:10px}
+  .ch .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;font-size:13.5px;margin-bottom:10px;box-sizing:border-box}
   .ch h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
   .ch .lead{font-size:16px;color:#2B3850;max-width:62em;margin:0 0 18px}
   .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
@@ -49,7 +50,7 @@
   .know ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;color:#2B3850}.know li{margin:0 0 6px}
   .stepsx{list-style:none;counter-reset:k;padding:0;margin:0 0 16px}
   .stepsx li{counter-increment:k;display:flex;gap:12px;margin:0 0 12px;font-size:14.5px;line-height:1.5}
-  .stepsx li::before{content:counter(k);flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .stepsx li::before{content:counter(k);flex:none;width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;font-size:12.5px;display:grid;place-items:center;box-sizing:border-box}
   .stepsx b{display:block;font-size:15px}
   /* screen pictures */
   .shot{position:relative;border:1px solid var(--line);border-radius:10px;background:#F7F8FB;padding:16px;font-size:14px}
@@ -89,13 +90,13 @@
   .tier{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.tier.sp{border:2px solid var(--green)}
   .tier b{font-size:17px}.tier .pr{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:6px 0 0;font-variant-numeric:tabular-nums}.tier .pr small{font-size:13px;color:var(--muted);font-weight:500}
   .tier p{font-size:13.5px;color:#2B3850;margin:8px 0 0}
-  .quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px}.quick span{color:#C9D2E3}
-  .quick a{color:#fff;text-decoration:none;border:1px solid #2A3566;background:#0E1440;border-radius:999px;padding:6px 12px;font-weight:600}.quick a:hover{border-color:var(--lime)}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px}.quick span{color:var(--muted)}
+  .quick a{color:var(--green);text-decoration:underline;text-underline-offset:2px;font-weight:600}
   .incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}@media (max-width:820px){.incl{grid-template-columns:minmax(0,1fr)}}
   .incl div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}.incl b{display:block;font-size:14.5px}.incl span{font-size:13.5px;color:var(--muted)}
   .why4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:820px){.why4{grid-template-columns:minmax(0,1fr)}}
   .why4 div{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}.why4 b{display:block;font-size:16px;margin-bottom:4px}.why4 span{color:var(--muted);font-size:14.5px}
-  .pbar select{font:inherit;font-size:14px;background:#0E1440;color:#fff;border:1px solid #2A3566;border-radius:999px;padding:7px 12px;max-width:min(360px,40vw)}
+  .pbar select{font:inherit;font-size:14px;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;max-width:min(360px,40vw)}
   .cta2{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
   .forschool .onlyemp{display:none}.onlyschool{display:none}.forschool .onlyschool{display:block}
   /* Present mode: one chapter at a time, big, for meetings */
@@ -109,9 +110,9 @@
   body.present .ch.cur > *{flex:none}
   body.present .ch h2{font-size:clamp(28px,3.4vw,42px)}
   body.present .ch .lead{font-size:clamp(17px,1.6vw,21px)}
-  body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--navy);color:#fff;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;z-index:91}
-  .pbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}.pbar .btn.lime{background:var(--lime);color:var(--navy);border-color:var(--lime)}
-  .pbar .dots{display:flex;gap:6px}.pbar .dots i{width:8px;height:8px;border-radius:50%;background:#2A3566}.pbar .dots i.on{background:var(--lime)}
+  body.present .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;color:var(--ink);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:12px;padding:0 20px;z-index:91}
+  
+  .pbar .dots{display:flex;gap:6px}.pbar .dots i{width:8px;height:8px;border-radius:50%;background:#D5DBE5}.pbar .dots i.on{background:var(--green)}
   /* phones: the present bar = Back · chapter menu · Next / Exit (dots and "1 of N" hidden) */
   @media (max-width:560px){.pbar .dots,#pnum{display:none!important}body.present .pbar{padding:0 10px;gap:8px}.pbar select{flex:1;min-width:0;max-width:none!important}.pbar .btn{padding:8px 12px}.pbar > div:last-child{display:flex;gap:6px;flex:none}}
   @media print{.quick,.btpnav,.btptab,.toc,.thead .acts,.look .lk,.pbar,#btp-feedback,.btp-fb{display:none!important}
@@ -182,7 +183,7 @@
       <li><div><b>We check it</b>A person on our team approves every company, usually within a day. Then your page shows Verified.</div></li></ol>
       <div class="know"><ul><li>Pick the majors you hire from the same list students choose from, so your page matches the right students.</li><li>One company page per email domain. Teammates join it as recruiters with their own profile.</li><li>Add info sessions and events (they show until the date passes) and post jobs that aren't on your careers site.</li></ul></div></div>
     <div class="shot"><span class="ex">Example</span><p class="cap">Your public company page</p>
-      <div class="scr" style="padding:0"><div style="height:46px;background:var(--navy);border-bottom:3px solid var(--lime)"></div>
+      <div class="scr" style="padding:0"><div style="height:46px;background:#E6EAF0;border-bottom:1px solid var(--line)"></div>
         <div style="padding:0 14px 12px"><div class="row1" style="margin-top:-18px"><span class="tile2" style="width:48px;height:48px;border:3px solid #fff">YC</span></div>
           <div class="row1" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px"><div><b style="font-size:17px">Your company</b> <span class="pill g">Verified</span><br><small class="muted">Construction · Washington, DC</small></div><div><span class="fakebtn p">Join orbit</span> <span class="fakebtn">Follow</span></div></div>
           <div style="display:flex;gap:14px;font-size:13px;margin-top:10px;border-top:1px solid #EEF1F6;padding-top:8px"><b>About</b><span class="muted">Jobs (12)</span><span class="muted">People</span><span class="muted">Career fairs</span></div>
