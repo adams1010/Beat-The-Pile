@@ -1,6 +1,7 @@
 {
  "lang": "fr",
  "strings": {
+"School touches": "Touches de ton école",
  "Interview studio": "Studio d'entretien",
  "Elevator pitch": "Pitch d'ascenseur",
  "A company's interview": "Entretien d'une entreprise",
@@ -2448,7 +2449,8 @@
  "patterns": [
 ["^Level (\\d): (.+)$", "Niveau $1 : $2"],
 ["^Aim for (\\d+) to (\\d+) seconds$", "Vise entre $1 et $2 secondes"],
-["^(.+) colors$", "Couleurs de $1"],
+["^(.+) touches$", "Touches $1"],
+["^Your school: (.+)$", "Ton école : $1"],
 ["^(\\d+) picked$", "$1 choisis"],
 ["^(\\d+) states$", "$1 États"],
 ["^Opened (\\w{3} \\d{1,2})$", "Ouvert le $1"],

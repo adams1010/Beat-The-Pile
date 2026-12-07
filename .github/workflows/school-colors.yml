@@ -1,0 +1,33 @@
+# School colors for the "school touches" in nav.js (Dec 6 2026): every school a student can pick (US IPEDS list +
+# schools/world.json) → schools/colors.json, from the hand-checked list, then Wikipedia (see scripts/build-school-colors.mjs).
+# Runs when the script or the checked list changes, on demand, and once a month (schools change colors rarely).
+# Polite to Wikipedia: one request at a time, 50 articles per request, waits on 429. A full run takes about an hour.
+name: school-colors
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/build-school-colors.mjs", "data/school-colors-checked.json"]
+  schedule:
+    - cron: "17 9 3 * *"
+permissions: { contents: write }
+concurrency: { group: school-colors, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build-school-colors.mjs /tmp/school-colors-cache
+      - name: Check
+        run: node tests/theme-test.mjs
+      - name: Commit if changed
+        run: |
+          git pull --rebase --autostash origin main
+          git add schools/colors.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "btp-schools"; git config user.email "schools@users.noreply.github.com"
+          git commit -m "Schools: colors from Wikipedia + hand-checked brand pages" && git push

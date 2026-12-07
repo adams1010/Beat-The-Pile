@@ -1,6 +1,7 @@
 {
  "lang": "nl",
  "strings": {
+"School touches": "Schoolaccenten",
  "Interview studio": "Interviewstudio",
  "Elevator pitch": "Elevatorpitch",
  "A company's interview": "Interview van een bedrijf",
@@ -2448,7 +2449,8 @@
  "patterns": [
 ["^Level (\\d): (.+)$", "Niveau $1: $2"],
 ["^Aim for (\\d+) to (\\d+) seconds$", "Mik op $1 tot $2 seconden"],
-["^(.+) colors$", "Kleuren van $1"],
+["^(.+) touches$", "$1-accenten"],
+["^Your school: (.+)$", "Jouw school: $1"],
 ["^(\\d+) picked$", "$1 gekozen"],
 ["^(\\d+) states$", "$1 staten"],
 ["^Opened (\\w{3} \\d{1,2})$", "Geopend op $1"],

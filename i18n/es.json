@@ -1,6 +1,7 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+"School touches": "Toques de tu escuela",
  "Interview studio": "Estudio de entrevistas",
  "Elevator pitch": "Presentación breve",
  "A company's interview": "Entrevista de una empresa",
@@ -2448,7 +2449,8 @@
  "patterns": [
 ["^Level (\\d): (.+)$", "Nivel $1: $2"],
 ["^Aim for (\\d+) to (\\d+) seconds$", "Apunta a entre $1 y $2 segundos"],
-["^(.+) colors$", "Colores de $1"],
+["^(.+) touches$", "Toques de $1"],
+["^Your school: (.+)$", "Tu escuela: $1"],
 ["^(\\d+) picked$", "$1 elegidos"],
 ["^(\\d+) states$", "$1 estados"],
 ["^Opened (\\w{3} \\d{1,2})$", "Abrió el $1"],

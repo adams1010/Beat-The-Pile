@@ -1,0 +1,93 @@
+{
+ "110653": [
+  "UC Irvine",
+  "#255799",
+  "#FFD200",
+  "https://brand.uci.edu/master-branding/color-palette/"
+ ],
+ "173920": [
+  "Minnesota State",
+  "#49306E",
+  "#FEBD11",
+  "https://mnsu.edu/brand-hub/design-resources/colors"
+ ],
+ "206084": [
+  "Toledo",
+  "#003E7E",
+  "#FFD200",
+  "https://www.utoledo.edu/offices/marketing/toolkit/index.html"
+ ],
+ "214777": [
+  "Penn State",
+  "#001E44",
+  "#96BEE6",
+  "https://brand.psu.edu/design-toolkit/design-essentials"
+ ],
+ "230764": [
+  "Utah",
+  "#BE0000",
+  "#FFFFFF",
+  "https://brand.utah.edu/branding/colors/"
+ ],
+ "231624": [
+  "William & Mary",
+  "#004E38",
+  "#B9975B",
+  "https://www.wm.edu/brand/visual-brand/web-digital-guidelines/foundations/color/"
+ ],
+ "232186": [
+  "George Mason",
+  "#005239",
+  "#FFC733",
+  "https://brand.gmu.edu/brand-guide/brand-colors"
+ ],
+ "232423": [
+  "JMU",
+  "#450084",
+  "#CBB677",
+  "https://www.jmu.edu/identity/channels/web/color.shtml"
+ ],
+ "232557": [
+  "Liberty",
+  "#0A254E",
+  "#B72025",
+  "https://www.liberty.edu/marketing/wp-content/uploads/sites/114/LUBrandGuide_2024_DigitalVersion.pdf"
+ ],
+ "232982": [
+  "ODU",
+  "#003057",
+  "#98C5EA",
+  "https://www.odu.edu/university-communications/brand-toolkit/palette-fonts"
+ ],
+ "233921": [
+  "Virginia Tech",
+  "#861F41",
+  "#E5751F",
+  "https://brand.vt.edu/identity/color.html"
+ ],
+ "234030": [
+  "VCU",
+  "#000000",
+  "#FFB300",
+  "https://compass.vcu.edu/guide/colors"
+ ],
+ "234076": [
+  "UVA",
+  "#232D4B",
+  "#E57200",
+  "https://brand.virginia.edu/design-assets/colors"
+ ],
+ "234085": [
+  "VMI",
+  "#AE122A",
+  "#FFD619",
+  "https://www.vmi.edu/media/content-assets/documents/communications-and-marketing/IdentityStandardsManual.pdf"
+ ],
+ "243780": [
+  "Purdue",
+  "#000000",
+  "#CFB991",
+  "https://marcom.purdue.edu/our-brand/visual-identity"
+ ],
+ "_about": "Checked by hand against each school's own brand page (Dec 6 2026). [short name, main, second, source url]. Wins over Wikipedia in scripts/build-school-colors.mjs."
+}
