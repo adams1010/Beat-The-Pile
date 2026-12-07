@@ -1,6 +1,19 @@
 {
  "lang": "nl",
  "strings": {
+ "Search states, like Virginia or PA": "Zoek staten, zoals Virginia of PA",
+ "Clear": "Wissen",
+ "Show jobs": "Vacatures tonen",
+ "Every state": "Alle staten",
+ "Near a place": "In de buurt van een plaats",
+ "States and regions": "Staten en regio's",
+ "Search states": "Staten zoeken",
+ "Who opens summer internships next. Dates are estimates from past seasons.": "Wie als volgende zomerstages opent. Datums zijn schattingen op basis van eerdere seizoenen.",
+ "For your major:": "Voor je studie:",
+ "Just opened": "Net geopend",
+ "Open the Radar": "Radar openen",
+ "See all": "Alles bekijken",
+ "opened": "geopend",
  "Monday recap email": "Maandagoverzicht per e-mail",
  "Email me every Monday": "Mail me elke maandag",
  "Send me one now": "Stuur me er nu een",
@@ -2391,6 +2404,9 @@
     "Connect with someone you met": "Maak contact met iemand die je ontmoette"
  },
  "patterns": [
+["^(\\d+) picked$", "$1 gekozen"],
+["^(\\d+) states$", "$1 staten"],
+["^Opened (\\w{3} \\d{1,2})$", "Geopend op $1"],
 ["^Share your profile with (.+)$", "Deel je profiel met $1"],
 ["^Met (.+) at a fair\\? Share your profile$", "$1 op een beurs ontmoet? Deel je profiel"],
 ["^Show all (\\d+) Featured companies$", "Alle $1 uitgelichte bedrijven tonen"],

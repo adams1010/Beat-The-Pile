@@ -1,6 +1,19 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+ "Search states, like Virginia or PA": "Busca estados, como Virginia o PA",
+ "Clear": "Borrar",
+ "Show jobs": "Ver empleos",
+ "Every state": "Todos los estados",
+ "Near a place": "Cerca de un lugar",
+ "States and regions": "Estados y regiones",
+ "Search states": "Buscar estados",
+ "Who opens summer internships next. Dates are estimates from past seasons.": "Quién abre prácticas de verano a continuación. Las fechas son estimaciones según temporadas anteriores.",
+ "For your major:": "Para tu carrera:",
+ "Just opened": "Recién abiertas",
+ "Open the Radar": "Abrir el radar",
+ "See all": "Ver todo",
+ "opened": "abrió",
  "Monday recap email": "Correo de resumen del lunes",
  "Email me every Monday": "Envíame un correo cada lunes",
  "Send me one now": "Envíame uno ahora",
@@ -2391,6 +2404,9 @@
     "Connect with someone you met": "Conecta con alguien que conociste"
  },
  "patterns": [
+["^(\\d+) picked$", "$1 elegidos"],
+["^(\\d+) states$", "$1 estados"],
+["^Opened (\\w{3} \\d{1,2})$", "Abrió el $1"],
 ["^Share your profile with (.+)$", "Comparte tu perfil con $1"],
 ["^Met (.+) at a fair\\? Share your profile$", "¿Conociste a $1 en una feria? Comparte tu perfil"],
 ["^Show all (\\d+) Featured companies$", "Ver las $1 empresas destacadas"],

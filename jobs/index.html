@@ -257,13 +257,28 @@
   .corole li a{color:#060A2C;font-weight:500;text-decoration:none}.corole li a:hover{text-decoration:underline}.corole li span{font-size:12.5px;color:var(--muted)}
   .cogrp .coall{display:inline-block;margin:0 0 14px 80px;font-weight:600;color:#3A5A00;text-decoration:none}
   @media (max-width:640px){.cogrp .corole{padding-left:18px}.cogrp .coall{margin-left:18px}}
-  .listbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px}
+  /* Dec 6 (owner: "sort looks sloppy on mobile"): one tidy row everywhere. Show = a segmented pill, Sort = a matching pill with
+     our own chevron (no browser-styled select), both 36px tall; on phones the words "Show"/"Sort" drop and nothing wraps. */
+  .listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;min-width:0}
+  .grpsw{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13.5px;color:var(--muted);min-width:0}
   .listbar .grpsw{margin:0}
-  .sortlbl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-left:auto}
-  .sortlbl select{font:inherit;font-size:13.5px;font-weight:600;color:#060A2C;border:1px solid #C9D1DE;background:#fff;border-radius:999px;padding:6px 30px 6px 12px;cursor:pointer;max-width:100%}
-  .grpsw{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13.5px;color:var(--muted)}
-  .grpsw button{font:inherit;font-size:13.5px;font-weight:600;border:1px solid #C9D1DE;background:#fff;color:#060A2C;border-radius:999px;padding:6px 14px;cursor:pointer}
-  .grpsw button[aria-pressed="true"]{background:#060A2C;border-color:#060A2C;color:#fff}
+  .grpsw .seg{display:inline-flex;background:#fff;border:1px solid #C9D1DE;border-radius:999px;padding:3px;gap:2px}
+  .grpsw button{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:#060A2C;border-radius:999px;height:28px;padding:0 13px;cursor:pointer;white-space:nowrap}
+  .grpsw button[aria-pressed="true"]{background:#060A2C;color:#fff}
+  .grpsw button:focus-visible,.x-none{outline:2px solid #4A7000;outline-offset:2px}
+  .sortlbl{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-left:auto;min-width:0}
+  /* the pill shows the choice in our font; the real select sits on top, invisible, at 16px so iPhones never zoom in */
+  .sortv{position:relative;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 14px;border:1px solid #C9D1DE;border-radius:999px;background:#fff;color:#060A2C;font-weight:600;min-width:0;max-width:100%}
+  .sortv .sv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.sortv svg{flex:none;width:12px;height:12px}
+  .sortv select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none;border:0}
+  .sortv:focus-within{outline:2px solid #4A7000;outline-offset:2px}.sortv:hover{border-color:#4A7000}
+  @media (max-width:640px){
+    .listbar{gap:8px}.grpsw .lbl,.sortlbl .lbl{display:none}
+    .grpsw button{font-size:13px;padding:0 10px}
+    .sortv{font-size:13px;padding:0 10px 0 12px}
+  }
+  .grpsw button .gs{display:none}
+  @media (max-width:370px){.grpsw button .gl{display:none}.grpsw button .gs{display:inline}}
   .nroles{display:inline-block;font-size:12.5px;font-weight:600;color:#3A5A00;background:#F2FADF;border-radius:999px;padding:1px 9px;margin-left:4px;text-decoration:none;white-space:nowrap}.nroles:hover{background:#DDF3A8}
   .roles{margin-top:8px;font-size:13.5px;border-top:1px solid #EEF1F6;padding-top:8px}.roles summary{cursor:pointer;color:var(--green-dark,#3A5A00);font-weight:600}.roles ul{list-style:none;margin:6px 0 0;padding:0}.roles li{padding:6px 0;border-bottom:1px solid #EEF1F6;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.roles li a{color:var(--ink,#060A2C);font-weight:600;text-decoration:none}.roles li a:hover{text-decoration:underline}.roles li span{color:var(--muted);font-size:12.5px}.roles .all{display:inline-block;margin-top:8px;font-weight:600;color:var(--green-dark,#3A5A00);text-decoration:none}
   .grpbar{font-size:13px;color:var(--muted);margin:0 0 10px}
@@ -301,6 +316,22 @@
   .modeseg button[aria-pressed="true"]{background:#B0F701;color:#060A2C}
   .modeseg button:focus-visible{outline:2px solid #B0F701;outline-offset:2px}
   .swipebox{max-width:560px;margin:4px auto 0}
+  /* Dec 6 (owner: "more obvious on the side about radar"): Opening Radar card on top of the left rail (right rail when the
+     left one is hidden, a one-line strip on phones). Data = radar/soon.json (scripts/build-radar-soon.mjs). Dates are estimates. */
+  .radarc{background:#060A2C;color:#fff;border-radius:10px;padding:14px 14px 12px}
+  .radarc .rh{display:flex;align-items:center;gap:9px;margin:0 0 2px}.radarc .rh svg{flex:none;width:22px;height:22px;color:#B0F701}
+  .radarc .rh b{font-size:16px}.radarc .rs{font-size:12.5px;color:#AEB8CC;margin:0 0 10px;line-height:1.35}
+  .radarc .rl{font-size:12px;font-weight:600;color:#B0F701;margin:10px 0 4px}
+  .radarc a.rr{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:14px}
+  .radarc a.rr:first-of-type{border-top:0}.radarc a.rr span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+  .radarc a.rr small{flex:none;font-size:12.5px;color:#C9D2E3;font-variant-numeric:tabular-nums}.radarc a.rr.op small{color:#B0F701}
+  .radarc a.rr:hover span{text-decoration:underline}
+  .radarc .rgo{display:block;margin:12px 0 0;text-align:center;background:#B0F701;color:#060A2C;border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;text-decoration:none}
+  .radarc .rgo:focus-visible,.radarc a.rr:focus-visible{outline:2px solid #B0F701;outline-offset:2px}
+  #radarR{display:none}@media (max-width:1180px){#radarR:not([hidden]){display:block}}
+  .radars{display:none}
+  @media (max-width:860px){.radars:not([hidden]){display:flex;align-items:center;gap:10px;background:#060A2C;color:#fff;border-radius:10px;padding:11px 12px;margin:0 0 12px;text-decoration:none;font-size:14px;line-height:1.35}
+    .radars svg{flex:none;width:22px;height:22px;color:#B0F701}.radars span{flex:1;min-width:0}.radars b{color:#B0F701;font-weight:600}.radars small{font-size:13px;color:#C9D2E3}.radars i{font-style:normal;flex:none;font-weight:600;color:#B0F701}}
   /* Fresh drops (preview): Instagram-style story circles for companies that posted in the last 48 h of this search */
   .drops{margin:2px 0 12px}
   .advp{background:#fff;border:1px solid var(--line,#DCE2EC);border-radius:10px;padding:12px 14px;margin:0 0 12px}
@@ -421,6 +452,23 @@
   .mi.on{background:#F2FADF;box-shadow:inset 3px 0 0 #4A7000;font-weight:600}
   .mnote{font-size:12.5px;color:#5E6A80;padding:10px}
   .mnote button{font:inherit;color:#4A7000;font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+  /* Dec 6 (owner: "be able to select multiple locations/states"): Where ▾ = tick any states and whole regions, then Show jobs */
+  .deck #stateSel{display:none!important}
+  .ddstate{width:360px}
+  .sti{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:14.5px;color:#060A2C;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+  .sti:hover,.sti:focus-visible{background:#F2F5F9}
+  .sti .bx{flex:none;width:18px;height:18px;border:1.5px solid #8C97AB;border-radius:5px;display:grid;place-items:center;background:#fff}
+  .sti[aria-pressed="true"] .bx{background:#4A7000;border-color:#4A7000}.sti[aria-pressed="true"] .bx::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+  .sti[aria-pressed="mixed"] .bx{border-color:#4A7000}.sti[aria-pressed="mixed"] .bx::after{content:"";width:8px;height:2px;background:#4A7000;border-radius:1px}
+  .sti span{flex:1;min-width:0}.sti small{flex:none;font-size:12px;color:#5E6A80}
+  .stpk{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 6px}
+  .sti.stchip{width:auto;display:inline-flex;gap:6px;padding:5px 10px;border-radius:999px;background:#F2FADF;border:1px solid #B9DB72;font-size:13.5px;font-weight:600}
+  .sti.stchip b{font-weight:600;color:#4A7000}
+  .stfoot{display:flex;align-items:center;gap:10px;border-top:1px solid #E3E8F0;margin:6px -8px -8px;padding:10px 10px}
+  .stfoot .stn{flex:1;min-width:0;font-size:13px;color:#55627A}
+  .stclr{font:inherit;font-size:14px;font-weight:600;color:#4A7000;background:none;border:0;padding:8px 4px;cursor:pointer}
+  .stgo{font:inherit;font-size:14px;font-weight:600;color:#fff;background:#4A7000;border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+  .stgo:focus-visible,.stclr:focus-visible{outline:2px solid #060A2C;outline-offset:2px}
   .ddkind{width:320px}
   #kindPop .kindseg{display:flex!important;flex-direction:column;gap:2px;background:none;border:0;padding:0;margin:0;border-radius:0;overflow:visible;max-width:none}
   #kindPop .kindseg button{display:block;text-align:left;width:100%;padding:10px 12px;border-radius:8px;color:#060A2C;font-weight:500;white-space:normal}
@@ -483,13 +531,13 @@
   </script>
   <div class="wrap layout">
     <aside class="rail left" aria-label="You">
+      <section class="radarc" id="radarL" hidden aria-label="Opening Radar"></section>
       <section class="panel prof" id="prof"></section>
       <section class="panel"><h3>Your season</h3>
         <div class="stats"><div><b id="stSaved">0</b><span>saved</span></div><div><b id="stApplied">0</b><span>applied</span></div><div><b id="stFollow">0</b><span>following</span></div></div>
         <p style="margin:12px 0 0;font-size:13px"><a href="/season/" style="color:var(--green);text-decoration:none;font-weight:500">Open My Season →</a></p>
       </section>
       <section class="panel"><h3>Your market</h3><p style="margin:0;font-size:13.5px;color:var(--muted)">Who's hiring your major near you, what they pay and who opens next.</p><p style="margin:10px 0 0;font-size:13px"><a href="/market/" style="color:var(--green);text-decoration:none;font-weight:500">See your market →</a></p></section>
-      <section class="panel" id="soonBox" hidden><h3>Opening soon</h3><p class="est">Estimates from past seasons</p><div id="soon"></div><p style="margin:10px 0 0;font-size:13px"><a href="/radar/" style="color:var(--green);text-decoration:none;font-weight:500">Opening Radar →</a></p></section>
     </aside>
     <div class="feed">
       <section class="panel welcome" id="welcome" hidden aria-labelledby="welcomeH">
@@ -509,7 +557,10 @@
         <div class="ddp ddmajor" id="majorPop" hidden><input class="ddsearch" id="majorIn" type="search" placeholder="Search every major, like Nursing or Finance" autocomplete="off" enterkeyhint="go" aria-label="Your major"><div class="ddl" id="majorList" role="listbox" aria-label="Majors"></div></div></div>
       <div class="dd" id="kindDD"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false" aria-controls="kindPop"><span class="ddk">Job type</span><span class="ddv" id="kindV">Internships</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="ddp ddkind" id="kindPop" hidden><div class="kindseg" role="group" aria-label="Job type"><button type="button" data-kind="intern" aria-pressed="true"><b>Internships</b><small>Summer, semester and co-op roles</small></button><button type="button" data-kind="fulltime" aria-pressed="false"><b>Entry-level</b><small>First full-time jobs, no experience needed</small></button><button type="button" data-kind="hourly" aria-pressed="false"><b>Part-time &amp; hourly</b><small>Shifts, trades and part-time work</small></button><button type="button" data-kind="shadow" aria-pressed="false"><b>Shadowing &amp; volunteer</b><small>See a job up close first</small></button><button type="button" data-kind="all" aria-pressed="false"><b>All</b><small>Every kind of job</small></button></div></div></div>
-      <select class="statesel" id="stateSel" aria-label="Pick a state"><option value="">All US states</option></select>
+      <select class="statesel" id="stateSel" data-native hidden aria-hidden="true" tabindex="-1"><option value="">All US states</option></select>
+      <div class="dd" id="stateDD"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false" aria-controls="statePop"><span class="ddk">Where</span><span class="ddv" id="stateV">All US states</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="ddp ddstate" id="statePop" hidden><input class="ddsearch" id="stateIn" type="search" placeholder="Search states, like Virginia or PA" autocomplete="off" aria-label="Search states"><div class="ddl" id="stateList" role="group" aria-label="States and regions"></div>
+          <div class="stfoot"><button type="button" class="stclr" id="stateClr">Clear</button><span class="stn" id="stateN" aria-live="polite"></span><button type="button" class="stgo" id="stateGo">Show jobs</button></div></div></div>
       <select class="statesel" id="miSel" aria-label="How far from your place" title="How far from the places in the Near box"><option value="10">Within 10 mi</option><option value="25">Within 25 mi</option><option value="50" selected>Within 50 mi</option><option value="100">Within 100 mi</option><option value="200">Within 200 mi</option></select>
       <select class="statesel" id="workSel" aria-label="Where you work"><option value="any">Any workplace</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">In person</option></select>
       <label class="toggle" id="meWrap" title="Only roles that say mechanical (or a close match like manufacturing)."><input type="checkbox" id="meOnly"> Strictly mechanical</label>
@@ -540,6 +591,7 @@
   <div class="hd"><div><b id="tlTitle">Tailor your resume</b><span id="tlJob"></span></div><button class="x" type="button" id="tlX" aria-label="Close">×</button></div>
   <div class="bd" id="tlBody"></div>
 </dialog>
+      <a class="radars" id="radarS" hidden href="/radar/"></a>
       <section class="drops" id="drops" hidden aria-label="Fresh drops: companies that just posted"></section>
       <section class="advp" id="advp" hidden aria-label="Advisor picks at your school"></section>
       <section class="swipebox" id="swipeBox" hidden aria-label="Swipe through jobs"></section>
@@ -549,6 +601,7 @@
       <section class="cjbox" id="cjBox" hidden aria-label="More jobs from Careerjet"></section>
     </div>
     <aside class="rail right" aria-label="Tools">
+      <section class="radarc" id="radarR" hidden aria-label="Opening Radar"></section>
       <section data-btp-tools></section>
     </aside>
   </div>
@@ -678,19 +731,39 @@
     const b = $("profSignIn"); if (b) b.onclick = () => state.clerk.openSignIn();
     loadSoon();
   }
-  let soonLoaded = false;
-  function loadSoon(){        // Radar estimates — only on wide screens (the file is big), once
-    if (soonLoaded || !matchMedia("(min-width:861px)").matches) return; soonLoaded = true;
-    const go = () => fetch("/radar/radar.json").then((r) => r.ok ? r.json() : null).then((d) => {
-      if (!d || !Array.isArray(d.companies)) return;
-      const today = new Date().toISOString().slice(0, 10);
-      const up = d.companies.filter((c) => !c.opened && c.typical && c.typical >= today && c.seasons >= 2).sort((a, b) => a.typical.localeCompare(b.typical)).slice(0, 5);
-      if (!up.length) return;
-      const fmt = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      $("soon").innerHTML = up.map((c) => `<a class="rrow" href="/radar/"><span class="rn">${esc(c.name.trim())}</span><span class="rv">~${fmt(c.typical)}</span></a>`).join("");
-      $("soonBox").hidden = false;
-    }).catch(() => {});
-    setTimeout(go, 1500);
+  // ── Dec 6: Opening Radar card (radar/soon.json, small). Your major first when 3+ companies fit it. Estimates are labeled. ──
+  let RADAR = null, radarLoading = false;
+  const RADAR_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
+  const ENG_FIELDS = ["mechanical", "electrical", "civil", "chemical", "industrial", "engineering"];
+  function loadSoon(){
+    if (RADAR || radarLoading) { paintRadar(); return; } radarLoading = true;
+    fetch("/radar/soon.json").then((r) => r.ok ? r.json() : null).then((d) => { RADAR = d && Array.isArray(d.companies) ? d : { companies: [] }; paintRadar(); }).catch(() => { RADAR = { companies: [] }; });
+  }
+  function paintRadar(){
+    const L = $("radarL"), R = $("radarR"), S = $("radarS"); if (!L || !RADAR) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const want = state.major === "all" || !state.major ? [] : state.major === "eng" ? ENG_FIELDS : state.major.split(",");
+    const fits = (c) => want.length && c.f.some((x) => want.includes(x));
+    let pool = RADAR.companies.filter((c) => !c.t || c.t >= today), mine = false;
+    if (want.length && pool.filter(fits).length >= 3) { pool = pool.filter(fits); mine = true; }
+    const soon = pool.filter((c) => c.t).slice(0, 5), opened = pool.filter((c) => c.o).sort((a, b) => b.o.localeCompare(a.o)).slice(0, 3);
+    if (!soon.length && !opened.length) { L.hidden = R.hidden = S.hidden = true; return; }
+    const fmt = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const who = mine ? MAJOR_LABEL() : "";
+    const row = (c) => c.o
+      ? `<a class="rr op" href="${c.id ? `/jobs/?company=${encodeURIComponent(c.id)}&mode=list` : "/radar/?view=open"}"><span data-noi18n>${esc(c.n)}</span><small>Opened ${fmt(c.o)}</small></a>`
+      : `<a class="rr" href="/radar/" title="Our estimate from past seasons"><span data-noi18n>${esc(c.n)}</span><small>~${fmt(c.t)}</small></a>`;
+    const html = `<div class="rh">${RADAR_ICON}<b>Opening Radar</b></div>`
+      + `<p class="rs">Who opens summer internships next. Dates are estimates from past seasons.</p>`
+      + (who ? `<p class="rs"><span>For your major:</span> <span data-noi18n>${esc(who)}</span></p>` : "")
+      + (opened.length ? `<p class="rl">Just opened</p>${opened.map(row).join("")}` : "")
+      + (soon.length ? `<p class="rl">Opening soon</p>${soon.map(row).join("")}` : "")
+      + `<a class="rgo" href="/radar/">Open the Radar</a>`;
+    L.innerHTML = R.innerHTML = html; L.hidden = R.hidden = false;
+    // no counts on /jobs (owner, Nov 22): the strip names the next companies instead
+    const next = (soon.length ? soon : opened).slice(0, 2).map((c) => `<span data-noi18n>${esc(c.n)}</span> ${c.o ? "opened" : "~" + fmt(c.t)}`).join(", ");
+    S.innerHTML = `${RADAR_ICON}<span><b>Opening Radar</b><br><small>${next}</small></span><i>See all</i>`;
+    S.hidden = !!(state.savedOnly || state.followOnly || state.company);
   }
   function companyHeader(rows){
     if (!state.company || !rows.length) return "";
@@ -944,15 +1017,16 @@
       return out; };
     const mainRows = groupOn ? grouped(rows) : rows, nGrouped = mainRows.filter((j) => j._more).length;
     const showGrp = rows.length > 1 && !state.company && !state.savedOnly && !state.followOnly;
-    const grpBtns = showGrp ? `<span class="grpsw" role="group" aria-label="How to show companies"><span>Show</span><button type="button" data-grp="co" aria-pressed="${groupOn}">By company</button><button type="button" data-grp="all" aria-pressed="${!groupOn}">Every role</button></span>` : "";
+    const grpBtns = showGrp ? `<span class="grpsw" role="group" aria-label="How to show companies"><span class="lbl">Show</span><span class="seg"><button type="button" data-grp="co" aria-pressed="${groupOn}"><span class="gl">By company</span><span class="gs">Companies</span></button><button type="button" data-grp="all" aria-pressed="${!groupOn}"><span class="gl">Every role</span><span class="gs">Roles</span></button></span></span>` : "";
     const sortOpts = SORTS.filter((o) => o[0] !== "near" || state.near).map(([v, label]) => `<option value="${v}"${v === effSort() ? " selected" : ""}>${label}</option>`).join("");
-    const grpBar = rows.length > 1 ? `<div class="listbar">${grpBtns}<label class="sortlbl" title="${esc(SORT_TIP[effSort()] || "")}">Sort <select id="sortSel" data-native aria-label="Sort jobs">${sortOpts}</select></label></div>` : "";
+    const grpBar = rows.length > 1 ? `<div class="listbar">${grpBtns}<label class="sortlbl" title="${esc(SORT_TIP[effSort()] || "")}"><span class="lbl">Sort</span><span class="sortv"><span class="sv">${esc((SORTS.find((o) => o[0] === effSort()) || SORTS[0])[1])}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="sortSel" data-native aria-label="Sort jobs">${sortOpts}</select></span></label></div>` : "";
     LIST.rows = mainRows.concat(simRows, relRows); LIST.swRows = rows.concat(simRows, relRows); LIST.tpl = tpl;
     const fixedNote = S.fixed ? `<div class="simhead"><b>Showing results for “${esc(S.fixed)}”</b><span>You typed “${esc(state.q)}”.</span></div>` : "";
     const KNAME = { intern: "Internships", fulltime: "Entry-level", hourly: "Part-time & hourly", shadow: "Shadowing & volunteer" };
     const widenNote = (state.widenedFrom && state.major === "all" && state.widenedFor === state.q ? `<div class="simhead"><span>Searched every major, ${esc(state.widenedFrom)} had only a few matches.</span></div>` : "")
       + (state.kindWidenedFrom && state.kind === "all" && state.kindWidenedFor === state.q ? `<div class="simhead"><span>Searched every job type, ${esc(KNAME[state.kindWidenedFrom] || "")} had only a few matches.</span></div>` : "");
     try { paintDrops(); } catch (e) { console.error("[jobs] drops", e); }
+    try { paintRadar(); } catch (e) { console.error("[jobs] radar", e); }
     paintAdvp().catch(() => {});
     if (state.swipe && !state.savedOnly && !state.followOnly) {   // Swipe mode: the same results, one card at a time
       $("list").hidden = true; $("swipeBox").hidden = false; $("cjBox").hidden = true; LIST.io?.disconnect();
@@ -1366,10 +1440,11 @@
   function nearLabel(){ return NP().join(" or "); }
   var MAXP = 5;
   function paintNear(){
+    try { stateBoxText(); } catch {}
     const places = NP(), sts = !state.near && state.st !== "ALL" ? state.st : [];
     const chip = (label, attr) => `<span class="nchip"><span data-noi18n>${esc(label)}</span><button type="button" ${attr} aria-label="Remove ${esc(label)}">×</button></span>`;
     const reg = sts.length ? regionOf(sts) : null;   // a whole region = one chip, not 17
-    $("nearChips").innerHTML = places.map((x, i) => chip(x, `data-near-rm="${i}"`)).join("") + (reg ? chip(REGIONS[reg][0], 'data-reg-rm="1"') : sts.map((x) => chip(NAMES[x] || x, `data-st-rm="${esc(x)}"`)).join(""));
+    $("nearChips").innerHTML = places.map((x, i) => chip(x, `data-near-rm="${i}"`)).join("") + (reg ? chip(REGIONS[reg][0], 'data-reg-rm="1"') : sts.length > 2 ? chip(`${sts.length} states`, 'data-reg-rm="1"') : sts.map((x) => chip(NAMES[x] || x, `data-st-rm="${esc(x)}"`)).join(""));   // Dec 6: 3+ states = one chip (Where ▾ lists them)
     const on = places.length > 0 || sts.length > 0;
     $("nearBox").classList.toggle("on", on); $("nearX").hidden = !on;
     const ms = $("miSel"); if (ms) { if (state.near) ms.value = String(state.near.mi); ms.classList.toggle("on", !!state.near && state.near.mi !== 50); }
@@ -1465,6 +1540,47 @@
     $("stateSel").innerHTML = '<option value="">All US states</option><optgroup label="Regions">' + Object.entries(REGIONS).map(([k, [n]]) => `<option value="R:${k}">${esc(n)}</option>`).join("") + '</optgroup><optgroup label="States">' + Object.keys(NAMES)
       .sort((a, b) => NAMES[a].localeCompare(NAMES[b])).map((s) => `<option value="${s}">${esc(NAMES[s])}</option>`).join("") + "</optgroup>";
   }
+
+  // ── Dec 6: Where ▾ picker — several states and whole regions at once (?state=VA,PA). Applied with "Show jobs". ──
+  const ST = { pick: new Set() };
+  function stateBoxText(){
+    const v = $("stateV"); if (!v) return;
+    const st = state.st === "ALL" ? [] : state.st, reg = regionOf(state.st);
+    v.textContent = state.near ? "Near a place" : !st.length ? "All US states" : reg ? REGIONS[reg][0] : st.length === 1 ? (NAMES[st[0]] || st[0]) : st.length <= 3 ? st.join(", ") : `${st.slice(0, 2).join(", ")} +${st.length - 2}`;
+    v.closest(".ddb")?.classList.toggle("on", !!st.length);
+  }
+  function renderStates(q){
+    const n = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
+    const qq = n(q), P = ST.pick;
+    const regs = Object.entries(REGIONS).filter(([, [nm, list]]) => !qq || n(nm).includes(qq));
+    const sts = Object.keys(NAMES).sort((a, b) => NAMES[a].localeCompare(NAMES[b])).filter((c) => !qq || n(NAMES[c]).startsWith(qq) || n(NAMES[c]).includes(qq) || n(c) === qq);
+    const regState = (list) => { const l = list.split(","), k = l.filter((x) => P.has(x)).length; return k === l.length ? "true" : k ? "mixed" : "false"; };
+    const picked = Object.keys(NAMES).filter((c) => P.has(c));
+    $("stateList").innerHTML = (picked.length && !qq ? `<div class="stpk">${picked.map((c) => `<button type="button" class="sti stchip" data-st="${c}" aria-pressed="true" aria-label="Remove ${esc(NAMES[c])}">${esc(c)} <b aria-hidden="true">×</b></button>`).join("")}</div>` : "")
+      + (regs.length ? `<div class="mg">Regions</div>` + regs.map(([k, [nm, list]]) => `<button type="button" class="sti" data-reg="${k}" aria-pressed="${regState(list)}"><i class="bx" aria-hidden="true"></i><span>${esc(nm)}</span><small>${list.split(",").length} states</small></button>`).join("") : "")
+      + (sts.length ? `<div class="mg">States</div>` + sts.map((c) => `<button type="button" class="sti" data-st="${c}" aria-pressed="${P.has(c)}"><i class="bx" aria-hidden="true"></i><span>${esc(NAMES[c])}</span><small>${c}</small></button>`).join("") : "")
+      + (!regs.length && !sts.length ? `<p class="mnote">No state matches "${esc(q)}".</p>` : "");
+    $("stateN").textContent = P.size ? `${P.size} picked` : "Every state";
+  }
+  function openStates(){ ST.pick = new Set(state.st === "ALL" ? [] : state.st); $("stateIn").value = ""; renderStates(""); }
+  $("statePop").addEventListener("click", (e) => e.stopPropagation());   // the list re-renders under the tap; don't let the page close it
+  $("stateList").addEventListener("click", (e) => {
+    const b = e.target.closest(".sti"); if (!b) return;
+    if (b.dataset.st) { ST.pick.has(b.dataset.st) ? ST.pick.delete(b.dataset.st) : ST.pick.add(b.dataset.st); }
+    else if (b.dataset.reg) { const l = REGIONS[b.dataset.reg][1].split(","); const all = l.every((x) => ST.pick.has(x)); l.forEach((x) => all ? ST.pick.delete(x) : ST.pick.add(x)); }
+    const keep = $("stateList").scrollTop; renderStates($("stateIn").value); $("stateList").scrollTop = keep;
+    const again = $("stateList").querySelector(b.dataset.st ? `[data-st="${b.dataset.st}"]` : `[data-reg="${b.dataset.reg}"]`); again && again.focus({ preventScroll: true });
+  });
+  $("stateIn").addEventListener("input", (e) => renderStates(e.target.value));
+  $("stateIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const f = $("stateList").querySelector(".sti[data-st]"); if (f && e.target.value.trim()) { f.click(); e.target.value = ""; renderStates(""); } else $("stateGo").click(); } });
+  $("stateClr").addEventListener("click", () => { ST.pick.clear(); renderStates($("stateIn").value); });
+  $("stateGo").addEventListener("click", () => {
+    const list = Object.keys(NAMES).filter((c) => ST.pick.has(c));
+    $("stateDD").querySelector(".ddb").click();   // closes it
+    track("states_picked", { n: list.length, region: regionOf(list) || null });
+    $("stateSel").value = list.length === 1 ? list[0] : "";
+    setView(list.length ? list : "ALL", null);
+  });
   // ── Sign-in (Clerk — same account as the main Beat the Pile app) ───────────────
   // ── Weekly job-alert email for the view you're looking at (lib/alerts.js does the sending) ──
   const alertStates = () => state.st === "ALL" ? "" : state.st.join(",");
@@ -1918,6 +2034,7 @@
     all().forEach((dd) => dd.querySelector(".ddb").addEventListener("click", (e) => {
       e.stopPropagation(); const on = dd.querySelector(".ddp").hidden; closeAll(); show(dd, on);
       if (on && dd.id === "majorDD") { $("majorIn").value = ""; renderMajors(""); setTimeout(() => $("majorIn").focus(), 0); }
+      if (on && dd.id === "stateDD") { openStates(); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("stateIn").focus(), 0); }
       if (on) track("deck_open", { which: dd.id });
     }));
     document.addEventListener("click", (e) => { if (!e.target.closest?.(".deck .dd")) closeAll(); });

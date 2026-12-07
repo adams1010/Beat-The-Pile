@@ -38,13 +38,13 @@ jobs:
             })();'
       - name: Build radar
         if: steps.sw.outputs.on == 'on'
-        run: node scripts/build-radar.mjs /tmp/current.json --tracked /tmp/tracked.json
+        run: node scripts/build-radar.mjs /tmp/current.json --tracked /tmp/tracked.json && node scripts/build-radar-soon.mjs
       - name: Commit if changed
         if: steps.sw.outputs.on == 'on'
         run: |
-          if git diff --quiet radar/radar.json; then echo "no change"; exit 0; fi
+          if git diff --quiet radar/radar.json radar/soon.json; then echo "no change"; exit 0; fi
           git config user.name "btp-radar"; git config user.email "radar@users.noreply.github.com"
-          git add radar/radar.json && git commit -m "Radar: daily refresh" && git push
+          git add radar/radar.json radar/soon.json && git commit -m "Radar: daily refresh" && git push
       - name: Report to /bots
         if: always() && steps.sw.outputs.on == 'on'
         env: { CRON_SECRET: "${{ secrets.CRON_SECRET }}" }

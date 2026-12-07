@@ -1,6 +1,19 @@
 {
  "lang": "fr",
  "strings": {
+ "Search states, like Virginia or PA": "Cherche un État, comme Virginia ou PA",
+ "Clear": "Effacer",
+ "Show jobs": "Voir les offres",
+ "Every state": "Tous les États",
+ "Near a place": "Près d'un lieu",
+ "States and regions": "États et régions",
+ "Search states": "Chercher des États",
+ "Who opens summer internships next. Dates are estimates from past seasons.": "Qui ouvre ses stages d'été ensuite. Les dates sont des estimations d'après les saisons passées.",
+ "For your major:": "Pour ta filière :",
+ "Just opened": "Vient d'ouvrir",
+ "Open the Radar": "Ouvrir le radar",
+ "See all": "Tout voir",
+ "opened": "a ouvert",
  "Monday recap email": "E-mail récapitulatif du lundi",
  "Email me every Monday": "M'envoyer un e-mail chaque lundi",
  "Send me one now": "M'en envoyer un maintenant",
@@ -2391,6 +2404,9 @@
     "Connect with someone you met": "Connecte-toi avec quelqu'un rencontré"
  },
  "patterns": [
+["^(\\d+) picked$", "$1 choisis"],
+["^(\\d+) states$", "$1 États"],
+["^Opened (\\w{3} \\d{1,2})$", "Ouvert le $1"],
 ["^Share your profile with (.+)$", "Partage ton profil avec $1"],
 ["^Met (.+) at a fair\\? Share your profile$", "Tu as rencontré $1 à un salon ? Partage ton profil"],
 ["^Show all (\\d+) Featured companies$", "Voir les $1 entreprises en vedette"],
