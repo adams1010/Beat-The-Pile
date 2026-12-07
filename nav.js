@@ -368,6 +368,7 @@ html.btp-biz .btpnav details.acct.btphiring summary.me{border-color:#4A7000}
 html.btp-biz .btpnav details.acct.btphiring::after{background:#4A7000;color:#fff;border-color:#fff}
 html.btp-biz .btpnav :focus-visible{outline-color:#4A7000}
 html.btp-biz .btpnav .menu{border-color:#E3E7EE}
+html.btp-biz .btpfoot .cols > div:first-child{display:none}
 @media (min-width:1101px){
   html.btp-biz body.btp-has-nav{padding-left:232px}
   html.btp-biz .btpnav{margin-left:-232px}
