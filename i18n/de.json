@@ -2404,6 +2404,7 @@
     "Connect with someone you met": "Vernetze dich mit jemandem, den du getroffen hast"
  },
  "patterns": [
+["^(.+) colors$", "Farben: $1"],
 ["^(\\d+) picked$", "$1 ausgewählt"],
 ["^(\\d+) states$", "$1 Bundesstaaten"],
 ["^Opened (\\w{3} \\d{1,2})$", "Geöffnet am $1"],

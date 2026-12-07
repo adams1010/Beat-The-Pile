@@ -9,10 +9,47 @@
   // "sky" look, top bar stays navy) · Dark (only the light parts go dark). Saved on this device as btp_look; a dark pick
   // from the Nov 24 version (btp_theme dark/navy/gray) carries over as Dark. ?btp_theme=light sets it from a link (previews).
   const THEMES = [["default", "Default"], ["light", "Light"], ["dark", "Dark"]];
+  // Dec 6 (owner: "make the UI relevant with the school's colors, for VT maroon and orange"): a 4th Appearance option,
+  // "<School> colors", for students whose school is below. It is what a student sees until they pick an Appearance
+  // themselves (btp_look_pick). Navy → the school's main color, lime → its second color (lightened until it reads on the
+  // main color), our green buttons/links → the main color (darkened until white text and white pages pass 4.5:1).
+  // [short name, main, second, source]. Source = the school's own brand page; null = widely published, not yet checked
+  // against the school's own page. A school not listed keeps the regular navy look. Business accounts never get it.
+  const SCHOOL_COLORS = {
+    233921: ["Virginia Tech", "#861F41", "#E5751F", "https://brand.vt.edu/identity/color.html"],
+    234076: ["UVA", "#232D4B", "#E57200", "https://brand.virginia.edu/design-assets/colors"],
+    232423: ["JMU", "#450084", "#CBB677", "https://www.jmu.edu/identity/channels/web/color.shtml"],
+    214777: ["Penn State", "#001E44", "#96BEE6", "https://brand.psu.edu/design-toolkit/design-essentials"],
+    234030: ["VCU", "#000000", "#FFB300", "https://compass.vcu.edu/guide/colors"],
+    243780: ["Purdue", "#000000", "#CFB991", "https://marcom.purdue.edu/our-brand/visual-identity"],
+    232557: ["Liberty", "#0A254E", "#B72025", "https://www.liberty.edu/marketing/wp-content/uploads/sites/114/LUBrandGuide_2024_DigitalVersion.pdf"],
+    234085: ["VMI", "#AE122A", "#FFD619", "https://www.vmi.edu/media/content-assets/documents/communications-and-marketing/IdentityStandardsManual.pdf"],
+    230764: ["Utah", "#BE0000", "#FFFFFF", "https://brand.utah.edu/branding/colors/"],
+    206084: ["Toledo", "#003E7E", "#FFD200", "https://www.utoledo.edu/offices/marketing/toolkit/index.html"],
+    232982: ["ODU", "#003057", "#98C5EA", "https://www.odu.edu/university-communications/brand-toolkit/palette-fonts"],
+    232186: ["George Mason", "#005239", "#FFC733", "https://brand.gmu.edu/brand-guide/brand-colors"],
+    173920: ["Minnesota State", "#49306E", "#FEBD11", "https://mnsu.edu/brand-hub/design-resources/colors"],
+    110653: ["UC Irvine", "#255799", "#FFD200", "https://brand.uci.edu/master-branding/color-palette/"],
+    231624: ["William & Mary", "#004E38", "#B9975B", "https://www.wm.edu/brand/visual-brand/web-digital-guidelines/foundations/color/"],
+    228723: ["Texas A&M", "#500000", "#FFFFFF", null], 100751: ["Alabama", "#9E1B32", "#FFFFFF", null], 199193: ["NC State", "#CC0000", "#FFFFFF", null],
+    145637: ["Illinois", "#13294B", "#FF5F05", null], 137351: ["USF", "#006747", "#CFC493", null], 139755: ["Georgia Tech", "#003057", "#B3A369", null],
+    171128: ["Michigan Tech", "#000000", "#FFCD00", null], 134130: ["Florida", "#0021A5", "#FA4616", null], 228778: ["UT Austin", "#BF5700", "#FFFFFF", null],
+    174066: ["Minnesota", "#7A0019", "#FFCC33", null], 159391: ["LSU", "#461D7C", "#FDD023", null], 139959: ["Georgia", "#BA0C2F", "#FFFFFF", null],
+    134097: ["Florida State", "#782F40", "#CEB888", null], 240444: ["Wisconsin", "#C5050C", "#FFFFFF", null], 178396: ["Mizzou", "#000000", "#F1B82D", null],
+    228787: ["UT Dallas", "#154734", "#E87500", null], 204796: ["Ohio State", "#BA0C2F", "#FFFFFF", null], 170976: ["Michigan", "#00274C", "#FFCB05", null],
+    186380: ["Rutgers", "#CC0033", "#FFFFFF", null], 163286: ["Maryland", "#E21833", "#FFD200", null], 215293: ["Pitt", "#003594", "#FFB81C", null],
+    217882: ["Clemson", "#522D80", "#F56600", null], 199120: ["UNC", "#13294B", "#4B9CD3", null], 201885: ["Cincinnati", "#000000", "#E00122", null],
+    212054: ["Drexel", "#07294D", "#FFC600", null],
+  };
+  const mySchool = () => { try { if (localStorage.getItem("btp_role") === "employer" || /^\/business\//.test(location.pathname)) return null;
+    const id = +localStorage.getItem("btp_school_id"); return SCHOOL_COLORS[id] ? { id, c: SCHOOL_COLORS[id] } : null; } catch { return null; } };
+  const themeList = () => { const sc = mySchool(); return sc ? [["school", `${sc.c[0]} colors`], ...THEMES] : THEMES; };
   const themeGet = () => { try {
-    const q = new URLSearchParams(location.search).get("btp_theme"); if (q && THEMES.some(([k]) => k === q)) localStorage.setItem("btp_look", q);
+    const q = new URLSearchParams(location.search).get("btp_theme"); if (q && (THEMES.some(([k]) => k === q) || q === "school")) { localStorage.setItem("btp_look", q); localStorage.setItem("btp_look_pick", "1"); }
     let v = localStorage.getItem("btp_look");
     if (!v) { v = ["dark", "navy", "gray"].includes(localStorage.getItem("btp_theme")) ? "dark" : "default"; localStorage.setItem("btp_look", v); localStorage.removeItem("btp_theme"); }
+    if (!localStorage.getItem("btp_look_pick") && v === "default" && mySchool()) return "school";   // until they pick one themselves
+    if (v === "school") return mySchool() ? "school" : "default";
     return THEMES.some(([k]) => k === v) ? v : "default"; } catch { return "default"; } };
   // Color engine (Nov 24–25 2026, owner), part of nav.js so it runs before the page first paints.
   //
@@ -33,7 +70,7 @@
     };
     const SKY = { panel: [220, 231, 248], panel2: [201, 218, 244], page: [233, 241, 252], page2: [243, 247, 253], bord: [182, 200, 232],
       ink: [20, 34, 74], mute: [69, 84, 122], green: [58, 90, 0], green2: [74, 112, 0] };
-    let MODE = null, P = null;
+    let MODE = null, P = null, SC = null;
     const touched = new Set(), SET = new WeakMap(), STATE = new WeakMap(), sheetBackups = [];
     const SKIP = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME", "PICTURE", "SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "BR", "SOURCE", "TEMPLATE"]);
     const KEEP = ".btpnav,.btptab,[data-btp-keep]";
@@ -71,6 +108,39 @@
       if (isNavy([h, s, l]) || l > 0.6 || c[3] < 0.5) return css(SKY.bord);
       return null; };
 
+    // ── school: navy → school main, lime → school second, our greens → school main, lime tints → school tints ──
+    const hex = (h) => { const n = parseInt(String(h).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const shift = (c, ok, dir) => { const [h, s] = hsl(c); let l = hsl(c)[2], out = c;   // walk the lightness until ok() passes
+      for (let i = 0; i < 100 && !ok(out); i++) { l = Math.max(0, Math.min(1, l + dir * 0.01)); out = fromHsl(h, s, l); } return out; };
+    function schoolPal(main, second){
+      const W = [255, 255, 255], INK = [6, 10, 44];
+      let base = hex(main); base = shift(base, (c) => contrast(c, W) >= 5.5, -1);                 // white text on it
+      const [bh, bs, bl] = hsl(base);
+      const base2 = fromHsl(bh, bs, Math.min(1, bl + 0.06));
+      // buttons/links on white: a touch darker than the bar, so a green avatar or button never melts into the top bar
+      const btn = shift(fromHsl(bh, bs, Math.max(0, bl - 0.07)), (c) => contrast(c, W) >= 4.5 && contrast(c, [238, 241, 246]) >= 4.5, -1);
+      // the second color as it is for buttons, pills and outlines (3:1 on the main color, WCAG for large/UI parts, ink text
+      // on it 4.5:1); lightened further only where it is small text on the main color (4.5:1)
+      const raw = hex(second), ui = (c) => contrast(c, base) >= 3 && contrast(c, INK) >= 4.5, txt = (c) => contrast(c, base) >= 4.5 && contrast(c, INK) >= 4.5;
+      const accBg = ui(raw) ? raw : shift(raw, ui, +1), acc = txt(raw) ? raw : shift(raw, txt, +1);
+      const [th, ts] = hsl(base), tint = fromHsl(th, Math.min(ts, 0.6), 0.955), tint2 = fromHsl(th, Math.min(ts, 0.55), 0.9), tintB = fromHsl(th, Math.min(ts, 0.5), 0.78);
+      return { base, base2, btn, acc, accBg, tint, tint2, tintB, ink: contrast(accBg, INK) >= contrast(accBg, W) ? INK : W };
+    }
+    const isLime = ([h, s, l]) => h > 0.17 && h < 0.3 && s > 0.75 && l >= 0.38 && l <= 0.62;
+    const isGreen = ([h, s, l]) => h > 0.17 && h < 0.3 && s > 0.45 && l < 0.38;
+    const isTint = ([h, s, l]) => h > 0.15 && h < 0.32 && s > 0.3 && l > 0.62;
+    const schoolBg = (c) => { if (!c || c[3] < 0.05) return null; const x = hsl(c);
+      if (isNavy(x)) return css(x[2] < 0.13 ? SC.base : SC.base2, c[3]);
+      if (isLime(x)) return css(SC.accBg, c[3]); if (isGreen(x)) return css(SC.btn, c[3]);
+      if (isTint(x)) return css(x[2] >= 0.93 ? SC.tint : SC.tint2, c[3]); return null; };
+    const schoolFg = (c) => { if (!c || c[3] < 0.05) return null; const x = hsl(c);
+      if (isLime(x)) return css(SC.acc, c[3]); if (isGreen(x)) return css(SC.btn, c[3]); if (isTint(x)) return css(SC.tint2, c[3]); return null; };
+    const schoolBorder = (c) => { if (!c || c[3] < 0.05) return null; const x = hsl(c);
+      if (isLime(x)) return css(SC.accBg, c[3]); if (isGreen(x)) return css(SC.btn, c[3]); if (isTint(x)) return css(SC.tintB, c[3]);
+      if (isNavy(x)) return css(SC.base, c[3]); return null; };
+
     // the page's own inline value for each property we override is kept and put back (React writes inline styles too)
     function clear(el){ const props = SET.get(el); if (!props) return;
       for (const [p, [v, pri]] of props) { if (el.style.getPropertyValue(p) !== props.mine.get(p)) continue;   // the page changed it since: keep theirs
@@ -85,8 +155,21 @@
       if (SKIP.has(el.tagName)) return;
       clear(el);
       if (MODE === "sky" && el.matches && el.matches(KEEP)) { STATE.set(el, false); return; }
+      if (MODE === "school" && el.matches && el.matches("[data-btp-keep]")) { STATE.set(el, false); return; }   // map, Orbit sky: lime dots on navy stay
       const cs = getComputedStyle(el), bg = parse(cs.backgroundColor), svg = el instanceof SVGElement;
-      if (MODE === "sky") {
+      if (MODE === "school") {
+        if (bg && bg[3] >= 0.05) { const v = schoolBg(bg); if (v) put(el, "background-color", v); }
+        let fg = schoolFg(parse(cs.color));
+        const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.6 && +cs.fontWeight >= 700);   // WCAG large text: 3:1 is enough, keep the real color
+        if (fg && big && isLime(hsl(parse(cs.color)))) fg = css(SC.accBg);
+        if (fg) put(el, "color", fg);
+        // text sitting on a lime button keeps reading: navy ink stays ink unless the second color is dark (then white)
+        if (bg && isLime(hsl(bg)) && hsl(parse(cs.color) || [0, 0, 0])[2] < 0.3 && SC.ink[0] === 255) put(el, "color", css(SC.ink));
+        if (svg) { if (cs.fill && cs.fill !== "none") { const f = schoolFg(parse(cs.fill)); if (f) put(el, "fill", f); }
+          if (cs.stroke && cs.stroke !== "none") { const f = schoolFg(parse(cs.stroke)); if (f) put(el, "stroke", f); } }
+        for (const sd of SIDES) if (parseFloat(cs[`border-${sd}-width`]) > 0) { const b = schoolBorder(parse(cs[`border-${sd}-color`])); if (b) put(el, `border-${sd}-color`, b); }
+        const oc = parse(cs.outlineColor); if (oc && parseFloat(cs.outlineWidth) > 0) { const o = schoolBorder(oc); if (o) put(el, "outline-color", o); }
+      } else if (MODE === "sky") {
         if (bg && bg[3] >= 0.05) { let r = skyBg(bg);
           if (!r && (el === document.body || el === document.documentElement) && hsl(bg)[2] >= 0.9) r = { v: css(SKY.page2), conv: false };   // the page itself, even near-white
           if (r) put(el, "background-color", r.v); st = r ? r.conv : false; }
@@ -105,7 +188,7 @@
       if (el.tagName === "svg" && el.querySelectorAll("*").length > 150) return;   // maps and charts: leave their insides alone
       for (const k of el.children) paint(k, st);
     }
-    const stateOf = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { if (MODE === "sky" && p.matches(KEEP)) return null; if (STATE.has(p)) return STATE.get(p); }
+    const stateOf = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { if (MODE === "sky" && p.matches(KEEP)) return null; if (MODE === "school" && p.matches("[data-btp-keep]")) return null; if (STATE.has(p)) return STATE.get(p); }
       return MODE !== "sky"; };
 
     // our own stylesheets: :hover / :focus / :active rules get the same swap (inline paint can't see hover states). Dark modes only.
@@ -113,8 +196,8 @@
       for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } walk(rules); }
       function walk(rules){ for (const r of rules) { if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; }
         if (!r.selectorText || !/:(hover|focus|active)/.test(r.selectorText) || r.__btpDone) continue; r.__btpDone = true;
-        const st = r.style, bg = parse(st.backgroundColor), d = darkBg(bg);
-        const fg = !bg || d ? lightFg(parse(st.color)) : null;
+        const st = r.style, bg = parse(st.backgroundColor), d = MODE === "school" ? schoolBg(bg) : darkBg(bg);
+        const fg = MODE === "school" ? schoolFg(parse(st.color)) : !bg || d ? lightFg(parse(st.color)) : null;
         if (d || fg) { sheetBackups.push([st, st.backgroundColor, st.getPropertyPriority("background-color"), st.color, st.getPropertyPriority("color")]);
           if (d) st.setProperty("background-color", d, "important"); if (fg) st.setProperty("color", fg, "important"); } } }
     }
@@ -137,28 +220,29 @@
     // pseudo-elements can't be read or painted inline: the few we draw get their colors here
     const pseudo = document.createElement("style"); pseudo.id = "btpThemePseudo";
     const PSEUDO_SURF = [".tk-main::before", ".tk-main::after"];
-    function apply(name){
-      const next = name === "sky" ? "sky" : PAL[name] ? name : null;
+    function apply(name, school){
+      const next = name === "sky" ? "sky" : name === "school" && school ? "school" : PAL[name] ? name : null;
       if (MODE) { for (const el of [...touched]) clear(el); unsheets(); }
-      MODE = next; P = PAL[next] || null;
+      MODE = next; P = PAL[next] || null; SC = next === "school" ? schoolPal(school[1], school[2]) : null;
       document.documentElement.style.colorScheme = P ? "dark" : "";
       pseudo.textContent = P ? `${PSEUDO_SURF.join(",")}{background:${css(P.surf)}!important}input::placeholder,textarea::placeholder{color:${css(P.mute)}!important;opacity:1}` : "";
       if (!pseudo.isConnected) (document.head || document.documentElement).appendChild(pseudo);
       if (!MODE) return;
-      paint(document.documentElement, MODE !== "sky"); if (P) sheets(); obs && obs.takeRecords();
+      paint(document.documentElement, MODE !== "sky"); if (P || SC) sheets(); obs && obs.takeRecords();
       if (!obs) { watch();   // stylesheets that finish loading later change colors without a DOM change: look again then
         const again = () => { if (MODE) { paint(document.documentElement, MODE !== "sky"); obs.takeRecords(); } };
         document.addEventListener("DOMContentLoaded", again); addEventListener("load", again); }
     }
-    window.btpThemeEngine = { apply, _t: { darkBg, lightFg, skyBg, skyFg, skyBorder, setP: (n) => { MODE = n; P = PAL[n] || null; } } };
+    window.btpThemeEngine = { apply, _t: { darkBg, lightFg, skyBg, skyFg, skyBorder, schoolPal, schoolBg, schoolFg, contrast, setP: (n, sch) => { MODE = n; P = PAL[n] || null; SC = sch ? schoolPal(sch[1], sch[2]) : null; } } };
   })();
 
   // Default = no engine at all (the page's own colors); Light = the "sky" look; Dark = only the light parts go dark.
   const themeApply = (t) => {
     if (t === "default") delete document.documentElement.dataset.btpTheme; else document.documentElement.dataset.btpTheme = t;
-    window.btpThemeEngine.apply(t === "light" ? "sky" : t === "dark" ? "dark" : null); };
+    const sc = t === "school" ? mySchool() : null;
+    window.btpThemeEngine.apply(t === "light" ? "sky" : t === "dark" ? "dark" : sc ? "school" : null, sc && sc.c); };
   themeApply(themeGet());
-  window.btpTheme = { list: THEMES, get: themeGet, set: (t) => { try { localStorage.setItem("btp_look", t); } catch {} themeApply(t); } };
+  window.btpTheme = { list: THEMES, schools: SCHOOL_COLORS, get: themeGet, set: (t) => { try { localStorage.setItem("btp_look", t); localStorage.setItem("btp_look_pick", "1"); } catch {} themeApply(t); } };
   // Nov 17: AI calls carry the sign-in when there is one, so signed-in students get their own AI pool (api/generate.js)
   if (!window.__btpGenFetch) { window.__btpGenFetch = true; const F = window.fetch.bind(window);
     window.fetch = async (u, o = {}) => {
@@ -483,7 +567,7 @@ html,body{overflow-x:clip}`;
           <div id="btpAccts"></div>
           <div class="sep"></div>
           <div class="langs"><label for="btpLangSel"><b>Language</b></label><select id="btpLangSel" class="langsel" data-noi18n>${LANGS.map(([k, n]) => `<option value="${k}"${k === LANG ? " selected" : ""}>${n}</option>`).join("")}</select></div>
-          <div class="langs"><label for="btpThemeSel"><b>Appearance</b></label><select id="btpThemeSel" class="langsel">${THEMES.map(([k, n]) => `<option value="${k}"${k === themeGet() ? " selected" : ""}>${n}</option>`).join("")}</select></div>
+          <div class="langs"><label for="btpThemeSel"><b>Appearance</b></label><select id="btpThemeSel" class="langsel">${themeList().map(([k, n]) => `<option value="${k}"${k === themeGet() ? " selected" : ""}>${n}</option>`).join("")}</select></div>
           <div class="sep"></div>
           <a role="menuitem" href="#" data-btp-signout>Sign out</a>
         </div></details></div></div>`;
@@ -723,7 +807,7 @@ html,body{overflow-x:clip}`;
     try {
       const t = await C.session.getToken(); if (!t) return;
       const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "orbit_count" }) });
-      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (j.schoolId) { try { localStorage.setItem("btp_school_id", j.schoolId); } catch {} } if (j.needsSchool) askSchool(C); }
+      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (j.schoolId) { let was = null; try { was = localStorage.getItem("btp_school_id"); localStorage.setItem("btp_school_id", j.schoolId); } catch {} if (String(was) !== String(j.schoolId) && themeGet() === "school") themeApply("school"); } if (j.needsSchool) askSchool(C); }
     } catch {} finally { badgeBusy = false; }
   }
   // Nov 10: a student (or school staff) with no school on file goes to the quick school step once per visit,
