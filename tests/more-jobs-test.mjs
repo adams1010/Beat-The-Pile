@@ -68,3 +68,9 @@ assert.ok(EARLY_QUERIES.includes("apprentice") && EARLY_QUERIES.includes("observ
 for (const t of ["Landscape Technician", "Electrician", "Pipefitter", "CDL Class A Truck Driver", "Help Desk Technician", "Assembly Product Handler - 1st Shift"]) assert.equal(kindOf(t), "hourly", "hourly now: " + t);
 for (const t of ["Senior Electrician", "Lead Welder", "Physical Therapist – PRN", "Registered Nurse - PRN", "Day Shift Manager", "Technician II", "Anesthesiologist- Part-time (2-4 days a week)", "Medical Advanced Practice Provider| 0.75 Part-Time", "Psychiatrist | Part-Time", "Clinic MRI Technologist", "Dental Hygienist |Flexible PRN Opportunity", "Surgical Technologist - Pool", "Journeyman Electrician", "Master Main Line Subaru Certified Technician", "Used Automotive Technician/Mechanic (must have experience)"]) assert.notEqual(kindOf(t), "hourly", "still out: " + t);
 console.log("✓ more jobs: golf, recreation, childcare, pets (part-time) + Shadowing & volunteer kind, categories, sync keeps them");
+// Dec 7: a Bloomberg probe filed "Business Information Security Officer" as part-time (security officer)
+{ const { kindOf } = await import("../lib/fields.js");
+  assert.equal(kindOf("Business Information Security Officer - Finance"), null);
+  assert.equal(kindOf("Containerboard Market Research Sales Consultant - Remote (Contract)"), null);
+  assert.equal(kindOf("Unarmed Security Officer - Part Time"), "hourly");
+  assert.equal(kindOf("Retail Sales Consultant"), "hourly"); }
