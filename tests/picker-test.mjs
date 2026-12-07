@@ -3,7 +3,7 @@
 // Fields that hold several things (majors, companies, skills, perks, locations, clubs) use btpPick.multi / multiInput.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,7 +66,7 @@ okm(read("business/biz.js"), /window\.btpPick\.multiInput\(input,/, "business ma
 okm(read("business/company/index.html"), /id="lc" data-places="8"/, "company locations");
 
 // the Office keeps the new "major" column type on the server
-const { cleanRow } = await import(path.join(root, "lib/officesheets.js")).then(() => globalThis.btpOffice || {}).catch(() => ({}));
+const { cleanRow } = await import(pathToFileURL(path.join(root, "lib/officesheets.js")).href).then(() => globalThis.btpOffice || {}).catch(() => ({}));
 assert.ok(cleanRow, "officesheets cleanRow loads");
 {
   const r = cleanRow("experiences", { student: "Sam", major: "Mechanical Engineering" });
