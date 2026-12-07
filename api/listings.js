@@ -20,6 +20,7 @@ import { db } from "../lib/db.js";
 import { FIELDS, kindOf } from "../lib/fields.js";
 import { COMPANIES } from "../lib/companies.js";
 import { companyPage, radarFor, sitemap } from "../lib/companypage.js";
+import * as seo from "../lib/seopages.js";
 import { resolvePlace, geocodeOne, miles, siteNear } from "../lib/geocode.js";
 import { geoAlbersUsa } from "d3-geo";
 // Same projection as map/us.json (scripts/build-map.mjs): d3 Albers USA, scale 1300, 975×610.
@@ -313,11 +314,39 @@ async function companyHtml(id, res) {
   return res.status(200).send(companyPage({ id, rows, radar }));
 }
 
+// Dec 7: Google-findable internship pages by major area and state (lib/seopages.js). /internships/<area>/<state> → ?seo=<area>/<state>.
+let gridMemo = null;
+async function internGrid() {   // every open internship's field + state, counted (≈15 small requests), kept 30 min per server
+  if (gridMemo && Date.now() - gridMemo.at < 1800000) return gridMemo.grid;
+  const rows = await db.selectAll(`listings?select=id,field,state&${LIVE}&kind=eq.intern`);
+  gridMemo = { at: Date.now(), grid: seo.countGrid(rows) };
+  return gridMemo.grid;
+}
+async function seoHtml(path, res) {
+  const r = seo.route(path);
+  if (!r) return plain(res, 404, "Page not found", "We don't have an internship page at that address. Try the Jobs page.");
+  try {
+    const grid = await internGrid();
+    let rows = [];
+    const base = `listings?select=${COLS}&${LIVE}&kind=eq.intern&order=first_seen.desc,id.asc&limit=1000`;
+    if (r.kind === "area") rows = await db.select(`${base}&field=eq.${r.area.key}`);
+    else if (r.kind === "state" || r.kind === "areaState") {
+      rows = await db.select(`${base}${r.area ? `&field=eq.${r.area.key}` : ""}&state=ilike.*${r.st.code}*`);
+      rows = rows.filter((x) => seo.statesOf(x).includes(r.st.code));
+    }
+    const out = seo.render(r, { rows, grid });
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
+    return res.status(out.status).send(out.html);
+  } catch (e) { console.error("[seo page]", e); return plain(res, 503, "Couldn't load these internships", "That's a problem on our side, not a sign there are none. Try again in a minute."); }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const q0 = req.query || {};
   if (q0.page != null) return companyHtml(String(q0.page).toLowerCase(), res);
+  if (q0.seo != null) return seoHtml(String(q0.seo), res);
   // Dec 1: an Apply click on /jobs (keepalive GET from the page). Adds 1 to that day's total for the job's company + type
   // (supabase/apply_clicks.sql, click_add). Totals only, never who; ≤120 per visitor per hour; always answers 204 so Apply never waits.
   if (q0.click != null) {
@@ -370,8 +399,10 @@ export default async function handler(req, res) {
   if (q0.sitemap === "1") {
     try {
       const ids = [...(await hiringCompanies()).keys()].filter((id) => /^[a-z0-9-]{2,80}$/.test(id)).sort();
+      let extra = [];   // Dec 7: internship pages by major + state with ≥ 3 openings (a failed count still sends the company pages)
+      try { extra = seo.sitemapPaths(await internGrid()).map((x) => x.path); } catch (e) { console.error("[sitemap seo]", e?.message); }
       res.setHeader("Content-Type", "application/xml; charset=utf-8"); res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-      return res.status(200).send(sitemap(ids));
+      return res.status(200).send(sitemap(ids, undefined, extra));
     } catch (e) { console.error("[sitemap]", e); return res.status(503).send("Sitemap unavailable, try again later"); }
   }
   const p = parse(q0);

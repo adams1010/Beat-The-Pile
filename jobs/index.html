@@ -1860,6 +1860,57 @@
     $("q").blur();
     setTimeout(() => { const c = $("count"); if (c && c.getBoundingClientRect().top < 60) c.scrollIntoView({ block: "start" }); }, 350);   // Nov 19: after the iPhone keyboard is gone
   });
+  // Dec 7 (owner: "make company names start to show up as people type on the job page"): as you type in the What box,
+  // companies hiring on Beat the Pile right now show under it. Pick one = that company's roles. Plain Enter still searches
+  // what you typed (nothing is picked until you arrow down or tap a name).
+  {
+    const qi = $("q"); let cos = null, box = null, shown = [], sel = -1, t0 = "";
+    const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+    const load = () => cos || (cos = fetch("/api/listings?names=1").then((r) => r.ok ? r.json() : { companies: [] })
+      .then((d) => (d.companies || []).filter((c) => c.id && c.company).map((c) => ({ id: c.id, name: c.company, n: nrm(c.company), w: nrm(c.company).replace(/ /g, "") })))
+      .catch(() => { cos = null; return []; }));
+    const rankCo = (list, t) => {
+      const tw = t.replace(/ /g, ""), out = [];
+      for (const c of list) {
+        const s = c.n === t ? 0 : c.n.startsWith(t) ? 1 : c.w.startsWith(tw) ? 2 : (" " + c.n).includes(" " + t) ? 3 : -1;
+        if (s >= 0) out.push([s, c.n.length, c]);
+      }
+      return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 6).map((x) => x[2]);
+    };
+    const hide = () => { if (box) box.hidden = true; sel = -1; qi.setAttribute("aria-expanded", "false"); };
+    const place = () => { const r = (qi.closest(".dbar") || qi).getBoundingClientRect(), w = Math.min(Math.max(qi.getBoundingClientRect().width + 32, 280), innerWidth - 16);
+      box.style.width = w + "px"; box.style.left = Math.max(8, Math.min(r.left, innerWidth - 8 - w)) + scrollX + "px"; box.style.top = r.bottom + 6 + scrollY + "px"; };
+    const go = (c) => { hide(); track("company_suggest", { to: "company" });
+      const kq = state.kind !== "intern" ? `&kind=${encodeURIComponent(state.kind)}` : "";
+      location.href = `/jobs/?company=${encodeURIComponent(c.id)}${kq}&mode=list`; };
+    const paint = () => {
+      box.innerHTML = `<p class="bpk-g">Companies hiring now</p>` + shown.map((c, i) => `<button type="button" role="option" id="qsug${i}" data-i="${i}" aria-selected="${i === sel}"><span data-noi18n>${esc(c.name)}</span><small>See their open roles</small></button>`).join("");
+      qi.setAttribute("aria-activedescendant", sel >= 0 ? "qsug" + sel : "");
+    };
+    async function suggest(){
+      const t = nrm(qi.value); t0 = t;
+      if (t.length < 2) return hide();
+      const list = await load(); if (t !== t0) return;
+      shown = rankCo(list, t); sel = -1;
+      if (!shown.length || document.activeElement !== qi) return hide();
+      if (!box) { box = document.createElement("div"); box.className = "bpk qsug"; box.id = "qSug"; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Companies hiring now"); document.body.appendChild(box);
+        box.addEventListener("mousedown", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; e.preventDefault(); go(shown[+b.dataset.i]); }); }
+      paint(); box.hidden = false; place(); qi.setAttribute("aria-expanded", "true");
+    }
+    qi.setAttribute("aria-controls", "qSug"); qi.setAttribute("aria-autocomplete", "list"); qi.setAttribute("autocomplete", "off");
+    qi.addEventListener("input", suggest);
+    qi.addEventListener("focus", () => { load(); if (qi.value.trim()) suggest(); });
+    qi.addEventListener("blur", () => setTimeout(hide, 150));
+    qi.addEventListener("keydown", (e) => {
+      if (!box || box.hidden) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(-1, Math.min(shown.length - 1, sel + (e.key === "ArrowDown" ? 1 : -1))); paint(); }
+      else if (e.key === "Enter" && sel >= 0) { e.preventDefault(); go(shown[sel]); }
+      else if (e.key === "Escape") hide();
+    });
+    $("qForm").addEventListener("submit", hide);
+    addEventListener("resize", () => box && !box.hidden && place());
+    addEventListener("scroll", () => box && !box.hidden && place(), { passive: true });
+  }
   // "Filters ↑" after you've scrolled past the filter box.
   { const b = document.createElement("button"); b.type = "button"; b.className = "totop"; b.textContent = "Filters ↑"; b.setAttribute("aria-label", "Back to filters");
     b.onclick = () => document.querySelector(".controls")?.scrollIntoView({ block: "start" }); document.body.appendChild(b);

@@ -37,6 +37,18 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/listings?sitemap=1"
+    },
+    {
+      "source": "/internships",
+      "destination": "/api/listings?seo="
+    },
+    {
+      "source": "/internships/:a",
+      "destination": "/api/listings?seo=:a"
+    },
+    {
+      "source": "/internships/:a/:b",
+      "destination": "/api/listings?seo=:a/:b"
     }
   ],
   "functions": {
