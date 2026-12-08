@@ -21,7 +21,7 @@ const pages = ["/"];
 const ROUTES = (fs.readFileSync(path.join(ROOT, "src/home.jsx"), "utf8").match(/const ROUTES\s*=\s*\[([^\]]*)\]/) || [, ""])[1].match(/"([a-z]+)"/g)?.map((x) => x.slice(1, -1)) || [];
 
 const exists = (p) => {
-  if (/^\/(u|co)\/[a-z0-9-]+\/?$/i.test(p) || /^\/(r|c)\/[^/]+$/.test(p) || p === "/sitemap.xml" || p.startsWith("/api/")) return true;
+  if (/^\/(u|co)\/[a-z0-9-]+\/?$/i.test(p) || /^\/(r|c)\/[^/]+$/.test(p) || /^\/internships(\/[a-z0-9-]+){0,2}\/?$/.test(p) || p === "/sitemap.xml" || p.startsWith("/api/")) return true;
   const f = path.join(ROOT, decodeURIComponent(p)); if (!f.startsWith(ROOT)) return false;
   try { return fs.statSync(f).isDirectory() ? fs.existsSync(path.join(f, "index.html")) : true; } catch { return false; }
 };

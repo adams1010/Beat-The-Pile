@@ -8,6 +8,9 @@ const yes = ["Software Engineer, New Grad 2027", "Entry Level Mechanical Enginee
 const no = ["Senior Mechanical Engineer", "Mechanical Engineer II", "Engineering Manager", "Associate Director, Marketing", "Mechanical Engineering Intern",
   "Principal Analyst", "Graduate Research Assistant", "Staff Engineer", "Software Engineer", "Associate", "Engineer III", "New Grad 2024 Software Engineer", "Lead Technician",
   "Auto Repair Specialist I", "Automotive Technician (Entry Level)", "Automotive Repair Specialist I, $5,000 Sign-on Bonus", "RIA Associate Regional Consultant - US Wealth, AVP"];   // live CarMax / State Street catches, Nov 8
+// Dec 8 nightly hunt: dropped titles from live Greenhouse/Lever boards
+yes.push("Capital Markets Specialist I, Early Career", "Junior Estimator", "Material Planner I", "Quality Control Chemist I", "Mergers & Acquisitions Associate (0–2 Years)", "Estimator I");
+no.push("Auto Repair Specialist I", "Senior Planner I", "Planner II", "Senior Specialist, Early Career Programs", "Implementation Specialist I");
 for (const t of yes) assert.ok(isEarlyCareer(t), "should be early-career: " + t);
 for (const t of no) assert.ok(!isEarlyCareer(t), "should NOT be early-career: " + t);
 assert.equal(kindOf("Finance Intern"), "intern"); assert.equal(kindOf("Associate Engineer"), "fulltime"); assert.equal(kindOf("Senior Engineer"), null);
