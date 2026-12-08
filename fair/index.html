@@ -103,7 +103,7 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
   .chip{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-  /* Nov 18 / Nov 30: "Sponsored at this fair" = verified companies with a paid package (/fair/featured.json): up to 3 Spotlight cards, then Featured */
+  /* Nov 18 / Nov 30: "Sponsored at this fair" = verified companies with a paid package (/fair/featured.json): Spotlight cards (10% of the fair's employers, at least 3; Dec 8), then Featured */
   #featured:empty{display:none}#featured{margin-bottom:12px}
   #featured .fh{font-size:13px;color:var(--muted);margin:0 0 6px}
   #featured .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
@@ -319,6 +319,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/fair/qrcode.js"></script>
+<script src="/lib/spotlight.js"></script>
 <script src="/pick.js"></script>
 <script src="/school-add.js"></script>
 <script>
@@ -636,7 +637,9 @@
   }
   // Nov 18: paid placements. /fair/featured.json = [{slug, tier: featured|spotlight, fairs:[ids]} | {slug, tier, school (unitid), term}],
   // added by the owner after a business buys a package. Only verified company pages show (GET /api/me?co= answers verified only).
-  const FEAT = { list: null, co: {}, all: "" }, FEAT_SPOT_MAX = 3, FEAT_SHOW = 9;
+  const FEAT = { list: null, co: {}, all: "" }, FEAT_SHOW = 9;
+  // Dec 8 (owner): Spotlight cards = 10% of the fair's employers, at least 3 (lib/spotlight.js; share/min from packages.json).
+  const featSpotMax = (fair) => window.btpSpot ? window.btpSpot.spotLimit(fair, S.fairs, { share: 0.1, min: 3 }).spots : 3;
   async function renderFeatured(){
     const box = $("#featured"); if (!box || !S.fair) return;
     const fair = S.fair;
@@ -646,14 +649,14 @@
     if (!hits.length) { box.innerHTML = ""; return; }
     const cos = await Promise.all(hits.map(async (x) => { try { FEAT.co[x.slug] ||= await fetch("/api/me?co=" + encodeURIComponent(x.slug)).then((r) => r.ok ? r.json() : null); } catch {} return FEAT.co[x.slug] ? { x, c: FEAT.co[x.slug] } : null; }));
     if (S.fair !== fair) return;
-    // Nov 30 (owner): Spotlight = at most 3 main cards on top (business/packages.json `limit`); Featured and Campus season
+    // Nov 30 (owner): Spotlight = the main cards on top, at most 10% of the fair's employers (min 3; was 3 until Dec 8); Featured and Campus season
     // (a school + term row) = no limit, one Featured list, the majors this student picked first. Paid placement is labeled Sponsored.
     const ok = cos.filter(Boolean);
     if (!ok.length) { box.innerHTML = ""; return; }
     const mlab = ((document.querySelector("#majorSel option:checked") || {}).textContent || "").toLowerCase();
     const mwords = S.major && S.major !== "all" ? [...new Set([S.major.replace(/_/g, " "), ...mlab.split(/[^a-z]+/)])].filter((w) => w.length > 3) : [];
     const fit = (c) => { const h = (((c.company || {}).hiring || {}).majors || []).join(" ").toLowerCase(); return mwords.some((w) => h.includes(w)) ? 1 : 0; };
-    const spots = ok.filter(({ x }) => x.tier === "spotlight" && !(x.school && x.term)).slice(0, FEAT_SPOT_MAX).sort((a, b) => fit(b.c) - fit(a.c));
+    const spots = ok.filter(({ x }) => x.tier === "spotlight" && !(x.school && x.term)).slice(0, featSpotMax(fair)).sort((a, b) => fit(b.c) - fit(a.c));
     const feats = ok.filter((o) => !spots.includes(o)).sort((a, b) => fit(b.c) - fit(a.c) || String((a.c.company || {}).company || "").localeCompare(String((b.c.company || {}).company || "")));
     const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
     const card = ({ c }, big) => { const co = c.company || {};

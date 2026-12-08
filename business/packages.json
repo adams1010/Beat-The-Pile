@@ -1,5 +1,5 @@
 {
-  "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = only 3 per fair (`limit`), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does. Dec 1 (owner: packages must be very clear): `included` = what every verified company page gets with no package (shown above the tiers and in the side-by-side table), so it's obvious packages buy placement, not the booth tools.",
+  "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = 10% of a fair's employers (`share`, at least `min` 3; Dec 8 owner, was a fixed 3; math in lib/spotlight.js), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does. Dec 1 (owner: packages must be very clear): `included` = what every verified company page gets with no package (shown above the tiers and in the side-by-side table), so it's obvious packages buy placement, not the booth tools.",
   "contact": "support@beatthepile.com",
   "included": [
     {
@@ -58,20 +58,21 @@
     {
       "id": "spotlight",
       "name": "Spotlight",
-      "job": "One of 3 main cards",
+      "job": "The top 10% of a fair",
       "price": 349,
       "per": "per fair",
       "scope": "fair",
-      "limit": 3,
+      "share": 0.1,
+      "min": 3,
       "roles": 4,
       "pick": true,
-      "pitch": "One of only 3 companies on top of this fair's page.",
+      "pitch": "One of the top 10% of companies at this fair, on top of its page.",
       "bestFor": "A big fair for you, with roles you need to fill.",
-      "where": "One of the 3 main cards on top of this fair's page, above every Featured company",
-      "sees": "A large card at the very top of this fair's page with your About line, who you hire and up to 4 roles you pick for this fair. Only 3 companies per fair get one.",
-      "value": "Only 3 companies at each fair get Spotlight, so it never turns into a wall of ads. It's the first thing every student sees when they plan their day, before the Featured list and the school's full employer list. Students read your About line and the roles you picked, then walk up to your booth already knowing what you do and which role fits them, so you spend the fair on real conversations instead of explaining who you are over and over. Includes everything in Featured.",
+      "where": "The main cards on top of this fair's page, above every Featured company",
+      "sees": "A large card at the very top of this fair's page with your About line, who you hire and up to 4 roles you pick for this fair. Only 10% of a fair's employers get one (at least 3 spots per fair).",
+      "value": "Only 10% of the employers at each fair get Spotlight, so it never turns into a wall of ads. It's the first thing every student sees when they plan their day, before the Featured list and the school's full employer list. Students read your About line and the roles you picked, then walk up to your booth already knowing what you do and which role fits them, so you spend the fair on real conversations instead of explaining who you are over and over. Includes everything in Featured.",
       "features": [
-        "One of only 3 main cards on top of this fair's page",
+        "One of the main cards on top of this fair's page (10% of its employers)",
         "Your About line and up to 4 roles you pick for this fair",
         "Everything in Featured: follows, orbit and messages after the fair"
       ],

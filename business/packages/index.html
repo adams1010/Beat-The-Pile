@@ -84,6 +84,7 @@
 <header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Career fair packages</h1><p>Your booth QR, scanning and leads into your ATS come with every verified company page. A package decides where students see you before the fair.</p></div></div></header>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
+<script src="/lib/spotlight.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
@@ -122,7 +123,9 @@
     const rec = season && feat && n >= 2 && season.price < feat.price * 2 ? season.id : ((P.tiers.find((t) => t.pick) || {}).id || "");
     const live = (x) => x && (!x.until || x.until >= today);
     const spotTaken = f ? SOLD.filter((x) => live(x) && x.tier === "spotlight" && (x.fairs || []).includes(f.id)).length : 0;
-    const left = (t) => t.limit ? Math.max(0, t.limit - spotTaken) : null;
+    // Dec 8 (owner): Spotlight spots = 10% of this fair's employers, at least 3 (lib/spotlight.js, `share`/`min` on the tier).
+    const lim = (t) => t.share && f ? window.btpSpot.spotLimit(f, FAIRS, t).spots : null;
+    const left = (t) => lim(t) ? Math.max(0, lim(t) - spotTaken) : null;
     const seasonMath = (t) => {
       if (!feat || n < 2) return `${sf.length ? "1 fair" : "No fairs"} listed at ${esc(f.school)} this term so far. Fairs the school adds later in the term are included.`;
       return `<b>Pays for itself at 2 fairs.</b> Featured at 2 fairs: <s>${money(feat.price * 2)}</s><br>Covers all ${n} ${esc(f.school)} fairs listed this term, plus any added later.`;
@@ -145,23 +148,23 @@
       ${(P.included || []).length ? `<section class="card incl"><h2>Every verified company page includes</h2><p class="sub" style="margin:0">No package needed for any of this.</p>
         <div class="grid">${P.included.map((x) => `<a class="it" href="${esc(x.href)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`).join("")}</div></section>` : ""}
       ${f ? `<div class="tiersh"><h2>Packages: be the booth students plan around</h2><p>Paid placement on ${esc(f.name)}'s page in Career Fair Mode, where students decide which booths to visit. Priced per fair, no annual contract.</p></div>
-      <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : t.limit ? `<span class="tag">Only ${t.limit} per fair</span>` : ""}
+      <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : lim(t) ? `<span class="tag">Top 10% of the fair</span>` : ""}
         ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
         <div class="price">${money(t.price)}<small>${esc(t.per)}</small></div>
         ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : perStudent(t)}
-        ${t.limit ? `<p class="left${left(t) ? "" : " out"}">${left(t) ? `${left(t)} of ${t.limit} Spotlight spots left at this fair` : `Sold out at this fair`}</p>` : `<p class="left">No limit: every company can have one</p>`}
+        ${lim(t) ? `<p class="left${left(t) ? "" : " out"}">${left(t) ? `${left(t)} of ${lim(t)} Spotlight spots left at this fair` : `Sold out at this fair`}</p>` : `<p class="left">No limit: every company can have one</p>`}
         ${prev(t)}
         ${t.sees ? `<p class="lbl">What students see</p><p class="txt">${esc(t.sees)}</p>` : ""}
         ${t.value ? `<p class="lbl">Why it's worth it</p><p class="txt">${esc(t.value)}</p>` : ""}
         ${t.bestFor ? `<p class="lbl">Best for</p><p class="txt">${esc(t.bestFor)}</p>` : ""}
         <p class="lbl">What's included</p><ul>${t.features.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <p class="for">${t.scope === "school" ? `${esc(f.school)}, ${esc(f.term || "this term")}${goingSchool ? ` · ${goingSchool.toLocaleString()} students going` : ""}` : `For ${esc(f.name)}`}</p>
-        ${t.limit && !left(t) ? `<span class="btn off">Sold out</span>` : v ? `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>` : `<a class="btn" href="/business/setup/">Verify to buy</a>`}
+        ${lim(t) && !left(t) ? `<span class="btn off">Sold out</span>` : v ? `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>` : `<a class="btn" href="/business/setup/">Verify to buy</a>`}
       </div>`; }).join("")}</div>
       <section class="card"><h2 class="h3">Side by side</h2><p class="sub">For ${esc(f.school)}, ${esc(f.term || "this term")}: ${n} fair${n === 1 ? "" : "s"} listed so far.</p>
         <div class="cmpwrap"><table class="cmp"><thead><tr><td></td>${P.tiers.map((t) => `<th scope="col"${t.id === rec ? ' class="rec"' : ""}>${esc(t.name)}</th>`).join("")}</tr></thead><tbody>
           ${[["Where students see you", (t) => esc(t.where || "")],
-             ["How many per fair", (t) => t.limit ? `Only ${t.limit} (${left(t)} left)` : "No limit"],
+             ["How many per fair", (t) => lim(t) ? `${lim(t)} (${left(t)} left)` : "No limit"],
              ["About line on the card", (t) => t.id === "spotlight" ? "Yes" : "No"],
              ["Roles on the card", (t) => String(t.roles || "")],
              ["Students follow, join your orbit and message you", () => "Yes"],
@@ -175,7 +178,7 @@
         <h3 class="grp">What you get</h3>
         <details><summary>Do I need a package to scan students or send leads to my ATS?</summary><p>No. Every verified company page already includes: your company page with every open role (read from your own careers site), a booth QR for each fair you attend, scanning students' QR codes on your phone, a shared lead list with ratings, notes and stages, the connection to Greenhouse, Lever or Ashby (CSV for any other ATS), an after-fair report, info session RSVPs, and messaging the students you met. A package only changes one thing: where students see your company while they plan the fair.</p></details>
         <details><summary>What exactly does a student see with Featured?</summary><p>A card in the Featured list near the top of that fair's page in Career Fair Mode, above the school's full employer list. The card shows your logo, who you hire and 2 of your open roles, and links to your verified company page with every open role. Students whose major is in your "Who we hire" list see you near the top of the Featured list. Any number of companies can be Featured at a fair.</p></details>
-        <details><summary>What's different with Spotlight?</summary><p>Spotlight is one of only 3 large cards at the very top of the fair's page, above every Featured company. It adds your About line and up to 4 roles you pick for this fair, so students know what you do and which role fits them before they walk up. It includes everything in Featured. Once 3 companies have Spotlight at a fair, it shows Sold out and the button turns off.</p></details>
+        <details><summary>What's different with Spotlight?</summary><p>Spotlight is one of the large cards at the very top of the fair's page, above every Featured company. Only 10% of the fair's employers can have one (at least 3 spots at every fair). It adds your About line and up to 4 roles you pick for this fair, so students know what you do and which role fits them before they walk up. It includes everything in Featured. Once those spots are taken at a fair, it shows Sold out and the button turns off.</p></details>
         <details><summary>What does Campus season cover?</summary><p>Your Featured card on every fair page at one school for one semester: the fairs you attend, the fairs you skip, and fairs the school adds later in the term. It's one payment and one setup. It doesn't include Spotlight; buy Spotlight separately for the one fair where you want the top spot. Because it costs less than 2 Featured fairs, it pays for itself once you'd go to 2 fairs at that school.</p></details>
         <details><summary>Which roles show on my card, and can I change them?</summary><p>Featured and Campus season show 2 of your open roles; Spotlight shows up to 4 that you pick for that fair. Roles come from your careers site, which we read automatically, and from jobs you post on your Beat the Pile company page. Jobs you post and tag for a fair are shown first on that fair's card. Update your "Who we hire" majors and About line any time on your company page; the card follows.</p></details>
         <details><summary>What if the school hasn't posted its employer list yet?</summary><p>Your package still goes live. Until the school posts its list, Featured and Spotlight companies are the only employers students see on that fair's page, so being early helps.</p></details>
@@ -195,7 +198,7 @@
         <details><summary>Is there an annual contract?</summary><p>No. You pay per fair (Featured, Spotlight) or per school per semester (Campus season). Nothing renews on its own.</p></details>
         <details><summary>When does it go live, and for how long?</summary><p>Within one business day of payment. A fair package stays up through that fair. Campus season stays up for every fair at that school for the semester.</p></details>
         <details><summary>Can I buy for several fairs or schools?</summary><p>Yes. Buy one package per fair, or Campus season once per school per semester. Going to 2 or more fairs at one school? Campus season usually costs less.</p></details>
-        <details><summary>What if Spotlight is sold out?</summary><p>Featured has no limit, so you can always get a card at that fair. Spotlight stays at 3 per fair so it keeps meaning something: if every company could buy the top of the page, no one would stand out.</p></details>
+        <details><summary>What if Spotlight is sold out?</summary><p>Featured has no limit, so you can always get a card at that fair. Spotlight stays at 10% of each fair's employers so it keeps meaning something: if every company could buy the top of the page, no one would stand out.</p></details>
         <details><summary>Refunds</summary><p>Full refund if you cancel before your placement goes live, if the fair is canceled, or if we don't deliver what the package says. See our <a href="/refunds/">refund policy</a>.</p></details>
         <h3 class="grp">Trust</h3>
         <details><summary>Is this the same as registering for the fair?</summary><p>No. Booths and registration are run by each school's career center, so register with the school as usual. A package is your placement on Beat the Pile for that fair.</p></details>
