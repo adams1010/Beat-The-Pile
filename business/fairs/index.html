@@ -38,6 +38,48 @@
   .nofairq{margin:22px 0 4px;font-size:13px;color:var(--faint,#5E6A80);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nofairq input{width:16px;height:16px;accent-color:#4A7000;margin:0}.nofairq label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}.tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tog input:focus-visible+span{outline:2px solid #4A7000;outline-offset:2px}
   .tog span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #C9D2E3;border-radius:6px;font-size:14px;font-weight:500;color:#2B3850;background:#fff}
   .tog span::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #9AA6BC;flex:none;box-sizing:border-box}
+  /* Dec 9 (owner: "show the company's QR code on career fair, and show employers how it looks and works on fair day"):
+     the booth QR card (aside), a Booth QR button on each fair you ticked, a printable table sign, and "Fair day, step by step"
+     with previews built from the real company name + QR. Example people are labeled Example. */
+  .bqr{text-align:center}.bqr .qrbox{width:200px;height:200px;margin:12px auto 6px}.bqr .qrbox svg{width:100%;height:100%;display:block}
+  .bqr select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink)}
+  .bqr .url{font-size:12px;color:var(--muted);word-break:break-all;margin:0 0 12px}.bqr .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .bqr .hint{font-size:13px;color:var(--muted);margin:12px 0 0;text-align:left}
+  .qrb{margin-left:8px;font:inherit;font-size:13px;font-weight:600;color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+  .day h2{margin-bottom:2px}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+  @media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
+  .step{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+  .step .n{font-size:13px;font-weight:600;color:var(--muted)}.step h3{margin:0;font-size:15px}.step p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .stage{background:var(--soft);border:1px solid var(--line);border-radius:8px;height:322px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:8px}
+  .tag{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1}
+  .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.7em}
+  .dayhd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.dayhd>div{min-width:0;flex:1 1 280px}
+  .day.shut .steps,.day.shut .good{display:none}
+  .tent{width:168px;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:12px 12px 10px;text-align:center}
+  .tent .co{font-weight:650;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.tent .qq{width:112px;height:112px;margin:8px auto}.tent .qq svg{width:100%;height:100%;display:block}
+  .tent .l1{font-size:11.5px;font-weight:600;line-height:1.3}.tent .l2{font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+  .phone{width:172px;height:276px;border:6px solid var(--navy);border-radius:22px;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-size:10.5px;line-height:1.35;text-align:left}
+  .phone .bar{background:var(--navy);color:#fff;padding:6px 9px;font-weight:600;font-size:10px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  .phone .bar span:last-child{color:var(--lime);font-weight:500}
+  .phone .in{padding:8px;display:flex;flex-direction:column;gap:5px;min-height:0}
+  .phone .hd{display:flex;align-items:center;gap:6px;font-weight:650;font-size:11px;min-width:0}.phone .hd span{min-width:0;overflow-wrap:anywhere}
+  .phone .lg{width:20px;height:20px;border-radius:5px;background:var(--navy);color:#fff;font-size:9px;font-weight:650;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.phone .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .phone .box{border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px}
+  .phone .box b{font-size:10.5px;overflow-wrap:anywhere}.phone .mut{color:var(--muted);font-size:9.5px}
+  .phone .ck{display:flex;gap:4px;align-items:center;font-size:9.5px}.phone .ck i{width:9px;height:9px;border-radius:2px;background:var(--green);flex:none}
+  .phone .sel{border:1px solid var(--line2);border-radius:5px;padding:2px 5px;font-size:9.5px;overflow-wrap:anywhere}
+  .phone .go{background:var(--green);color:#fff;border-radius:5px;padding:4px 6px;text-align:center;font-weight:600;font-size:10px}
+  .phone .stars{color:var(--green);letter-spacing:1px;font-size:12px}
+  .mini{width:100%;max-width:230px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:11px;overflow:hidden}
+  .mini .h{display:flex;justify-content:space-between;padding:6px 8px;background:var(--soft);border-bottom:1px solid var(--line);font-weight:600}
+  .mini .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:6px 8px;border-top:1px solid var(--line)}.mini .r:first-of-type{border-top:0}
+  .mini .r small{display:block;color:var(--muted);font-size:10px}.mini .via{font-size:10px;font-weight:600;color:var(--green);border:1px solid var(--tint2);background:var(--tint);border-radius:5px;padding:0 5px;align-self:center;white-space:nowrap}
+  .mini .f{padding:6px 8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px}
+  .good{margin:16px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.6}
+  #tent{display:none}
+  @media print{body *{visibility:hidden}#tent,#tent *{visibility:visible}#tent{display:block;position:absolute;left:0;top:0;width:100%;text-align:center;padding-top:.6in}
+    #tent .co{font-size:30pt;font-weight:650;margin:0}#tent .qq{width:4.2in;height:4.2in;margin:.35in auto}#tent .qq svg{width:100%;height:100%}
+    #tent .l1{font-size:20pt;font-weight:600;margin:0}#tent .l2{font-size:13pt;color:#333;margin:8pt auto 0;max-width:6in}#tent .fr{font-size:12pt;color:#333;margin-top:.3in}#tent .bp{font-size:10pt;color:#555;margin-top:6pt}}
 </style>
 </head>
 <body>
@@ -47,6 +89,7 @@
 <script src="/business/biz.js"></script>
 <script src="/pick.js"></script>
 <script src="/school-add.js"></script>
+<script src="/fair/qrcode.js"></script>
 <script>
 (() => {
   const { esc, $ } = biz;
@@ -54,6 +97,67 @@
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let SCHOOL = new URLSearchParams(location.search).get("school") || (() => { try { return localStorage.getItem("btp_bizfairs_school") || ""; } catch { return ""; } })(), SQ = "";   // Dec 2: remembered until changed
   const keepSchool = (v) => { try { v ? localStorage.setItem("btp_bizfairs_school", v) : localStorage.removeItem("btp_bizfairs_school"); } catch {} };
+  // ── Dec 9: booth QR on this page + fair day walkthrough (the QR itself = the same link as /business/leads/: /co/<slug>?met=<fair>) ──
+  let QF = null;   // fair id shown in the booth QR card ("" = general)
+  const live = () => !!(B && B.status === "verified" && B.slug);
+  const coName = () => (B && B.profile && (B.profile.company || B.profile.name)) || "Your company";
+  const qrUrl = (fair) => `https://www.beatthepile.com/co/${encodeURIComponent((B && B.slug) || "your-company")}${fair ? "?met=" + encodeURIComponent(fair) : ""}`;
+  const qrMake = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q; };
+  const qrSvg = (t) => qrMake(t).createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  const fairOf = (id) => FAIRS.find((f) => f.id === id);
+  const fairLine = (f) => f ? [f.name, biz.fairDay(f), f.school].filter(Boolean).join(" · ") : "";
+  function qrCard(mineUp){
+    if (!live()) return `<section class="card bqr"><h2>Your booth QR</h2><p class="hint" style="margin-top:6px">${B && B.status === "verified" ? "Your QR shows here once your company page has a link." : "Your QR shows here once your company page is verified. Students scan it at your table to share their profile with you."}</p></section>`;
+    if (QF === null || (QF && !mineUp.some((f) => f.id === QF))) QF = mineUp[0] ? mineUp[0].id : "";
+    const opts = mineUp.map((f) => `<option value="${esc(f.id)}"${f.id === QF ? " selected" : ""} data-noi18n>${esc(fairLine(f))}</option>`).join("") + `<option value=""${QF ? "" : " selected"}>General (not tied to one fair)</option>`;
+    return `<section class="card bqr" id="boothQR"><h2>Your booth QR</h2><p class="small muted" style="margin:0 0 10px">One per fair, so every student is tagged with where you met.</p>
+      <label class="small" style="display:block;text-align:left;font-weight:600">Fair<select id="qrFair" style="margin-top:4px">${opts}</select></label>
+      <div class="qrbox" role="img" aria-label="Booth QR code">${qrSvg(qrUrl(QF))}</div><p class="url" data-noi18n>${esc(qrUrl(QF))}</p>
+      <div class="acts"><button class="btn pri" type="button" id="qrPrint">Print table sign</button><button class="btn" type="button" id="qrPng">Download PNG</button></div>
+      ${mineUp.length ? "" : `<p class="hint">Tick the fairs you'll be at to get a QR for each one.</p>`}
+      <p class="hint"><a href="#fairDay" data-dayopen>How it works on fair day</a></p></section>`;
+  }
+  function tentHtml(fair){
+    const f = fairOf(fair);
+    return `<p class="co" data-noi18n>${esc(coName())}</p><div class="qq">${qrSvg(qrUrl(fair))}</div><p class="l1">Scan with your phone camera</p>
+      <p class="l2">Share your Beat the Pile profile with <span data-noi18n>${esc(coName())}</span>. No app needed.</p>${f ? `<p class="fr" data-noi18n>${esc(fairLine(f))}</p>` : ""}<p class="bp">Beat the Pile</p>`;
+  }
+  function printTent(fair){ $("#tent").innerHTML = tentHtml(fair); setTimeout(() => print(), 50); }
+  function pngQR(fair){
+    const q = qrMake(qrUrl(fair)), n = q.getModuleCount(), cell = 16, pad = 4 * cell, size = n * cell + pad * 2, c = document.createElement("canvas");
+    c.width = c.height = size; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, size, size); x.fillStyle = "#060A2C";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad + k * cell, pad + r * cell, cell, cell);
+    const a = document.createElement("a"); a.download = `booth-qr-${(B.slug || "company")}${fair ? "-" + fair : ""}.png`; a.href = c.toDataURL("image/png"); a.click();
+  }
+  const dayShut = () => { try { return localStorage.getItem("btp_fairday_hide") === "1"; } catch { return false; } };
+  function dayHtml(mineUp){
+    const name = esc(coName()), f = fairOf(QF) || mineUp[0] || null, fairT = f ? esc(f.name) : "Your career fair";
+    const lg = B && B.profile && B.profile.logo ? `<span class="lg"><img src="${esc(B.profile.logo)}" alt=""></span>` : `<span class="lg" data-noi18n>${esc(biz.initials(coName()))}</span>`;
+    return `<section class="card day${dayShut() ? " shut" : ""}" id="fairDay"><div class="dayhd"><div><h2>Fair day, step by step</h2><p class="sub" style="margin:0">How your booth QR works: what your table, your recruiters and the students see. Built from your company page; people in the previews are examples.</p></div>
+      <button type="button" class="btn" id="dayTog" aria-expanded="${!dayShut()}">${dayShut() ? "Show how it works" : "Hide"}</button></div>
+      <div class="steps">
+        <div class="step"><span class="n">1 · Before the fair</span><div class="stage"><span class="tag">Preview</span><div class="tent"><div class="co cl2" data-noi18n>${name}</div><div class="qq">${qrSvg(qrUrl(f ? f.id : ""))}</div><div class="l1">Scan with your phone camera</div><div class="l2 cl2">Share your profile with <span data-noi18n>${name}</span></div></div></div>
+          <h3>Print your table sign</h3><p>Print table sign makes a full page with your QR, your name and the fair. Stand it on your table or tape it to your banner.</p></div>
+        <div class="step"><span class="n">2 · At your booth</span><div class="stage"><span class="tag">Preview</span><div class="phone"><div class="bar"><span>Beat the Pile</span><span>Student</span></div><div class="in">
+            <div class="hd">${lg}<span class="cl2" data-noi18n>${name}</span></div>
+            <div class="box"><b class="cl2">Share your profile</b>              <span class="mut">Where you met</span><span class="sel cl2" data-noi18n>${fairT}</span>
+              <span class="ck"><i></i>Include my email</span><span class="ck"><i></i>Include my resume link</span><span class="go">Share my profile</span></div></div></div></div>
+          <h3>Students scan it</h3><p>Their phone camera opens your company page with a Share button. No app. They choose to share: name, school, major and graduation always, email and resume only if they tick them. They can take it back.</p></div>
+        <div class="step"><span class="n">3 · Busy line? You scan them</span><div class="stage"><span class="tag">Example student</span><div class="phone"><div class="bar"><span>Scan students</span><span>Live</span></div><div class="in">
+            <span class="mut cl2" data-noi18n>${fairT}</span>
+            <div class="box"><b>Jordan Lee</b><span class="mut">Mechanical Engineering · Class of 2027</span><span class="stars" aria-label="4 of 5 stars">★★★★☆</span>
+              <span class="sel">Strong CAD, ask about co-op</span><span class="go">Done, scan next</span></div>
+            <span class="mut">Today: 14 scans · you 6</span></div></div></div>
+          <h3>Or scan their QR</h3><p>Open Scan students on any phone and point it at the student's Beat the Pile QR. Rate them, add a note, keep the line moving. Your whole team's scans go to one list.</p></div>
+        <div class="step"><span class="n">4 · After the fair</span><div class="stage"><span class="tag">Example</span><div class="mini"><div class="h"><span>Fair leads</span><span>3</span></div>
+            <div class="r"><span>Jordan Lee<small>ME · 2027 · 4 stars</small></span><span class="via">Scanned</span></div>
+            <div class="r"><span>Priya Shah<small>CS · 2026</small></span><span class="via">Booth QR</span></div>
+            <div class="r"><span>Sam Ortiz<small>ISE · 2027</small></span><span class="via">Booth QR</span></div>
+            <div class="f">Send to ATS · Export CSV · Message</div></div></div>
+          <h3>Everyone in one list</h3><p>Every student lands in Fair leads, tagged with the fair. Send them to Greenhouse, Lever or Ashby, export a CSV for any other ATS, or message them on Beat the Pile.</p></div>
+      </div>
+      <ul class="good"><li>Works with the camera app on any iPhone or Android phone.</li><li>Students sign in (or sign up) before they share, so every lead is a real person with a profile.</li><li>Your after-fair report counts students going, students met and new followers. <a href="/business/leads/">Open Fair leads</a> · <a href="/business/scan/">Open Scan students</a></li></ul></section>`;
+  }
   function render(){
     const today = new Date().toISOString().slice(0, 10);
     const up = FAIRS.filter((f) => !f.date || f.date >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -63,7 +167,8 @@
         <div><h3>${esc(f.name)}${f.term ? ` <span class="small muted" style="font-weight:500">· ${esc(f.term)}</span>` : ""}</h3><div class="m">${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}</div>
           ${(() => { const bits = [s ? `<b>${s.toLocaleString()}</b> student${s === 1 ? "" : "s"} on Beat the Pile going` : "", co > 0 ? `<b>${co.toLocaleString()}</b> other compan${co === 1 ? "y" : "ies"} on Beat the Pile going` : "", (f.companies || []).length ? `<b>${f.companies.length}</b> employers on the school's list` : ""].filter(Boolean);
             return bits.length ? `<div class="nums">${bits.join(" · ")}</div>` : ""; })()}
-          <div class="small" style="margin-top:6px"><a href="/business/packages/?fair=${encodeURIComponent(f.id)}">Get featured at this fair</a>${f.source ? ` · <a href="${esc(f.source)}" target="_blank" rel="noopener">School's fair page</a>` : ""}</div></div>
+          <div class="small" style="margin-top:6px"><a href="/business/packages/?fair=${encodeURIComponent(f.id)}">Get featured at this fair</a>${f.source ? ` · <a href="${esc(f.source)}" target="_blank" rel="noopener">School's fair page</a>` : ""}</div>
+        ${on && live() && (!f.date || f.date >= today) ? `<div class="small" style="margin-top:4px"><button type="button" class="qrb" data-qr="${esc(f.id)}">Booth QR for this fair</button></div>` : ""}</div>
         <label class="go ${on ? "on" : ""}"><input type="checkbox" data-fair="${esc(f.id)}" ${on ? "checked" : ""}> We'll be there</label></div>`; };
     const bySchool = new Map(); for (const f of up) { const k = f.school || "Other"; if (!bySchool.has(k)) bySchool.set(k, []); bySchool.get(k).push(f); }
     const mineUp = up.filter((f) => C.mine.includes(f.id));
@@ -89,11 +194,17 @@
       ? `<section class="card nofair"><div><b>You won't be at any career fairs</b><p class="sub" style="margin:2px 0 0">Your company page doesn't list any fairs. Tick a fair above any time and this goes away.</p></div><button type="button" class="btn" id="noFairsUndo">Undo</button></section>`
       : !C.mine.length ? `<p class="nofairq"><label><input type="checkbox" id="noFairs"><span>We won't be at any career fairs this season</span></label></p>` : "";
     // Dec 5 (owner): keep this at the very bottom, quiet; we don't promote skipping fairs
-    $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}<div class="grid"><div>${body}
+    $("main").innerHTML = `${B ? biz.statusBanner(B) : ""}${SCHOOL ? "" : dayHtml(mineUp)}<div class="grid"><div>${body}
       ${past.length && !SCHOOL ? `<section class="card"><h2>Past fairs you went to</h2>${past.map(row).join("")}</section>` : ""}
-      </div><aside><section class="card"><h2>How it works</h2><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.6">
+      </div><aside>${qrCard(mineUp)}<section class="card"><h2>How it works</h2><ul style="padding-left:18px;margin:0;font-size:14px;line-height:1.6">
         <li>Student counts are students who said they're going in their Orbit.</li><li>You only see names of students who are going <b>and</b> chose to be found by employers.</li>
-        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>${noneBox}`;
+        <li>Booth numbers and employer lists show here once the school publishes them.</li><li>Missing a school or a fair? <button type="button" class="linkish" data-add="fair">Add it</button> with the school's official link. We check it and it shows here within a day.</li></ul></section></aside></div>${SCHOOL ? dayHtml(mineUp) : ""}${noneBox}<div id="tent" aria-hidden="true"></div>`;
+    $("#qrFair") && ($("#qrFair").onchange = (e) => { QF = e.target.value; render(); $("#boothQR") && $("#boothQR").scrollIntoView({ block: "nearest" }); });
+    $("#dayTog") && ($("#dayTog").onclick = () => { const shut = !dayShut(); try { localStorage.setItem("btp_fairday_hide", shut ? "1" : "0"); } catch {} render(); });
+    document.querySelectorAll("[data-dayopen]").forEach((a) => a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem("btp_fairday_hide", "0"); } catch {} render(); $("#fairDay").scrollIntoView({ behavior: "smooth" }); });
+    $("#qrPrint") && ($("#qrPrint").onclick = () => printTent(QF));
+    $("#qrPng") && ($("#qrPng").onclick = () => pngQR(QF));
+    document.querySelectorAll("[data-qr]").forEach((b) => b.onclick = () => { QF = b.dataset.qr; render(); const c = $("#boothQR"); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); } });
     document.querySelectorAll("[data-school]").forEach((b) => b.onclick = () => { SCHOOL = b.dataset.school; keepSchool(SCHOOL); history.replaceState(null, "", "?school=" + encodeURIComponent(SCHOOL)); render(); scrollTo({ top: 0 }); });
     document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => window.btpSchoolAdd?.open({ type: "fair" }));
     $("#allSch") && ($("#allSch").onclick = () => { SCHOOL = ""; keepSchool(""); history.replaceState(null, "", location.pathname); render(); });
