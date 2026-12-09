@@ -61,6 +61,7 @@ export function buildPulse(rows, now = Date.now()) {
     at: new Date(now).toISOString(),
     totals: kinds, newThisWeek: newKinds, newLastWeek: prevKinds,
     companies: new Set(rows.map((r) => r.company_id)).size,
+    internCompanies: coOpen.size, // companies with at least one open internship (Dec 9: the guides + /report/ say "from N companies")
     internRemoteShare: interns ? Math.round(remote / interns * 1000) / 10 : 0,
     fieldsNew: top(fieldNew, 25, (k, v) => ({ key: k, label: FIELD_LABELS[k] || k, n: v, open: fieldOpen.get(k) || 0 })),
     fieldsOpen: top(fieldOpen, 25, (k, v) => ({ key: k, label: FIELD_LABELS[k] || k, n: v })),

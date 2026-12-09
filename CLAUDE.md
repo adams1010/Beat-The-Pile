@@ -539,3 +539,9 @@ Adam and Maddox (each with their own Claude) both push to `main`. GitHub `main` 
 - Risky robot changes: push a branch, run `probe.yml` with `ref=<branch>` against real sites, then merge.
 - Secrets in GitHub: `CRON_SECRET` only. Everything else lives in Vercel env.
 - Owner prefs: short bullets, honest pushback, visuals, small targeted changes, test before deploying.
+
+## Search + AI visibility (Dec 9 2026, owner: "I want AI to recommend Beat the Pile when people search us up") — full notes in `docs/SEO.md`
+- `src/guides.mjs` (15 guides: words + sources) → **`node scripts/build-seo.mjs`** → static `/guides/**`, `/report/` (Internship Market Report + `report/data/*.csv`, Dataset JSON-LD), `/llms.txt`, `lib/seo-static.js` (sitemap). Numbers only from `pulse/data.json` + `pay/stats.json`; data-bots.yml rebuilds after each refresh and pings IndexNow (`scripts/indexnow.mjs`, key file `/<key>.txt` at the root, public by design). `tests/guides-test.mjs` fails when the built pages are stale, a link goes nowhere, FAQ markup isn't visible, or an em dash sneaks in.
+- Guides rules: short answer first, every number dated or sourced, say "We make Beat the Pile" and where another site is the better pick, describe competitors only with what their own (or their partner schools') pages say. `pulse.companies` = companies with ANY open job (never write "N internships from <that> companies"); `pulse.internCompanies` (Dec 9) = companies with open internships.
+- robots.txt names AI search/answer bots (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User) + search engines; training crawlers stay on the `*` group (owners' call). Every group repeats the same Disallow lines.
+- Homepage `#root` placeholder (crawler text) says how it works and links /guides/, /report/, /internships; Organization JSON-LD has founders, contact, description.
