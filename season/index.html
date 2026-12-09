@@ -181,7 +181,7 @@
   }
 
   // Nov 10: "Got an interview" opens a practice dropdown under the card → Interview practice, set up for this company + role
-  const pracUrl = (a, kind) => "/?" + new URLSearchParams({ company: a.company || "", role: a.title || "", kind }).toString() + "#interview";
+  const pracUrl = (a, kind) => "/interview/?" + new URLSearchParams({ company: a.company || "", role: a.title || "", kind }).toString();
   function appCard(a){
     const d = daysAgo(a.appliedAt);
     const p = postedOf(a), f = foundOf(a), est = !!a.postedEstimate;

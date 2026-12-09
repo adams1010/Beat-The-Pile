@@ -1,6 +1,10 @@
 {
  "lang": "de",
  "strings": {
+"Company (optional)": "Unternehmen (optional)",
+"Start typing, like SAP or Lockheed Martin": "Tippe los, z. B. SAP oder Lockheed Martin",
+"Summer intern": "Sommerpraktikant",
+"Interview type": "Interviewart",
 "One question at a time": "Eine Frage nach der anderen",
 "Quick, 3 questions": "Kurz, 3 Fragen",
 "Standard, 5 questions": "Standard, 5 Fragen",

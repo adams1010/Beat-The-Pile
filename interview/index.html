@@ -118,6 +118,8 @@
   .voicebar select{font:inherit;font-size:16px;border:1px solid #2A3757;color:#fff;border-radius:8px;height:42px;padding:0 34px 0 12px;min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:#0E1440 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
   .btn.dark{background:none;border-color:#2A3757;color:#fff;min-height:42px}
   header .vnote{font-size:12.5px;color:#AEB9CC;margin:8px 0 0;max-width:80ch}
+  header .brief{margin-top:12px;background:#0E1440;border:1px solid #2A3757;border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.5;color:#DCE2EC;max-width:980px}
+  header .brief b{display:block;color:#fff;margin-bottom:4px}header .brief small{display:block;margin-top:6px;font-size:12.5px;color:#AEB9CC}
   .stage.mini{aspect-ratio:auto;min-height:190px}
   .typewrap{margin-top:10px}.typewrap .typed{margin-top:0;min-height:160px}
   .rpt{display:none}.rpt.on{display:block}
@@ -135,17 +137,19 @@
 <header><div class="wrap">
   <h1>Interview studio</h1>
   <p>Answer out loud like it's the real thing. Watch yourself back with your pace, filler words and long pauses marked, then get feedback on what you said. Your video stays on this device.</p>
-  <div class="modes" role="group" aria-label="What to practice">
+  <div class="setup" id="setupCo">
+    <label id="coL">Company (optional)<input id="co" data-pick="company" placeholder="Start typing, like SAP or Lockheed Martin" autocomplete="off"></label>
+    <label id="roleL">Role<input id="role" placeholder="Summer intern" autocomplete="off"></label>
+  </div>
+  <div class="brief" id="brief" hidden></div>
+  <div class="modes" role="group" aria-label="Interview type">
     <button class="mode" type="button" data-mode="mixed" aria-pressed="false">Mixed (most first rounds)</button>
     <button class="mode" type="button" data-mode="pitch" aria-pressed="false">Elevator pitch</button>
     <button class="mode" type="button" data-mode="behavioral" aria-pressed="true">Behavioral</button>
     <button class="mode" type="button" data-mode="technical" aria-pressed="false">Technical</button>
-    <button class="mode" type="button" data-mode="company" aria-pressed="false">A company's interview</button>
   </div>
   <div class="setup" id="setup">
     <label id="trackL">Your area<select id="track"></select></label>
-    <label id="coL" hidden>Company<input id="co" data-pick="company" placeholder="Like Lockheed Martin" autocomplete="off"></label>
-    <label id="roleL" hidden>Role<input id="role" placeholder="Mechanical engineering intern" autocomplete="off"></label>
   </div>
   <div class="setup" id="setup2">
     <label>Length<select id="nQ" data-native><option value="1">One question at a time</option><option value="3">Quick, 3 questions</option><option value="5">Standard, 5 questions</option><option value="8">Full, 8 questions</option></select></label>
@@ -296,14 +300,18 @@
   const MAJOR_TRACK = [[/mechanic|aerospace|ocean/i, "mechanical"], [/electric|computer eng/i, "electrical"], [/civil|construct|building|architect/i, "civil"], [/computer sci|software|cyber|information tech/i, "software"], [/data|statistic|math/i, "data"], [/financ|business|account|econom|manage|consult/i, "business"], [/market|communicat|journal|media|advert/i, "marketing"], [/nurs|health|medic|pre-?med|kinesi|public health|pharm/i, "health"], [/biolog|chemis|physics|neuro|environment|science/i, "science"]];
 
   const S = { mode: "behavioral", qk: "behavioral", track: "any", q: "", tip: "", own: false, used: new Set(), company: "", role: "", history: [], round: null, mixN: 0,
-    n: 1, lim: 0, ans: "talk", read: false, voice: "", rate: 1.15 };
+    n: 1, lim: 0, ans: "talk", read: true, voice: "", rate: 1.15 };
   const ls = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
-  try { const o = JSON.parse(ls.get("btp_iv_setup") || "{}"); if ([1, 3, 5, 8].includes(o.n)) S.n = o.n; if ([0, 60, 90, 120, 180].includes(o.lim)) S.lim = o.lim; if (o.ans === "type") S.ans = "type"; if (o.read === true) S.read = true; if (MODES[o.mode]) S.mode = o.mode; } catch {}
+  try { const o = JSON.parse(ls.get("btp_iv_setup") || "{}"); if ([1, 3, 5, 8].includes(o.n)) S.n = o.n; if ([0, 60, 90, 120, 180].includes(o.lim)) S.lim = o.lim; if (o.ans === "type") S.ans = "type"; if (o.read === false) S.read = false; if (MODES[o.mode]) S.mode = o.mode; } catch {}
   S.voice = ls.get("btp_iv_voice") || ""; S.rate = Number(ls.get("btp_iv_rate")) || 1.15;
   const limitOf = () => S.lim || MODES[S.qk].limit;
   const params = new URLSearchParams(location.search);
-  if (MODES[params.get("mode")]) S.mode = params.get("mode");
-  if (params.get("company")) { S.mode = "company"; S.company = params.get("company").slice(0, 100); }
+  // Links from My Season, company pages and the old /#interview: ?company=&role=&kind=mixed|behavioral|technical
+  const KINDS = ["mixed", "behavioral", "technical", "pitch"];
+  if (params.get("mode") === "company") S.mode = "mixed"; else if (KINDS.includes(params.get("mode"))) S.mode = params.get("mode");
+  if (params.get("company")) { S.company = params.get("company").slice(0, 100); if (!KINDS.includes(params.get("mode"))) S.mode = "mixed"; }
+  if (KINDS.includes(params.get("kind"))) S.mode = params.get("kind");
+  if (!KINDS.includes(S.mode)) S.mode = "behavioral";
   if (params.get("role")) S.role = params.get("role").slice(0, 120);
   const major = (() => { try { return (JSON.parse(localStorage.getItem("btp_me") || "{}").major || localStorage.getItem("btp_major_name") || "").slice(0, 100); } catch { return ""; } })();
   S.track = (MAJOR_TRACK.find(([re]) => re.test(major)) || [null, "any"])[1];
@@ -313,25 +321,26 @@
 
   function paintMode(){
     document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
-    $("trackL").hidden = S.mode !== "technical" && S.mode !== "mixed"; $("coL").hidden = $("roleL").hidden = S.mode !== "company";
+    $("trackL").hidden = coOn() || (S.mode !== "technical" && S.mode !== "mixed");
   }
+  // A company typed in = an interview AT that company (questions from interview_turn, same as the old text interview)
+  const coOn = () => !!S.company && S.mode !== "pitch";
   function newRound(){ S.round = S.n > 1 ? { n: S.n, i: 0, items: [] } : null; S.history = []; S.mixN = 0; $("rpt").classList.remove("on"); }
   function paintQHead(){
-    const M = MODES[S.qk]; $("qk").textContent = (S.mode === "mixed" ? "Mixed · " + M.label : M.label) + (S.round ? ` · Question ${S.round.i + 1} of ${S.round.n}` : "");
+    const M = MODES[S.qk]; $("qk").textContent = (coOn() ? S.company + " · " + ({ mixed: "Mixed", behavioral: "Behavioral", technical: "Technical" }[S.mode]) : S.mode === "mixed" ? "Mixed · " + M.label : M.label) + (S.round ? ` · Question ${S.round.i + 1} of ${S.round.n}` : "");
     $("qlen").textContent = `Aim for ${M.len[0]} to ${M.len[1]} seconds`; $("qtip").textContent = M.tip;
   }
   async function pickQuestion(){
     S.own = false;
     const i = S.round ? S.round.i : S.mixN++;
-    S.qk = S.mode === "mixed" ? mixedKind(i) : S.mode;
-    paintQHead(); const M = MODES[S.qk];
-    if (S.mode === "mixed" && S.qk === "pitch" && i === 0) { S.q = PITCH[0]; S.used.add(S.q); $("qtext").textContent = S.q; return; }
-    if (S.qk === "company") {
-      S.company = $("co").value.trim(); S.role = $("role").value.trim();
-      if (!S.company) { S.q = "Type a company above, then press Different question."; $("qtext").textContent = S.q; return; }
+    S.company = $("co").value.trim(); S.role = $("role").value.trim();
+    S.qk = coOn() ? (S.mode === "mixed" ? "company" : S.mode) : S.mode === "mixed" ? mixedKind(i) : S.mode;
+    paintQHead(); paintMode();
+    if (!coOn() && S.mode === "mixed" && S.qk === "pitch" && i === 0) { S.q = PITCH[0]; S.used.add(S.q); $("qtext").textContent = S.q; return; }
+    if (coOn()) {
       $("qtext").textContent = "Getting a question about " + S.company + "…";
       try {
-        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_turn", input: { company: S.company, role: S.role || "intern", kind: "mixed", total: S.round ? S.round.n : 8, limit: limitOf(), spoken: S.ans === "talk", major, history: S.history.slice(-6) } }) });
+        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_turn", input: { company: S.company, role: S.role || "intern", kind: S.mode, total: S.round ? S.round.n : 8, limit: limitOf(), spoken: S.ans === "talk", major, history: S.history.slice(-6) } }) });
         const j = await r.json(); if (!r.ok) throw new Error(j.error || "Couldn't get a question");
         const o = JSON.parse(String(j.text).slice(String(j.text).indexOf("{"), String(j.text).lastIndexOf("}") + 1));
         S.q = String(o.next || "").slice(0, 400) || "Why do you want to work at " + S.company + "?";
@@ -392,7 +401,22 @@
     $("hear").addEventListener("click", () => say("Hi, thanks for coming in today. Let's start with you, tell me a little about yourself."));
   }
   $("qnext").addEventListener("click", () => !REC.on && pickQuestion());
-  $("co").addEventListener("change", () => { if (S.mode === "company" && !REC.on) { S.history = []; pickQuestion(); } });
+  // ── company: look it up (same list as everywhere: hiring on Beat the Pile first, then 10k known names) + a short brief ──
+  let coLast = S.company;
+  const coChanged = () => { const v = $("co").value.trim(); if (v === coLast || REC.on) return; coLast = v; S.company = v; newRound(); pickQuestion(); loadBrief(v); };
+  $("co").addEventListener("change", coChanged); $("co").addEventListener("blur", () => setTimeout(coChanged, 200));
+  $("co").addEventListener("keydown", (e) => { if (e.key === "Enter") setTimeout(coChanged, 50); });
+  $("role").addEventListener("change", () => { S.role = $("role").value.trim(); });
+  function loadBrief(name){
+    const b = $("brief"); name = String(name || "").trim(); if (name.length < 2) { b.hidden = true; return; }
+    b.hidden = false; b.innerHTML = `<b>About <span data-noi18n>${esc(name)}</span></b>Looking it up…`;
+    fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "intel", input: { name, role: S.role || "intern" } }) })
+      .then((r) => r.ok ? r.json() : Promise.reject()).then((d) => { const t = String(d.text || ""); let o = null; try { o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch {}
+        if (!o || !o.description) throw 0; if (name !== S.company) return;
+        const extra = [o.size !== "Unknown" && o.size, o.culture !== "Unknown" && o.culture].filter(Boolean).join(" · ");
+        b.innerHTML = `<b>About <span data-noi18n>${esc(name)}</span></b><span data-noi18n>${esc(o.description)}</span>${o.internTasks ? `<span data-noi18n style="display:block;margin-top:4px">${esc(o.internTasks)}</span>` : ""}${extra ? `<span data-noi18n style="display:block;margin-top:4px;color:#AEB9CC">${esc(extra)}</span>` : ""}<small>AI summary to help you prep. Check the company's own site before you quote it.</small>`; })
+      .catch(() => { if (name === S.company) b.innerHTML = `<b>About <span data-noi18n>${esc(name)}</span></b>Couldn't load a summary right now. You can still practice.`; });
+  }
   $("qown").addEventListener("click", () => { if (REC.on) return; const row = $("ownRow"); row.hidden = !row.hidden; $("qown").setAttribute("aria-expanded", String(!row.hidden)); if (!row.hidden) $("ownQ").focus(); });
   $("ownRow").addEventListener("submit", (e) => { e.preventDefault(); const v = $("ownQ").value.trim(); if (!v) return;
     S.q = v.slice(0, 300); S.own = true; $("qtext").textContent = S.q; $("ownRow").hidden = true; $("qown").setAttribute("aria-expanded", "false"); });
@@ -585,7 +609,7 @@
   async function review(text, m){
     $("fb").innerHTML = `<h3>Feedback on what you said</h3><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div>`;
     try {
-      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_review", input: { mode: S.qk, question: S.q, transcript: text, company: S.qk === "company" ? S.company : "", role: S.role, major, metrics: { secs: m.secs, wpm: m.wpm, fillers: m.fillers, pauses: m.pauses } } }) });
+      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_review", input: { mode: S.qk, question: S.q, transcript: text, company: S.company, role: S.role, major, metrics: { secs: m.secs, wpm: m.wpm, fillers: m.fillers, pauses: m.pauses } } }) });
       let j = {}; try { j = await r.json(); } catch {} if (!r.ok || !j.text) throw new Error(j.error || "Couldn't grade this one right now");
       let o; try { const raw = String(j.text); o = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); } catch { throw new Error("Couldn't grade this one right now"); }
       const n = (v) => Math.max(0, Math.min(5, +v || 0)), ai = { relevance: n(o.relevance), structure: n(o.structure), specifics: n(o.specifics), summary: String(o.summary || "").slice(0, 240) };
@@ -598,7 +622,7 @@
         <p class="note">Written by AI from your transcript. It can miss things, so use what helps.</p>`;
       save(level, ai, m); track("iv_reviewed", { mode: S.qk, level, round: S.round ? S.round.n : 1 });
       roundStore(level, ai, m, (o.fixes || []).map((f) => String(f.what || "").slice(0, 80)).filter(Boolean));
-      if (S.qk === "company") S.history.push({ q: S.q, a: text.slice(0, 2000), secs: m.secs });
+      if (coOn()) S.history.push({ q: S.q, a: text.slice(0, 2000), secs: m.secs });
     } catch (e) {
       $("fb").innerHTML = `<h3>Feedback on what you said</h3><p class="err">${esc(e.message || "Couldn't grade this one")}.</p><div class="ctrl"><button class="btn sm" type="button" id="retryAI">Try again</button></div>`;
       $("retryAI").onclick = () => review(text, m); save(null, null, m); roundStore(null, null, m);
@@ -654,7 +678,7 @@
 
   if (!navigator.mediaDevices || !window.MediaRecorder) { $("ansBy").querySelector('[value="talk"]').disabled = true; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { S.ans = "type"; $("ansBy").value = "type"; }
-  paintMode(); paintAns(); newRound(); pickQuestion(); paintHist();
+  paintMode(); paintAns(); newRound(); pickQuestion(); paintHist(); if (S.company) loadBrief(S.company);
 })();
 </script>
 </body>
