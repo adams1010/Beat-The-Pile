@@ -362,7 +362,7 @@
   const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // same columns as CSV_COLUMNS in lib/leads.js (tests/tour-test.mjs checks they match)
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
-    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Source", "Scanned"];
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Office preference", "Relevant experience", "Interview", "Source", "Scanned"];
   $("#csvCols").innerHTML = CSV_COLUMNS.map((c) => `<span class="pill">${esc(c)}</span>`).join("");
   const box = $("#chs"), ORDER = { emp: ["jobs", "handshake", "page", "fair", "booth", "leads", "ats", "report", "touch", "control", "cost", "schools", "start"],
     school: ["schools", "picks", "control", "jobs", "handshake", "fair", "booth", "leads", "ats", "report", "touch", "page", "start"] };

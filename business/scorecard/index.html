@@ -111,12 +111,12 @@
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script type="module">
-import { SCALES, SCALE_KEYS, TYPES, TYPE_KEYS, TEMPLATES, STAGE_KEYS, STAGE_NAMES, cleanScorecard, MAX_FIELDS, MAX_OPTS, MAX_ROWS } from "/lib/scorecard.js";
+import { SCALES, SCALE_KEYS, TYPES, TYPE_KEYS, TEMPLATES, STAGE_KEYS, STAGE_NAMES, cleanScorecard, cleanWords, MAX_FIELDS, MAX_OPTS, MAX_ROWS } from "/lib/scorecard.js";
 import { mountCard, CSS as CARD_CSS } from "/business/scorecard-ui.js";
 import { CSS as INK_CSS } from "/business/ink.js";
 const { esc, $ } = biz;
 const st = document.createElement("style"); st.textContent = CARD_CSS + INK_CSS; document.head.appendChild(st);
-const S = { def: null, saved: "", from: "default", kind: "company", open: null, view: matchMedia("(min-width:700px)").matches ? "tablet" : "phone", busy: false, pvAns: {} };
+const S = { def: null, saved: "", from: "default", kind: "company", offices: [], industryWords: [], industry: "", open: null, view: matchMedia("(min-width:700px)").matches ? "tablet" : "phone", busy: false, pvAns: {} };
 const rid = (p) => p + Math.random().toString(36).slice(2, 7);
 const dirty = () => JSON.stringify(cleanScorecard(S.def)) !== S.saved;
 const ICON = {
@@ -130,6 +130,8 @@ const NEW = {
   grid: () => ({ type: "grid", label: "Skills", scale: "stars5", rows: [{ id: rid("r"), label: "Technical knowledge" }, { id: rid("r"), label: "Communication" }, { id: rid("r"), label: "Interest in us" }] }),
   next: () => ({ type: "next", label: "Next step", options: [{ id: rid("o"), label: "Interview them", stage: "interview" }, { id: rid("o"), label: "Phone screen", stage: "contacted" }, { id: rid("o"), label: "Keep on file", stage: "new" }, { id: rid("o"), label: "Not a fit", stage: "pass" }] }),
   tags: () => ({ type: "tags", label: "Quick tags", options: ["Strong fit", "Follow up", "Great communicator"].map((label) => ({ id: rid("o"), label })) }),
+  // Dec 9 (HITT): offices in order of preference, filled from the company page's Locations when it has them
+  rank: () => ({ type: "rank", label: "Office preference", help: "Tap their first choice first", options: officeOpts() }),
   choice: () => ({ type: "choice", label: "Role they want", options: ["Internship", "Co-op", "Full-time"].map((label) => ({ id: rid("o"), label })) }),
   check: () => ({ type: "check", label: "Must-haves", options: ["Meets our GPA bar", "Authorized to work in the US"].map((label) => ({ id: rid("o"), label })) }),
   yesno: () => ({ type: "yesno", label: "Would you hire them today?" }),
@@ -138,6 +140,7 @@ const NEW = {
   note: () => ({ type: "note", label: "Notes" }),
   ink: () => ({ type: "ink", label: "Notes (write by hand)", size: "m" }),
 };
+const officeOpts = () => (S.offices.length ? S.offices.slice(0, MAX_OPTS - 1).concat("Anywhere") : ["Headquarters", "Second office", "Third office", "Anywhere"]).map((label) => ({ id: rid("o"), label }));
 const sample = (k) => { const s = SCALES[k]; return s.kind === "stars" ? "★★★★★" : s.kind === "num" ? `1 to ${s.opts.length}` : s.opts.map((o) => o[1]).join(" / "); };
 
 function head(){
@@ -162,7 +165,8 @@ function fieldEditor(f, i){
   if (f.type === "rating" || f.type === "grid") body += `<label for="sc${i}">Rating system</label><select id="sc${i}" data-i="${i}" data-k="scale">${SCALE_KEYS.map((k) => `<option value="${k}"${f.scale === k ? " selected" : ""}>${esc(SCALES[k].name)}</option>`).join("")}</select>`;
 
   if (f.type === "grid") body += `<label>Things to rate</label>${optRows(f, i, "rows", MAX_ROWS)}`;
-  if (["choice", "tags", "check"].includes(f.type)) body += `<label>${f.type === "check" ? "Boxes" : "Options"}</label>${optRows(f, i, "options", MAX_OPTS)}`;
+  if (["choice", "tags", "check", "rank"].includes(f.type)) body += `<label>${f.type === "check" ? "Boxes" : f.type === "rank" ? "Choices to rank" : "Options"}</label>${optRows(f, i, "options", MAX_OPTS)}`;
+  if (f.type === "rank") body += `<p class="small muted" style="margin:4px 0 0">Your team taps them in the order the student says. Leads can then be filtered by first choice or any choice.${S.offices.length ? "" : ` Add your offices under Locations on your <a href="/business/company/#hiring">company page</a> and new rank questions start with them.`}</p>`;
   if (f.type === "next") body += `<label>Options</label><p class="small muted" style="margin:0 0 4px">Picking one moves the student to that stage in your Leads.</p>${optRows(f, i, "options", 8)}`;
   const ph = !["number", "text", "note"].includes(f.type) ? "" : `<label for="ph${i}">Example text in the box <span class="hint">(optional)</span></label><input id="ph${i}" data-i="${i}" data-k="placeholder" value="${esc(f.placeholder || "")}" maxlength="80">`;
   if (f.type === "ink") body += `<label for="sz${i}">Box size</label><select id="sz${i}" data-i="${i}" data-k="size">${[["s", "Small (a line or two)"], ["m", "Medium"], ["l", "Large (half a page)"]].map(([k, l]) => `<option value="${k}"${f.size === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
@@ -194,7 +198,9 @@ function render(){
       ${S.def.fields.length < MAX_FIELDS ? `<div class="qhd"><h3>Add a question</h3></div><div class="adds4">${COMMON.map((k) => `<button type="button" class="add" data-add="${k}"><b>${esc(TYPES[k].name)}</b></button>`).join("")}</div>
         <details class="more"><summary>More question types</summary><div class="adds">${TYPE_KEYS.filter((k) => !COMMON.includes(k)).map((k) => `<button type="button" class="add" data-add="${k}"><b>${esc(TYPES[k].name)}</b><span>${esc(TYPES[k].blurb)}</span></button>`).join("")}</div></details>` : `<p class="small muted">That's the most questions a card can have (${MAX_FIELDS}).</p>`}
       <details class="more"><summary>Card settings</summary><div class="row" style="margin-top:6px"><div><label for="cname">Card name <span class="hint">(only your team sees it)</span></label><input id="cname" data-k="name" value="${esc(S.def.name)}" maxlength="60"></div>
-        <div><label id="clayL">On a tablet</label><div class="lay" role="group" aria-labelledby="clayL"><button type="button" data-lay="side" aria-pressed="${S.def.layout !== "stack"}">Next to the resume</button><button type="button" data-lay="stack" aria-pressed="${S.def.layout === "stack"}">Under the resume</button></div></div></div></details>
+        <div><label id="clayL">On a tablet</label><div class="lay" role="group" aria-labelledby="clayL"><button type="button" data-lay="side" aria-pressed="${S.def.layout !== "stack"}">Next to the resume</button><button type="button" data-lay="stack" aria-pressed="${S.def.layout === "stack"}">Under the resume</button></div></div>
+        <div style="grid-column:1/-1"><label for="crel">What counts as relevant experience <span class="hint">(words, separated by commas)</span></label><input id="crel" data-k="relevant" value="${esc((S.def.relevant || []).join(", "))}" maxlength="900" placeholder="${esc(S.industryWords.length ? S.industryWords.slice(0, 8).join(", ") + "…" : "construction, general contractor, subcontractor, project engineer")}">
+          <p class="small muted" style="margin:4px 0 0">A student whose profile names one of these in an internship or job gets a <b>Relevant experience</b> tag in Leads, and you can filter by it.${S.industryWords.length && !(S.def.relevant || []).length ? ` Left empty, we use common words for ${esc(S.industry)}.` : ""}</p></div></div></details>
     </section>
     <section class="card how"><h2><span class="stepn">3</span>Save, then scan</h2><p class="sub" style="margin:0">Your team sees this card right after they scan a student. Every tap saves to that student in <a href="/business/leads/">Leads</a>: the score sorts your list, Next step moves them to that stage.</p></section>
   </div>
@@ -214,7 +220,7 @@ function wire(){
   m.querySelectorAll("[data-tpl]").forEach((b) => b.onclick = () => {
     const t = TEMPLATES.find((x) => x.id === b.dataset.tpl);
     if (S.def.fields.length && !confirm(`Replace your card with “${t.name}”? You can still change anything before you save.`)) return;
-    S.def = JSON.parse(JSON.stringify({ ...t.def, layout: S.def.layout })); S.def.fields.forEach((f) => { f.id = f.id || rid("f"); });
+    S.def = JSON.parse(JSON.stringify({ ...t.def, layout: S.def.layout, ...(S.def.relevant ? { relevant: S.def.relevant } : {}) })); S.def.fields.forEach((f) => { f.id = f.id || rid("f"); if (f.type === "rank" && f.id === "off" && S.offices.length) f.options = officeOpts(); });
     S.open = null; S.pvAns = {}; render();
   });
   m.querySelectorAll("[data-lay]").forEach((b) => b.onclick = () => { S.def.layout = b.dataset.lay; render(); });
@@ -240,6 +246,7 @@ function wire(){
   m.oninput = m.onchange = (e) => {
     const el = e.target;
     if (el.id === "cname") { S.def.name = el.value; soon(); return; }
+    if (el.id === "crel") { const w = cleanWords(el.value); if (w.length) S.def.relevant = w; else delete S.def.relevant; head(); return; }
     if (el.id === "clay") { S.def.layout = el.value; render(); return; }
     if (el.dataset.i === undefined) return;
     const i = +el.dataset.i, f = S.def.fields[i]; if (!f) return;
@@ -267,7 +274,7 @@ async function reset(){
   if (!confirm("Go back to your company's card? Your own copy is removed.")) return;
   try { const r = await biz.api({ action: "scorecard_save", reset: true }); load(r); } catch (e) { alert(e.message || "Couldn't do that right now."); }
 }
-function load(r){ S.def = JSON.parse(JSON.stringify(r.scorecard)); S.saved = JSON.stringify(cleanScorecard(r.scorecard)); S.from = r.from; S.kind = r.kind || "company"; S.pvAns = {}; render(); }
+function load(r){ S.offices = r.offices || []; S.industryWords = r.industryWords || []; S.industry = r.industry || ""; S.def = JSON.parse(JSON.stringify(r.scorecard)); S.saved = JSON.stringify(cleanScorecard(r.scorecard)); S.from = r.from; S.kind = r.kind || "company"; S.pvAns = {}; render(); }
 addEventListener("beforeunload", (e) => { if (S.def && dirty()) { e.preventDefault(); e.returnValue = ""; } });
 biz.start(async (u) => {
   if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }

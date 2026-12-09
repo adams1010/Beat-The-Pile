@@ -140,7 +140,8 @@
   // ── the scanned student: who + saved line, then the resume (write on it) next to the company's scorecard ──
   function lastHtml(l){
     const L = l.lead, side = ST.card && ST.card.layout !== "stack", hasNext = ST.card && ST.card.fields.some((f) => f.type === "next");
-    return `<section class="card" id="lastCard"><div class="who slim">${av(L)}<div style="min-width:0"><h2>${esc(L.name)}</h2><div class="m">${esc(sub(L))}</div>${L.email ? `<div class="m">${esc(L.email)}</div>` : ""}</div></div>
+    return `<section class="card" id="lastCard"><div class="who slim">${av(L)}<div style="min-width:0"><h2>${esc(L.name)}</h2><div class="m">${esc(sub(L))}</div>${L.email ? `<div class="m">${esc(L.email)}</div>` : ""}${(() => { const rel = (L.xp || []).filter((x) => x.rel), line = (x) => [x.title, x.org].filter(Boolean).join(" · ");   // Dec 9 (HITT): relevant experience at a glance
+          return rel.length ? `<div class="m" style="color:#3A5A00;font-weight:600">Relevant: ${esc(rel.map(line).slice(0, 2).join("; "))}</div>` : L.interned ? `<div class="m">Has had an internship: ${esc(line((L.xp || []).find((x) => x.type === "internship" || /intern|co-?op/i.test(x.title || "")) || {}))}</div>` : ""; })()}</div></div>
         ${l.viewing ? "" : `<div class="ok2">${l.again ? "Already in your leads (scanned again)" : "Saved to your leads"}</div>`}
         ${L.ats ? (L.ats.status === "sent" ? `<p class="atsline">Sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}.</p>` : `<p class="atsline bad">Not sent to ${esc(ST.ats ? ST.ats.name : "your ATS")}: ${esc(L.ats.error || "")} You can send it again from <a href="/business/leads/">Leads</a>.</p>`)
           : l.viewing ? "" : ST.ats ? `<p class="atsline">${ST.ats.auto ? "" : `Send it to ${esc(ST.ats.name)} from <a href="/business/leads/">Leads</a>.`}</p>` : `<p class="atsline"><a href="/business/leads/#ats">Connect your ATS</a> to send every scan there automatically.</p>`}

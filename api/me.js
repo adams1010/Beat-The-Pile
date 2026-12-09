@@ -33,6 +33,8 @@
 //   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
 //   POST /api/me { action:"co_invite_stats" } → companies that joined from your company invite link (/invite-co.js)
 //   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
+//   POST /api/me { action:"iv_create", ids, title, where, len, tz, slots, note } / "iv_close" { set, open } → interview invites (lib/interviews.js)
+//   GET|POST /api/me?book=<token> (no sign-in)     → the student's interview link (/book/): GET = invite + open times, POST {at} | {cancel:true}
 //   POST /api/me { action:"biz_schools" } → Compare schools for employers (lib/bizschools.js): counts per school, never names
 //   POST /api/me { action:"biz_results" } → the employer results page: Apply clicks, students met, follows, booth plans by week
 //   GET  /api/me?claim=<company id> (no sign-in)    → "Claim your page": jobs + student interest, counts only
@@ -65,6 +67,7 @@ import { orbitExtras, orbitAction, deleteOrbitData, blockedList, orbitExport } f
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
 import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest, bizResults, bizSchools, leadResume, scorecardAction } from "../lib/leads.js";
 import { runOpenings } from "../lib/opened.js";
+import { interviewAction, bookLink } from "../lib/interviews.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
 import { foundingCount, foundingFor, allUsers, holdsSpot, roleAccounts, FOUNDING_CAP } from "../lib/founding.js";
@@ -494,6 +497,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
+  // Dec 9 (HITT): the student's "pick an interview time" link. The token is lead id + invite id + HMAC; opening it never books.
+  if (req.query?.book !== undefined) {
+    try {
+      if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
+      if (!(await rateOk(`iv-ip:${(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x"}`, 600, 120))) return res.status(429).json({ error: "Try again in a bit." });
+      let body = req.body; if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
+      const out = await bookLink(req.method, String(req.query.book || ""), body || {}, { rateOk });
+      return res.status(out.status).json(out.body);
+    } catch (e) { console.warn("[book]", e.message); return res.status(503).json({ error: "Try again in a minute." }); }
+  }
   if (req.query?.heard !== undefined) {
     try { return await heardLink(req, res); } catch { return res.status(503).json({ error: "Try again in a minute." }); }
   }
@@ -789,7 +802,7 @@ export default async function handler(req, res) {
 
     // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
     // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
-    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results" || action === "biz_schools" || action === "lead_resume" || action === "scorecard_get" || action === "scorecard_save") {
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results" || action === "biz_schools" || action === "lead_resume" || action === "scorecard_get" || action === "scorecard_save" || action === "iv_create" || action === "iv_close") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
         const deps = { clerkUser, signedLink, rateOk };
@@ -798,6 +811,7 @@ export default async function handler(req, res) {
           : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
           : action === "ats_test" ? await atsTest(uid, deps) : action === "biz_results" ? await bizResults(uid) : action === "biz_schools" ? await bizSchools(uid, Date.now(), { all: (body || {}).galaxy === true })
           : action === "lead_resume" ? await leadResume(uid, body || {}, deps)
+          : action === "iv_create" || action === "iv_close" ? await interviewAction(uid, action, body || {}, deps)
           : action === "scorecard_get" || action === "scorecard_save" ? await scorecardAction(uid, action, body || {}) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }

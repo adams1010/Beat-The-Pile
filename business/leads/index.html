@@ -86,6 +86,31 @@
   .qr{text-align:center}.qr svg{width:220px;height:220px;display:block;margin:8px auto}.qr .url{font-size:12px;color:var(--muted);word-break:break-all}
   .bars2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}@media (max-width:640px){.bars2{grid-template-columns:minmax(0,1fr)}}
   .bars2 .r{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
+  /* Dec 9 (HITT, after the VT fair: "year, major, prior internships, relevant work … location is big … scheduling next-day
+     interviews took us three hours … how many of these did we hire"): more filters, tags on each lead, Who you met, interviews */
+  .bar.more2{margin-top:-4px}.bar.more2 select{width:auto;max-width:100%}
+  .bar .clr{all:unset;cursor:pointer;color:var(--green);font-size:13.5px;font-weight:600;text-decoration:underline}
+  .tg3{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.tg3 .tag2{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .tag2.rel{background:var(--tint);color:var(--green-d);font-weight:600}.tag2.iv{background:#E7ECF8;color:#1E3A8A;font-weight:600}
+  .lp .xp2{font-size:13.5px;padding:6px 0;border-top:1px solid #EEF1F6}.lp .xp2:first-of-type{border-top:0;padding-top:0}.lp .xp2 b{display:block;font-weight:600;overflow-wrap:anywhere}.lp .xp2 small{color:var(--muted)}
+  .met{margin-top:16px}.met h3{margin:0;font-size:15px}
+  .fun{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 0}@media (max-width:640px){.fun{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .fun div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}.fun b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.fun span{font-size:12.5px;color:var(--muted)}
+  .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
+  .hb i{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:#EEF1F6}.hb i em{display:block;height:4px;border-radius:2px;background:var(--green)}
+  .hb span{min-width:0;overflow-wrap:anywhere}.hb b{font-variant-numeric:tabular-nums}
+  dialog.ivd{border:1px solid var(--line);border-radius:10px;padding:0;max-width:640px;width:calc(100% - 24px);max-height:92vh}dialog.ivd::backdrop{background:rgba(6,10,44,.55)}
+  dialog.ivd form{padding:22px}dialog.ivd label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 4px}
+  dialog.ivd input,dialog.ivd select,dialog.ivd textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+  dialog.ivd textarea{min-height:70px}
+  .ivwho{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 10px}.ivwho label{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0;font-size:14px;flex-wrap:wrap}.ivwho input{width:auto}
+  .blk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}.blk label{margin:0 0 4px}
+  @media (max-width:560px){.blk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.blk .d{grid-column:1/-1}}
+  .ivsum{font-size:13.5px;color:#2B3850;background:#F6F8FB;border-radius:8px;padding:8px 10px;margin-top:10px}
+  .ivs{border-top:1px solid #EEF1F6;padding:12px 0}.ivs:first-of-type{border-top:0}.ivs h3{margin:0;font-size:15px;overflow-wrap:anywhere}
+  .ivs .day{font-weight:600;font-size:13.5px;margin:10px 0 4px}.ivs .sl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px;font-size:13.5px;padding:3px 0}.ivs .sl span:first-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .ivs .sl b{font-weight:600;overflow-wrap:anywhere}.ivs .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ivs .acts .btn{font-size:13px;padding:5px 12px}
+  .linkbtn2{all:unset;cursor:pointer;color:var(--green);font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
   @media print{body *{visibility:hidden}#printQR,#printQR *{visibility:visible}#printQR{position:absolute;left:0;top:0;width:100%;border:0}#printQR .btn,#printQR .noprint{display:none}}
 </style>
 </head>
@@ -100,10 +125,30 @@
   const { esc, $ } = biz;
   // same columns as CSV_COLUMNS in lib/leads.js (tests/leads-test.mjs checks they match)
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
-    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Source", "Scanned"];
+    "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Office preference", "Relevant experience", "Interview", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
   const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: (() => { try { return localStorage.getItem("btp_leads_fair") || ""; } catch { return ""; } })(), status: "", min: 0, stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
-    STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" } };
+    STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" },
+    // Dec 9 (HITT): class year · major · experience · office preference · sort, remembered on this device (btp_leads_f)
+    gy: "", mj: "", xpf: "", off: "", sort: "new", rank: null, words: [], wordsFrom: "none", IV: [] };
+  try { const f = JSON.parse(localStorage.getItem("btp_leads_f") || "{}"); for (const k of ["gy", "mj", "xpf", "off", "sort"]) if (typeof f[k] === "string") S[k] = f[k]; if (+f.min) S.min = +f.min; } catch {}
+  const keepF = () => { try { localStorage.setItem("btp_leads_f", JSON.stringify({ gy: S.gy, mj: S.mj, xpf: S.xpf, off: S.off, sort: S.sort, min: S.min })); } catch {} };
+  const yearOf = (l) => +(l.gradYear || (String(l.grad || "").match(/\b20\d\d\b/) || [])[0] || 0) || 0;
+  const SORTS = { new: "Newest first", rating: "Highest rated", year: "Graduating soonest", name: "Name, A to Z" };
+  const offOk = (l) => !S.off || (S.off.startsWith("1:") ? (l.prefs || [])[0] === S.off.slice(2) : (l.prefs || []).includes(S.off.slice(4)));
+  const xpOk = (l) => !S.xpf || (S.xpf === "rel" ? l.relevant > 0 : S.xpf === "intern" ? !!l.interned : S.xpf === "none" ? !(l.xp || []).length : true);
+  const ivTime = (at, tz) => { try { return new Date(at).toLocaleString("en-US", { timeZone: tz || undefined, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); } catch { return new Date(at).toLocaleString(); } };
+  const ivTag = (l) => !l.iv ? "" : l.iv.at ? `<span class="tag2 iv">Interview ${esc(ivTime(l.iv.at, l.iv.tz))}</span>` : `<span class="tag2">Interview invite sent, no time picked yet</span>`;
+  const relItems = (l) => (l.xp || []).filter((x) => x.rel);
+  const xpLine = (x) => [x.title, x.org].filter(Boolean).join(" · ");
+  function tagsOf(l){
+    const rel = relItems(l), bits = [];
+    if (rel.length) bits.push(`<span class="tag2 rel" title="${esc(rel.map(xpLine).join("\n"))}">Relevant: ${esc(xpLine(rel[0]))}${rel.length > 1 ? ` +${rel.length - 1}` : ""}</span>`);
+    else if (l.interned) bits.push(`<span class="tag2">Has had an internship</span>`);
+    if ((l.prefs || []).length) bits.push(`<span class="tag2" title="${esc(S.rank ? S.rank.label : "Preference")}">${esc(l.prefs.slice(0, 3).map((x, i) => `${i + 1}. ${x}`).join(" · "))}${l.prefs.length > 3 ? " …" : ""}</span>`);
+    const iv = ivTag(l); if (iv) bits.push(iv);
+    return bits.length ? `<div class="tg3">${bits.join("")}</div>` : "";
+  }
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
   const av = (l) => `<span class="av">${l.photo ? `<img alt="" src="${esc(l.photo)}">` : esc(biz.initials(l.name))}</span>`;
   const shortD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
@@ -112,7 +157,27 @@
   const noteF = () => S.card && S.card.fields.find((f) => f.type === "note");
   const shown = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
-    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by].join(" ").toLowerCase().includes(S.q.toLowerCase())));
+    && (!S.gy || String(yearOf(l)) === S.gy) && (!S.mj || (l.major || "") === S.mj) && xpOk(l) && offOk(l)
+    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by, (l.xp || []).map(xpLine).join(" "), (l.prefs || []).join(" ")].join(" ").toLowerCase().includes(S.q.toLowerCase())))
+    .sort(S.sort === "rating" ? (a, b) => (b.rating || 0) - (a.rating || 0) || (b.relevant || 0) - (a.relevant || 0)
+      : S.sort === "year" ? (a, b) => (yearOf(a) || 9999) - (yearOf(b) || 9999) || (b.rating || 0) - (a.rating || 0)
+      : S.sort === "name" ? (a, b) => String(a.name).localeCompare(String(b.name)) : () => 0);
+  function moreBar(){
+    const count = (f) => { const m = new Map(); for (const l of S.leads) { const k = f(l); if (k) m.set(k, (m.get(k) || 0) + 1); } return m; };
+    const years = [...count((l) => yearOf(l) ? String(yearOf(l)) : "").keys()].sort();
+    const majors = [...count((l) => l.major || "").entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
+    const opt = (v, label, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(label)}</option>`;
+    const any = S.gy || S.mj || S.xpf || S.off || S.sort !== "new";
+    const R = S.rank;
+    return `<div class="bar more2">
+      ${years.length ? `<select id="gyF" aria-label="Class year"><option value="">Any class year</option>${years.map((y) => opt(y, "Class of " + y, S.gy)).join("")}</select>` : ""}
+      ${majors.length ? `<select id="mjF" aria-label="Major"><option value="">Any major</option>${majors.map((m) => opt(m, m, S.mj)).join("")}</select>` : ""}
+      <select id="xpF" aria-label="Experience">${opt("", "Any experience", S.xpf)}${opt("rel", "Relevant experience", S.xpf)}${opt("intern", "Has had an internship", S.xpf)}${opt("none", "No experience listed", S.xpf)}</select>
+      ${R && R.options.length ? `<select id="offF" aria-label="${esc(R.label)}"><option value="">${esc(R.label)}: any</option><optgroup label="First choice">${R.options.map((o) => opt("1:" + o, "1st choice: " + o, S.off)).join("")}</optgroup><optgroup label="Any choice">${R.options.map((o) => opt("any:" + o, "Would go to " + o, S.off)).join("")}</optgroup></select>` : ""}
+      <select id="sortF" aria-label="Sort">${Object.entries(SORTS).map(([k, n]) => opt(k, "Sort: " + n, S.sort)).join("")}</select>
+      ${any ? `<button type="button" class="clr" data-clrf>Clear filters</button>` : ""}</div>
+      ${S.xpf === "rel" ? `<p class="small muted" style="margin:-4px 0 10px">${S.wordsFrom === "none" ? `Relevant experience needs your words: set them in <a href="/business/scorecard/">Scorecard</a>, under Card settings.` : `Relevant = an internship or job on their profile that names ${esc(S.words.slice(0, 6).join(", "))}${S.words.length > 6 ? "…" : ""}. ${S.wordsFrom === "card" ? "Your words" : "Common words for " + esc(S.industry || "your industry")}: change them in <a href="/business/scorecard/">Scorecard</a>, under Card settings.`} Booth shares don't include experience.</p>` : ""}`;
+  }
 
   function render(){
     const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
@@ -133,10 +198,11 @@
           ${fairs.length ? biz.fairPick({ id: "fairF", fairs: fairObjs(S.leads.map((l) => l.fair)), selected: S.fair, every: "Every fair", past: true, newest: true, extra: S.leads.some((l) => !l.fair) ? [["none", "Not at a fair"]] : [] }) : ""}
           <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
-          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
+          ${moreBar()}
+          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-iv-sel>Schedule interviews</button><button class="btn" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
           <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Where you met</span><span>Rating</span><span>Stage</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
           ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
-            <div class="who"><button type="button" class="avb" data-open="${esc(l.id)}" tabindex="-1" aria-hidden="true">${av(l)}</button><div style="min-width:0"><button type="button" class="nm" data-open="${esc(l.id)}" title="See everything about ${esc(l.name)}">${esc(l.name)}</button><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}</div></div>
+            <div class="who"><button type="button" class="avb" data-open="${esc(l.id)}" tabindex="-1" aria-hidden="true">${av(l)}</button><div style="min-width:0"><button type="button" class="nm" data-open="${esc(l.id)}" title="See everything about ${esc(l.name)}">${esc(l.name)}</button><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}${tagsOf(l)}</div></div>
             <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.by && S.team > 1 ? ` · ${l.mine ? "you scanned" : "scanned by " + esc(l.by)}` : "") + (l.scans > 1 ? ` · ${l.scans} scans` : "") : l.via === "rsvp" ? " · RSVP'd" : " · shared with you"}</small></div>
             ${ovF() && ovF().scale !== "stars5" ? `<div class="c4"><a class="ovtag ${l.overall ? esc(l.overall.tone) : "none"}" href="/business/scan/?lead=${esc(l.id)}" title="Open their scorecard">${l.overall ? esc(l.overall.label) : "Not scored"}</a></div>`
               : `<div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>`}
@@ -148,6 +214,7 @@
           <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Fill in your scorecard</b>Your own <a href="/business/scorecard/">scorecard</a> next to their resume. Write on it with an Apple Pencil.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
       </section>
       ${boothCard()}
+      ${ivCard()}
       ${eventsCard()}
       ${atsCard()}
       <dialog class="msgd" id="msgD"><form method="dialog" id="msgF"><h2 style="margin:0 0 4px">Message <span id="msgN"></span></h2>
@@ -184,6 +251,7 @@
           <div class="tile"><b>${I.savers.toLocaleString()}</b><span>Saved your roles</span></div>
         </div>
 
+        ${metHtml(pick)}
         <p class="small muted" style="margin:6px 0 0">"Students going" counts students who marked themselves going in Career Fair Mode. "Met at your booth" counts students you scanned plus students who shared their profile from your booth QR. Follows and saved roles count every student on Beat the Pile.</p>
         ${(R.plans || []).length ? `<h3 style="margin:16px 0 0;font-size:15px">Coming up: students with you on their plan</h3><p class="small muted" style="margin:2px 0 6px">Students who starred you in Career Fair Mode and go to that school or said they're going to that fair.</p>
           <div class="bars2" style="grid-template-columns:minmax(0,1fr);margin-top:0">${R.plans.map((x) => `<div class="r"><span><b data-noi18n style="font-weight:600">${esc(x.name)}</b>${x.majors.length ? `<span class="small muted" style="display:block">${x.majors.slice(0, 4).map((m) => `${esc(m.name)} · ${m.n}`).join(", ")}</span>` : ""}</span><b>${x.n.toLocaleString()}</b></div>`).join("")}</div>` : ""}
@@ -196,6 +264,116 @@
         <button class="btn" type="button" data-print>Print QR</button>
         ${R.fairs.length ? "" : `<p class="small muted noprint" style="margin-top:12px"><a href="/business/fairs/">Pick your fairs</a> to get a QR for each one.</p>`}</section>` : ""}</div>`;
   }
+  // Dec 9 (HITT: "how many seniors, juniors … how many five stars … how many of these did we actually hire"): your own leads
+  // at the picked fair, counted. Funnel stages count everyone who got at least that far (Offer counts Hired too).
+  function metRows(pick){ return S.leads.filter((l) => !String(l.fair || "").startsWith("ev-") && fairMatch(l.fair, pick)); }
+  function metStats(pick){
+    const L = metRows(pick), n = L.length, cnt = (f) => { const m = new Map(); for (const l of L) for (const k of [].concat(f(l)).filter(Boolean)) m.set(k, (m.get(k) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))); };
+    const reach = (st) => L.filter((l) => st.includes(l.stage || "new")).length;
+    const card = ovF() && ovF().scale !== "stars5";
+    return { n, top: L.filter((l) => (l.rating || 0) >= 4).length, iv: reach(["interview", "offer", "hired"]), offer: reach(["offer", "hired"]), hired: reach(["hired"]), booked: L.filter((l) => l.iv && l.iv.at).length,
+      years: cnt((l) => yearOf(l) ? "Class of " + yearOf(l) : "Year not given").sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+      majors: cnt((l) => l.major || "Major not given"),
+      ratings: card ? cnt((l) => l.overall ? l.overall.label : "Not scored") : [5, 4, 3, 2, 1].map((k) => ["★".repeat(k), L.filter((l) => (l.rating || 0) === k).length]).concat([["Not rated", L.filter((l) => !l.rating).length]]).filter(([, c]) => c),
+      offices: S.rank ? cnt((l) => (l.prefs || [])[0] ? "1st choice: " + l.prefs[0] : "") : [],
+      stages: Object.entries(S.STAGES).map(([k, v]) => [v, L.filter((l) => (l.stage || "new") === k).length]).filter(([, c]) => c),
+      rel: L.filter((l) => l.relevant > 0).length, interned: L.filter((l) => l.interned).length, scanned: L.filter((l) => l.via === "scan").length };
+  }
+  const hbars = (rows, n, max = 8) => rows.slice(0, max).map(([k, c]) => `<div class="hb"><span data-noi18n>${esc(k)}</span><b>${c}</b><i><em style="width:${n ? Math.max(2, Math.round(c / n * 100)) : 0}%"></em></i></div>`).join("") + (rows.length > max ? `<p class="small muted" style="margin:4px 0 0">+ ${rows.length - max} more in the download</p>` : "");
+  function metHtml(pick){
+    const M = metStats(pick); if (!M.n) return "";
+    return `<div class="met"><h3>Who you met${pick ? "" : " (every fair)"}</h3><p class="small muted" style="margin:2px 0 0">Your own leads, counted. Stages count everyone who got at least that far, so Offers include Hired.</p>
+      <div class="fun"><div><b>${M.n}</b><span>Met</span></div><div><b>${M.top}</b><span>Rated 4 or 5</span></div><div><b>${M.iv}</b><span>Interviewing</span></div><div><b>${M.offer}</b><span>Offers</span></div><div><b>${M.hired}</b><span>Hired</span></div></div>
+      ${M.hired || M.offer ? `<p class="small" style="margin:8px 0 0"><b>${M.hired ? `${M.hired} hired out of ${M.n} met` : `${M.offer} offers out of ${M.n} met`}</b> (${Math.round((M.hired || M.offer) / M.n * 100)}%).</p>` : ""}
+      <div class="bars2"><div><b class="small">By class year</b>${hbars(M.years, M.n)}</div><div><b class="small">By major</b>${hbars(M.majors, M.n)}</div>
+        <div><b class="small">By rating</b>${hbars(M.ratings, M.n)}</div>${M.offices.length ? `<div><b class="small">${esc(S.rank.label)}</b>${hbars(M.offices, M.n)}</div>` : `<div><b class="small">By stage</b>${hbars(M.stages, M.n)}</div>`}
+        <div><b class="small">Experience</b>${hbars([["Relevant experience", M.rel], ["Has had an internship", M.interned]], M.n)}${M.scanned < M.n ? `<p class="small muted" style="margin:4px 0 0">Experience comes from scanned students' profiles; booth shares don't include it.</p>` : ""}</div>
+        ${M.offices.length ? `<div><b class="small">By stage</b>${hbars(M.stages, M.n)}</div>` : ""}</div>
+      <p style="margin:10px 0 0"><button class="btn" type="button" data-metcsv>Download this report (CSV)</button></p></div>`;
+  }
+  function metCsv(pick){
+    const M = metStats(pick), rows = [["Section", "Group", "Students"], ["Total", "Met", M.n], ["Funnel", "Rated 4 or 5", M.top], ["Funnel", "Interviewing (or further)", M.iv], ["Funnel", "Offers (incl. hired)", M.offer], ["Funnel", "Hired", M.hired], ["Funnel", "Interview booked", M.booked]];
+    for (const [sec, list] of [["Class year", M.years], ["Major", M.majors], ["Rating", M.ratings], ["Stage", M.stages], ["Office first choice", M.offices]]) for (const [k, c] of list) rows.push([sec, k, c]);
+    rows.push(["Experience", "Relevant experience", M.rel], ["Experience", "Has had an internship", M.interned]);
+    const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    download(`${(S.company || "fair").replace(/[^\w-]+/g, "-")}-who-you-met-${pick ? pick.replace(/[^\w-]+/g, "-") + "-" : ""}${new Date().toISOString().slice(0, 10)}.csv`, "\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  }
+  function download(name, text, type){ const blob = new Blob([text], { type }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  // Dec 9 (HITT: "if there's any way to do the scheduling of next-day interviews … they just automatically get an email confirming"):
+  // pick students, add open times, one invite. Each student gets a message + an email with their own link (/book/) and picks a time.
+  const IVKEY = "btp_iv_last", LENS = [10, 15, 20, 30, 45, 60, 90];
+  const dayKey = (iso, tz) => new Date(iso).toLocaleDateString("en-US", { timeZone: tz || undefined, weekday: "long", month: "short", day: "numeric" });
+  const hm = (iso, tz) => new Date(iso).toLocaleTimeString("en-US", { timeZone: tz || undefined, hour: "numeric", minute: "2-digit" });
+  function ivCard(){
+    const L = S.IV || [];
+    if (!L.length && !S.leads.length) return "";
+    return `<section class="card" id="interviews"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Interviews</h2><button class="btn pri" type="button" data-iv-new>Schedule interviews</button></div>
+      <p class="sub" style="margin:4px 0 0">Pick students, add the times you're free, send one invite. Each student gets a message and an email with their own link, picks a time, and you both get a confirmation. A taken time disappears for everyone else.</p>
+      ${L.length ? L.map((s) => { const booked = s.slots.filter((x) => x.lead), days = new Map(); for (const x of s.slots) { const k = dayKey(x.at, s.tz); if (!days.has(k)) days.set(k, []); days.get(k).push(x); }
+        return `<div class="ivs"><h3 data-noi18n>${esc(s.title || "Interview")}</h3><p class="small muted" style="margin:2px 0 0">${s.len} min${s.where ? ` · <span data-noi18n>${esc(s.where)}</span>` : ""} · ${booked.length} of ${s.slots.length} times booked · ${s.invited} invited${s.by && S.team > 1 ? ` · sent by ${esc(s.by)}` : ""}${s.closed ? " · <b>closed</b>" : ""}</p>
+          ${[...days.entries()].map(([d, xs]) => `<div class="day">${esc(d)}</div>${xs.map((x) => `<div class="sl"><span>${esc(hm(x.at, s.tz))}</span>${x.lead ? `<b><button type="button" class="linkbtn2" data-open="${esc(x.lead)}" data-noi18n>${esc(x.name || "Student")}</button></b>` : `<span class="muted">Open</span>`}</div>`).join("")}`).join("")}
+          ${s.waiting.length ? `<p class="small" style="margin:10px 0 0"><b>Hasn't picked yet:</b> <span data-noi18n>${s.waiting.map((w) => esc(w.name || "Student")).join(", ")}</span></p>` : ""}
+          <div class="acts">${booked.length ? `<button class="btn" type="button" data-ivics="${esc(s.id)}">Add booked interviews to my calendar</button>` : ""}<button class="btn" type="button" data-ivclose="${esc(s.id)}" data-open2="${s.closed ? 1 : 0}">${s.closed ? "Reopen for booking" : "Close (no more bookings)"}</button></div></div>`; }).join("")
+        : `<p class="small muted" style="margin:10px 0 0">No invites yet. Tick students in the list (or open one) and press Schedule interviews.</p>`}</section>`;
+  }
+  function ivIcs(id){
+    const s = (S.IV || []).find((x) => x.id === id); if (!s) return;
+    const st = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), esc2 = (x) => String(x || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+    const ev = s.slots.filter((x) => x.lead).map((x) => ["BEGIN:VEVENT", `UID:btp-${s.id}-${x.lead}@beatthepile.com`, `DTSTAMP:${st(Date.now())}`, `DTSTART:${st(Date.parse(x.at))}`, `DTEND:${st(Date.parse(x.at) + s.len * 60e3)}`,
+      `SUMMARY:${esc2(`Interview: ${x.name || "Student"}`)}`, `LOCATION:${esc2(s.where)}`, `DESCRIPTION:${esc2(`${s.title || "Interview"} (Beat the Pile)`)}`, "END:VEVENT"].join("\r\n"));
+    download(`interviews-${s.id}.ics`, ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Beat the Pile//Interviews//EN", ...ev, "END:VCALENDAR"].join("\r\n"), "text/calendar");
+  }
+  function ivOpen(ids){
+    let d = $("#ivD"); if (d) d.remove();
+    const pool = shown().slice(0, 120), pick = new Set(ids.map(String));
+    if (!pick.size) for (const l of pool) if ((l.rating || 0) >= 4 && !(l.iv && l.iv.at)) pick.add(String(l.id));
+    const extra = S.leads.filter((l) => pick.has(String(l.id)) && !pool.includes(l)), who = [...extra, ...pool];
+    let last = {}; try { last = JSON.parse(localStorage.getItem(IVKEY) || "{}"); } catch {}
+    const tom = new Date(Date.now() + 864e5), ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const blk = (b = {}) => `<div class="blk"><div class="d"><label>Day</label><input type="date" data-b="d" value="${esc(b.d || ymd(tom))}" min="${ymd(new Date())}"></div><div><label>From</label><input type="time" data-b="f" value="${esc(b.f || "09:00")}"></div><div><label>To</label><input type="time" data-b="t" value="${esc(b.t || "12:00")}"></div><button class="btn" type="button" data-brm aria-label="Remove this day">Remove</button></div>`;
+    d = document.createElement("dialog"); d.id = "ivD"; d.className = "ivd"; d.setAttribute("aria-label", "Schedule interviews");
+    d.innerHTML = `<form method="dialog" id="ivF"><h2 style="margin:0 0 4px">Schedule interviews</h2><p class="sub" style="margin:0">Each student picks one of your open times. First come, first served.</p>
+      <label>Who to invite</label><div class="ivwho">${who.map((l) => `<label><input type="checkbox" value="${esc(l.id)}" ${pick.has(String(l.id)) ? "checked" : ""}><span data-noi18n>${esc(l.name)}</span><small class="muted">${esc([l.major, yearOf(l) ? "Class of " + yearOf(l) : "", l.iv && l.iv.at ? "already booked" : ""].filter(Boolean).join(" · "))}</small></label>`).join("") || '<p class="small muted">No leads in this view.</p>'}</div>
+      <label for="ivTitle">What it is</label><input id="ivTitle" maxlength="80" value="${esc(last.title || "Interview with " + (S.company || "our team"))}">
+      <label for="ivWhere">Where <span class="muted" style="font-weight:400">(office address, video link or "We'll call you")</span></label><input id="ivWhere" maxlength="200" value="${esc(last.where || "")}" placeholder="Zoom link, phone, or an office address">
+      <div class="row"><div><label for="ivLen">Each interview</label><select id="ivLen">${LENS.map((n) => `<option value="${n}"${(+last.len || 30) === n ? " selected" : ""}>${n} minutes</option>`).join("")}</select></div>
+        <div><label for="ivGap">Break between</label><select id="ivGap">${[0, 5, 10, 15].map((n) => `<option value="${n}"${(+last.gap || 0) === n ? " selected" : ""}>${n ? n + " minutes" : "No break"}</option>`).join("")}</select></div></div>
+      <label>When you're free</label><div id="ivBlks">${blk()}</div><button class="btn" type="button" id="ivAdd" style="margin-top:8px">+ Add another day</button>
+      <div class="ivsum" id="ivSum" role="status"></div>
+      <label for="ivNote">Note to students <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="ivNote" maxlength="600" placeholder="Bring a copy of your resume. Ask for Sam at the front desk.">${esc(last.note || "")}</textarea>
+      <p class="small" id="ivErr" style="color:#A3261A" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="ivGo" value="send">Send invites</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+      <p class="small muted" style="margin:10px 0 0">Times are in your time zone (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " "))}); students see the same zone, named.</p></form>`;
+    document.body.appendChild(d);
+    const slots = () => { const len = +$("#ivLen").value, gap = +$("#ivGap").value, out = [];
+      d.querySelectorAll(".blk").forEach((b) => { const dd = b.querySelector('[data-b="d"]').value, f = b.querySelector('[data-b="f"]').value, t = b.querySelector('[data-b="t"]').value; if (!dd || !f || !t) return;
+        let a = new Date(`${dd}T${f}`).getTime(); const end = new Date(`${dd}T${t}`).getTime();
+        while (a + len * 60e3 <= end && out.length < 80) { if (a > Date.now() + 30 * 60e3) out.push(new Date(a).toISOString()); a += (len + gap) * 60e3; } });
+      return [...new Set(out)].sort(); };
+    const ticked = () => [...d.querySelectorAll(".ivwho input:checked")].map((x) => +x.value);
+    const sum = () => { const sl = slots(), n = ticked().length; $("#ivSum").textContent = !sl.length ? "No open times yet: pick a day and the hours you're free." : `${sl.length} open time${sl.length === 1 ? "" : "s"} for ${n} student${n === 1 ? "" : "s"}${sl.length < n ? `. That's fewer times than students: ${n - sl.length} won't get one.` : "."}`;
+      $("#ivGo").textContent = n ? `Send to ${n} student${n === 1 ? "" : "s"}` : "Send invites"; };
+    const wireBlk = () => d.querySelectorAll("[data-brm]").forEach((b) => b.onclick = () => { if (d.querySelectorAll(".blk").length > 1) b.closest(".blk").remove(); sum(); wireBlk(); });
+    $("#ivAdd").onclick = () => { const bs = d.querySelectorAll(".blk"), lastB = bs[bs.length - 1], dd = lastB && lastB.querySelector('[data-b="d"]').value;
+      const nx = dd ? new Date(dd + "T12:00") : tom; nx.setDate(nx.getDate() + 1); $("#ivBlks").insertAdjacentHTML("beforeend", blk({ d: ymd(nx), f: lastB && lastB.querySelector('[data-b="f"]').value, t: lastB && lastB.querySelector('[data-b="t"]').value })); wireBlk(); sum(); };
+    d.oninput = d.onchange = sum; wireBlk(); sum();
+    $("#ivF").onsubmit = async (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      e.preventDefault(); const er = $("#ivErr"), go = $("#ivGo"), ids2 = ticked(), sl = slots(); er.hidden = true;
+      if (!ids2.length) { er.textContent = "Tick at least one student."; er.hidden = false; return; }
+      if (!sl.length) { er.textContent = "Add at least one open time that's still ahead."; er.hidden = false; return; }
+      const body = { action: "iv_create", ids: ids2, title: $("#ivTitle").value, where: $("#ivWhere").value, len: +$("#ivLen").value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, slots: sl, note: $("#ivNote").value };
+      try { localStorage.setItem(IVKEY, JSON.stringify({ title: body.title, where: body.where, len: body.len, gap: +$("#ivGap").value, note: body.note })); } catch {}
+      go.disabled = true; go.textContent = "Sending…";
+      try { const r = await biz.api(body); d.close();
+        S.msg = `Invited ${r.invited} student${r.invited === 1 ? "" : "s"} to pick a time${r.emailed ? ` (${r.emailed} by email too)` : r.emailOff ? " (in their Beat the Pile messages; email isn't switched on yet)" : ""}.${r.skipped ? ` ${r.skipped} already had an interview booked, so they were left alone.` : ""} You'll get an email as each one books.`;
+        await reload(); scrollTo({ top: 0, behavior: "smooth" }); }
+      catch (x) { er.textContent = x.message; er.hidden = false; go.disabled = false; sum(); }
+    };
+    d.addEventListener("close", () => d.remove());
+    d.showModal();
+  }
+  async function reload(){ const r = await biz.api({ action: "leads" }); S.leads = r.leads || []; S.IV = r.interviews || []; render(); }
   // Nov 30: info sessions: RSVPs land in this list too (Where you met = the event)
   function eventsCard(){
     const E = (S.report && S.report.events) || []; if (!E.length) return "";
@@ -233,6 +411,13 @@
     biz.fairPickWire("fairF", (v) => { S.fair = v; try { localStorage.setItem("btp_leads_fair", v); } catch {} re(); });
     $("#minF") && ($("#minF").onchange = (e) => { S.min = +e.target.value; re(); });
     $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
+    for (const [id, k] of [["gyF", "gy"], ["mjF", "mj"], ["xpF", "xpf"], ["offF", "off"], ["sortF", "sort"]]) { const el = $("#" + id); if (el) el.onchange = () => { S[k] = el.value || (k === "sort" ? "new" : ""); keepF(); re(); }; }
+    $("#minF") && ($("#minF").addEventListener("change", keepF));
+    document.querySelectorAll("[data-clrf]").forEach((b) => b.onclick = () => { S.gy = S.mj = S.xpf = S.off = ""; S.sort = "new"; S.min = 0; keepF(); re(); });
+    document.querySelectorAll("[data-iv-sel],[data-iv-new]").forEach((b) => b.onclick = () => ivOpen(b.hasAttribute("data-iv-sel") ? [...S.sel] : []));
+    document.querySelectorAll("[data-ivics]").forEach((b) => b.onclick = () => ivIcs(b.dataset.ivics));
+    document.querySelectorAll("[data-ivclose]").forEach((b) => b.onclick = async () => { try { await biz.api({ action: "iv_close", set: b.dataset.ivclose, open: b.dataset.open2 === "1" }); await reload(); } catch (e) { alert(e.message); } });
+    document.querySelectorAll("[data-metcsv]").forEach((b) => b.onclick = () => metCsv(S.rfair));
     document.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openLead(Number(b.dataset.open)));
     document.querySelectorAll("[data-stage-f]").forEach((b) => b.onclick = () => { S.stage = b.dataset.stageF; re(); });
     document.querySelectorAll("[data-stage]").forEach((sel) => sel.onchange = () => upd(Number(sel.dataset.stage), { stage: sel.value }));
@@ -302,6 +487,8 @@
         <div class="nav">${L.length > 1 && i >= 0 ? `<button class="btn" type="button" data-step="-1" ${i ? "" : "disabled"} aria-label="Previous lead">←</button><span>${i + 1} of ${L.length}</span><button class="btn" type="button" data-step="1" ${i < L.length - 1 ? "" : "disabled"} aria-label="Next lead">→</button>` : ""}<button class="btn" type="button" data-close>Close</button></div></div>
       <div class="lb"><div class="side">
         <div class="box"><h3>Contact</h3>${contact.length ? `<div class="kv">${contact.map(([k, v]) => `<span>${k}</span>${v}`).join("")}</div>` : `<p class="small muted" style="margin:0">They didn't share contact details. Message them on Beat the Pile.</p>`}</div>
+        ${(l.xp || []).length ? `<div class="box"><h3>Experience</h3>${l.xp.map((x) => `<div class="xp2"><b data-noi18n>${esc(xpLine(x))}</b><small>${esc([x.when, x.type].filter(Boolean).join(" · "))}</small>${x.rel ? ` <span class="tag2 rel">Relevant</span>` : ""}</div>`).join("")}</div>` : ""}
+        ${(l.prefs || []).length ? `<div class="box"><h3>${esc(S.rank ? S.rank.label : "Preference")}</h3><ol style="margin:0;padding-left:20px;font-size:14px" data-noi18n>${l.prefs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
         <div class="box"><h3>Your review</h3>
           ${card ? `<p style="margin:0 0 8px"><a class="ovtag ${l.overall ? esc(l.overall.tone) : "none"}" href="/business/scan/?lead=${esc(l.id)}">${l.overall ? esc(l.overall.label) : "Not scored"}</a></p>`
             : `<div class="st2" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-lrate="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>`}
@@ -313,7 +500,9 @@
           <button class="btn" type="button" id="lpMsgBtn">Message</button>
           ${a ? `<button class="btn" type="button" id="lpPush">${l.ats && l.ats.status === "sent" ? "Send to " + esc(a.name) + " again" : "Send to " + esc(a.name)}</button>` : ""}
           <a class="btn" href="/business/scan/?lead=${esc(l.id)}">Scorecard</a>
-          <button class="btn" type="button" id="lpCsv">Export</button></div>
+          <button class="btn" type="button" id="lpCsv">Export</button>
+          <button class="btn pri" type="button" id="lpIv" style="grid-column:1/-1">${l.iv ? (l.iv.at ? "See your interviews" : "Send new interview times") : "Invite to interview"}</button></div>
+          ${l.iv ? `<p class="small" style="margin:8px 0 0">${l.iv.at ? `<b>Interview ${esc(ivTime(l.iv.at, l.iv.tz))}</b> · ${l.iv.len} min` : "Invite sent. They haven't picked a time yet."}</p>` : ""}
           ${l.ats && l.ats.status === "failed" && l.ats.error ? `<p class="small" style="color:#A3261A;margin:8px 0 0">${esc(l.ats.error)}</p>` : ""}</div>
       </div><div class="main">${!l.resume && !h ? `<div class="sum"><h3>What ${esc(l.name.split(" ")[0])} shared</h3><div class="kv">${[["School", l.school], ["Major", l.major], ["Graduation", l.gradYear ? "Class of " + l.gradYear : l.grad], ["Where you met", fairText(l.fair) || l.fairName]].filter(([, v]) => v).map(([k, v]) => `<span>${k}</span><b data-noi18n>${esc(v)}</b>`).join("")}</div>
           <p>No resume or public profile was shared. Send a message to ask for a resume: replies land in Messages.</p></div>` : `
@@ -329,6 +518,7 @@
     $("#lpMsgBtn").onclick = () => { S.sel = new Set([String(l.id)]); d.close(); openMsg(); };
     $("#lpPush") && ($("#lpPush").onclick = async () => { d.close(); await push([String(l.id)], true); openLead(l.id); });
     $("#lpCsv").onclick = () => csv([l]);
+    $("#lpIv").onclick = () => { d.close(); if (l.iv && l.iv.at) { setTimeout(() => { const c = $("#interviews"); if (c) c.scrollIntoView({ block: "start" }); }, 50); return; } ivOpen([l.id]); };
     if (l.resume || h) paintBody(l);
   }
   async function paintBody(l){
@@ -406,7 +596,7 @@
     const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };   // no formulas in spreadsheets
     const split = (n) => { const w = String(n || "").trim().split(/\s+/); return [w[0] || "", w.slice(1).join(" ")]; };
     const lines = [CSV_COLUMNS.map(cell).join(",")].concat(rows.map((l) => { const [fn, ln] = split(l.name);
-      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", S.STAGES[l.stage || "new"], l.note, l.cardText || "", "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
+      return [fn, ln, l.email, l.phone, l.school, l.major, l.grad, l.linkedin, l.github, l.portfolio, l.profile, l.resume, fairText(l.fair) || l.fairName, l.rating || "", S.STAGES[l.stage || "new"], l.note, l.cardText || "", (l.prefs || []).map((x, i) => `${i + 1}. ${x}`).join(", "), relItems(l).map(xpLine).join("; "), l.iv && l.iv.at ? ivTime(l.iv.at, l.iv.tz) : l.iv ? "Invited" : "", "Beat the Pile", (l.at || "").slice(0, 10)].map(cell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -415,7 +605,9 @@
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
     try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; if (S.fair && !S.leads.some((l) => fairMatch(l.fair, S.fair))) S.fair = ""; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages; S.card = r.scorecard || null;
-      if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats") $("#ats").scrollIntoView({ block: "start" }); }
+      S.rank = r.rank || null; S.words = r.words || []; S.wordsFrom = r.wordsFrom || "none"; S.industry = r.industry || ""; S.IV = r.interviews || [];
+      if (S.off && !(S.rank && S.rank.options.some((o) => S.off.endsWith(":" + o)))) S.off = "";
+      if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats" || location.hash === "#interviews") { const el = $(location.hash); if (el) el.scrollIntoView({ block: "start" }); } }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });
 })();
