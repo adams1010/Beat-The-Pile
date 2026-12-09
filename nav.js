@@ -360,7 +360,7 @@
   html.btp-biz .btpnav .links>a .btpic{color:#8D9AB3}
   html.btp-biz .btpnav .links>a:hover{background:#16223A;color:#fff}
   html.btp-biz .btpnav .links>a:hover .btpic{color:#C9D2E3}
-  html.btp-biz .btpnav .links>a[aria-current=page]{background:#16223A;color:#fff;font-weight:600;box-shadow:inset ${bar} 0 0 #B0F701}
+  html.btp-biz .btpnav .links>a[aria-current=page]{background:#16223A;color:#fff;font-weight:600;box-shadow:inset ${bar} 0 0 var(--co-mark,#B0F701)}
   html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#B0F701}
   html.btp-biz .btpnav .links :focus-visible{outline:2px solid #B0F701;outline-offset:-2px}
   html.btp-biz .btpnav .btpbw .btpbadge{background:#B0F701;color:#060A2C;box-shadow:0 0 0 2px #060A2C}
@@ -499,7 +499,7 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 /* Company colors (CO above, business accounts): the same stripe, the sidebar / tab marker, a chip */
 html.btp-co .btpnav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--co-a) 0 72%,var(--co-b) 72% 100%)}
 html.btp-co .btpnav .links>a[aria-current=page]{border-bottom-color:var(--co-u,var(--n-acc))}
-html.btp-co.btp-biz .btpnav .links>a[aria-current=page]{box-shadow:inset 3px 0 0 var(--co-u,#B0F701)}
+html.btp-co.btp-biz{--co-mark:var(--co-u,#B0F701)}   /* the sidebar marker keeps its side (left on computers, right on iPads), only its color changes */
 html.btp-co.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:var(--co-u,#B0F701)}
 .btpnav .btpcochip{display:none}
 @media (min-width:1280px){html.btp-co .btpnav .btpcochip:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:210px;margin-right:6px;font:500 12px/1.2 "Geist",sans-serif;color:var(--n-dim)}

@@ -11,7 +11,7 @@ assert.deepEqual(cleanBizProfile({}).colors, []);
 const root = fileURLToPath(new URL("..", import.meta.url)), read = (f) => fs.readFileSync(root + f, "utf8");
 const nav = read("nav.js"), bz = read("business/biz.js");
 assert.ok(nav.includes("window.btpBizColors = CO") && nav.includes('get("btp_role") === "employer"') && nav.includes("btp_co_touch"), "business accounts only, with an off switch");
-assert.ok(/html\.btp-co \.btpnav::after/.test(nav) && /html\.btp-co\.btp-biz \.btpnav \.links>a\[aria-current=page\]\{box-shadow:inset 3px 0 0 var\(--co-u,#B0F701\)\}/.test(nav), "stripe + sidebar marker, lime when the color doesn't show on navy");
+assert.ok(/html\.btp-co \.btpnav::after/.test(nav) && nav.includes("html.btp-co.btp-biz{--co-mark:var(--co-u,#B0F701)}") && nav.includes("box-shadow:inset ${bar} 0 0 var(--co-mark,#B0F701)"), "stripe + sidebar marker, lime when the color doesn't show on navy");
 assert.ok(/own = \/\^beat the pile\$\/i/.test(bz) && bz.includes("logoColors(p.logo)") && bz.includes('"pick:"'), "picked colors first, else the logo; our own page keeps our colors");
 assert.ok(read("business/company/index.html").includes('id="bc1"') && read("business/company/index.html").includes("p.colors = BC ? [...BC] : []"), "editor saves the picked colors");
 console.log("company colors ok");
