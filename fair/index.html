@@ -738,7 +738,8 @@
           ${c.jobs.length > 12 ? `<p class="muted small">+ ${c.jobs.length - 12} more on the <a href="/jobs/">jobs page</a></p>` : ""}
           <div class="row" style="margin-top:10px"><button class="btn go note">${c.talked ? "Add more notes" : "I talked to them"}</button>
           ${c.id ? `<button class="btn brief">Brief</button>` : ""}
-          ${c.domain ? `<a class="btn" href="https://${esc(c.domain)}" target="_blank" rel="noopener">Website ↗</a>` : ""}</div>
+          ${c.domain ? `<a class="btn" href="https://${esc(c.domain)}" target="_blank" rel="noopener">Website ↗</a>` : ""}
+          <button class="btn" type="button" data-invite-co="${esc(c.name)}" data-invite-id="${esc(c.id || "")}">Invite to Beat the Pile</button></div>
         </div></div>`;
     }).join("") : (S.filter === "plan" ? "" : `<div class="empty">No companies match.</div>`));
   }

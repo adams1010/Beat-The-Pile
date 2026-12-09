@@ -54,6 +54,7 @@
   .sk{height:70px;border-radius:10px;background:linear-gradient(90deg,#E4E8EF 25%,#EEF1F6 50%,#E4E8EF 75%);background-size:200% 100%;animation:sh 1.2s infinite}
   @keyframes sh{to{background-position:-200% 0}}
   @media (max-width:560px){.co{grid-template-columns:38px minmax(0,1fr);}.tile{width:38px;height:38px}.co .fol{grid-column:1/-1;justify-self:start;margin-left:50px}}
+  .linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--green,#4A7000);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -104,7 +105,7 @@
     if (q !== last) return;
     $("out").innerHTML = (err ? '<p class="note">Company search couldn’t load right now. Try again in a minute.</p>' : "")
       + (found.length ? `<div class="list">${found.map(card).join("")}</div>`
-        : err ? "" : `<div class="claim"><p><b>No verified company page for “<span data-noi18n>${esc(q)}</span>” yet.</b> A company shows up here once someone who works there sets up its page and we confirm it. Their jobs can still be on <a href="/jobs/?q=${encodeURIComponent(q)}&state=all">Jobs</a>.</p><p class="small">Work there? <a href="/start/?role=employer">Set up your company page</a>.</p></div>`);
+        : err ? "" : `<div class="claim"><p><b>No verified company page for “<span data-noi18n>${esc(q)}</span>” yet.</b> A company shows up here once someone who works there sets up its page and we confirm it. Their jobs can still be on <a href="/jobs/?q=${encodeURIComponent(q)}&state=all">Jobs</a>.</p><p class="small">Work there? <a href="/start/?role=employer">Set up your company page</a>. Want them here? <button type="button" class="linkbtn" data-invite-co="${esc(q)}">Invite <span data-noi18n>${esc(q)}</span></button></p></div>`);
     wire($("out"));
   }
 

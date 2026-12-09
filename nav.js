@@ -633,6 +633,9 @@ html,body{overflow-x:clip}`;
   if (!document.querySelector('script[src="/consent.js"]')) { const c = document.createElement("script"); c.src = "/consent.js"; document.head.appendChild(c); }
   if (!document.querySelector('script[src="/i18n.js"]')) { const i = document.createElement("script"); i.src = "/i18n.js"; document.head.appendChild(i); }
   // Nov 30: Apply links to company job boards carry ?utm_source=beatthepile, so employers see us in their own source reports
+  // Dec 9: any [data-invite-co] button opens the "Invite a company" dialog (/invite-co.js, loaded on first tap only)
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-invite-co]"); if (!b || window.btpInviteCo) return; e.preventDefault();
+    const k = document.createElement("script"); k.src = "/invite-co.js"; k.onload = () => window.btpInviteCo && window.btpInviteCo.open({ company: b.dataset.inviteCo || "", id: b.dataset.inviteId || "" }); document.head.appendChild(k); });
   if (!document.querySelector('script[src="/lib/srctag.js"]')) { const g = document.createElement("script"); g.src = "/lib/srctag.js"; document.head.appendChild(g); }
   // Dec 2: every list box on every page (type-ahead lists, pick-several chips, searchable long dropdowns) = /pick.js
   if (!document.querySelector('script[src="/pick.js"]') && !window.btpPick) { const k = document.createElement("script"); k.src = "/pick.js"; document.head.appendChild(k); }
