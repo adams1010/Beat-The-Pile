@@ -108,9 +108,13 @@
    *  opts: { id, fairs, mine, selected, keep, none, every, extra, past, newest }. Wire with biz.fairPickWire(id, onChange). */
   const FP = {};
   function fpData(o){
-    const t = today(), keep = [...(o.keep || []), o.selected].filter(Boolean);
-    const list = (o.fairs || []).filter((f) => o.past || (f.date && f.date >= t) || keep.includes(f.id))
-      .sort((a, b) => (o.newest ? String(b.date || "").localeCompare(String(a.date || "")) : String(a.date || "").localeCompare(String(b.date || ""))) || String(a.name).localeCompare(String(b.name)));
+    // Dec 9 (owner: "anyone can go back and check" + "I don't want the list to be long"): past fairs stay hidden until
+    // "Show past fairs" is ticked (remembered per device, btp_fair_past); then they sit in a "Past fairs" group under the
+    // upcoming ones, newest first, so a fair with a posted list (e.g. last spring's) can be opened. The saved choice always shows.
+    const t = today(), isPast = (f) => !!(f.date && f.date < t), keep = [...(o.keep || []), o.selected].filter(Boolean);
+    const list = (o.fairs || []).filter((f) => o.past || o.showPast || !isPast(f) || keep.includes(f.id))
+      .sort((a, b) => (o.newest ? String(b.date || "").localeCompare(String(a.date || ""))
+        : (isPast(a) - isPast(b)) || (isPast(a) ? String(b.date || "").localeCompare(String(a.date || "")) : String(a.date || "").localeCompare(String(b.date || "")))) || String(a.name).localeCompare(String(b.name)));
     const by = new Map(); for (const f of list) { const k = f.school || "Other"; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
     const mineS = [...new Set(list.filter((f) => (o.mine || []).includes(f.id)).map((f) => f.school || "Other"))].sort();
     const rest = [...by.keys()].filter((k) => !mineS.includes(k)).sort((a, b) => a.localeCompare(b));
@@ -123,10 +127,19 @@
   function fpFairOpts(o, D, school, v){
     const L = D.by.get(school) || [], sel = (x) => x === v ? " selected" : "";
     return (o.every ? `<option value="school:${esc(school)}"${sel("school:" + school)}>Every fair at ${esc(school)}</option>` : "")
-      + L.map((f) => `<option value="${esc(f.id)}"${sel(f.id)}>${esc(f.name)}${fairDay(f) ? " · " + esc(fairDay(f)) : ""}</option>`).join("");
+      + (o.past ? L.map((f) => one(f, sel)).join("") : L.filter((f) => !fpPast(f)).map((f) => one(f, sel)).join("")
+        + (L.some(fpPast) ? `<optgroup label="Past fairs">${L.filter(fpPast).map((f) => one(f, sel, true)).join("")}</optgroup>` : ""));
   }
+  const fpPast = (f) => !!(f.date && f.date < today());
+  function one(f, sel, past){
+    const when = past ? (f.term || String(f.date || "").slice(0, 4)) : fairDay(f);
+    return `<option value="${esc(f.id)}"${sel(f.id)}>${esc(f.name)}${when ? " · " + esc(when) : ""}</option>`;
+  }
+  const fpShowPast = () => { try { return localStorage.getItem("btp_fair_past") === "1"; } catch { return false; } };
   function fairPick(o){
+    if (o.showPast === undefined && !o.past) o.showPast = fpShowPast();
     const D = fpData(o); FP[o.id] = { o, D };
+    const anyPast = !o.past && (o.fairs || []).some(fpPast);
     let v = o.selected || "", school = fpSchoolOf(o, D, v);
     const special = (o.extra || []).some(([x]) => x === v) ? v : "";
     if (!school && !special && !o.none && !o.every) { school = D.mineS[0] || D.rest[0] || ""; v = ((D.by.get(school) || [])[0] || {}).id || ""; }
@@ -137,7 +150,8 @@
       + (o.extra || []).map(([x, l]) => `<option value="v:${esc(x)}"${sel("v:" + x)}>${esc(l)}</option>`).join("");
     const fairSel = school ? `<select id="${esc(o.id)}" aria-label="Fair">${fpFairOpts(o, D, school, v)}</select>`
       : `<select id="${esc(o.id)}" aria-label="Fair" hidden><option value="${esc(special)}" selected></option></select>`;
-    return `<span class="fpick"><select id="${esc(o.id)}School" aria-label="School">${top}${schools}</select>${fairSel}</span>`;
+    const toggle = anyPast ? `<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer"><input type="checkbox" id="${esc(o.id)}Past"${o.showPast ? " checked" : ""} style="width:auto;margin:0;accent-color:#4A7000">Show past fairs</label>` : "";
+    return `<span class="fpick"><select id="${esc(o.id)}School" aria-label="School">${top}${schools}</select>${fairSel}${toggle}</span>`;
   }
   function fairPickWire(id, onChange){
     const R = FP[id], s = document.getElementById(id + "School"), f = document.getElementById(id); if (!R || !s || !f) return;
@@ -148,6 +162,16 @@
       onChange && onChange(f.value);
     };
     f.onchange = () => onChange && onChange(f.value);
+    const pt = document.getElementById(id + "Past");
+    if (pt) pt.onchange = () => {                         // rebuild both menus in place (pick.js keeps searchable boxes in step)
+      try { localStorage.setItem("btp_fair_past", pt.checked ? "1" : ""); } catch {}
+      const before = f.hidden ? "" : f.value, o = { ...R.o, showPast: pt.checked, selected: before, keep: [] };
+      const tmp = document.createElement("div"); tmp.innerHTML = fairPick(o);
+      const ns = tmp.querySelector("#" + CSS.escape(id + "School")), nf = tmp.querySelector("#" + CSS.escape(id));
+      s.innerHTML = ns.innerHTML; f.innerHTML = nf.innerHTML; f.hidden = nf.hidden;
+      R.o = FP[id].o; R.D = FP[id].D; FP[id] = R;
+      if (f.value !== before) onChange && onChange(f.value);
+    };
   }
   /** "Fair name · Feb 4 · School" for one fair id (labels in lists and tables). */
   const fairLabel = (fairs, id, withSchool = true) => { const f = (fairs || []).find((x) => x.id === id); return f ? [f.name, fairDay(f), withSchool ? f.school : ""].filter(Boolean).join(" · ") : ""; };
