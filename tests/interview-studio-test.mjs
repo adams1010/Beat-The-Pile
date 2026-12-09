@@ -16,6 +16,10 @@ assert.doesNotMatch(page, /fetch\([^)]*(blob|REC\.url)/i, "the recording is neve
 assert.match(page, /We don't grade eye contact/); assert.match(page, /practice estimates/);
 assert.match(page, /feature: "interview_review"/); assert.match(page, /btp_iv_hist/);
 assert.doesNotMatch(page, /prompt\(/, "no browser prompt dialogs");
+// Dec 9 (owner: "pick who's speaking… I liked those options"): the old interview's setup lives in the studio too
+for (const id of ['id="nQ"', 'id="tLim"', 'id="ansBy"', 'id="readQ"', 'id="voice"', 'id="rate"', 'data-mode="mixed"', 'id="rpt"']) assert.ok(page.includes(id), "studio setup: " + id);
+assert.match(page, /btp_iv_voice/); assert.match(page, /btp_iv_setup/); assert.match(page, /See my interview report/);
+assert.match(page, /mode: S\.qk/, "each answer is graded as the kind of question it was (Mixed sends pitch/behavioral/technical)");
 const nav = fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8");
 assert.match(nav, /\["\/interview\/", "Interview practice"/);
 console.log("✓ interview studio: on-device recording, code-measured delivery, AI grades content only, labeled estimates, in Tools");
