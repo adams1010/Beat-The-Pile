@@ -217,6 +217,32 @@
   })();
   window.btpSchool = SCH;
   SCH.paint();
+  // Company colors (Dec 9 2026, Maddox: "similarly to how students can have their school colors, I want companies to have
+  // their colors… subtle, just as subtle as the student side"). Business accounts only: the same thin two-color stripe under
+  // the top bar, the sidebar's current-page marker in the company's color (3:1 on navy, else our lime), a small company chip
+  // in the bar on wide screens. Colors come from business/biz.js (the colors they picked on their page, else read off their
+  // logo) as localStorage btp_bizcol; Beat the Pile's own page keeps our colors. Off: account menu → "<Company> colors".
+  const CO = (() => {
+    const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+    let now = null;
+    function paint(){
+      const root = document.documentElement; let x = null;
+      try { x = JSON.parse(get("btp_bizcol") || "null"); } catch {}
+      const okc = (v) => /^#[0-9a-f]{6}$/i.test(String(v || ""));
+      now = get("btp_role") === "employer" && x && Array.isArray(x.c) && okc(x.c[0]) ? { name: String(x.n || "Company"), ...SCH.touch(x.c[0], okc(x.c[1]) ? x.c[1] : x.c[0]) } : null;
+      const on = !!now && get("btp_co_touch") !== "off";
+      root.classList.toggle("btp-co", on);
+      if (now) { root.style.setProperty("--co-a", now.a); root.style.setProperty("--co-b", now.b);
+        if (now.u) root.style.setProperty("--co-u", now.u); else root.style.removeProperty("--co-u"); }
+      const chip = document.getElementById("btpCochip");
+      if (chip) { chip.hidden = !on; if (now) { chip.title = now.name; chip.querySelector("span").textContent = now.name; } }
+      const row = document.getElementById("btpCoRow");
+      if (row) { row.hidden = !now; if (now) { row.querySelector("b").textContent = `${now.name} colors`; row.querySelector("input").checked = on; } }
+    }
+    return { paint, now: () => now, set: (on) => { try { localStorage.setItem("btp_co_touch", on ? "on" : "off"); } catch {} paint(); } };
+  })();
+  window.btpBizColors = CO;
+  CO.paint();
   // Nov 17: AI calls carry the sign-in when there is one, so signed-in students get their own AI pool (api/generate.js)
   if (!window.__btpGenFetch) { window.__btpGenFetch = true; const F = window.fetch.bind(window);
     window.fetch = async (u, o = {}) => {
@@ -441,6 +467,15 @@ header .btpsub a[aria-current=page]{background:#B0F701;color:#060A2C;border-colo
 .btpnav .acctmenu a.pri:hover{background:#F2FADF}
 .btpnav .langs{padding:8px 10px}.btpnav .langs b{font-size:13px}
 /* School touches (SCH above): a thin two-color stripe under the bar, the current tab's underline, a chip on wide screens */
+/* Company colors (CO above, business accounts): the same stripe, the sidebar / tab marker, a chip */
+html.btp-co .btpnav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--co-a) 0 72%,var(--co-b) 72% 100%)}
+html.btp-co .btpnav .links>a[aria-current=page]{border-bottom-color:var(--co-u,var(--n-acc))}
+html.btp-co.btp-biz .btpnav .links>a[aria-current=page]{box-shadow:inset 3px 0 0 var(--co-u,#B0F701)}
+html.btp-co.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:var(--co-u,#B0F701)}
+.btpnav .btpcochip{display:none}
+@media (min-width:1280px){html.btp-co .btpnav .btpcochip:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:210px;margin-right:6px;font:500 12px/1.2 "Geist",sans-serif;color:var(--n-dim)}
+  .btpnav .btpcochip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btpnav .btpcochip>i{flex:none;width:10px;height:10px;border-radius:50%;background:linear-gradient(90deg,var(--co-a) 50%,var(--co-b) 50%)}}
 html.btp-sch .btpnav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--sch-a) 0 72%,var(--sch-b) 72% 100%)}
 html.btp-sch .btpnav .links>a[aria-current=page]{border-bottom-color:var(--sch-u,var(--n-acc))}
 html.btp-sch .btptab>a[aria-current="page"]{color:var(--sch-t,#B0F701)}
@@ -587,7 +622,7 @@ html,body{overflow-x:clip}`;
       ${TOOLS.length ? `<details><summary>${svg("tools")}<span class="lbl">Tools</span></summary><div class="menu toolsmenu" role="menu">${TOOLS.map(([h, t, d]) => `<a role="menuitem" href="${h}">${svg(TOOL_ICON[h] || "tools")}<span><b>${t}</b><small>${d}</small></span></a>`).join("")}</div></details>` : ""}</div>
     <details class="mob"><summary>Menu<i class="btpbadge" data-noi18n hidden></i></summary><div class="menu" role="menu">${MAIN.map(([h, t, k]) => `<a role="menuitem" href="${h}"><b>${t}</b>${k === "orbit" ? '<i class="btpbadge" data-noi18n hidden></i>' : ""}</a>`).join("")}${TOOLS.length ? `<div class="sep"></div>${TOOLS.map(([h, t]) => `<a role="menuitem" href="${h}"><b>${t}</b></a>`).join("")}` : ""}</div></details>
     <div class="right" id="btpRight">
-      ${BIZ ? "" : '<span class="btpschip" id="btpSchip" hidden><i aria-hidden="true"></i><span data-noi18n></span></span>'}
+      ${BIZ ? '<span class="btpcochip" id="btpCochip" hidden><i aria-hidden="true"></i><span data-noi18n></span></span>' : '<span class="btpschip" id="btpSchip" hidden><i aria-hidden="true"></i><span data-noi18n></span></span>'}
       <a class="btpsignin" id="btpSignIn" href="/start/?next=${encodeURIComponent(location.pathname + location.search)}" hidden>Sign in</a>
       <details class="bell" id="btpBell" hidden><summary id="btpBellBtn" aria-label="Notifications"><span class="btpbw">${svg("bell")}<i class="btpbadge" data-noi18n hidden></i></span></summary>
         <div class="menu bellmenu" role="menu"><div class="bellhd"><b>Notifications</b></div><div id="btpBellBody"><p class="bellnone">Loading…</p></div></div></details>
@@ -604,7 +639,7 @@ html,body{overflow-x:clip}`;
           <div class="sep"></div>
           <div class="langs"><label for="btpLangSel"><b>Language</b></label><select id="btpLangSel" class="langsel" data-noi18n>${LANGS.map(([k, n]) => `<option value="${k}"${k === LANG ? " selected" : ""}>${n}</option>`).join("")}</select></div>
           <div class="langs"><label for="btpThemeSel"><b>Appearance</b></label><select id="btpThemeSel" class="langsel">${THEMES.map(([k, n]) => `<option value="${k}"${k === themeGet() ? " selected" : ""}>${n}</option>`).join("")}</select></div>
-          ${BIZ ? "" : `<label class="langs schrow" id="btpSchRow" hidden><b>School touches</b><input type="checkbox" id="btpSchTog"></label>`}
+          ${BIZ ? `<label class="langs schrow" id="btpCoRow" hidden><b>Company colors</b><input type="checkbox" id="btpCoTog"></label>` : `<label class="langs schrow" id="btpSchRow" hidden><b>School touches</b><input type="checkbox" id="btpSchTog"></label>`}
           <div class="sep"></div>
           <a role="menuitem" href="#" data-btp-signout>Sign out</a>
         </div></details></div></div>`;
@@ -742,7 +777,7 @@ html,body{overflow-x:clip}`;
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.appendChild(tab);
     document.body.classList.add("btp-has-nav");
-    SCH.paint();   // the school chip + menu row live in the bar
+    SCH.paint(); CO.paint();   // the school / company chip + menu row live in the bar
     nav.querySelector(".btpskip").addEventListener("click", (e) => {   // pages without a <main>: jump to whatever follows the bar
       let t = document.getElementById("main"); if (!t) { t = nav.nextElementSibling; while (t && /^(SCRIPT|STYLE)$/.test(t.tagName)) t = t.nextElementSibling; }
       if (!t) return; e.preventDefault(); if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1"); t.focus(); t.scrollIntoView(); });
@@ -761,6 +796,7 @@ html,body{overflow-x:clip}`;
       det.querySelectorAll(".menu a").forEach((a) => a.addEventListener("click", () => { det.open = false; }));
       det.querySelector("#btpThemeSel")?.addEventListener("change", (e) => window.btpTheme.set(e.target.value));
       det.querySelector("#btpSchTog")?.addEventListener("change", (e) => SCH.set(e.target.checked));
+      det.querySelector("#btpCoTog")?.addEventListener("change", (e) => CO.set(e.target.checked));
       det.querySelector("#btpLangSel")?.addEventListener("change", (e) => {   // Nov 18 (owner): a dropdown, not a row of buttons
         const l = e.target.value; if (window.btpI18n) window.btpI18n.set(l); else { try { localStorage.setItem("btp_lang", l); } catch {} location.reload(); } });
       det.addEventListener("click", async (e) => {

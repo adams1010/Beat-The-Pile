@@ -48,6 +48,9 @@
   .edbar{position:sticky;bottom:0;background:#fff;padding:12px 0;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px}
   .check{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}.check input{width:auto;accent-color:#4A7000}
   @media (max-width:640px){.hero .bd{padding:0 16px 16px}.hero h1{font-size:23px}.kv{grid-template-columns:minmax(0,1fr)}}
+  .brandc{margin-top:14px}.bcrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bcrow input[type=color]{width:52px;height:40px;padding:3px;cursor:pointer;flex:none}
+  .bcrow .small{flex:1 1 200px;min-width:0}
   /* Dec 2 (owner): logo row + events editor on phones; "not hiring" / "no info sessions" answers */
   /* Dec 2 (owner: "make this look cleaner"): one row of chips: what you hire for, then Not hiring right now */
   .tog input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tog input:focus-visible+span{outline:2px solid #4A7000;outline-offset:2px}
@@ -352,6 +355,10 @@
       ${mode === "view" ? `<div id="pv"></div>` : `
       <section class="card"><h2>Basics</h2>
         <div class="lgrow">${biz.logo(p, 64)}<label class="btn" style="cursor:pointer;margin:0">Upload logo<input type="file" id="lg" accept="image/png,image/jpeg,image/webp" style="position:absolute;left:-9999px"></label>${p.logo ? `<button class="btn" id="rmlg">Remove</button>` : ""}</div>
+        ${p.kind === "recruiter" ? "" : `<div class="brandc"><label for="bc1">Brand colors <span class="hint">· a thin stripe in your colors across the top of your business pages</span></label>
+          <div class="bcrow"><input type="color" id="bc1" aria-label="Main brand color" value="${esc((p.colors || [])[0] || "#060a2c")}"><input type="color" id="bc2" aria-label="Second brand color" value="${esc((p.colors || [])[1] || (p.colors || [])[0] || "#b0f701")}">
+            ${p.logo ? `<button type="button" class="btn" id="bcLogo">Match our logo</button>` : ""}<button type="button" class="linkish" id="bcClear"${(p.colors || []).length ? "" : " hidden"}>Clear</button>
+            <span class="small muted" id="bcNote">${(p.colors || []).length ? "Your colors." : p.logo ? "Using the colors in your logo." : "Pick two colors, or upload your logo."}</span></div></div>`}
         <div class="row"><div><label for="c">Company name ${v ? `<span class="hint">· verified, contact us to change</span>` : ""}</label><input id="c" value="${esc(p.company)}" ${v ? "readonly" : ""} maxlength="100"></div>
           <div><label for="tg">Tagline <span class="hint">· one line</span></label><input id="tg" value="${esc(p.tagline)}" maxlength="140" placeholder="We build the satellites that keep you connected"></div></div>
         <div class="row"><div><label for="w">Website</label><input id="w" value="${esc(p.website)}" placeholder="acme.com"></div><div><label for="cr">Careers site</label><input id="cr" value="${esc(p.careers)}" placeholder="acme.com/careers"></div></div>
@@ -389,6 +396,7 @@
     const jump = /^#(hiring|events)$/.test(location.hash) && $(location.hash); if (jump && !editor.jumped) { editor.jumped = true; setTimeout(() => jump.scrollIntoView({ block: "start" }), 50); }
     $("#lg").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; collect(); try { const v = await btpCrop.pick(f, { shape: "square", size: 256, fit: true, title: "Crop your logo", hint: "Drag to move. Zoom out to fit the whole logo.", ok: "Use logo" }); if (v) { B.profile.logo = v; editor(); } } catch (er) { $("#msg").className = "msg err"; $("#msg").textContent = er.message; } };
     const rm = $("#rmlg"); if (rm) rm.onclick = () => { collect(); B.profile.logo = null; editor(); };
+    wireColors();
     $("#save").onclick = save;
     if (location.hash === "#hiring") setTimeout(() => $("#hiring")?.scrollIntoView(), 50);
   }
@@ -422,9 +430,22 @@
       try { const keep = B._jobs; B = await biz.api({ action: "biz_save", profile: p }); B._jobs = keep; doneSaving("Profile saved"); }
       catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; } };
   }
+  // Dec 9 (Maddox): company colors. Picking either color saves both; Clear = use the logo's colors again (biz.js reads them)
+  let BC = null;
+  function wireColors(){
+    const a = $("#bc1"), b = $("#bc2"); if (!a) return;
+    BC = (B.profile.colors || []).length ? [a.value, b.value] : null;
+    const note = (t) => { $("#bcNote").textContent = t; $("#bcClear").hidden = !BC; };
+    a.oninput = b.oninput = () => { BC = [a.value, b.value]; note("Your colors. Save to use them."); };
+    $("#bcClear").onclick = () => { BC = null; note(B.profile.logo ? "Using the colors in your logo. Save to keep it." : "No colors. Save to keep it."); };
+    const lg = $("#bcLogo"); if (lg) lg.onclick = async () => { const c = await biz.logoColors(B.profile.logo); if (!c) { note("Couldn't find a clear color in your logo. Pick them here."); return; }
+      a.value = c[0]; b.value = c[1]; BC = c; note("Matched your logo. Save to use them."); };
+    if (!BC && B.profile.logo) biz.logoColors(B.profile.logo).then((c) => { if (c && !BC) { a.value = c[0]; b.value = c[1]; } });
+  }
   function collect(){
     if (!$("#c")) return;
     const p = B.profile;
+    if ($("#bc1")) p.colors = BC ? [...BC] : [];
     Object.assign(p, { company: $("#c").value, tagline: $("#tg").value, website: $("#w").value, careers: $("#cr").value, linkedin: $("#li").value, industry: $("#ind").value,
       size: $("#sz").value, hq: $("#hq").value, founded: $("#fd").value, about: $("#ab").value, name: $("#nm").value, title: $("#tt").value, perks: csv($("#pk").value) });
     p.hiring = { types: [$("#ti").checked && "intern", $("#tf").checked && "fulltime"].filter(Boolean), majors: csv($("#mj").value), locations: $("#lc").value, when: $("#wh").value, roles: $("#rl").value, paused: !!$("#hpause")?.checked };

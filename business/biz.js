@@ -29,8 +29,48 @@
         const u = S.clerk && S.clerk.user, md = (u && u.unsafeMetadata) || {};
         if (u && (!md.biz || md.biz.n !== bn)) u.update({ unsafeMetadata: { ...md, biz: { n: bn } } }).catch(() => {});
       }
+      brand(j.profile);
     }
     return j;
+  }
+  // ── Dec 9 (Maddox: "companies should have their colors… subtle, just as subtle as the student side"): the company's two
+  // brand colors → localStorage btp_bizcol {n, c:[main, second], k} → nav.js paints a thin stripe under the top bar, the
+  // sidebar's current-page marker and a small chip (window.btpBizColors). Source: the colors they picked on their page
+  // editor (profile.colors), else read off their logo here in the browser. Beat the Pile's own page keeps our colors.
+  const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  /** the 2 strongest colors in a logo (data URL) → ["#rrggbb", "#rrggbb"] or null. White, near-black and greys don't count
+   *  as the main color; a dark color can be the second one (orange + charcoal). */
+  function logoColors(src){
+    return new Promise((ok) => {
+      if (!src) return ok(null);
+      const im = new Image(); im.onerror = () => ok(null);
+      im.onload = () => { try {
+        const N = 48, cv = document.createElement("canvas"); cv.width = cv.height = N; const x = cv.getContext("2d", { willReadFrequently: true });
+        x.drawImage(im, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, B = new Map();
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 160) continue; const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r > 232 && g > 232 && b > 232) continue;
+          const k = (r >> 4) + "," + (g >> 4) + "," + (b >> 4), e = B.get(k) || { n: 0, r: 0, g: 0, b: 0 }; e.n++; e.r += r; e.g += g; e.b += b; B.set(k, e); }
+        const L = [...B.values()].map((e) => { const c = [e.r / e.n, e.g / e.n, e.b / e.n].map(Math.round), mx = Math.max(...c), mn = Math.min(...c);
+          return { c, n: e.n, sat: mx ? (mx - mn) / mx : 0, mx }; }).filter((e) => e.n >= 6).sort((a, b) => b.n - a.n);
+        const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 90;
+        const main = L.find((e) => e.sat > 0.35 && e.mx > 60); if (!main) return ok(null);
+        const second = L.find((e) => e !== main && far(e.c, main.c) && (e.sat > 0.35 || e.mx < 90));
+        ok([hex(main.c), hex(second ? second.c : main.c)]);
+      } catch { ok(null); } };
+      im.src = src;
+    });
+  }
+  async function brand(p){
+    try {
+      const n = String(p.company || "").slice(0, 80), own = /^beat the pile$/i.test(n.trim());
+      const picked = Array.isArray(p.colors) && p.colors.length ? p.colors : null, lk = picked ? "pick:" + picked.join(",") : p.logo ? "logo:" + p.logo.length + p.logo.slice(-40) : "";
+      let was = null; try { was = JSON.parse(localStorage.getItem("btp_bizcol") || "null"); } catch {}
+      if (own || !lk || p.kind === "recruiter" && !picked) { if (was) { localStorage.removeItem("btp_bizcol"); window.btpBizColors && window.btpBizColors.paint(); } return; }
+      if (was && was.k === lk && was.n === n) return;
+      const c = picked ? [picked[0], picked[1] || picked[0]] : await logoColors(p.logo);
+      if (c) localStorage.setItem("btp_bizcol", JSON.stringify({ n, c, k: lk })); else localStorage.removeItem("btp_bizcol");
+      window.btpBizColors && window.btpBizColors.paint();
+    } catch {}
   }
   function showBlocked(j) {
     try { ["btp_hiring", "btp_bizname", "btp_bizlogo", "btp_bizkind"].forEach((k) => localStorage.removeItem(k)); localStorage.setItem("btp_hiring", "0"); } catch {}
