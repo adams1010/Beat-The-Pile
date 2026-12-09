@@ -109,6 +109,22 @@
   @keyframes sk{to{background-position:-200% 0}}
   @media (prefers-reduced-motion:reduce){.skel{animation:none}}
   .err{color:#B42318;font-size:14px}
+  /* Dec 9 (owner: "ask similar questions as last time where you can pick who's speaking… I liked those options"):
+     the old mock interview's setup is back here: how many questions, time per answer, talk or type, and the interviewer's voice. */
+  .voicebar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+  .voicebar label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#AEB9CC;min-width:0;flex:1 1 200px;max-width:320px}
+  .voicebar label.dk{flex-direction:row;align-items:center;gap:8px;font-size:14.5px;color:#fff;flex:0 1 auto;min-height:42px;cursor:pointer}
+  .voicebar label.dk input{width:18px;height:18px;accent-color:#B0F701}
+  .voicebar select{font:inherit;font-size:16px;border:1px solid #2A3757;color:#fff;border-radius:8px;height:42px;padding:0 34px 0 12px;min-width:0;width:100%;-webkit-appearance:none;appearance:none;background:#0E1440 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+  .btn.dark{background:none;border-color:#2A3757;color:#fff;min-height:42px}
+  header .vnote{font-size:12.5px;color:#AEB9CC;margin:8px 0 0;max-width:80ch}
+  .stage.mini{aspect-ratio:auto;min-height:190px}
+  .typewrap{margin-top:10px}.typewrap .typed{margin-top:0;min-height:160px}
+  .rpt{display:none}.rpt.on{display:block}
+  .rrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .rrow:first-child{border-top:0}.rrow .n{width:36px;height:36px;border-radius:50%;background:#F2F5F9;display:grid;place-items:center;font-weight:700}
+  .rrow .q{font-size:14.5px;line-height:1.4}.rrow .q small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .rrow b.l{font-variant-numeric:tabular-nums;white-space:nowrap}
   /* iPad + phones: the camera stays on screen while you answer */
   @media(max-width:980px){.stage{aspect-ratio:4/3}}
   @media(max-width:560px){.stage{aspect-ratio:3/4}.qcard h2{font-size:19px}.btn{flex:1 1 auto;justify-content:center}}
@@ -120,6 +136,7 @@
   <h1>Interview studio</h1>
   <p>Answer out loud like it's the real thing. Watch yourself back with your pace, filler words and long pauses marked, then get feedback on what you said. Your video stays on this device.</p>
   <div class="modes" role="group" aria-label="What to practice">
+    <button class="mode" type="button" data-mode="mixed" aria-pressed="false">Mixed (most first rounds)</button>
     <button class="mode" type="button" data-mode="pitch" aria-pressed="false">Elevator pitch</button>
     <button class="mode" type="button" data-mode="behavioral" aria-pressed="true">Behavioral</button>
     <button class="mode" type="button" data-mode="technical" aria-pressed="false">Technical</button>
@@ -130,6 +147,18 @@
     <label id="coL" hidden>Company<input id="co" data-pick="company" placeholder="Like Lockheed Martin" autocomplete="off"></label>
     <label id="roleL" hidden>Role<input id="role" placeholder="Mechanical engineering intern" autocomplete="off"></label>
   </div>
+  <div class="setup" id="setup2">
+    <label>Length<select id="nQ" data-native><option value="1">One question at a time</option><option value="3">Quick, 3 questions</option><option value="5">Standard, 5 questions</option><option value="8">Full, 8 questions</option></select></label>
+    <label>Time per answer<select id="tLim" data-native><option value="0">Best for each question</option><option value="60">1 minute (tight)</option><option value="90">1.5 minutes (typical)</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label>
+    <label>How you'll answer<select id="ansBy" data-native><option value="talk">Talk (record yourself)</option><option value="type">Type</option></select></label>
+  </div>
+  <div class="voicebar" id="voiceBar" hidden>
+    <label class="dk"><input type="checkbox" id="readQ"> Read each question out loud</label>
+    <label id="voiceL">Interviewer voice<select id="voice" data-native></select></label>
+    <label id="rateL">Speaking speed<select id="rate" data-native><option value="1">Normal</option><option value="1.15">A bit faster</option><option value="1.3">Fast</option><option value="1.45">Very fast</option></select></label>
+    <button class="btn sm dark" type="button" id="hear">Hear it</button>
+  </div>
+  <p class="vnote" id="vnote" hidden>Voices come from your device. The ones marked "most natural" sound the most human. On a Mac or iPhone you can download better ones in Settings, Accessibility, Spoken Content, Voices.</p>
 </div></header>
 <main id="main" class="wrap">
   <div class="studio">
@@ -146,9 +175,10 @@
         <div class="off" id="camOff"><b>Ready when you are</b>Press Start. We'll ask for your camera and microphone. Prefer no camera? Untick Camera and it records your voice only.</div>
         <div class="mic" id="micDot" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
         <div class="hud"><span class="rec"><i></i>Recording</span><span class="clock" id="clock" hidden>0:00</span></div>
-        <div class="count" id="count" role="status"><div><p>Think about your answer</p><b id="countN">15</b><p>Recording starts when the count ends</p><button class="btn go" type="button" id="skipThink" style="pointer-events:auto">Start now</button></div></div>
+        <div class="count" id="count" role="status"><div><p id="countT">Think about your answer</p><b id="countN">15</b><p id="countB">Recording starts when the count ends</p><button class="btn go" type="button" id="skipThink" style="pointer-events:auto">Start now</button></div></div>
       </div>
       <div class="bar" id="bar" aria-hidden="true"><i></i></div>
+      <div class="typewrap" id="typeWrap" hidden><textarea class="typed" id="typeBox" placeholder="Type your answer here. It sends itself when time's up." aria-label="Your answer" disabled></textarea></div>
       <div class="ctrl">
         <button class="btn go" type="button" id="start">Start</button>
         <button class="btn stop" type="button" id="stop" hidden>Stop and review</button>
@@ -173,7 +203,7 @@
         <p class="note" style="margin:0" id="histSub"></p>
         <div class="hist" id="hist" aria-hidden="true"></div>
       </div>
-      <p class="note" style="margin-top:12px">Prefer typing? <a href="/#interview" style="color:#3A5A00;font-weight:600">Do a mock interview by text</a>.</p>
+      <p class="note" style="margin-top:12px">Prefer typing? Pick Type under How you'll answer.</p>
     </aside>
   </div>
 
@@ -181,7 +211,7 @@
     <div class="lvl" id="lvl"></div>
     <div class="studio">
       <div>
-        <div class="replay"><h3>Watch it back</h3><video id="play" controls playsinline></video><audio id="playA" controls hidden style="width:100%"></audio>
+        <div class="replay" id="replayBox"><h3>Watch it back</h3><video id="play" controls playsinline></video><audio id="playA" controls hidden style="width:100%"></audio>
           <div class="tl" id="tl" role="slider" aria-label="Jump in your answer" tabindex="0"></div>
           <div class="legend"><span><i style="background:#B54708"></i>Filler word</span><span><i style="background:#DCE2EC"></i>Pause of 2+ seconds</span><span>Tap the timeline or a line below to jump there</span></div>
           <div class="trans" id="trans"></div>
@@ -196,6 +226,18 @@
           <p><b>Delivery</b> is measured by code on this device: pace (120 to 165 words a minute is easy to follow), filler words per minute, pauses of 2+ seconds, and length for this kind of question. <b>Content</b> (answers the question, structure, specifics) is graded by AI from your transcript, like a recruiter would: 3 is solid, 5 is rare. Your level is the two together. These are practice estimates, not a prediction of any real interview.</p>
           <p>We don't grade eye contact or facial expression.</p>
         </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="rpt" id="rpt" aria-live="polite">
+    <div class="lvl" id="rLvl"></div>
+    <div class="studio">
+      <div class="fb"><h3>Question by question</h3><div id="rRows"></div></div>
+      <div>
+        <div class="scores" id="rScores"></div>
+        <div class="fb" id="rFix"></div>
+        <div class="ctrl"><button class="btn go" type="button" id="newIv">Start a new interview</button></div>
       </div>
     </div>
   </section>
@@ -214,7 +256,10 @@
     behavioral: { len: [60, 120], limit: 150, label: "Behavioral", tip: "Tell a real story: Situation, Task, what YOU did, and the Result. A number in the result makes it stick." },
     technical: { len: [45, 150], limit: 180, label: "Technical", tip: "Think out loud: say what you're solving, walk through your approach, then check it or name a trade-off." },
     company: { len: [45, 120], limit: 150, label: "Company interview", tip: "Show you know what they do, and tie your answer to the role." },
+    mixed: { len: [45, 120], limit: 150, label: "Mixed interview", tip: "" },
   };
+  // Mixed = how most first rounds go: it opens with "Tell me about yourself", then switches between stories and your field.
+  const mixedKind = (i) => i === 0 ? "pitch" : i % 2 ? "behavioral" : "technical";
   const PITCH = [
     "Tell me about yourself.",
     "You walk up to a recruiter's booth at the career fair. Introduce yourself in 30 seconds.",
@@ -250,7 +295,12 @@
   const TRACKS = [["any", "Any major (common questions)"], ["mechanical", "Mechanical and aerospace"], ["electrical", "Electrical and computer"], ["civil", "Civil and construction"], ["software", "Software and computer science"], ["data", "Data and analytics"], ["business", "Business, finance, consulting"], ["marketing", "Marketing and communications"], ["health", "Health and nursing"], ["science", "Science and research"]];
   const MAJOR_TRACK = [[/mechanic|aerospace|ocean/i, "mechanical"], [/electric|computer eng/i, "electrical"], [/civil|construct|building|architect/i, "civil"], [/computer sci|software|cyber|information tech/i, "software"], [/data|statistic|math/i, "data"], [/financ|business|account|econom|manage|consult/i, "business"], [/market|communicat|journal|media|advert/i, "marketing"], [/nurs|health|medic|pre-?med|kinesi|public health|pharm/i, "health"], [/biolog|chemis|physics|neuro|environment|science/i, "science"]];
 
-  const S = { mode: "behavioral", track: "any", q: "", tip: "", own: false, used: new Set(), company: "", role: "", history: [] };
+  const S = { mode: "behavioral", qk: "behavioral", track: "any", q: "", tip: "", own: false, used: new Set(), company: "", role: "", history: [], round: null, mixN: 0,
+    n: 1, lim: 0, ans: "talk", read: false, voice: "", rate: 1.15 };
+  const ls = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
+  try { const o = JSON.parse(ls.get("btp_iv_setup") || "{}"); if ([1, 3, 5, 8].includes(o.n)) S.n = o.n; if ([0, 60, 90, 120, 180].includes(o.lim)) S.lim = o.lim; if (o.ans === "type") S.ans = "type"; if (o.read === true) S.read = true; if (MODES[o.mode]) S.mode = o.mode; } catch {}
+  S.voice = ls.get("btp_iv_voice") || ""; S.rate = Number(ls.get("btp_iv_rate")) || 1.15;
+  const limitOf = () => S.lim || MODES[S.qk].limit;
   const params = new URLSearchParams(location.search);
   if (MODES[params.get("mode")]) S.mode = params.get("mode");
   if (params.get("company")) { S.mode = "company"; S.company = params.get("company").slice(0, 100); }
@@ -263,29 +313,84 @@
 
   function paintMode(){
     document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
-    $("trackL").hidden = S.mode !== "technical"; $("coL").hidden = $("roleL").hidden = S.mode !== "company";
-    const M = MODES[S.mode]; $("qk").textContent = M.label; $("qlen").textContent = `Aim for ${M.len[0]} to ${M.len[1]} seconds`;
+    $("trackL").hidden = S.mode !== "technical" && S.mode !== "mixed"; $("coL").hidden = $("roleL").hidden = S.mode !== "company";
+  }
+  function newRound(){ S.round = S.n > 1 ? { n: S.n, i: 0, items: [] } : null; S.history = []; S.mixN = 0; $("rpt").classList.remove("on"); }
+  function paintQHead(){
+    const M = MODES[S.qk]; $("qk").textContent = (S.mode === "mixed" ? "Mixed · " + M.label : M.label) + (S.round ? ` · Question ${S.round.i + 1} of ${S.round.n}` : "");
+    $("qlen").textContent = `Aim for ${M.len[0]} to ${M.len[1]} seconds`; $("qtip").textContent = M.tip;
   }
   async function pickQuestion(){
-    S.own = false; const M = MODES[S.mode]; $("qtip").textContent = M.tip;
-    if (S.mode === "company") {
+    S.own = false;
+    const i = S.round ? S.round.i : S.mixN++;
+    S.qk = S.mode === "mixed" ? mixedKind(i) : S.mode;
+    paintQHead(); const M = MODES[S.qk];
+    if (S.mode === "mixed" && S.qk === "pitch" && i === 0) { S.q = PITCH[0]; S.used.add(S.q); $("qtext").textContent = S.q; return; }
+    if (S.qk === "company") {
       S.company = $("co").value.trim(); S.role = $("role").value.trim();
       if (!S.company) { S.q = "Type a company above, then press Different question."; $("qtext").textContent = S.q; return; }
       $("qtext").textContent = "Getting a question about " + S.company + "…";
       try {
-        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_turn", input: { company: S.company, role: S.role || "intern", kind: "mixed", total: 8, limit: M.limit, spoken: true, major, history: S.history.slice(-6) } }) });
+        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_turn", input: { company: S.company, role: S.role || "intern", kind: "mixed", total: S.round ? S.round.n : 8, limit: limitOf(), spoken: S.ans === "talk", major, history: S.history.slice(-6) } }) });
         const j = await r.json(); if (!r.ok) throw new Error(j.error || "Couldn't get a question");
         const o = JSON.parse(String(j.text).slice(String(j.text).indexOf("{"), String(j.text).lastIndexOf("}") + 1));
         S.q = String(o.next || "").slice(0, 400) || "Why do you want to work at " + S.company + "?";
       } catch (e) { S.q = `Why do you want to work at ${S.company}, and what would you bring to this role?`; }
       $("qtext").textContent = S.q; return;
     }
-    const bank = S.mode === "pitch" ? PITCH : S.mode === "technical" ? TECH[S.track] || TECH.any : BEHAVIORAL;
+    const bank = S.qk === "pitch" ? PITCH : S.qk === "technical" ? TECH[S.track] || TECH.any : BEHAVIORAL;
     let pool = bank.filter((q) => !S.used.has(q)); if (!pool.length) { bank.forEach((q) => S.used.delete(q)); pool = bank.slice(); }
     S.q = pool[Math.floor(Math.random() * pool.length)]; S.used.add(S.q); $("qtext").textContent = S.q;
   }
-  document.querySelectorAll(".mode").forEach((b) => b.addEventListener("click", () => { if (REC.on) return; S.mode = b.dataset.mode; paintMode(); pickQuestion(); track("iv_mode", { mode: S.mode }); }));
-  $("track").addEventListener("change", (e) => { S.track = e.target.value; if (S.mode === "technical") pickQuestion(); });
+  const saveSetup = () => ls.set("btp_iv_setup", JSON.stringify({ n: S.n, lim: S.lim, ans: S.ans, read: S.read, mode: S.mode }));
+  document.querySelectorAll(".mode").forEach((b) => b.addEventListener("click", () => { if (REC.on) return; S.mode = b.dataset.mode; saveSetup(); paintMode(); newRound(); pickQuestion(); track("iv_mode", { mode: S.mode }); }));
+  $("track").addEventListener("change", (e) => { S.track = e.target.value; if (S.qk === "technical") pickQuestion(); });
+  // ── setup: length, time, talk or type ──
+  $("nQ").value = String(S.n); $("tLim").value = String(S.lim); $("ansBy").value = S.ans;
+  $("nQ").addEventListener("change", (e) => { if (REC.on) return; S.n = +e.target.value; saveSetup(); newRound(); $("res").classList.remove("on"); pickQuestion(); });
+  $("tLim").addEventListener("change", (e) => { S.lim = +e.target.value; saveSetup(); });
+  $("ansBy").addEventListener("change", (e) => { S.ans = e.target.value; saveSetup(); paintAns(); });
+  function paintAns(){
+    const typing = S.ans === "type";
+    $("stage").classList.toggle("mini", typing); $("typeWrap").hidden = !typing; $("livebox").hidden = typing; $("useCam").parentElement.hidden = typing;
+    if (!REC.on) $("camOff").innerHTML = typing ? "<b>Ready when you are</b>Press Start. The question shows, you get time to think, then the clock runs while you type." : "<b>Ready when you are</b>Press Start. We'll ask for your camera and microphone. Prefer no camera? Untick Camera and it records your voice only.";
+  }
+  // ── the interviewer's voice (your device's own voices, most natural first, no novelty voices) ──
+  const canSpeak = "speechSynthesis" in window;
+  const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|deranged|hysterical|pipe|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+  function vScore(v){ const n = v.name || ""; let s = 0;
+    if (/natural|neural/i.test(n)) s += 60; if (/premium|enhanced/i.test(n)) s += 45; if (/online/i.test(n)) s += 20; if (/^google/i.test(n)) s += 30;
+    if (/\b(ava|samantha|allison|susan|zoe|evan|nathan|aria|jenny|guy|davis|emma|brian|andrew|christopher|michelle|libby|sonia|ryan|tom|serena|daniel|karen|moira)\b/i.test(n)) s += 15;
+    if (/^en[-_]US/i.test(v.lang)) s += 10; else if (/^en/i.test(v.lang)) s += 5; if (v.localService === false) s += 3; return s; }
+  const voices = () => { try { return speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang) && !NOVELTY.test(v.name)).sort((a, b) => vScore(b) - vScore(a)).slice(0, 10); } catch { return []; } };
+  function vLabel(v){ const region = { "en-US": "US", "en-GB": "UK", "en-AU": "Australia", "en-CA": "Canada", "en-IE": "Ireland", "en-IN": "India", "en-ZA": "South Africa", "en-NZ": "New Zealand" }[String(v.lang).replace("_", "-")] || v.lang;
+    const nat = /natural|neural|premium|enhanced/i.test(v.name);
+    const nm = v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*Online\s*/i, " ").replace(/\s*\((Natural|Neural|Premium|Enhanced)\)/ig, "").replace(/\s*-\s*English.*$/i, "").replace(/\s+/g, " ").trim();
+    return `${nm} · ${region}${nat ? " · most natural" : ""}`; }
+  const pickVoice = () => { const all = voices(); return all.find((v) => v.voiceURI === S.voice) || all[0] || null; };
+  function paintVoices(){
+    const all = voices(), cur = pickVoice();
+    $("voice").innerHTML = all.length ? all.map((v) => `<option value="${esc(v.voiceURI)}" data-noi18n>${esc(vLabel(v))}</option>`).join("") : `<option value="">Your device's default voice</option>`;
+    if (cur) $("voice").value = cur.voiceURI;
+  }
+  function paintVoiceBar(){ $("voiceL").hidden = $("rateL").hidden = $("hear").hidden = $("vnote").hidden = !S.read; }
+  function hush(){ try { canSpeak && speechSynthesis.cancel(); } catch {} }
+  function say(text){ return new Promise((done) => {
+    if (!canSpeak) return done(); hush();
+    const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+    u.rate = S.rate; let moved = false; const go = () => { if (!moved) { moved = true; done(); } };
+    u.onend = go; u.onerror = go; setTimeout(go, Math.min(30000, 2000 + text.length * 70 / S.rate));   // a broken voice never gets stuck
+    REC.sayDone = go; speechSynthesis.speak(u); }); }
+  // iPhones only let a page talk from inside a tap: a silent word right away unlocks the voice for the question that follows
+  const prime = () => { if (!S.read || !canSpeak) return; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} };
+  if (canSpeak) {
+    $("voiceBar").hidden = false; $("readQ").checked = S.read; $("rate").value = String(S.rate); paintVoices(); paintVoiceBar();
+    try { speechSynthesis.addEventListener("voiceschanged", paintVoices); } catch {}
+    $("readQ").addEventListener("change", (e) => { S.read = e.target.checked; saveSetup(); paintVoiceBar(); });
+    $("voice").addEventListener("change", (e) => { S.voice = e.target.value; ls.set("btp_iv_voice", S.voice); });
+    $("rate").addEventListener("change", (e) => { S.rate = +e.target.value; ls.set("btp_iv_rate", String(S.rate)); });
+    $("hear").addEventListener("click", () => say("Hi, thanks for coming in today. Let's start with you, tell me a little about yourself."));
+  }
   $("qnext").addEventListener("click", () => !REC.on && pickQuestion());
   $("co").addEventListener("change", () => { if (S.mode === "company" && !REC.on) { S.history = []; pickQuestion(); } });
   $("qown").addEventListener("click", () => { if (REC.on) return; const row = $("ownRow"); row.hidden = !row.hidden; $("qown").setAttribute("aria-expanded", String(!row.hidden)); if (!row.hidden) $("ownQ").focus(); });
@@ -299,22 +404,56 @@
   if (!SR) $("txNote").textContent = "This browser can't turn speech into text. After you record, type roughly what you said and we'll grade it.";
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+  async function countdown(n, top, bottom, btn){
+    REC.think = n; $("countT").textContent = top; $("countB").textContent = bottom; $("skipThink").textContent = btn; $("countN").textContent = n; $("count").classList.add("on");
+    await new Promise((done) => { const tick = () => { REC.think--; $("countN").textContent = Math.max(0, REC.think); if (REC.think <= 0) { clearInterval(iv); done(); } };
+      const iv = setInterval(tick, 1000); $("skipThink").onclick = () => { clearInterval(iv); done(); }; });
+    $("count").classList.remove("on");
+  }
+  async function readOut(){
+    if (!S.read || !canSpeak) return;
+    $("countT").textContent = "Your interviewer is asking"; $("countN").textContent = "…"; $("countB").textContent = ""; $("skipThink").textContent = "Skip";
+    $("count").classList.add("on"); $("skipThink").onclick = () => { hush(); REC.sayDone && REC.sayDone(); };
+    await say(S.q); $("count").classList.remove("on");
+  }
   async function start(){
-    if (REC.on) return;
-    $("res").classList.remove("on"); $("permNote").textContent = "";
+    if (REC.on || REC.busy) return;
+    prime();
+    $("res").classList.remove("on"); $("rpt").classList.remove("on"); $("permNote").textContent = "";
+    if (S.ans === "type") { REC.busy = true; $("start").disabled = true; $("camOff").innerHTML = "<b>Your question is up top</b>Type your answer in the box below."; await readOut();
+      if ($("useThink").checked) await countdown(15, "Think about your answer", "The clock starts when the count ends", "Start now");
+      REC.busy = false; beginTyped(); return; }
     REC.cam = $("useCam").checked;
     try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: REC.cam ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } } : false }); }
     catch (e) { $("permNote").innerHTML = `<span class="err">We couldn't use your ${REC.cam ? "camera or microphone" : "microphone"}.</span> Allow it in your browser's site settings (the icon next to the address), then press Start again.${REC.cam ? " Or untick Camera to record your voice only." : ""}`; return; }
     const v = $("cam"); $("camOff").hidden = true;
     if (REC.cam) { v.srcObject = REC.stream; v.hidden = false; $("micDot").hidden = true; } else { v.hidden = true; $("micDot").hidden = false; }
-    $("start").disabled = true;
-    if ($("useThink").checked) {
-      REC.think = 15; $("countN").textContent = REC.think; $("count").classList.add("on");
-      await new Promise((done) => { const tick = () => { REC.think--; $("countN").textContent = Math.max(0, REC.think); if (REC.think <= 0) { clearInterval(iv); done(); } };
-        const iv = setInterval(tick, 1000); $("skipThink").onclick = () => { clearInterval(iv); done(); }; });
-      $("count").classList.remove("on");
-    }
-    begin();
+    $("start").disabled = true; REC.busy = true;
+    await readOut();
+    if ($("useThink").checked) await countdown(15, "Think about your answer", "Recording starts when the count ends", "Start now");
+    REC.busy = false; begin();
+  }
+  function lockSetup(on){ document.querySelectorAll(".mode,#qnext,#qown,#nQ,#ansBy,#track,#co,#role").forEach((b) => b.disabled = on); }
+  // Typing: same question, same think time and clock; it sends itself when time's up (like the old text interview).
+  function beginTyped(){
+    REC.on = true; REC.typing = true; REC.levels = []; REC.finals = []; REC.t0 = performance.now();
+    const box = $("typeBox"); box.value = ""; box.disabled = false; box.focus();
+    $("stop").textContent = "Done, grade it"; $("stop").hidden = false; $("start").hidden = true; $("clock").hidden = false; $("stage").classList.add("recording"); lockSetup(true);
+    const M = MODES[S.qk], lim = limitOf();
+    REC.timer = setInterval(() => { const s = (performance.now() - REC.t0) / 1000; $("clock").textContent = fmt(s) + " / " + fmt(lim);
+      const bar = $("bar"); bar.querySelector("i").style.width = Math.min(100, s / lim * 100) + "%"; bar.classList.toggle("over", s > M.len[1]);
+      if (s >= lim) stop(); }, 250);
+    track("iv_record", { mode: S.qk, typed: true });
+  }
+  function finishTyped(){
+    const secs = (performance.now() - REC.t0) / 1000, box = $("typeBox"), t = box.value.trim(); box.disabled = true; REC.typing = false;
+    $("stage").classList.remove("recording"); $("stop").hidden = true; $("stop").textContent = "Stop and review"; $("start").hidden = false; $("start").disabled = false; $("start").textContent = "Answer again"; $("clock").hidden = true; lockSetup(false);
+    $("camOff").innerHTML = "<b>Sent</b>Scroll down for your grade.";
+    const m = measure(t, secs); m.typed = true; REC.last = { secs, m, text: t, segs: [], typed: true };
+    $("replayBox").hidden = true; $("res").classList.add("on"); paintScores(m, null); paintNext();
+    if (words(t).length < 8) { $("fb").innerHTML = `<h3>Not enough to grade</h3><p class="note" style="margin:0">Write a few full sentences, then press Answer again.</p>`; save(null, null, m); roundStore(null, null, m); }
+    else review(t, m);
+    $("res").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function begin(){
     REC.on = true; REC.chunks = []; REC.levels = []; REC.finals = []; REC.interim = ""; REC.t0 = performance.now();
@@ -338,14 +477,14 @@
       r.onerror = (e) => { if (e.error === "not-allowed") $("txNote").textContent = "Speech to text is blocked in this browser. After you record, type roughly what you said."; };
       r.start(); REC.speech = r; } catch { REC.speech = null; } }
     $("stage").classList.add("recording"); $("stop").hidden = false; $("start").hidden = true; $("clock").hidden = false;
-    document.querySelectorAll(".mode,#qnext,#qown").forEach((b) => b.disabled = true);
-    const M = MODES[S.mode];
-    REC.timer = setInterval(() => { const s = (performance.now() - REC.t0) / 1000; $("clock").textContent = fmt(s);
-      const bar = $("bar"); bar.querySelector("i").style.width = Math.min(100, s / M.len[1] * 100) + "%"; bar.classList.toggle("over", s > M.len[1]);
-      if (s >= M.limit) stop(); paintLive(); }, 250);
-    track("iv_record", { mode: S.mode });
+    lockSetup(true);
+    const M = MODES[S.qk], lim = limitOf();
+    REC.timer = setInterval(() => { const s = (performance.now() - REC.t0) / 1000; $("clock").textContent = fmt(s) + " / " + fmt(lim);
+      const bar = $("bar"); bar.querySelector("i").style.width = Math.min(100, s / lim * 100) + "%"; bar.classList.toggle("over", s > M.len[1]);
+      if (s >= lim) stop(); paintLive(); }, 250);
+    track("iv_record", { mode: S.qk });
   }
-  function stop(){ if (!REC.on) return; REC.on = false; clearInterval(REC.timer); cancelAnimationFrame(REC.raf); try { REC.speech && REC.speech.stop(); } catch {} try { REC.rec.state !== "inactive" && REC.rec.stop(); } catch { finish(); } }
+  function stop(){ if (!REC.on) return; REC.on = false; clearInterval(REC.timer); if (REC.typing) return finishTyped(); cancelAnimationFrame(REC.raf); try { REC.speech && REC.speech.stop(); } catch {} try { REC.rec.state !== "inactive" && REC.rec.stop(); } catch { finish(); } }
   $("start").addEventListener("click", start); $("stop").addEventListener("click", stop);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && REC.on) stop(); });
 
@@ -376,7 +515,7 @@
   }
   // delivery score, rules in "How we score this"
   function delivery(m){
-    const [lo, hi] = MODES[S.mode].len;
+    const [lo, hi] = MODES[S.qk].len;
     if (m.typed) { const len = m.secs < 15 ? 1 : m.secs >= lo && m.secs <= hi ? 5 : m.secs >= lo - 15 && m.secs <= hi + 15 ? 4 : 3; const pz = m.pauses <= 1 ? 5 : m.pauses === 2 ? 4 : m.pauses <= 4 ? 3 : 2;
       return { pace: null, fill: null, pz, len, score: Math.round((pz + len) / 2 * 2) / 2 }; }   // typed: pace and fillers can't be measured
     const pace = !m.wpm ? 0 : m.words < 15 ? 1 : m.wpm >= 120 && m.wpm <= 165 ? 5 : m.wpm >= 105 && m.wpm <= 180 ? 4 : m.wpm >= 90 && m.wpm <= 195 ? 3 : 2;
@@ -393,7 +532,7 @@
     REC.stream && REC.stream.getTracks().forEach((t) => t.stop());
     $("stage").classList.remove("recording"); $("stop").hidden = true; $("start").hidden = false; $("start").disabled = false; $("start").textContent = "Record again"; $("clock").hidden = true;
     $("cam").hidden = true; $("micDot").hidden = true; $("camOff").hidden = false; $("camOff").innerHTML = "<b>Saved on this device</b>Scroll down to watch it back.";
-    document.querySelectorAll(".mode,#qnext,#qown").forEach((b) => b.disabled = false);
+    lockSetup(false); $("replayBox").hidden = false;
     REC.blob = new Blob(REC.chunks, { type: (REC.rec && REC.rec.mimeType) || (REC.cam ? "video/webm" : "audio/webm") });
     if (REC.url) URL.revokeObjectURL(REC.url); REC.url = URL.createObjectURL(REC.blob);
     const isVid = REC.cam; $("play").hidden = !isVid; $("playA").hidden = isVid;
@@ -403,7 +542,7 @@
     const m = measure(text, secs);
     REC.last = { secs, m, text, segs: REC.finals.slice() };
     $("res").classList.add("on");
-    paintReplay(); paintScores(m, null);
+    paintReplay(); paintScores(m, null); paintNext();
     if (words(text).length < 8) { askTyped(); } else review(text, m);
     $("res").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
   }
@@ -439,14 +578,14 @@
       sc("Pace", d.pace, m.typed ? "Not measured, you typed your answer" : m.wpm ? `${m.wpm} words a minute${m.wpm < 120 ? ", a bit slow" : m.wpm > 165 ? ", a bit fast" : ", easy to follow"}` : "Not enough words to measure")
       + sc("Filler words", d.fill, m.typed ? "Not measured, you typed your answer" : `${m.fillers} caught, ${m.perMin} a minute`)
       + sc("Pauses", d.pz, m.pauses ? `${m.pauses} of 2+ seconds, longest ${m.longest.toFixed(1)}s` : "No long pauses")
-      + sc("Length", d.len, `${m.secs}s, aim for ${MODES[S.mode].len[0]} to ${MODES[S.mode].len[1]}s`)
-      + (ai ? sc("Answers the question", ai.relevance, "Graded by AI from your words") + sc(S.mode === "pitch" ? "Pitch structure" : S.mode === "technical" ? "Clear reasoning" : "Story (STAR)", ai.structure, "Graded by AI") + sc("Specifics", ai.specifics, "Names, tools, numbers, results") : "");
+      + sc("Length", d.len, `${m.secs}s, aim for ${MODES[S.qk].len[0]} to ${MODES[S.qk].len[1]}s`)
+      + (ai ? sc("Answers the question", ai.relevance, "Graded by AI from your words") + sc(S.qk === "pitch" ? "Pitch structure" : S.qk === "technical" ? "Clear reasoning" : "Story (STAR)", ai.structure, "Graded by AI") + sc("Specifics", ai.specifics, "Names, tools, numbers, results") : "");
     return level;
   }
   async function review(text, m){
     $("fb").innerHTML = `<h3>Feedback on what you said</h3><div class="skel"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div>`;
     try {
-      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_review", input: { mode: S.mode, question: S.q, transcript: text, company: S.mode === "company" ? S.company : "", role: S.role, major, metrics: { secs: m.secs, wpm: m.wpm, fillers: m.fillers, pauses: m.pauses } } }) });
+      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "interview_review", input: { mode: S.qk, question: S.q, transcript: text, company: S.qk === "company" ? S.company : "", role: S.role, major, metrics: { secs: m.secs, wpm: m.wpm, fillers: m.fillers, pauses: m.pauses } } }) });
       let j = {}; try { j = await r.json(); } catch {} if (!r.ok || !j.text) throw new Error(j.error || "Couldn't grade this one right now");
       let o; try { const raw = String(j.text); o = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); } catch { throw new Error("Couldn't grade this one right now"); }
       const n = (v) => Math.max(0, Math.min(5, +v || 0)), ai = { relevance: n(o.relevance), structure: n(o.structure), specifics: n(o.specifics), summary: String(o.summary || "").slice(0, 240) };
@@ -457,17 +596,18 @@
         ${(o.fixes || []).length ? `<p style="margin:12px 0 0"><b>Make it stronger</b></p><ul>${o.fixes.slice(0, 3).map((f) => `<li><b>${esc(String(f.what || "").slice(0, 80))}.</b> ${esc(String(f.how || "").slice(0, 240))}</li>`).join("")}</ul>` : ""}
         ${o.opening ? `<div class="open"><b>Try opening with:</b> “${esc(String(o.opening).slice(0, 300))}”</div>` : ""}
         <p class="note">Written by AI from your transcript. It can miss things, so use what helps.</p>`;
-      save(level, ai, m); track("iv_reviewed", { mode: S.mode, level });
-      if (S.mode === "company") S.history.push({ q: S.q, a: text.slice(0, 2000), secs: m.secs });
+      save(level, ai, m); track("iv_reviewed", { mode: S.qk, level, round: S.round ? S.round.n : 1 });
+      roundStore(level, ai, m, (o.fixes || []).map((f) => String(f.what || "").slice(0, 80)).filter(Boolean));
+      if (S.qk === "company") S.history.push({ q: S.q, a: text.slice(0, 2000), secs: m.secs });
     } catch (e) {
       $("fb").innerHTML = `<h3>Feedback on what you said</h3><p class="err">${esc(e.message || "Couldn't grade this one")}.</p><div class="ctrl"><button class="btn sm" type="button" id="retryAI">Try again</button></div>`;
-      $("retryAI").onclick = () => review(text, m); save(null, null, m);
+      $("retryAI").onclick = () => review(text, m); save(null, null, m); roundStore(null, null, m);
     }
   }
   // progress on this device only (scores, never the video or transcript)
   function save(level, ai, m){
     let h = []; try { h = JSON.parse(localStorage.getItem("btp_iv_hist") || "[]"); } catch {}
-    h.push({ t: Date.now(), mode: S.mode, level, d: delivery(m).score, wpm: m.wpm, f: m.fillers }); h = h.slice(-50);
+    h.push({ t: Date.now(), mode: S.qk, level, d: delivery(m).score, wpm: m.wpm, f: m.fillers }); h = h.slice(-50);
     try { localStorage.setItem("btp_iv_hist", JSON.stringify(h)); } catch {} paintHist();
   }
   function paintHist(){
@@ -477,11 +617,44 @@
     $("histSub").textContent = `${graded.length} graded answer${graded.length === 1 ? "" : "s"} on this device. Last ${last.length} levels:`;
     $("hist").innerHTML = last.map((x) => `<i style="height:${x.level / 5 * 100}%" title="Level ${x.level}"></i>`).join("");
   }
-  $("again").addEventListener("click", () => { $("res").classList.remove("on"); scrollTo({ top: 0, behavior: "smooth" }); start(); });
-  $("nextQ").addEventListener("click", () => { $("res").classList.remove("on"); pickQuestion(); scrollTo({ top: 0, behavior: "smooth" }); });
+  // ── a full interview: one question after another, then a report card ──
+  function roundStore(level, ai, m, fixes){
+    if (!S.round) return;
+    S.round.items[S.round.i] = { q: S.q, kind: S.qk, level, ai, d: delivery(m).score, secs: m.secs, fixes: fixes || [] }; paintNext();
+  }
+  function paintNext(){
+    const R = S.round, b = $("nextQ");
+    $("again").textContent = S.ans === "type" ? "Answer this one again" : "Try this question again";
+    if (!R) { b.textContent = "Next question"; return; }
+    b.textContent = R.i + 1 < R.n ? `Next question (${R.i + 2} of ${R.n})` : "See my interview report";
+  }
+  $("again").addEventListener("click", () => { prime(); $("res").classList.remove("on"); scrollTo({ top: 0, behavior: "smooth" }); start(); });
+  $("nextQ").addEventListener("click", async () => {
+    if (S.round && S.round.i + 1 >= S.round.n) return report();
+    prime(); $("res").classList.remove("on"); scrollTo({ top: 0, behavior: "smooth" });
+    if (S.round) { S.round.i++; await pickQuestion(); start(); } else pickQuestion();   // in an interview the next question comes right away
+  });
+  function report(){
+    const R = S.round, done = R.items.filter((x) => x && x.level), avg = (k) => done.length ? done.reduce((a, x) => a + x.ai[k], 0) / done.length : 0;
+    const lvl = done.length ? Math.max(1, Math.min(5, Math.round(done.reduce((a, x) => a + x.level, 0) / done.length))) : 0;
+    $("rLvl").innerHTML = `${ring(lvl)}<div class="t"><span>Your interview · ${done.length} of ${R.n} answers graded · practice estimate</span><b>${lvl ? `Level ${lvl}: ${LEVELS[lvl]}` : "Not enough graded answers"}</b><p>${done.length ? `Delivery ${(Math.round(done.reduce((a, x) => a + x.d, 0) / done.length * 2) / 2)} / 5 on average, measured on this device. Content graded by AI from your words.` : "Answer a few questions with enough words to grade, then try again."}</p></div>`;
+    $("rRows").innerHTML = R.items.map((x, n) => x ? `<div class="rrow"><span class="n">${n + 1}</span><div class="q">${esc(x.q)}<small>${esc(MODES[x.kind].label)} · ${x.secs}s</small></div><b class="l">${x.level ? `Level ${x.level}` : "Not graded"}</b></div>` : "").join("");
+    const sc = (name, v) => `<div class="sc"><div class="top"><span>${name}</span><b>${done.length ? `${Math.round(v * 2) / 2} / 5` : "-"}</b></div>${dots(v)}</div>`;
+    $("rScores").innerHTML = sc("Answers the question", avg("relevance")) + sc("Structure", avg("structure")) + sc("Specifics", avg("specifics"))
+      + sc("Delivery", done.length ? done.reduce((a, x) => a + x.d, 0) / done.length : 0);
+    const cnt = {}; done.forEach((x) => x.fixes.forEach((f) => { const k = f.toLowerCase(); cnt[k] = cnt[k] || [f, 0]; cnt[k][1]++; }));
+    const top = Object.values(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const weak = done.length ? [["relevance", "Answer the exact question first, then add the story."], ["structure", "Give every story a beginning, what you did, and how it ended."], ["specifics", "Name the tool, the number, the result."]].sort((a, b) => avg(a[0]) - avg(b[0]))[0] : null;
+    $("rFix").innerHTML = `<h3>Work on next</h3>${weak ? `<p style="margin:6px 0 0">${esc(weak[1])}</p>` : ""}${top.length ? `<ul>${top.map(([f, k]) => `<li>${esc(f)}${k > 1 ? ` <span class="note">(${k} answers)</span>` : ""}</li>`).join("")}</ul>` : ""}<p class="note">Practice estimates, not a prediction of any real interview. We don't grade eye contact.</p>`;
+    $("res").classList.remove("on"); $("rpt").classList.add("on");
+    $("rpt").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+    track("iv_report", { n: R.n, graded: done.length, level: lvl });
+  }
+  $("newIv").addEventListener("click", () => { newRound(); pickQuestion(); scrollTo({ top: 0, behavior: "smooth" }); });
 
-  if (!navigator.mediaDevices || !window.MediaRecorder) { $("camOff").innerHTML = "<b>This browser can't record here</b>Try the latest Chrome, Edge or Safari. You can still practice by text."; $("start").disabled = true; }
-  paintMode(); pickQuestion(); paintHist();
+  if (!navigator.mediaDevices || !window.MediaRecorder) { $("ansBy").querySelector('[value="talk"]').disabled = true; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { S.ans = "type"; $("ansBy").value = "type"; }
+  paintMode(); paintAns(); newRound(); pickQuestion(); paintHist();
 })();
 </script>
 </body>
