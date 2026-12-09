@@ -20,6 +20,11 @@ assert.doesNotMatch(page, /prompt\(/, "no browser prompt dialogs");
 for (const id of ['id="nQ"', 'id="tLim"', 'id="ansBy"', 'id="readQ"', 'id="voice"', 'id="rate"', 'data-mode="mixed"', 'id="rpt"']) assert.ok(page.includes(id), "studio setup: " + id);
 assert.match(page, /btp_iv_voice/); assert.match(page, /btp_iv_setup/); assert.match(page, /See my interview report/);
 assert.match(page, /mode: S\.qk/, "each answer is graded as the kind of question it was (Mixed sends pitch/behavioral/technical)");
+// Dec 9 (owner: "chose a company… exactly the same way it was before"): company + role on every type, a brief, read aloud on by default
+assert.match(page, /id="co" data-pick="company"/); assert.match(page, /feature: "intel"/); assert.match(page, /kind: S\.mode, total/);
+assert.match(page, /read: true/, "read-aloud starts on");
+assert.match(fs.readFileSync(new URL("../season/index.html", import.meta.url), "utf8"), /"\/interview\/\?" \+ new URLSearchParams/, "My Season practice goes to the studio");
+assert.match(fs.readFileSync(new URL("../lib/companypage.js", import.meta.url), "utf8"), /\/interview\/\?company=/);
 const nav = fs.readFileSync(new URL("../nav.js", import.meta.url), "utf8");
 assert.match(nav, /\["\/interview\/", "Interview practice"/);
 console.log("✓ interview studio: on-device recording, code-measured delivery, AI grades content only, labeled estimates, in Tools");

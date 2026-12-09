@@ -9,7 +9,7 @@
 //   - Origin/Referer must be our own site. That only stops other websites' browsers — it is NOT authentication.
 //   - Per-visitor rate limit (rate_take), plus a site-wide hourly ceiling.
 //   - Every call reserves its worst-case cost against the monthly cap first (lib/aiusage.js callClaude). Fails closed.
-import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
+import { callClaude, callVoice, rateOk, AIError } from "../lib/aiusage.js";
 import { verifyClerkJWT, bearer } from "../lib/auth.js";
 import "../lib/resumecheck.js";   // Dec 2: exact resume checks (globalThis.btpResume), the same ones students see on the page
 const RC = () => globalThis.btpResume;
@@ -23,6 +23,8 @@ const ADVISING = `VT CAREER ADVISING RULES (follow them, they come from the stud
 const PER_IP_10MIN = 20;
 const SITE_PER_HOUR = 400;      // signed-in students, per hour, all together
 const ANON_PER_HOUR = 200;      // everyone not signed in, per hour, all together
+const VOICE_PER_10MIN = 40;    // AI interviewer voice clips per person (or IP), per 10 minutes
+const VOICE_SITE_PER_HOUR = 1500;
 
 const str = (v, n) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim().slice(0, n);
 const list = (v, n, len) => (Array.isArray(v) ? v : []).map((x) => str(x, len)).filter(Boolean).slice(0, n);
@@ -339,6 +341,25 @@ function sameSite(req) {
   try { return !!host && new URL(from).host.toLowerCase() === host; } catch { return false; }
 }
 
+// Dec 9: the Interview studio's AI interviewer voices. Lives here because Vercel is at its 12-function limit.
+// Input { text, voice } → audio/mpeg. Its own rate pool (a 5-question interview is ~6 clips), same monthly $ cap.
+async function voice(req, res, input) {
+  try {
+    if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI voices are not set up right now" });
+    const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+    let uid = null; try { uid = bearer(req) ? await verifyClerkJWT(bearer(req)) : null; } catch { uid = null; }
+    if (!(await rateOk(uid ? `voice-user:${uid}` : `voice-ip:${ip}`, 600, VOICE_PER_10MIN))) return res.status(429).json({ error: "Too many requests, try again in a few minutes" });
+    if (!(await rateOk("voice-site", 3600, VOICE_SITE_PER_HOUR))) return res.status(429).json({ error: "AI voices are very busy right now" });
+    const audio = await callVoice({ feature: "home_voice", text: input.text, voice: String(input.voice || "") });
+    res.setHeader("Content-Type", "audio/mpeg");
+    return res.status(200).send(audio);
+  } catch (e) {
+    if (e instanceof AIError) return res.status(e.status).json({ error: e.message });
+    console.error("[generate voice]", e);
+    return res.status(500).json({ error: "Something went wrong, try again" });
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -347,6 +368,7 @@ export default async function handler(req, res) {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   const feature = String(body?.feature || "");
+  if (feature === "voice") return voice(req, res, body.input || {});
   if (!Object.hasOwn(FEATURES, feature)) return res.status(400).json({ error: "Unknown AI feature" });
 
   try {

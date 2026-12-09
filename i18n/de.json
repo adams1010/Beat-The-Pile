@@ -1,6 +1,13 @@
 {
  "lang": "de",
  "strings": {
+  "AI voices come from OpenAI (the company behind ChatGPT): only the question's text is sent, never your answer, voice or video. If an AI voice is busy, your device reads the question instead.": "KI-Stimmen kommen von OpenAI (dem Unternehmen hinter ChatGPT): Gesendet wird nur der Text der Frage, nie deine Antwort, Stimme oder dein Video. Ist eine KI-Stimme ausgelastet, liest dein Gerät die Frage vor.",
+  "AI voices (ChatGPT)": "KI-Stimmen (ChatGPT)",
+  "Your device's voices": "Stimmen deines Geräts",
+"Company (optional)": "Unternehmen (optional)",
+"Start typing, like SAP or Lockheed Martin": "Tippe los, z. B. SAP oder Lockheed Martin",
+"Summer intern": "Sommerpraktikant",
+"Interview type": "Interviewart",
 "Add a question": "Frage hinzufügen",
 "Booth QR": "Stand-QR",
 "Booth QR for this fair": "Stand-QR für diese Messe",
