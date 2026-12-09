@@ -46,6 +46,9 @@
   h1{font-size:clamp(22px,5vw,28px);margin:10px 0 2px;letter-spacing:-.02em}
   .fairsel{margin:10px 0 0;width:100%;font:inherit;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px;border:0;background:#13233D;color:#fff}
   .fairsel.schoolsel{font-size:14px;padding:8px 12px}
+  .pasttog{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:500;color:#C9D2E3;cursor:pointer}.pasttog[hidden]{display:none}
+  .pasttog input{width:18px;height:18px;margin:0;accent-color:#B0F701}
+  .spk .showpast{margin-top:12px;font:inherit;font-size:14px;font-weight:600;color:#4A7000;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline}
   .fairmeta{font-size:13px;color:#5E6A80;margin:6px 0 0}
   /* Nov 29 (owner): school first. No school yet = only the picker shows on the fair tab. */
   #tab-fair.picking > :not(#schoolPick){display:none !important}
@@ -248,6 +251,7 @@
     <h1>Career Fair Mode</h1>
     <select class="fairsel schoolsel" id="schoolsel" aria-label="School" hidden></select>
     <select class="fairsel" id="fairsel" aria-label="Choose a career fair" hidden></select>
+    <label class="pasttog" id="pastTog" hidden><input type="checkbox" id="pastChk">Show past fairs</label>
     <p class="fairmeta" id="fairmeta"></p>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="fair" aria-selected="true">At the fair</button>
@@ -423,7 +427,7 @@
       ...at.filter((f) => !(f.date && f.date >= today)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))];
   }
   // Picking (a school, then a fair) = the fair tab shows only the picker card
-  function picking(on){ if (on) { S.walk = false; $("#tab-fair").classList.remove("walking"); } $("#tab-fair").classList.toggle("picking", on); $("#schoolPick").hidden = !on; $("#fairsel").hidden = on || !S.school; }
+  function picking(on){ if (on) { S.walk = false; $("#tab-fair").classList.remove("walking"); } $("#tab-fair").classList.toggle("picking", on); $("#schoolPick").hidden = !on; $("#fairsel").hidden = on || !S.school; $("#pastTog").hidden = $("#fairsel").hidden || !fairsAt(S.school).some(isPastF); }
   function setSchool(uid, fairId){
     S.school = uid ? String(uid) : null;
     $("#schoolsel").hidden = !S.school;
@@ -432,12 +436,24 @@
     $("#schoolsel").value = S.school;
     // every option says its term ("Business Horizons Career Fair · Spring 2027")
     const fairs = fairsAt(S.school);
-    $("#fairsel").innerHTML = fairs.map((f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`).join("");
+    fillFairsel(fairs, fairId || MINE.fairs[S.school] || store.get("iq_fair_v2"));
     // Then the fair: the one in the link, else the one you picked before at this school, else the only one; 2+ = you choose
     const lastId = store.get("iq_fair_v2");
     const pick = fairs.find((f) => f.id === fairId) || fairs.find((f) => f.id === MINE.fairs[S.school]) || fairs.find((f) => f.id === lastId) || (fairs.length === 1 ? fairs[0] : null);
     if (pick) { picking(false); pickFair(pick.id); return; }
     S.fair = null; $("#fairmeta").textContent = ""; picking(true); renderFairPick(fairs);
+  }
+  // Dec 9 (owner: "I don't want the list to be long, make it so people can toggle to see old fairs or not"): the fair menu
+  // and the picker list upcoming fairs only; "Show past fairs" (remembered per device, btp_fair_past, same key as the
+  // business Scan page) adds them in a "Past fairs" group. The fair you're on always stays in the menu.
+  const showPast = () => store.get("btp_fair_past") === "1";
+  const isPastF = (f) => !(f.date && f.date >= new Date().toISOString().slice(0, 10));
+  function fillFairsel(fairs, keepId){
+    const opt = (f) => `<option value="${esc(f.id)}">${esc(f.name + (f.term ? " · " + f.term : ""))}</option>`;
+    const up = fairs.filter((f) => !isPastF(f)), past = fairs.filter((f) => isPastF(f) && (showPast() || f.id === keepId));
+    $("#fairsel").innerHTML = up.map(opt).join("") + (past.length ? `<optgroup label="Past fairs">${past.map(opt).join("")}</optgroup>` : "");
+    $("#pastChk").checked = showPast();
+    $("#pastTog").hidden = $("#fairsel").hidden || !fairs.some(isPastF);
   }
   function renderFairPick(fairs){
     const today = new Date().toISOString().slice(0, 10), up = fairs.filter((f) => f.date && f.date >= today), past = fairs.filter((f) => !(f.date && f.date >= today));
@@ -445,7 +461,8 @@
       f.companies.length ? `${f.companies.length} employers` : "employer list not posted yet"].filter(Boolean).join(" · "))}</span></button>`;
     $("#schoolPick").innerHTML = `<div class="card spk"><h2>Which fair are you going to?</h2>
       ${up.length ? `<div class="fairs">${up.map(card).join("")}</div>` : ""}
-      ${past.length ? `<h3>Past fairs</h3><div class="fairs">${past.map(card).join("")}</div>` : ""}</div>`;
+      ${past.length ? (showPast() ? `<h3>Past fairs</h3><div class="fairs">${past.map(card).join("")}</div>` : `<button type="button" class="showpast" data-showpast>Show past fairs</button>`) : ""}</div>`;
+    const sp = $("#schoolPick [data-showpast]"); if (sp) sp.onclick = () => { store.set("btp_fair_past", "1"); renderFairPick(fairs); };
   }
   // Dec 2026 (owner: "every school has each feature"): any US college can be picked. A school we have no fairs for
   // gets a plain note, its career center link (schools/career.json, else its website) and "Add a fair" (owner-checked).
@@ -763,6 +780,7 @@
     if (e.target.closest(".star")) return toggleStar(c);
     if (e.target.closest(".exp")) { S.open.has(key) ? S.open.delete(key) : S.open.add(key); renderCompanies(); }
   });
+  $("#pastChk").onchange = (e) => { store.set("btp_fair_past", e.target.checked ? "1" : ""); if (S.school) { const cur = $("#fairsel").value; fillFairsel(fairsAt(S.school), S.fair && S.fair.id); $("#fairsel").value = cur; if ($("#tab-fair").classList.contains("picking")) renderFairPick(fairsAt(S.school)); } };
   $("#fairsel").onchange = (e) => { remember(S.school, e.target.value); pickFair(e.target.value); };
 
   // ── Game plan (★) ──
@@ -1061,7 +1079,7 @@ ${me}${email ? "\n" + email : ""}`;
     S.tab = b.dataset.tab;
     document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     ["fair", "follow", "resume"].forEach((t) => $("#tab-" + t).classList.toggle("hidden", t !== S.tab));
-    ["#schoolsel", "#fairsel", "#fairmeta"].forEach((s) => $(s).classList.toggle("hidden", S.tab !== "fair"));
+    ["#schoolsel", "#fairsel", "#fairmeta", "#pastTog"].forEach((s) => $(s).classList.toggle("hidden", S.tab !== "fair"));
     document.body.classList.toggle("ontabfair", S.tab === "fair");
     window.scrollTo(0, 0);
   });
