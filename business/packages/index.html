@@ -110,7 +110,7 @@
   function render(){
     const schools = [...new Set(upcoming().map((x) => x.school))].sort();
     const mySchools = [...new Set(upcoming().filter((x) => ((B && B.fairs) || []).includes(x.id)).map((x) => x.school))].sort();
-    const up = upcoming(), own = up.find((x) => ((B && B.fairs) || []).includes(x.id)), f = (fairOf(sel) && fairOf(sel).date >= today && fairOf(sel)) || own || up[0]; if (f) sel = f.id;
+    const up = upcoming(), f = (fairOf(sel) && fairOf(sel).date >= today && fairOf(sel)) || biz.pickFair(FAIRS, (B && B.fairs) || [], "") || null; if (f) { sel = f.id; biz.keepSchool(f.school); }   // Dec 9: never up[0] (the soonest fair anywhere)
     const v = B && B.status === "verified";
     const going = f ? (COUNTS.students[f.id] || 0) : 0, sf = schoolFairs(f);
     const goingSchool = sf.reduce((s, x) => s + (COUNTS.students[x.id] || 0), 0);
@@ -175,7 +175,7 @@
              ["If you go to 1 fair", (t) => money(t.price)],
              ["If you go to 2 fairs", (t) => money(t.scope === "school" ? t.price : t.price * 2)]]
             .map(([h, fn]) => `<tr><th scope="row">${h}</th>${P.tiers.map((t) => `<td${t.id === rec ? ' class="rec"' : ""}>${fn(t)}</td>`).join("")}</tr>`).join("")}
-        </tbody></table></div></section>` : `<div class="card"><p class="empty">No upcoming fairs listed right now. Missing yours? Email <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a>.</p></div>`}
+        </tbody></table></div></section>` : up.length ? `<div class="card"><p class="empty"><b>Pick your school above</b> to see packages for its career fairs. We remember it on every business page.</p></div>` : `<div class="card"><p class="empty">No upcoming fairs listed right now. Missing yours? Email <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a>.</p></div>`}
       <section class="card faq"><h2>Questions</h2><p class="sub">Tap a question to open it.</p>
         <h3 class="grp">What you get</h3>
         <details><summary>Do I need a package to scan students or send leads to my ATS?</summary><p>No. Every verified company page already includes: your company page with every open role (read from your own careers site), a booth QR for each fair you attend, scanning students' QR codes on your phone, a shared lead list with ratings, notes and stages, the connection to Greenhouse, Lever or Ashby (CSV for any other ATS), an after-fair report, info session RSVPs, and messaging the students you met. A package only changes one thing: where students see your company while they plan the fair.</p></details>
@@ -208,7 +208,7 @@
         <details><summary>Who can buy a package?</summary><p>Verified companies only. You confirm a work email at your company's domain, and we check every company before it can buy, scan or contact students, usually within a day.</p></details>
         <details><summary>We already use Handshake. Why add this?</summary><p>Keep Handshake: Beat the Pile runs next to it, with nothing to post, since your jobs are already here from your own careers site. What's different is the fair itself. Students plan their booth route here the night before, and every student you meet goes into your ATS without paper or retyping.</p></details>
       </section>`;
-    const go = (id) => { sel = id; try { localStorage.setItem("btp_pkg_fair", id); } catch {} history.replaceState(null, "", "?fair=" + encodeURIComponent(sel)); render(); };
+    const go = (id) => { sel = id; const gf = fairOf(id); if (gf) biz.keepSchool(gf.school); try { localStorage.setItem("btp_pkg_fair", id); } catch {} history.replaceState(null, "", "?fair=" + encodeURIComponent(sel)); render(); };
     document.querySelectorAll("[data-sch]").forEach((b) => b.onclick = () => { const first = upcoming().find((x) => x.school === b.dataset.sch); if (first) go(first.id); });
     document.getElementById("schSel") && (document.getElementById("schSel").onchange = (e) => { const first = upcoming().find((x) => x.school === e.target.value); if (first) go(first.id); });
     document.querySelectorAll("[data-fair]").forEach((b) => b.onclick = () => go(b.dataset.fair));

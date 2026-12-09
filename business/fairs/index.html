@@ -76,7 +76,7 @@
   let FAIRS = [], C = { students: {}, companies: {}, mine: [] }, B = null;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let SCHOOL = new URLSearchParams(location.search).get("school") || (() => { try { return localStorage.getItem("btp_bizfairs_school") || ""; } catch { return ""; } })(), SQ = "";   // Dec 2: remembered until changed
-  const keepSchool = (v) => { try { v ? localStorage.setItem("btp_bizfairs_school", v) : localStorage.removeItem("btp_bizfairs_school"); } catch {} };
+  const keepSchool = (v) => { try { v ? localStorage.setItem("btp_bizfairs_school", v) : localStorage.removeItem("btp_bizfairs_school"); } catch {} if (v) biz.keepSchool(v); };
   // ── Dec 9: booth QR on this page + fair day walkthrough (the QR itself = the same link as /business/leads/: /co/<slug>?met=<fair>) ──
   let QF = null;   // fair id shown in the booth QR card ("" = general)
   const live = () => !!(B && B.status === "verified" && B.slug);
