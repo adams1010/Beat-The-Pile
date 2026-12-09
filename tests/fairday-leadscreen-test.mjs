@@ -1,0 +1,32 @@
+// Dec 9 (owner): booth QR + "Fair day, step by step" on /business/fairs/, a full lead screen on /business/leads/ (tap a name),
+// and the scorecard question header that crushed at tablet widths. Markup checks; the layout itself is checked by overflow-audit.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const fairs = fs.readFileSync(new URL("../business/fairs/index.html", import.meta.url), "utf8");
+const leads = fs.readFileSync(new URL("../business/leads/index.html", import.meta.url), "utf8");
+const card = fs.readFileSync(new URL("../business/scorecard/index.html", import.meta.url), "utf8");
+
+// ── booth QR + fair day ──
+assert.ok(fairs.includes('src="/fair/qrcode.js"'), "QR library loaded (self-hosted)");
+assert.ok(/beatthepile\.com\/co\/.*\?met=/.test(fairs), "booth QR = company page with ?met=<fair>");
+for (const id of ["qrFair", "qrPrint", "qrPng", "fairDay", "tent"]) assert.ok(fairs.includes(`"${id}"`) || fairs.includes(`#${id}`), id);
+assert.ok(fairs.includes("Fair day, step by step") && fairs.includes("btp_fairday_hide"), "walkthrough + remembered Hide");
+assert.ok(/Example student/.test(fairs), "example people are labeled Example");
+assert.ok(fairs.includes("@media print"), "table sign prints on its own");
+assert.ok(!/—/.test(fairs.match(/function dayHtml[\s\S]*?\n  }/)?.[0] || ""), "no em dashes in the walkthrough");
+
+// ── lead screen ──
+assert.ok(leads.includes('dialog') && leads.includes("function openLead") && leads.includes("data-open"), "names open the lead screen");
+assert.ok(leads.includes('action: "lead_resume"') || leads.includes("lead_resume"), "resume read through lead_resume");
+assert.ok(leads.includes("/vendor/pdf-3.11.174.min.js"), "pdf.js self-hosted, no CDN");
+assert.ok(leads.includes("/api/me?u="), "public profile from the profile API");
+assert.ok(leads.includes("#lead-"), "deep link per lead");
+assert.ok(leads.includes("No resume or public profile was shared"), "plain empty state");
+assert.ok(!/cdnjs|unpkg|jsdelivr/.test(leads), "no third-party CDN");
+
+// ── scorecard header ──
+assert.ok(/\.feh\{[^}]*grid-template-columns:26px minmax\(0,1fr\) auto/.test(card), "question header is a grid that can't crush the title");
+assert.ok(!/grid-template-columns:[^;}]*\b1fr/.test(card.replace(/minmax\([^)]*\)/g, "")), "no bare 1fr columns");
+assert.ok(card.includes("Start from a template") && card.includes("Your questions") && card.includes("Save, then scan"), "numbered steps");
+assert.ok(card.includes('data-lay'), "tablet layout is a two-button switch");
+console.log("fairday-leadscreen-test: ok");
