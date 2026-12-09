@@ -56,5 +56,11 @@ assert.ok(empty.includes("noindex") && empty.includes("Nothing open right now"))
 const v = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
 for (const s of ["/internships", "/internships/:a", "/internships/:a/:b"]) assert.ok(v.rewrites.some((x) => x.source === s && x.destination.startsWith("/api/listings?seo=")), s);
 const api = fs.readFileSync(new URL("../api/listings.js", import.meta.url), "utf8");
-assert.ok(api.includes("if (q0.seo != null) return seoHtml(") && api.includes("seo.sitemapPaths(await internGrid())"));
+assert.ok(api.includes("if (q0.seo != null) return seoHtml(") && api.includes("seo.sitemapPaths(await deadline(internGrid()"));
 console.log("✓ seo pages: /internships by major + state, live counts, noindex when thin, in the sitemap");
+// Dec 8: a crawler burst hung these pages until Vercel's 300 s limit. One grid scan per server at a time, kept 6 h,
+// stale served while refreshing, and every page gives up after a short budget with a 503 + Retry-After (never a hang).
+assert.ok(api.includes("gridLoad") && api.includes("GRID_TTL = 6 * 3600 * 1000") && /BUDGET_MS = \d{4,5}\b/.test(api), "grid scan shared, cached 6 h, pages on a budget");
+assert.ok(api.includes("await deadline(internGrid())") && api.includes('res.setHeader("Retry-After", "120")'), "SEO pages: deadline + 503 Retry-After");
+assert.ok(/deadline\(db\.select\(`listings\?select=\$\{COLS\}&\$\{LIVE\}&company_id/.test(api), "company pages are on the budget too");
+

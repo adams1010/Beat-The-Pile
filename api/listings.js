@@ -304,8 +304,8 @@ const plain = (res, code, title, msg) => {
 async function companyHtml(id, res) {
   if (!/^[a-z0-9-]{2,80}$/.test(id)) return plain(res, 404, "Company not found", "That link doesn't match a company we track.");
   let rows;
-  try { rows = await db.select(`listings?select=${COLS}&${LIVE}&company_id=eq.${id}&order=first_seen.desc&limit=1000`); }
-  catch (e) { console.error("[company page]", e); return plain(res, 503, "Couldn't load this company", "That's a problem on our side, not a sign they have no internships. Try again in a minute."); }
+  try { rows = await deadline(db.select(`listings?select=${COLS}&${LIVE}&company_id=eq.${id}&order=first_seen.desc&limit=1000`)); }
+  catch (e) { console.error("[company page]", e?.message); return busy(res, "Couldn't load this company"); }
   const name = rows[0]?.company || "";
   const radar = radarFor(id, name);
   if (!rows.length && !radar) return plain(res, 404, "Company not found", "We don't have open internships or hiring history for this company right now.");
@@ -315,30 +315,39 @@ async function companyHtml(id, res) {
 }
 
 // Dec 7: Google-findable internship pages by major area and state (lib/seopages.js). /internships/<area>/<state> → ?seo=<area>/<state>.
-let gridMemo = null;
-async function internGrid() {   // every open internship's field + state, counted (≈15 small requests), kept 30 min per server
-  if (gridMemo && Date.now() - gridMemo.at < 1800000) return gridMemo.grid;
-  const rows = await db.selectAll(`listings?select=id,field,state&${LIVE}&kind=eq.intern`);
-  gridMemo = { at: Date.now(), grid: seo.countGrid(rows) };
-  return gridMemo.grid;
+let gridMemo = null, gridLoad = null;
+// Dec 8: a crawler opened ~300 of these pages at once; every cold server scanned all open internships at the same time,
+// the database slowed, and pages hung until Vercel's 300 s limit (4.7 GB-hours in one hour). Now one scan per server at a
+// time (shared promise), kept 6 h, an older grid is served while a new one loads, and pages give up after BUDGET_MS.
+const GRID_TTL = 6 * 3600 * 1000, BUDGET_MS = 9000;
+function internGrid() {   // every open internship's field + state, counted (≈16 small requests)
+  const fresh = gridMemo && Date.now() - gridMemo.at < GRID_TTL;
+  if (fresh) return Promise.resolve(gridMemo.grid);
+  if (!gridLoad) gridLoad = db.selectAll(`listings?select=id,field,state&${LIVE}&kind=eq.intern`)
+    .then((rows) => { gridMemo = { at: Date.now(), grid: seo.countGrid(rows) }; return gridMemo.grid; })
+    .finally(() => { gridLoad = null; });
+  return gridMemo ? Promise.resolve(gridMemo.grid) : gridLoad;   // stale is fine for link counts; the scan refreshes it
 }
+const deadline = (p, ms = BUDGET_MS) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("budget")), ms))]);
+const busy = (res, title) => { res.setHeader("Retry-After", "120"); res.setHeader("Cache-Control", "no-store");
+  return plain(res, 503, title, "We're busy for a moment. That's on our side, not a sign there are none. Try again in a minute."); };
 async function seoHtml(path, res) {
   const r = seo.route(path);
   if (!r) return plain(res, 404, "Page not found", "We don't have an internship page at that address. Try the Jobs page.");
   try {
-    const grid = await internGrid();
+    const grid = await deadline(internGrid());
     let rows = [];
     const base = `listings?select=${COLS}&${LIVE}&kind=eq.intern&order=first_seen.desc,id.asc&limit=1000`;
-    if (r.kind === "area") rows = await db.select(`${base}&field=eq.${r.area.key}`);
+    if (r.kind === "area") rows = await deadline(db.select(`${base}&field=eq.${r.area.key}`));
     else if (r.kind === "state" || r.kind === "areaState") {
-      rows = await db.select(`${base}${r.area ? `&field=eq.${r.area.key}` : ""}&state=ilike.*${r.st.code}*`);
+      rows = await deadline(db.select(`${base}${r.area ? `&field=eq.${r.area.key}` : ""}&state=ilike.*${r.st.code}*`));
       rows = rows.filter((x) => seo.statesOf(x).includes(r.st.code));
     }
     const out = seo.render(r, { rows, grid });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
     return res.status(out.status).send(out.html);
-  } catch (e) { console.error("[seo page]", e); return plain(res, 503, "Couldn't load these internships", "That's a problem on our side, not a sign there are none. Try again in a minute."); }
+  } catch (e) { console.error("[seo page]", e?.message); return busy(res, "Couldn't load these internships"); }
 }
 
 export default async function handler(req, res) {
@@ -400,7 +409,7 @@ export default async function handler(req, res) {
     try {
       const ids = [...(await hiringCompanies()).keys()].filter((id) => /^[a-z0-9-]{2,80}$/.test(id)).sort();
       let extra = [];   // Dec 7: internship pages by major + state with ≥ 3 openings (a failed count still sends the company pages)
-      try { extra = seo.sitemapPaths(await internGrid()).map((x) => x.path); } catch (e) { console.error("[sitemap seo]", e?.message); }
+      try { extra = seo.sitemapPaths(await deadline(internGrid(), 20000)).map((x) => x.path); } catch (e) { console.error("[sitemap seo]", e?.message); }
       res.setHeader("Content-Type", "application/xml; charset=utf-8"); res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
       return res.status(200).send(sitemap(ids, undefined, extra));
     } catch (e) { console.error("[sitemap]", e); return res.status(503).send("Sitemap unavailable, try again later"); }
