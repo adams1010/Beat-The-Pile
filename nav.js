@@ -38,7 +38,6 @@
     const SKIP = new Set(["IMG", "VIDEO", "CANVAS", "IFRAME", "PICTURE", "SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "BR", "SOURCE", "TEMPLATE"]);
     // Dec 7 (business redesign): employers get a light top bar + sidebar, so dark mode treats them like any light surface
     let KEEP = ".btpnav,.btptab,[data-btp-keep]";
-    try { if (localStorage.getItem("btp_role") === "employer") KEEP = "[data-btp-keep]"; } catch {}
 
     const parse = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(s || ""); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
     const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
@@ -320,29 +319,14 @@
   // desktop (≥1101px) = a sidebar of grouped pages (Dec 9, Maddox: on the RIGHT and navy, the left white one read as Handshake);
   // tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
   const BIZCSS = `
-html.btp-biz .btpnav{--n-bg:#FFFFFF;--n-fg:#060A2C;--n-dim:#46526A;--n-line:#E3E7EE;--n-acc:#4A7000;background:#fff;color:#060A2C}
 html.btp-biz .btpnav .in{max-width:none;min-height:60px}
 html.btp-biz .btpnav .logo img{height:34px}
-html.btp-biz .btpnav .btpbiz{background:#060A2C;color:#fff;border-radius:6px;padding:4px 8px;font-size:11.5px}
-html.btp-biz .btpnav .q{background:#F4F6F9;border-color:#E3E7EE;max-width:440px}
-html.btp-biz .btpnav .q input{color:#060A2C}html.btp-biz .btpnav .q input::placeholder{color:#5E6A80}
-html.btp-biz .btpnav .q:focus-within{border-color:#4A7000;background:#fff}
-html.btp-biz .btpnav .q kbd{color:#5E6A80;border-color:#D5DBE5;background:#fff}
-html.btp-biz .btpnav .q svg{stroke:#5E6A80}
+html.btp-biz .btpnav .btpbiz{background:transparent;color:#B0F701;border:1px solid #B0F701;border-radius:6px;padding:3px 8px;font-size:11.5px}
+html.btp-biz .btpnav .q{max-width:440px}
 html.btp-biz .btpnav .grp{display:none}
 html.btp-biz .btpnav .links .x{display:none}
-html.btp-biz .btpnav .links a:hover,html.btp-biz .btpnav summary:hover{color:#060A2C;background:#F4F6F9}
-html.btp-biz .btpnav .links>a[aria-current=page]{color:#060A2C;background:transparent;border-bottom-color:#4A7000}
-html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#4A7000}
-html.btp-biz .btpnav details.bell summary{color:#46526A}
-html.btp-biz .btpnav details.bell summary:hover,html.btp-biz .btpnav details.bell[open] summary{color:#060A2C;background:#F4F6F9}
-html.btp-biz .btpnav .btpbadge{background:#4A7000;color:#fff}
-html.btp-biz .btpnav .me{border-color:#E3E7EE}
-html.btp-biz .btpnav .me:hover,html.btp-biz .btpnav .me.cur,html.btp-biz .btpnav details.acct[open] summary.me{border-color:#4A7000}
-html.btp-biz .btpnav details.acct.btphiring summary.me{border-color:#4A7000}
-html.btp-biz .btpnav details.acct.btphiring::after{background:#4A7000;color:#fff;border-color:#fff}
-html.btp-biz .btpnav :focus-visible{outline-color:#4A7000}
-html.btp-biz .btpnav .menu{border-color:#E3E7EE}
+html.btp-biz .btpnav .btpbadge{background:#B0F701;color:#060A2C}
+html.btp-biz .btpnav details.acct.btphiring::after{background:#B0F701;color:#060A2C;border-color:#060A2C}
 html.btp-biz .btpfoot .cols > div:first-child{display:none}
 @media (min-width:1101px){
   html.btp-biz body.btp-has-nav{padding-right:232px}
@@ -350,7 +334,8 @@ html.btp-biz .btpfoot .cols > div:first-child{display:none}
   html.btp-biz .btpnav .in{padding-left:24px}
   html.btp-biz .btpnav .logo{margin-right:20px}
   html.btp-biz .btpnav .links{position:fixed;top:61px;right:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
-    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#060A2C;border-left:1px solid #060A2C;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent}
+    overflow-y:auto;overflow-x:hidden;padding:14px 12px 150px;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent;border-left:1px solid #16223A;
+    background:#060A2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='232' height='170' viewBox='0 0 232 170'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Cellipse cx='150' cy='120' rx='46' ry='18' transform='rotate(-20 150 120)' stroke-opacity='.35'/%3E%3Cellipse cx='150' cy='120' rx='86' ry='34' transform='rotate(-20 150 120)' stroke-opacity='.2'/%3E%3Cellipse cx='150' cy='120' rx='128' ry='52' transform='rotate(-20 150 120)' stroke-opacity='.1'/%3E%3C/g%3E%3Ccircle cx='150' cy='120' r='7' fill='%23B0F701'/%3E%3Ccircle cx='108' cy='126' r='3' fill='%23FFFFFF' fill-opacity='.8'/%3E%3Ccircle cx='222' cy='86' r='2.5' fill='%23B0F701' fill-opacity='.8'/%3E%3Ccircle cx='70' cy='160' r='2' fill='%23FFFFFF' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat right bottom}
   html.btp-biz .btpnav .links .x{display:flex}
   html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#8D9AB3;padding:20px 12px 8px}
   html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:9px 12px;font-size:14px;font-weight:500;line-height:1.25;
@@ -596,7 +581,7 @@ html,body{overflow-x:clip}`;
   }
   const nav = document.createElement("nav"); nav.className = "btpnav"; nav.setAttribute("aria-label", "Main");
   nav.innerHTML = `<a class="btpskip" href="#main">Skip to content</a><div class="in">
-    <a class="logo" href="${BIZ ? "/business/home/" : "/"}" aria-label="Beat the Pile ${BIZ ? "Business home" : "home"}"><picture><source media="(max-width:640px)" srcset="/brand/mark${BIZ ? "" : "-white"}.png"><img src="/brand/logo${BIZ ? "" : "-white"}.png" alt="Beat the Pile" width="95" height="38"></picture>${BIZ ? '<span class="btpbiz">Business</span>' : ""}</a>
+    <a class="logo" href="${BIZ ? "/business/home/" : "/"}" aria-label="Beat the Pile ${BIZ ? "Business home" : "home"}"><picture><source media="(max-width:640px)" srcset="/brand/mark-white.png"><img src="/brand/logo-white.png" alt="Beat the Pile" width="95" height="38"></picture>${BIZ ? '<span class="btpbiz">Business</span>' : ""}</a>
     ${BIZ ? `<form class="q" role="search" action="/business/talent/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D9AB3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input name="q" aria-label="Search students" placeholder="Search students by skill, major or school"><kbd>/</kbd></form>`
       : `<form class="q" role="search" action="/jobs/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8D9AB3" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input name="q" aria-label="Search jobs, companies or people" placeholder="Search jobs, companies or people" autocomplete="off"><input type="hidden" name="state" value="all"><kbd>/</kbd><div class="qs" role="listbox" hidden></div></form>`}
     <div class="links">${(SIDE || MAIN).map(([h, t, k, x]) => !t ? `<span class="grp">${h}</span>` : `<a href="${h}"${cur(h) ? ' aria-current="page"' : ""}${x ? ' class="x"' : ""}>${k === "orbit" ? `<span class="btpbw">${svg(k)}<i class="btpbadge" data-noi18n hidden></i></span>` : svg(k)}<span>${t}</span></a>`).join("")}

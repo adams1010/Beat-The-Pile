@@ -2,7 +2,7 @@
    crispy, flowy, its own thing, not the student side").
 
    DESIGN RULES (business side only; the student side keeps Direction D)
-   1. Chrome: light top bar with a hairline rule + a NAVY sidebar of grouped pages on the RIGHT on desktop (nav.js, ≥1101px;
+   1. Chrome: NAVY top bar (Dec 9 pm, Maddox: "never look like Handshake, unique to ourselves") + a NAVY sidebar of grouped pages on the RIGHT on desktop (nav.js, ≥1101px;
       Dec 9, Maddox: the left white sidebar read as Handshake); 8 tabs in the bar on tablets; the bottom tab bar on phones.
       Every page opens with a navy page header with orbit line art (breadcrumb, title, one line, actions; biz.head()).
    2. Surfaces: page #EEF1F6 (Dec 9; was #F5F6F8), white cards, 1px hairline #E3E7EE, 8px radius everywhere (buttons too: no pills on the
@@ -146,6 +146,10 @@ dialog::backdrop{background:rgba(6,10,44,.45)}
 @media (max-width:640px){.bhead{background-position:right -260px center}.bhead .in{padding-top:20px;padding-bottom:18px}.bhead h1{font-size:22px}.bhead .acts{width:100%}.bhead .acts .btn{flex:1 1 auto}}
 
 /* Dec 9: a little more structure on the page itself (no shadows, no gradients) */
+/* our mark on every section title: a small lime planet with a navy ring (the Orbit motif; nobody else's console has it) */
+main .card > h2:first-child::before,main .card .shead h2::before,main .card .jh h2::before,main .card .fh h2::before,main .card .fh2 h2::before{
+  content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#B0F701;border:2.5px solid #060A2C;margin:0 9px 0 0;vertical-align:1px;flex:none}
+main .card.center > h2:first-child::before{display:none}
 .tile{position:relative;border-top:3px solid var(--navy);padding-top:14px}
 .tile .ic{position:absolute;top:14px;right:14px;width:20px;height:20px;color:var(--green)}
 .tile b{color:var(--ink)}
