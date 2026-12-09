@@ -597,6 +597,7 @@ html,body{overflow-x:clip}`;
           <div class="acchead"><span class="me big" id="btpMe2" aria-hidden="true"></span><div style="min-width:0"><b id="btpAName" data-noi18n></b><small id="btpAEmail" data-noi18n></small></div></div>
           <a role="menuitem" class="pri" href="${BIZ ? "/business/company/" : "/u/"}">${BIZ ? (bizKind() === "recruiter" ? "View your profile" : "View company page") : "View profile"}</a>
           ${(() => { try { return localStorage.getItem("btp_owner") === "1"; } catch { return false; } })() ? `<a role="menuitem" class="pri" href="/owners/">Owner control center</a>` : ""}
+          ${BIZ ? "" : `<a role="menuitem" href="/u/#settings">Settings and privacy</a>`}
           <a role="menuitem" href="/help/">Help center</a>${BIZ ? "" : `<a role="menuitem" href="/demo/">Try the demo</a>`}
           <div class="sep"></div>
           <div id="btpAccts"></div>

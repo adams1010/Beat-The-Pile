@@ -25,9 +25,9 @@
 <body>
 <script src="/nav.js"></script>
 <header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Owner tools</h1><p>Verify employers and faculty, read reports and feedback, see how people found us. Everything else is in the <a href="/owners/">Owner control center</a>.</p>
-  <nav class="jump" aria-label="Jump to a section"><a href="#emp">Verify employers</a><a href="#fbAdmin">Reports &amp; feedback</a><a href="#saAdmin">School additions</a><a href="#staffAdmin">Faculty &amp; staff</a><a href="#heardAdmin">How people found us</a><a href="#interestAdmin">Student interest</a><a href="#myAccts">Your accounts</a><a href="/owners/">Control center</a></nav></div></div></header>
+  <nav class="jump" aria-label="Jump to a section"><a href="#emp">Verify employers</a><a href="#fbAdmin">Reports &amp; feedback</a><a href="#saAdmin">School additions</a><a href="#staffAdmin">Faculty &amp; staff</a><a href="#heardAdmin">How people found us</a><a href="#interestAdmin">Student interest</a><a href="#foundAdmin">Founding spots</a><a href="#myAccts">Your accounts</a><a href="/owners/">Control center</a></nav></div></div></header>
 <style>.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.jump a{color:#060A2C;text-decoration:none;border:1px solid #CDD4DF;background:#fff;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13.5px}.jump a:hover{border-color:#4A7000}
-  #emp,#fbAdmin,#saAdmin,#staffAdmin,#heardAdmin,#interestAdmin,#myAccts{scroll-margin-top:76px}</style>
+  #emp,#fbAdmin,#saAdmin,#staffAdmin,#heardAdmin,#interestAdmin,#foundAdmin,#myAccts{scroll-margin-top:76px}</style>
 <main id="main"><div class="card center">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -99,6 +99,28 @@
       b.disabled = true; try { await biz.api({ action: "staff_admin_review", key: b.dataset.sk, status: b.dataset.s, note }); await loadStaff(); } catch (e) { b.disabled = false; alert(e.message); }
     });
   }
+  // Dec 9: Founding spots. Every student account holds one, and so does anyone who already has a founding number (even
+  // after switching to a business account). Lists the business + school staff accounts and accounts deleted since Dec 9.
+  async function loadFounding(){
+    let box = document.getElementById("foundAdmin");
+    if (!box) { const a = document.getElementById("myAccts");
+      (a || document.getElementById("staffAdmin")).insertAdjacentHTML(a ? "beforebegin" : "afterend", '<div id="foundAdmin" style="max-width:1440px;margin:0 auto 24px;padding:0 16px"></div>'); box = document.getElementById("foundAdmin"); }
+    let F; try { F = await biz.api({ action: "admin_founding" }); } catch (e) { box.innerHTML = ""; return; }
+    const N = F.notStudents || [], D = F.deleted || [], out = N.filter((a) => !a.counted).length;
+    box.innerHTML = `<section class="card"><h2>Founding spots <span class="small muted">${F.taken} of ${F.total} taken · ${F.left} left</span></h2>
+      <p class="sub">Every student account holds a spot, and so does anyone who already has a founding number, even after switching to a business account. Only a deleted account frees a spot.</p>
+      <h3 style="margin:14px 0 6px">Business and school staff accounts${N.length ? ` <span class="small muted">${N.length}${out ? ` · ${out} not counted` : ""}</span>` : ""}</h3>
+      ${N.length ? `<div class="wrapt"><table><tr><th>Account</th><th>Email</th><th>Type</th><th>Dates</th><th>Founding spot</th></tr>
+      ${N.map((a) => `<tr><td><b>${esc(a.name || "(no name)")}</b></td><td class="small">${esc(a.email || "")}</td><td class="small">${esc(a.role)}</td>
+        <td class="small">${a.since ? "Switched " + esc(a.since) + "<br>" : ""}<span class="muted">Joined ${esc(a.created || "?")}${a.lastSignIn ? " · last in " + esc(a.lastSignIn) : ""}</span></td>
+        <td class="small">${a.counted ? `<span class="ok">Holds #${a.founding}</span>` : '<span class="muted">Not counted</span>'}</td></tr>`).join("")}</table></div>`
+      : '<p class="small muted">None.</p>'}
+      <h3 style="margin:18px 0 6px">Deleted accounts</h3>
+      <p class="small muted">Since Dec 9. No name or email is kept: those people asked to be erased. Accounts deleted straight from the Clerk dashboard don't show up here.</p>
+      ${D.length ? `<div class="wrapt"><table><tr><th>Deleted</th><th>By</th><th>Type</th><th>Founding number</th><th>Joined</th></tr>
+      ${D.map((d) => `<tr><td class="small">${esc(d.at)}</td><td class="small">${esc(d.by)}</td><td class="small">${esc(d.role || "")}</td><td class="small">${d.founding ? "#" + d.founding : "None"}</td><td class="small">${esc(d.created || "")}</td></tr>`).join("")}</table></div>`
+      : '<p class="small muted">None yet.</p>'}</section>`;
+  }
   // Nov 16: your duplicate sign-ins (accounts with your name). Delete the extras; never the one you're signed in with.
   async function loadAccounts(){
     let box = document.getElementById("myAccts");
@@ -113,7 +135,7 @@
         <td>${a.you ? "" : `<button class="btn" data-del="${esc(a.key)}">Delete</button>`}</td></tr>`).join("")}</table></div></section>`;
     box.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
       const t = prompt("This deletes that account's profile, tracker, messages and the sign-in itself. It can't be undone. Type DELETE to confirm."); if (t !== "DELETE") return;
-      b.disabled = true; try { await biz.api({ action: "admin_delete_account", key: b.dataset.del, confirm: "DELETE" }); await loadAccounts(); } catch (e) { b.disabled = false; alert(e.message); }
+      b.disabled = true; try { await biz.api({ action: "admin_delete_account", key: b.dataset.del, confirm: "DELETE" }); await loadAccounts(); loadFounding(); } catch (e) { b.disabled = false; alert(e.message); }
     });
   }
   // Nov 17: Reports & feedback — Report-a-problem notes and Orbit reports. Mark handled (undo-able); Suspend for Orbit reports.
@@ -188,7 +210,7 @@
       catch (e) { sb.disabled = false; say(e.message); }
     };
   }
-  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFeedback(); loadSchoolAdds(); if (!document.getElementById("heardAdmin")) loadHeard(); if (!document.getElementById("interestAdmin")) loadInterest(); }
+  async function loadStaff(){ try { SL = (await biz.api({ action: "staff_admin_list" })).staff || []; } catch (e) { SL = []; } renderStaff(); loadAccounts(); loadFounding(); loadFeedback(); loadSchoolAdds(); if (!document.getElementById("heardAdmin")) loadHeard(); if (!document.getElementById("interestAdmin")) loadInterest(); }
   // Nov 30: student interest in ANY company we track (claimed or not), for outreach emails ("X students saved your roles").
   // Counts only; majors/schools only for groups of 3+.
   function loadInterest(){
