@@ -60,7 +60,7 @@ import { runAlerts, cleanMajor, cleanStates, buildAlert, freshListings, matchesF
 import { dueFollowUps } from "../lib/followups.js";
 import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
-import { orbitExtras, orbitAction, deleteOrbitData } from "../lib/orbitnet.js";
+import { orbitExtras, orbitAction, deleteOrbitData, blockedList, orbitExport } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
 import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest, bizResults, bizSchools, leadResume, scorecardAction } from "../lib/leads.js";
 import { runOpenings } from "../lib/opened.js";
@@ -649,6 +649,68 @@ export default async function handler(req, res) {
     if (action === "orbit") {
       if (!(await rateOk(`orbit:${uid}`, 60, 30))) return res.status(429).json({ error: "Slow down a little and try again" });
       return res.status(200).json(await orbitFor(uid, await loadRow(uid), orbitExtras, body?.targets));
+    }
+    // ── Profile Settings (Dec 9, Maddox: "the standard settings every app has"): privacy switches, blocked people, download my data ──
+    // privacy: one switch at a time, everything else on the profile stays exactly as saved (the editor sends the whole profile).
+    if (action === "privacy") {
+      const row0 = await loadRow(uid);
+      const p0 = row0?.profile || {};
+      const patch = {}, prof = { ...p0 };
+      if (typeof body.public === "boolean") {
+        if (body.public && !p0.name) return res.status(400).json({ error: "Add your name to your profile before making it public" });
+        patch.profile_public = body.public;
+        if (body.public && !row0?.handle) patch.handle = await autoHandle(uid, p0);
+      }
+      if (typeof body.employers === "boolean") {
+        if (body.employers && p0.staff) return res.status(400).json({ error: "Faculty and staff profiles aren't shown to employers" });
+        prof.openToEmployers = body.employers;
+      }
+      if (typeof body.contact === "boolean") { if (!p0.contact) return res.status(400).json({ error: "Add an email or phone on your profile first" }); prof.contact = { ...p0.contact, show: body.contact }; }
+      if (typeof body.achievements === "boolean") prof.hideAchievements = !body.achievements;
+      if (typeof body.coffee === "boolean") prof.coffee = body.coffee;
+      if (typeof body.resumeButton === "boolean") prof.showResume = body.resumeButton;
+      if (typeof body.resumeLink === "boolean") { if (!row0?.resume_path) return res.status(400).json({ error: "Upload a resume first (Career Fair → QR resume)" }); patch.resume_share = body.resumeLink; }
+      if (JSON.stringify(prof) !== JSON.stringify(p0)) patch.profile = prof;
+      if (!Object.keys(patch).length) return res.status(400).json({ error: "Nothing to change" });
+      try { return send(await mutate(uid, () => patch)); }
+      catch (e) { if (/23505|duplicate key/i.test(String(e?.message))) return res.status(409).json({ error: "Pick a link name in Edit profile first" }); throw e; }
+    }
+    if (action === "orbit_blocked") {
+      try { return res.status(200).json({ people: await blockedList(uid) }); }
+      catch { return res.status(503).json({ error: "Couldn't load blocked people right now" }); }
+    }
+    // Download my data (privacy rights: access + portability). Everything we keep for this sign-in, as one JSON file.
+    // Other people appear by name/@handle only (never their ids); secrets that work as links (resume QR token) are left out.
+    if (action === "export_data") {
+      if (!(await rateOk(`export:${uid}`, 3600, 5))) return res.status(429).json({ error: "You can download your data 5 times an hour. Try again later." });
+      const e = encodeURIComponent(uid);
+      const strip = (r, drop = []) => { if (!r) return null; const o = { ...r }; for (const k of ["clerk_user_id", "version", ...drop]) delete o[k]; return o; };
+      const [row, home, orbit, shared, biz, cu] = await Promise.all([
+        loadRow(uid),
+        db.selectAsAdmin(`user_home?select=*&clerk_user_id=eq.${e}&limit=1`).then((r) => r[0] || null).catch(() => null),
+        orbitExport(uid).catch(() => ({ error: "Couldn't read your Orbit data right now. Try again in a minute." })),
+        db.selectAsAdmin(`fair_leads?select=employer_key,fair_id,via,shared,created_at&student_id=eq.${e}&limit=2000`).catch(() => []),
+        db.selectAsAdmin(`employers?select=*&clerk_user_id=eq.${e}&limit=1`).then((r) => r[0] || null).catch(() => null),
+        clerkUser(uid).catch(() => null),
+      ]);
+      const keys = [...new Set(shared.map((x) => x.employer_key))].filter((k) => /^[A-Za-z0-9_]{3,80}$/.test(k));
+      const cos = keys.length ? await db.selectAsAdmin(`employers?select=clerk_user_id,name:profile->>name,company:profile->>company&clerk_user_id=in.(${keys.map((k) => `"${k}"`).join(",")})&limit=500`).catch(() => []) : [];
+      const coName = new Map(cos.map((c) => [c.clerk_user_id, c.company || c.name || "A company"]));
+      const email = (cu?.email_addresses || []).map((x) => x.email_address).filter(Boolean);
+      const out = {
+        about: "Everything Beat the Pile stores for your account, downloaded from Profile → Settings. Questions: support@beatthepile.com",
+        exported_at: new Date().toISOString(),
+        account: { emails: email, created_at: cu?.created_at ? new Date(cu.created_at).toISOString() : null, last_sign_in_at: cu?.last_sign_in_at ? new Date(cu.last_sign_in_at).toISOString() : null },
+        profile_and_activity: strip(row, ["resume_token", "heard_token"]),
+        homepage_sync: strip(home),
+        orbit,
+        shared_with_companies: shared.map((x) => ({ company: coName.get(x.employer_key) || "A company", where: x.fair_id, how: x.via || "scan", what_they_got: x.shared, at: x.created_at })),
+        business_account: strip(biz, ["email_code_hash", "email_code_expires", "email_tries", "ats"]),
+        resume_file: row?.resume_path ? "Your QR resume PDF is stored privately. Download it from Career Fair → QR resume." : null,
+      };
+      res.setHeader("Content-Disposition", `attachment; filename="beat-the-pile-data-${new Date().toISOString().slice(0, 10)}.json"`);
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json(out);
     }
     // ── Orbit part 2: connect / accept / remove, messages, same fair (lib/orbitnet.js) ──
     if (typeof action === "string" && /^orbit_(connect|accept|remove|thread|send|inbox|fair|count|state|search|block|unblock|report)$/.test(action)) {

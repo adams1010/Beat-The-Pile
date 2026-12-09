@@ -102,7 +102,7 @@
   .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.steps li{display:flex;gap:10px;align-items:center;font-size:14.5px}
   .steps .ck{width:18px;height:18px;border-radius:50%;border:2px solid #C9D1DE;flex-shrink:0}.steps .ck.on{background:var(--green);border-color:var(--green)}
   .steps li.done{color:var(--muted);text-decoration:line-through}
-  .kv{display:grid;grid-template-columns:160px minmax(0,1fr);gap:6px 12px;font-size:14.5px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+  .kv{display:grid;grid-template-columns:160px minmax(0,1fr);gap:6px 12px;font-size:14.5px}.kv dt{color:var(--muted)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
   @media(max-width:600px){.kv{grid-template-columns:118px minmax(0,1fr);font-size:14px}}
   .toprow{flex-wrap:wrap}.own button,.own a{white-space:nowrap}
   @media(max-width:600px){.own{flex-basis:100%;order:2;margin-top:10px}.own button{padding:7px 12px}}
@@ -148,6 +148,15 @@
   .who .st{margin-left:auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:#EEF1F6;color:var(--muted);white-space:nowrap}
   .who .st.on{background:var(--green-light);color:var(--green-dark)}
   .who svg{flex-shrink:0;color:var(--navy)}
+  /* Dec 9: Settings tab — section links, switch rows, blocked list */
+  .setnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .setnav a{font-size:13.5px;font-weight:600;color:var(--navy);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px}
+  .setnav a:hover{border-color:var(--green);color:var(--green-dark)}
+  .who span{min-width:0}
+  .prow{border-top:1px solid var(--line);padding-top:14px}.prow span{min-width:0}
+  .brow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .setsub{font-size:17px;margin:26px 0 10px;color:var(--navy)}
+  #your-data a,#privacy a{color:var(--green-dark)}
   .chip.top{background:#060A2C;color:#fff;border-color:#060A2C}
   .cta{background:#060A2C;color:#fff;border:0}.cta h2{color:#fff}.cta p{color:#C9D2E3}
   @media(max-width:600px){.season{grid-template-columns:repeat(2,minmax(0,1fr))}.hl{margin:16px -18px -18px}.strong{flex-direction:column;align-items:flex-start}}
@@ -424,14 +433,75 @@
   function ownerTabs(){
     return `<nav class="otabs" aria-label="Your profile">${[["preview","Profile"],["kitv","Application kit"],["settings","Settings"]].map(([k, t]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("")}</nav>`;
   }
+  // Dec 9 (Maddox: "the settings every other app has"): Account · Privacy · Blocked people · Emails · Language & look · Your data · Delete.
+  // Privacy switches save one at a time (action "privacy"), so nothing else on the profile changes.
+  const SET_NAV = [["account", "Account"], ["privacy", "Privacy"], ["blocked", "Blocked people"], ["emails", "Emails"], ["language", "Language and look"], ["your-data", "Your data"], ["delete-account", "Delete account"]];
+  function privRow(k, on, t, d, dis){
+    return `<label class="switch prow"><input type="checkbox" data-priv="${k}" ${on ? "checked" : ""}${dis ? " disabled" : ""}><span><b>${t}</b><br><span class="muted small">${d}</span></span></label>`;
+  }
+  function whoHtml(p){
+    const me = S.me || {}, pub = !!(me.handle && me.profilePublic);
+    return `<div class="who">
+        <div>${WHO_IC.link}<span>Anyone with your link</span><span class="st${pub ? " on" : ""}">${pub ? "On" : "Off"}</span></div>
+        <div>${WHO_IC.orbit}<span>Students at your school, in Orbit</span><span class="st${pub && p.school ? " on" : ""}">${pub && p.school ? "On" : "Off"}</span></div>
+        <div>${WHO_IC.biz}<span>Verified employers, in Find talent</span><span class="st${pub && p.openToEmployers ? " on" : ""}">${pub && p.openToEmployers ? "On" : "Off"}</span></div>
+      </div>`;
+  }
   function settingsHtml(p){
-    return `<span id="settings" aria-hidden="true"></span>${ownerCards(p)}
+    const me = S.me || {}, u = S.user || {}, pub = !!(me.handle && me.profilePublic);
+    const email = u.primaryEmailAddress?.emailAddress || "", since = u.createdAt ? new Date(u.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
+    const look = window.btpTheme ? window.btpTheme.get() : null;
+    const LOOKS = { default: "Default", light: "Light", dark: "Dark" };
+    const hasRes = !!me.resume;
+    return `<span id="settings" aria-hidden="true"></span>
+      <nav class="setnav" aria-label="Settings sections">${SET_NAV.map(([id, t]) => `<a href="#${id}" data-setjump="${id}">${t}</a>`).join("")}</nav>
+      <section class="card" id="account"><h2>Account</h2>
+        <dl class="kv"><dt>Name</dt><dd>${esc(p.name || "Not set")}</dd><dt>Sign-in email</dt><dd data-noi18n>${esc(email || "Not set")}</dd>
+          ${me.handle ? `<dt>Profile link</dt><dd data-noi18n>beatthepile.com/u/${esc(me.handle)}</dd>` : ""}${since ? `<dt>Member since</dt><dd>${esc(since)}</dd>` : ""}${me.founding ? `<dt>Founding member</dt><dd>#${+me.founding}</dd>` : ""}</dl>
+        <p class="small muted" style="margin:12px 0 0">Change your sign-in email, password, connected Google account and the devices you're signed in on.</p>
+        <div class="btns" style="margin-top:10px"><button type="button" class="btn pri" id="acctManage">Manage sign-in and security</button><button type="button" class="btn" data-tab="edit" data-jump="visibility">Change name or link</button></div>
+        <div class="btns" style="margin-top:8px"><button type="button" class="btn" id="acctOut">Sign out</button><button type="button" class="btn" id="acctOutAll">Sign out of every device</button></div>
+        <p class="small" id="acctMsg" role="status" style="margin:8px 0 0"></p></section>
+      <section class="card" id="privacy"><h2>Privacy</h2>
+        <p class="small muted" style="margin:-4px 0 6px">Who can see you right now:</p><div id="whoSum">${whoHtml(p)}</div>
+        ${privRow("public", pub, "Public profile", "On = anyone with your link can view your profile, and students at your school can find you in Orbit. Off = only you can see it. Profiles are never shown in search engines.")}
+        ${p.staff ? `<p class="muted small" style="margin:14px 0 0">School staff aren't listed in employers' Find talent.</p>`
+          : privRow("employers", !!p.openToEmployers, "Let verified employers find me", "Companies we've verified can find your public profile in Find talent and message you. Only works while your profile is public.")}
+        ${p.contact ? privRow("contact", p.contact.show !== false, "Show my email and phone", "Shown as Email and Call buttons to signed-in Beat the Pile members only, never to the public web.") : ""}
+        ${privRow("coffee", !!p.coffee, "Open to coffee chats", "Shows \"Open to coffee chats\" on your profile and Orbit card.")}
+        ${privRow("achievements", !p.hideAchievements, "Show my achievements", "Badges earned from your Tracker. Your profile shows the level, never exact counts.")}
+        ${hasRes ? privRow("resumeLink", !!me.resume.share, "Resume link for career fairs", "Turns on the QR link to your resume PDF. Off = the link and QR stop working.")
+          + privRow("resumeButton", !!p.showResume, "Resume button on my profile", "Adds a Resume button to your profile while the resume link is on.") : ""}
+        <p class="small" id="privMsg" role="status" style="margin:10px 0 0"></p>
+        <p class="small muted" style="margin:8px 0 0">Your Application kit (phone, GPA, work authorization, resumes) is always private. <a href="/privacy/" style="color:var(--green-dark)">How we use your data</a></p></section>
+      <section class="card" id="blocked"><h2>Blocked people</h2>
+        <p class="small muted" style="margin:-4px 0 10px">People you block can't find you, see you in Orbit, ask to join your orbit or message you. They aren't told. Block someone from their messages in Orbit.</p>
+        <div id="blockList"><p class="small muted">Loading…</p></div></section>
       ${emailCard()}
-      <section class="card" id="language"><h2>Language</h2><p class="small muted">Pick the language for menus, buttons and help text. Job titles and company names stay as the employer wrote them.</p>
-        ${window.btpI18n ? window.btpI18n.picker() : ""}</section>
+      <section class="card" id="language"><h2>Language and look</h2><p class="small muted">Pick the language for menus, buttons and help text. Job titles and company names stay as the employer wrote them.</p>
+        ${window.btpI18n ? window.btpI18n.picker() : ""}
+        ${look ? `<label for="lookSel" style="margin-top:14px">Appearance</label><select id="lookSel">${Object.entries(LOOKS).map(([k, t]) => `<option value="${k}"${look === k ? " selected" : ""}>${t}</option>`).join("")}</select>
+          <p class="small muted" style="margin:6px 0 0">Saved on this device.</p>` : ""}
+        ${window.btpConsent ? `<div class="btns" style="margin-top:14px"><button type="button" class="btn" id="cookieSet">Cookie settings</button></div>` : ""}</section>
+      <section class="card" id="your-data"><h2>Your data</h2>
+        <p class="small muted" style="margin:-4px 0 10px">Download a copy of everything we keep for your account: profile, saved jobs, applications, notes, Orbit connections and messages, email settings and what you shared with companies at fairs.</p>
+        <div class="btns"><button type="button" class="btn pri" id="dataDl">Download my data</button></div><p class="small" id="dataMsg" role="status" style="margin:8px 0 0"></p>
+        <h3 style="font-size:15px;margin:18px 0 4px">Delete my data, keep my account</h3>
+        <p class="small muted" style="margin:0 0 8px">Clears your profile, resume, saved jobs, applications, notes, Orbit connections and messages. You stay signed in and can start fresh.</p>
+        <label for="wipeConf">Type DELETE to confirm</label><input id="wipeConf" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" class="btn" id="wipeData" style="margin-top:10px">Delete my data</button><p class="small" id="wipeMsg" role="status" style="color:#B42318;margin:8px 0 0"></p>
+        <p class="small muted" style="margin:14px 0 0"><a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms</a> · <a href="/cookies/">Cookies</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/safety/">Safe job search</a> · <a href="/contact/">Contact us</a></p></section>
       <section class="card" id="delete-account"><h2>Delete account</h2><p class="small muted">Deletes your profile, resume, applications, Orbit connections and messages, any company page or badge, and your sign-in. This can't be undone.</p>
         <label for="delConf">Type DELETE to confirm</label><input id="delConf" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <button type="button" class="btn" id="delAcct" style="margin-top:10px">Delete my account</button><p class="small" id="delMsg" role="status" style="color:#B42318;margin:8px 0 0"></p></section>`;
+        <button type="button" class="btn" id="delAcct" style="margin-top:10px">Delete my account</button><p class="small" id="delMsg" role="status" style="color:#B42318;margin:8px 0 0"></p></section>
+      <h2 class="setsub">Your activity</h2>${ownerCards(p)}`;
+  }
+  async function paintBlocked(){
+    const box = document.getElementById("blockList"); if (!box) return;
+    let list; try { list = (await api("POST", { action: "orbit_blocked" })).people || []; } catch (e) { box.innerHTML = `<p class="small muted">Couldn't load blocked people right now. Try again in a minute.</p>`; return; }
+    if (!list.length) { box.innerHTML = `<p class="small muted">You haven't blocked anyone.</p>`; return; }
+    box.innerHTML = list.map((x) => `<div class="brow"><div style="min-width:0"><b data-noi18n>${esc(x.name)}</b>${x.headline ? `<div class="small muted" data-noi18n>${esc(x.headline)}</div>` : ""}</div>
+      <button type="button" class="btn" data-unblock="${esc(x.key)}">Unblock</button></div>`).join("");
   }
   // Nov 21 (audit): turn emails on/off here too, not only from the unsubscribe link or /jobs
   function emailCard(){
@@ -448,7 +518,6 @@
     const st = strength(p), todo = st.items.filter((x) => !x[1]), me = S.me;
     const lvl = [...LEVELS].reverse().find(([n]) => st.pct >= n)[1];
     const apps = me.apps || [], interviews = apps.filter((a) => a.stage === "interview" || a.stage === "offer").length;
-    const pub = !!(me.handle && me.profilePublic);
     return `
       <section class="card"><div class="ptag">Only you see this</div><h2>Your season</h2>
         <div class="season"><a href="/jobs/?view=saved"><b>${(me.saved || []).length}</b><span>Saved</span></a><a href="/season/"><b>${apps.length || (me.applied || []).length}</b><span>Applied</span></a>
@@ -456,14 +525,7 @@
       <section class="card"><div class="ptag">Only you see this</div>
         <div class="strong">${ringSvg(st.pct)}<div><span class="lvl">${esc(lvl)}</span><h2 style="margin:2px 0 2px">Profile strength</h2>
           <p class="small muted" style="margin:0">${todo.length ? `${todo.length} step${todo.length === 1 ? "" : "s"} to go. Complete profiles get found in Orbit and by employers.` : "Every step done. Recruiters see your best side."}</p></div></div>
-        ${todo.length ? `<div class="next">${todo.slice(0, 3).map(([t]) => `<button type="button" data-tab="edit" data-jump="${/resume|phone/i.test(t) ? "kit" : /ask me|prompt|hometown/i.test(t) ? "know" : /how you got/i.test(t) ? "experience" : ""}">${esc(t)}<i>Do it →</i></button>`).join("")}</div>` : ""}</section>
-      <section class="card"><div class="ptag">Only you see this</div><h2>Who can see you</h2>
-        <div class="who">
-          <div>${WHO_IC.link}<span>Anyone with your link</span><span class="st${pub ? " on" : ""}">${pub ? "On" : "Off"}</span></div>
-          <div>${WHO_IC.orbit}<span>Students at your school, in Orbit</span><span class="st${pub && p.school ? " on" : ""}">${pub && p.school ? "On" : "Off"}</span></div>
-          <div>${WHO_IC.biz}<span>Employers, in Find talent</span><span class="st${pub && p.openToEmployers ? " on" : ""}">${pub && p.openToEmployers ? "On" : "Off"}</span></div>
-        </div>
-        <button class="btn" type="button" data-tab="edit" data-jump="visibility" style="margin-top:12px">Change who can see you</button></section>`;
+        ${todo.length ? `<div class="next">${todo.slice(0, 3).map(([t]) => `<button type="button" data-tab="edit" data-jump="${/resume|phone/i.test(t) ? "kit" : /ask me|prompt|hometown/i.test(t) ? "know" : /how you got/i.test(t) ? "experience" : ""}">${esc(t)}<i>Do it →</i></button>`).join("")}</div>` : ""}</section>`;
   }
   function kitCard(p){
     if (!S.me) return ""; const k = S.kit || {}; const yn = (v) => v === "Yes" ? "Yes" : v === "No" ? "No" : "—";
@@ -627,6 +689,66 @@
       location.href = "/?deleted=1";
     } catch (err) { b.disabled = false; b.textContent = "Delete my account"; toast(err.message); }
   });
+  // Dec 9: Settings tab — privacy switches (one field at a time), blocked people, appearance, account, download / delete my data
+  const setMsg = (id, m, bad) => { const x = document.getElementById(id); if (x) { x.textContent = m; x.style.color = bad ? "#B42318" : "#4A7000"; } };
+  document.addEventListener("change", async (e) => {
+    const c = e.target.closest("[data-priv]");
+    if (c) {
+      const k = c.dataset.priv, on = c.checked; c.disabled = true;
+      try {
+        S.me = { ...S.me, ...(await api("POST", { action: "privacy", [k]: on })) };
+        const pr = S.me.profile || {}, d = S.draft;
+        if (d) { d.pub = S.me.profilePublic; if (S.me.handle) d.handle = S.me.handle;
+          for (const f of ["openToEmployers", "hideAchievements", "coffee", "showResume"]) d.p[f] = pr[f];
+          if (pr.contact && d.p.contact) d.p.contact.show = pr.contact.show; }
+        const w = document.getElementById("whoSum"); if (w) w.innerHTML = whoHtml(d ? d.p : pr);
+        setMsg("privMsg", k === "public" && on && S.me.handle ? `Saved. Your profile is live at beatthepile.com/u/${S.me.handle}` : "Saved");
+      } catch (err) { c.checked = !on; setMsg("privMsg", err.message || "Couldn't save, try again", true); }
+      c.disabled = false; return;
+    }
+    if (e.target.id === "lookSel" && window.btpTheme) window.btpTheme.set(e.target.value);
+  });
+  document.addEventListener("click", async (e) => {
+    const t = e.target;
+    const j = t.closest("[data-setjump]"); if (j) { e.preventDefault(); jump(j.dataset.setjump); try { history.replaceState(null, "", "#" + j.dataset.setjump); } catch {} return; }
+    const ub = t.closest("[data-unblock]");
+    if (ub) { ub.disabled = true; try { await api("POST", { action: "orbit_unblock", to: ub.dataset.unblock }); ub.closest(".brow").remove();
+        const box = document.getElementById("blockList"); if (box && !box.querySelector(".brow")) box.innerHTML = `<p class="small muted">You haven't blocked anyone.</p>`; }
+      catch (err) { ub.disabled = false; alert(err.message); } return; }
+    if (t.closest("#acctManage")) { try { S.clerk.openUserProfile(); } catch { setMsg("acctMsg", "Couldn't open account settings. Try again in a minute.", true); } return; }
+    if (t.closest("#cookieSet")) { window.btpConsent && window.btpConsent.open(); return; }
+    if (t.closest("#acctOut")) { try { await S.clerk.signOut(); } catch {} location.href = "/"; return; }
+    const all = t.closest("#acctOutAll");
+    if (all) { if (!confirm("Sign out of Beat the Pile on every phone and computer, including this one?")) return;
+      all.disabled = true;
+      try { const mine = S.clerk.session && S.clerk.session.id; const list = await S.clerk.user.getSessions();
+        for (const x of list) if (x.id !== mine && typeof x.revoke === "function") await x.revoke(); } catch { all.disabled = false; return setMsg("acctMsg", "Couldn't sign out your other devices. Try again in a minute.", true); }
+      try { await S.clerk.signOut(); } catch {} location.href = "/"; return; }
+    const dl = t.closest("#dataDl");
+    if (dl) { dl.disabled = true; setMsg("dataMsg", "Getting your data…");
+      try { const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) }, body: JSON.stringify({ action: "export_data" }) });
+        const out = await r.json().catch(() => ({})); if (!r.ok) throw new Error(out.error || "Couldn't get your data right now");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+        a.download = `beat-the-pile-data-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setMsg("dataMsg", "Downloaded. It's a JSON file you can open in any text editor.");
+      } catch (err) { setMsg("dataMsg", err.message, true); }
+      dl.disabled = false; return; }
+    const wp = t.closest("#wipeData");
+    if (wp) { if (($("#wipeConf")?.value || "").trim() !== "DELETE") { $("#wipeConf")?.focus(); return setMsg("wipeMsg", "Type DELETE to confirm", true); }
+      wp.disabled = true; wp.textContent = "Deleting…";
+      try { await api("POST", { action: "delete_all", confirm: "DELETE" });   // also clears user_home (homepage sync)
+        try { ["btp_me", "btp_tracker_local", "btp_internship", "btp_grad", "btp_swiped"].forEach((k) => localStorage.removeItem(k)); } catch {}
+        location.hash = "settings"; location.reload();
+      } catch (err) { wp.disabled = false; wp.textContent = "Delete my data"; setMsg("wipeMsg", err.message, true); } return; }
+  });
+  // the account menu's "Settings and privacy" while already on /u/: the hash changes but the page doesn't reload
+  const SET_HASH = ["#settings", "#delete-account", "#language", "#account", "#privacy", "#blocked", "#emails", "#your-data"];
+  window.addEventListener("hashchange", () => {
+    if (!S.me || !SET_HASH.includes(location.hash)) return;
+    if (S.tab !== "settings") { S.tab = "settings"; editor(); }
+    jump(location.hash.slice(1));
+    document.querySelectorAll("details.acct[open]").forEach((d) => d.open = false);
+  });
   // ── Editor (signed in) ──
   async function token(){ try { return await S.clerk?.session?.getToken(); } catch { return null; } }
   async function api(method, body){
@@ -783,6 +905,7 @@
       ${S.tab !== "edit" ? `<span class="msg" id="msg" role="status" hidden></span>` : `<div class="bar"><button class="btn pri" id="save">Save profile</button><button class="btn" type="button" data-tab="preview">Cancel</button><span class="msg" id="msg" role="status"></span></div>`}`;
     wire();
     if (window.btpInvite && document.getElementById("invSlot")) window.btpInvite.mount(document.getElementById("invSlot"), token);   // Nov 16
+    if (document.getElementById("blockList")) paintBlocked();   // Dec 9: Settings → Blocked people
   }
   // School → that school's real majors as a dropdown (so everyone at a school picks the same name → inner orbit)
   // School / major / location come from real lists (/pick.js): every US college (US Dept. of Education) + universities
@@ -1367,7 +1490,7 @@
       // Nov 16: your earned badges (same list visitors see)
       try { if (me.handle && me.profilePublic) { const pr = await fetch(`/api/me?u=${encodeURIComponent(me.handle)}`, { headers: { Authorization: "Bearer " + (await token()) } }); if (pr.ok) window.__BADGES = (await pr.json()).badges || []; } } catch {}
       if (location.hash === "#kit") { S.tab = "edit"; editor(); jump("kit"); }
-      else if (location.hash === "#settings" || location.hash === "#delete-account" || location.hash === "#language") { S.tab = "settings"; editor(); const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "start" }); }
+      else if (SET_HASH.includes(location.hash)) { S.tab = "settings"; editor(); const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "start" }); }
       else if (location.hash === "#badges") { S.tab = "edit"; editor(); jump("badges"); }   // Dec 2: Talent's "Add a Recruiter badge" (link audit)
       else if (location.hash === "#experience") { S.tab = "edit"; editor(); jump("experience"); }   // Nov 15: Orbit's "add your internships" nudge
       else if (location.hash === "#photo") { S.tab = "edit"; editor(); const ph = document.getElementById("f_photo"); if (ph) { ph.closest("div")?.scrollIntoView({ block: "center" }); ph.click(); } }   // Nov 14: "Add a profile photo" links
