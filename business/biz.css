@@ -2,8 +2,8 @@
    crispy, flowy, its own thing, not the student side").
 
    DESIGN RULES (business side only; the student side keeps Direction D)
-   1. Chrome: NAVY top bar (Dec 9 pm, Maddox: "never look like Handshake, unique to ourselves") + a NAVY sidebar of grouped pages on the left on desktop (nav.js, ≥1101px;
-      Dec 9: navy so it never reads as Handshake; it sat on the right for an hour, Maddox moved it back); 8 tabs in the bar on tablets; the bottom tab bar on phones.
+   1. Chrome: NAVY top bar (Dec 9 pm, Maddox: "never look like Handshake, unique to ourselves") + a NAVY sidebar of grouped pages (nav.js sideCss; Dec 9 pm, Maddox:
+      computer = LEFT, iPad / touch screens = RIGHT for the right thumb, phones = the bottom tab bar; narrow screens get a slim icon rail).
       Every page opens with a navy page header with orbit line art (breadcrumb, title, one line, actions; biz.head()).
    2. Surfaces: page #EEF1F6 (Dec 9; was #F5F6F8), white cards, 1px hairline #E3E7EE, 8px radius everywhere (buttons too: no pills on the
       business side, so it reads as its own product). No shadows, gradients, blur or hover lifts.
