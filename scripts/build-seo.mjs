@@ -9,6 +9,7 @@
 // Same inputs → same bytes, so the bots only commit when something really changed.
 // Usage: node scripts/build-seo.mjs [--check]   (--check = exit 1 if any built file is stale; tests use it)
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { GUIDES, SOURCES, UPDATED } from "../src/guides.mjs";
 import { AREAS, STATES } from "../lib/seopages.js";
 
@@ -344,7 +345,7 @@ export function buildAll(pulse, pay) {
   return out;
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === fs.realpathSync(process.argv[1])) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const files = buildAll(read("pulse/data.json"), read("pay/stats.json"));
   let stale = [];
   for (const [p, body] of Object.entries(files)) {

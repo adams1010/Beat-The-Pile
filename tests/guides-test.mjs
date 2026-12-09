@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { buildAll, liveData } from "../scripts/build-seo.mjs";
 import { GUIDES, SOURCES } from "../src/guides.mjs";
 import { AREAS, STATES } from "../lib/seopages.js";
@@ -14,7 +15,7 @@ const read = (p) => fs.readFileSync(new URL(p, ROOT), "utf8");
 const pulse = JSON.parse(read("pulse/data.json")), pay = JSON.parse(read("pay/stats.json"));
 
 // 1. Built files match the source + data (someone edited src/guides.mjs or the data without rebuilding).
-execFileSync(process.execPath, [new URL("../scripts/build-seo.mjs", import.meta.url).pathname, "--check"], { stdio: "pipe" });
+execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/build-seo.mjs", import.meta.url)), "--check"], { stdio: "pipe" });
 
 const files = buildAll(pulse, pay);
 const pages = Object.entries(files).filter(([p]) => p.endsWith(".html"));
