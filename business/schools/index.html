@@ -66,7 +66,7 @@
   function render(){
     const d = D, S = d.schools;
     biz.head({ title: "Compare schools", sub: `Where the students are, school by school. Live counts across ${n(d.totals.students)} students on Beat the Pile.`,
-      acts: `<a class="btn lime" href="/business/talent/">Find talent</a><a class="btn" href="/business/fairs/">Career fairs</a>` });
+      acts: `<a class="btn lime" href="/business/talent/">Find talent</a><a class="btn" href="/business/galaxy/">See it as a galaxy</a><a class="btn" href="/business/fairs/">Career fairs</a>` });
     if (!S.length) { $("main").innerHTML = `<div class="card center"><h2>No schools to compare yet</h2><p class="sub">A school shows here once 3 or more of its students are on Beat the Pile, or as soon as you pick one of its fairs.</p><a class="btn pri" href="/business/fairs/">Pick your career fairs</a></div>`; return; }
     const rows = S.map((s) => {
       const f = s.fairs[0], open = OPEN === s.key;

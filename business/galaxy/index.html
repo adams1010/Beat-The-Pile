@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your recruiting galaxy | Beat the Pile Business</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* /business/galaxy/ (Dec 9 2026, Maddox: "make the galaxies for each school… some sort of clean way"; owner approved Dec 9; linked from the sidebar, Orbit and Compare schools).
+     Every school with students on Beat the Pile is a star system: star size = students on Beat the Pile, the ring of dots = students
+     open to employers, lime dots = the ones who study what you hire for, a lime star = a school whose fair you're going to.
+     Tap a school = its own galaxy: one orbit per major (groups of 3+ only), the school's next fairs as comets on the outside.
+     Live counts only (biz_schools → lib/bizschools.js); ?example=1 = a labeled Example with made-up numbers. */
+  .gx{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+  @media (max-width:1100px){.gx{grid-template-columns:minmax(0,1fr)}}
+  .sky{position:relative;background:#060A2C;border-radius:var(--r);overflow:hidden;min-height:420px}
+  .sky svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .sky .bar{position:absolute;left:14px;right:14px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+  .sky .bar > *{pointer-events:auto}
+  .sky .crumbx{color:#C3CCDB;font-size:13.5px;font-weight:600}
+  .sky .back{font:inherit;font-size:13px;font-weight:600;color:#fff;background:#16223A;border:1px solid #2A3756;border-radius:8px;padding:6px 12px;cursor:pointer}
+  .sky .back:hover{border-color:#B0F701}.sky .back:focus-visible{outline:2px solid #B0F701;outline-offset:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px 12px;border-top:1px solid #16223A;color:#AEB9CC;font-size:12.5px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .sys{cursor:pointer;outline:none}
+  .sys:focus-visible .halo,.sys:hover .halo{stroke:#B0F701;stroke-opacity:.9}
+  .sys.sel .halo{stroke:#B0F701;stroke-opacity:1;stroke-width:1.6}
+  @media (prefers-reduced-motion:no-preference){
+    .spin{animation:spin var(--t,90s) linear infinite;transform-box:fill-box;transform-origin:center}
+    .spin.rev{animation-direction:reverse}
+    @keyframes spin{to{transform:rotate(360deg)}}}
+  .side .card{margin-bottom:16px}
+  .side h2{font-size:18px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+  .stats div{border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:var(--r);padding:10px 12px}
+  .stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}.stats span{font-size:12.5px;color:var(--muted)}
+  .stats div.hi{border-top-color:var(--green)}
+  .fl .f{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fl .f:first-child{border-top:0}
+  .fl .cal{width:46px;flex:none;background:#060A2C;color:#fff;border-radius:8px;text-align:center;padding:4px 0 5px;line-height:1.1}
+  .fl .cal span{font-size:10.5px;color:#C3CCDB;font-weight:600;display:block}.fl .cal b{color:#B0F701;font-size:17px}
+  .fl .t{flex:1;min-width:0;font-size:14px}.fl .t small{display:block;color:var(--muted);font-size:12.5px}
+  .bars .b{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+  .bars .b i{display:block;height:6px;border-radius:999px;background:var(--green);margin-top:4px}.bars .b span{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .acts3{display:flex;flex-direction:column;gap:8px;margin-top:14px}.acts3 .btn{width:100%}
+  .exnote{background:#FFF9EC;border:1px solid #EEDCAE;border-left:3px solid #B7791F;border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:14px}
+  .list2 button{all:unset;box-sizing:border-box;display:flex;width:100%;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+  .list2 button:first-child{border-top:0}.list2 button:hover b{color:var(--green)}.list2 button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .list2 .dot{width:10px;height:10px;border-radius:50%;background:#C3CCDB;flex:none}.list2 .dot.y{background:#4A7000}
+  .list2 b{flex:1;min-width:0;font-weight:600}.list2 span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>Your recruiting galaxy</h1><p>Every school with students on Beat the Pile, as its own galaxy.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const { esc, $ } = biz;
+  const fmt = (n) => Number(n || 0).toLocaleString();
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const qs = new URLSearchParams(location.search), EX = qs.get("example") === "1";
+  let D = null, SEL = null, VIEW = "all";
+  // a seeded random so the background stars and dot jitter never move between renders
+  const rnd = (seed) => { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); };
+  const W = 1000, H = 620;
+
+  // Example data for demos and this preview (labeled Example on the page). Made-up numbers, real school names.
+  const EXAMPLE = { hireSet: true, totals: { students: 1840, open: 1105 }, schools: [
+    { name: "Virginia Tech", unitid: 233921, total: 612, open: 380, inFields: 96, followers: 41, yours: true, majors: [["Construction Engineering and Management", 44], ["Civil Engineering", 38], ["Mechanical Engineering", 31], ["Building Construction", 22], ["Industrial and Systems Engineering", 14], ["Architecture", 9]], years: [[2027, 120], [2028, 140], [2029, 80]],
+      fairs: [{ name: "Construction Industry Career Fair", date: "2027-02-18", mine: true, plan: 23 }, { name: "Connection Job Fair (all majors)", date: "2027-02-10", mine: false, plan: 6 }, { name: "Engineering CareerFest", date: "2027-02-22", mine: false, plan: 4 }] },
+    { name: "James Madison University", unitid: 232423, total: 288, open: 170, inFields: 22, followers: 9, yours: true, majors: [["Engineering", 18], ["Business Administration", 16], ["Integrated Science and Technology", 11]], years: [[2027, 60], [2028, 70]], fairs: [{ name: "Spring Career and Internship Fair", date: "2027-02-16", mine: true, plan: 8 }] },
+    { name: "University of Virginia", unitid: 234076, total: 240, open: 131, inFields: 17, followers: 6, yours: false, majors: [["Civil Engineering", 12], ["Systems Engineering", 10], ["Commerce", 9]], years: [[2027, 40], [2028, 52]], fairs: [{ name: "Spring Engineering Career Fair", date: "2027-02-03", mine: false, plan: 2 }] },
+    { name: "Penn State", unitid: 214777, total: 205, open: 120, inFields: 19, followers: 5, yours: false, majors: [["Architectural Engineering", 15], ["Civil Engineering", 11]], years: [[2027, 44], [2028, 36]], fairs: [{ name: "Spring Career Days", date: "2027-02-09", mine: false, plan: 1 }] },
+    { name: "Virginia Commonwealth University", unitid: 234030, total: 160, open: 92, inFields: 8, followers: 3, yours: false, majors: [["Mechanical Engineering", 7], ["Business", 6]], years: [[2028, 30]], fairs: [] },
+    { name: "George Mason University", unitid: 232186, total: 133, open: 70, inFields: 11, followers: 4, yours: false, majors: [["Civil and Infrastructure Engineering", 9]], years: [[2027, 21]], fairs: [] },
+    { name: "Old Dominion University", unitid: 232982, total: 88, open: 51, inFields: 6, followers: 1, yours: false, majors: [["Civil Engineering", 5]], years: [], fairs: [] },
+    { name: "NC State", unitid: 199193, total: 72, open: 40, inFields: 9, followers: 2, yours: false, majors: [["Construction Engineering", 6]], years: [], fairs: [{ name: "Engineering Career Fair", date: "2027-02-02", mine: false, plan: 0 }] },
+    { name: "Clemson University", unitid: 217882, total: 51, open: 29, inFields: 4, followers: 0, yours: false, majors: [], years: [], fairs: [] },
+    { name: "Liberty University", unitid: 232557, total: 44, open: 20, inFields: 2, followers: 1, yours: false, majors: [], years: [], fairs: [] },
+  ] };
+  const normEx = (d) => ({ ...d, schools: d.schools.map((s) => ({ ...s, key: "id:" + s.unitid, majors: s.majors.map(([name, n]) => ({ name, n, fit: /construct|civil/i.test(name) })), years: s.years.map(([name, n]) => ({ name: String(name), n })) })) });
+
+  const short = (n, max = 22) => { const t = String(n).replace(/University of /, "U. of ").replace(/ University$/, ""); return t.length > max ? t.slice(0, max - 1) + "…" : t; };
+  const md = (iso) => { const d = new Date(iso + "T12:00:00"); return isNaN(d) ? "" : MON[d.getMonth()] + " " + d.getDate(); };
+
+  function stars(seed, n){
+    const r = rnd(seed); let o = "";
+    for (let i = 0; i < n; i++) o += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" r="${(r() * 1.3 + .3).toFixed(2)}" fill="#fff" fill-opacity="${(r() * .45 + .1).toFixed(2)}"/>`;
+    return o;
+  }
+  // dots spread round a ring; the first `hi` are lime (study what you hire for)
+  function ringDots(cx, cy, rad, n, hi, seed, size = 2.2){
+    const r = rnd(seed), k = Math.max(0, Math.min(n, 48)), hk = Math.round(n ? (Math.min(hi, n) / n) * k : 0); let o = "";
+    for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + r() * .25, rr = rad + (r() - .5) * 4;
+      o += `<circle cx="${(cx + Math.cos(a) * rr).toFixed(1)}" cy="${(cy + Math.sin(a) * rr).toFixed(1)}" r="${size}" fill="${i < hk ? "#B0F701" : "#C9D2E3"}" fill-opacity="${i < hk ? 1 : .7}"/>`; }
+    return o;
+  }
+
+  // ── the whole galaxy: every school a star system, biggest in the middle, a golden-angle spiral outward ──
+  function overview(){
+    const S = D.schools, max = Math.max(1, ...S.map((s) => s.total));
+    let o = `<rect width="${W}" height="${H}" fill="#060A2C"/>${stars("bg", 140)}`;
+    o += `<g fill="none" stroke="#B0F701">${[120, 210, 300, 390].map((r, i) => `<ellipse cx="${W / 2}" cy="${H / 2 + 10}" rx="${r * 1.25}" ry="${r * .62}" stroke-opacity="${.10 - i * .02}"/>`).join("")}</g>`;
+    S.forEach((s, i) => {
+      const a = i * 2.39996 + .6, rad = i ? 70 + 64 * Math.sqrt(i) : 0;
+      const cx = W / 2 + Math.cos(a) * rad * 1.45, cy = H / 2 + 10 + Math.sin(a) * rad * .78;
+      const r = 7 + 17 * Math.sqrt(s.total / max), ring = r + 12 + Math.min(14, s.open / 25);
+      const nf = (s.fairs || [])[0];
+      s._x = cx; s._y = cy;
+      o += `<g class="sys${SEL === s.key ? " sel" : ""}" data-k="${esc(s.key)}" tabindex="0" role="button" aria-label="${esc(`${s.name}: ${s.total} students on Beat the Pile, ${s.open} open to employers. Open its galaxy.`)}">
+        <circle class="halo" cx="${cx}" cy="${cy}" r="${ring + 8}" fill="#060A2C" fill-opacity=".01" stroke="#C9D2E3" stroke-opacity=".14" stroke-dasharray="2 4"/>
+        <g class="spin${i % 2 ? " rev" : ""}" style="--t:${70 + i * 9}s">${ringDots(cx, cy, ring, Math.round(s.open / 8), Math.round(s.inFields / 8), s.key, 1.9)}</g>
+        <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="${s.yours ? "#B0F701" : "#C9D2E3"}" fill-opacity=".14"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.yours ? "#B0F701" : "#E8EDF5"}"/>
+        ${nf ? `<path d="M${cx + ring + 6} ${cy - ring - 2} l14 -9" stroke="${nf.mine ? "#B0F701" : "#8D9AB3"}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${cx + ring + 22}" cy="${cy - ring - 12}" r="3" fill="${nf.mine ? "#B0F701" : "#C9D2E3"}"/>
+          <text x="${cx + ring + 28}" y="${cy - ring - 8}" font-size="12.5" fill="${nf.mine ? "#B0F701" : "#AEB9CC"}" font-weight="600">${esc(md(nf.date))}</text>` : ""}
+        <text x="${cx}" y="${cy + ring + 20}" text-anchor="middle" font-size="15" font-weight="650" fill="#fff">${esc(short(s.name))}</text>
+        <text x="${cx}" y="${cy + ring + 37}" text-anchor="middle" font-size="12.5" fill="#AEB9CC">${fmt(s.total)} students</text></g>`;
+    });
+    return o;
+  }
+
+  // ── one school's galaxy: the school in the middle, an orbit per major (groups of 3+), the school's fairs as comets ──
+  function school(s){
+    const cx = W / 2, cy = H / 2 + 14, M = (s.majors || []).slice(0, 6), rings = M.length ? M : [{ name: "Students open to employers", n: s.open }];
+    let o = `<rect width="${W}" height="${H}" fill="#060A2C"/>${stars("s" + s.key, 160)}`;
+    o += `<circle cx="${cx}" cy="${cy}" r="44" fill="${s.yours ? "#B0F701" : "#E8EDF5"}" fill-opacity=".16"/><circle cx="${cx}" cy="${cy}" r="30" fill="${s.yours ? "#B0F701" : "#E8EDF5"}"/>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#060A2C">${esc(fmt(s.open))}</text>`;
+    let labels = "";
+    rings.forEach((m, i) => {
+      const rx = 78 + i * 40, ry = rx * .56, sk = s.key + m.name, r = rnd(sk), k = Math.min(36, m.n), hi = m.fit ? k : 0;
+      o += `<ellipse cx="${cx}" cy="${cy}" rx="${rx * 1.5}" ry="${ry}" fill="none" stroke="#C9D2E3" stroke-opacity=".16"/>`;
+      let dots = "";
+      for (let j = 0; j < k; j++) { const a = (j / k) * Math.PI * 2 + r() * .3; dots += `<circle cx="${(cx + Math.cos(a) * rx * 1.5).toFixed(1)}" cy="${(cy + Math.sin(a) * ry).toFixed(1)}" r="2.6" fill="${hi ? "#B0F701" : "#C9D2E3"}" fill-opacity="${hi ? 1 : .75}"/>`; }
+      o += `<g class="spin${i % 2 ? " rev" : ""}" style="--t:${120 + i * 30}s;transform-origin:${cx}px ${cy}px;transform-box:view-box">${dots}</g>`;
+      // labels alternate top / bottom of their own orbit, on a navy tab so dots never run through the words
+      const lab = `${short(m.name, 34)} · ${fmt(m.n)}`, tw = lab.length * 7 + 16, ly = i % 2 ? cy + ry : cy - ry;
+      labels += `<rect x="${cx - tw / 2}" y="${ly - 11}" width="${tw}" height="22" rx="11" fill="#060A2C" stroke="${hi ? "#B0F701" : "#2A3756"}" stroke-opacity="${hi ? .7 : 1}"/>
+        <text x="${cx}" y="${ly + 4.5}" text-anchor="middle" font-size="12.5" fill="${hi ? "#B0F701" : "#C9D2E3"}" font-weight="600">${esc(lab)}</text>`;
+    });
+    o += labels;
+    // fairs: comets in the corners (clear of the orbits), tail pointing back toward the school, words facing inward
+    const SPOT = [[W - 36, 92, -1], [36, H - 54, 1], [W - 36, H - 54, -1]];
+    (s.fairs || []).slice(0, 3).forEach((f, i) => {
+      const [x, y, dir] = SPOT[i], c = f.mine ? "#B0F701" : "#C9D2E3", up = y < H / 2 ? 1 : -1;
+      o += `<path d="M${x} ${y} q ${dir * 40} ${up * 4} ${dir * 70} ${up * 34}" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6"/>
+        <circle cx="${x}" cy="${y}" r="9" fill="${c}" fill-opacity=".2"/><circle cx="${x}" cy="${y}" r="5.5" fill="${c}"/>
+        <text x="${x + dir * 16}" y="${y - 3}" text-anchor="${dir < 0 ? "end" : "start"}" font-size="14" font-weight="650" fill="#fff">${esc(short(f.name, 34))}</text>
+        <text x="${x + dir * 16}" y="${y + 15}" text-anchor="${dir < 0 ? "end" : "start"}" font-size="12.5" fill="${f.mine ? "#B0F701" : "#AEB9CC"}">${esc(md(f.date))}${f.mine ? " · you're going" : ""}${f.plan ? ` · ${fmt(f.plan)} on their plan` : ""}</text>`;
+    });
+    return o;
+  }
+
+  function side(){
+    const S = D.schools, s = S.find((x) => x.key === SEL);
+    if (!s) {
+      const tot = D.totals || {};
+      return `<section class="card"><h2>Where your students are</h2><p class="sub" style="margin:0">Tap a school to open its galaxy.</p>
+        <div class="stats"><div><b>${fmt(S.length)}</b><span>Schools</span></div><div><b>${fmt(tot.open)}</b><span>Open to employers</span></div>
+          <div class="hi"><b>${fmt(S.reduce((t, x) => t + (x.inFields || 0), 0))}</b><span>Study what you hire for</span></div><div><b>${fmt(S.filter((x) => x.yours).length)}</b><span>Schools you're going to</span></div></div></section>
+        <section class="card"><h2>Schools</h2><div class="list2">${S.map((x) => `<button type="button" data-k="${esc(x.key)}"><i class="dot${x.yours ? " y" : ""}"></i><b>${esc(x.name)}</b><span>${fmt(x.open)} open</span></button>`).join("")}</div></section>`;
+    }
+    const maxM = Math.max(1, ...(s.majors || []).map((m) => m.n));
+    return `<section class="card"><h2>${esc(s.name)}</h2><p class="sub" style="margin:0">${s.yours ? "You're going to a fair here." : "You haven't picked a fair here yet."}</p>
+      <div class="stats"><div><b>${fmt(s.total)}</b><span>On Beat the Pile</span></div><div><b>${fmt(s.open)}</b><span>Open to employers</span></div>
+        <div class="hi"><b>${s.inFields == null ? "–" : fmt(s.inFields)}</b><span>Study what you hire for</span></div><div><b>${fmt(s.followers)}</b><span>Follow you</span></div></div>
+      <div class="acts3"><a class="btn pri" href="/business/talent/?school=${encodeURIComponent(s.name)}">See these students</a><a class="btn" href="/business/fairs/?school=${encodeURIComponent(s.name)}">Career fairs at ${esc(short(s.name, 30))}</a></div></section>
+      ${(s.fairs || []).length ? `<section class="card"><h2>Next fairs</h2><div class="fl">${s.fairs.map((f) => { const d = new Date(f.date + "T12:00:00");
+        return `<div class="f"><div class="cal"><span>${MON[d.getMonth()] || ""}</span><b>${d.getDate() || ""}</b></div><div class="t"><b>${esc(f.name)}</b><small>${f.mine ? "You're going" : "Not picked yet"}${f.plan ? ` · ${fmt(f.plan)} have you on their plan` : ""}</small></div>${f.id ? `<a class="btn" href="/business/packages/?fair=${encodeURIComponent(f.id)}">Get featured</a>` : ""}</div>`; }).join("")}</div></section>` : ""}
+      ${(s.majors || []).length ? `<section class="card"><h2>Top majors</h2><p class="small muted" style="margin:0 0 6px">Open to employers. Groups of 3 or more.</p><div class="bars">${s.majors.map((m) => `<div class="b"><div>${esc(m.name)}<i style="width:${Math.max(4, (m.n / maxM) * 100)}%"></i></div><span>${fmt(m.n)}</span></div>`).join("")}</div></section>` : ""}`;
+  }
+
+  function render(){
+    const s = D.schools.find((x) => x.key === SEL), inSchool = VIEW === "school" && s;
+    biz.head({ crumb: [["Recruit", "/business/talent/"], "Galaxy"], title: inSchool ? esc(s.name) : "Your recruiting galaxy",
+      sub: inSchool ? "Each orbit is a major. Dots are students open to employers; lime dots study what you hire for. Comets are the school's next fairs." : "Every school with students on Beat the Pile is a star system. Bigger star, more students. Lime star: you're going to a fair there.",
+      acts: `<a class="btn" href="/business/schools/">Compare schools as a table</a>` });
+    $("main").innerHTML = `${EX ? `<div class="exnote"><b>Example.</b> Made-up numbers to show how the galaxy looks. Real school names; no real students.</div>` : ""}
+      <div class="gx"><div><div class="sky"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${inSchool ? esc(s.name + " galaxy") : "Schools galaxy"}" font-family="Geist, sans-serif">${inSchool ? school(s) : overview()}</svg>
+        <div class="bar">${inSchool ? `<button type="button" class="back" id="back">← All schools</button><span class="crumbx">${esc(s.name)}</span>` : `<span class="crumbx">${fmt(D.schools.length)} schools</span>`}</div>
+        <div class="legend"><span><i style="background:#B0F701"></i>${inSchool ? "Studies what you hire for" : "You're going to a fair here"}</span><span><i style="background:#E8EDF5"></i>${inSchool ? "Open to employers" : "School"}</span><span><i style="background:#C9D2E3;opacity:.7"></i>${inSchool ? "One dot per student (up to 36 per orbit)" : "Ring dots: students open to employers"}</span>${inSchool ? "" : `<span>Date next to a star: the school's next fair</span>`}</div></div></div>
+        <aside class="side">${side()}</aside></div>`;
+    const open = (k) => { SEL = k; VIEW = "school"; render(); };
+    document.querySelectorAll(".sys").forEach((g) => { g.onclick = () => open(g.dataset.k); g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(g.dataset.k); } }; });
+    document.querySelectorAll(".list2 [data-k]").forEach((b) => b.onclick = () => open(b.dataset.k));
+    const bk = $("#back"); if (bk) bk.onclick = () => { VIEW = "all"; SEL = null; render(); };
+  }
+
+  biz.start(async (u) => {
+    if (EX) { D = normEx(EXAMPLE); render(); return; }
+    if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
+    if (!u) { $("main").innerHTML = biz.signInCard("Your recruiting galaxy", "Sign in to your company account."); return; }
+    try { D = await biz.api({ action: "biz_schools" }); if (!(D.schools || []).length) { $("main").innerHTML = `<div class="card center"><h2>No schools yet</h2><p class="sub">Schools show up here once 3 or more of their students are on Beat the Pile, or once you pick one of their fairs.</p><a class="btn pri" href="/business/fairs/">Pick your fairs</a></div>`; return; } render(); }
+    catch (e) { $("main").innerHTML = `<div class="card center">${esc(e.message)}</div>`; }
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

@@ -239,6 +239,7 @@
     home: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
     jobs: '<path d="M4 15.5 12 19.5l8-4"/><path d="M4 12 12 16l8-4"/><path d="M12 3.5v8"/><path d="m8.5 7 3.5-3.5L15.5 7"/>',   // Nov 10: our own mark — a pile with one rising off the top (not LinkedIn's briefcase)
     fair: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
+    galaxy: '<circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="19" cy="6.5" r="1.2"/><circle cx="5" cy="17.5" r="1"/>',   // Dec 9: Your recruiting galaxy (business)
     orbit: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z"/>',
     season: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>',
     tracker: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5V20"/><path d="m5.6 6.9.9.9 1.6-1.6"/><path d="M12 14.5h6"/><path d="M12 17.5h4"/>',   // Nov 12: Tracker — a sheet with a ticked box
@@ -294,7 +295,7 @@
   // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a sidebar (right side since Dec 9) in
   // groups. The 8 MAIN pages stay the tabs on tablets and the phone picks; the extra rows (x) show only in the sidebar.
   const SIDE = BIZ ? [["/business/home/", "Home", "home"],
-    ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/schools/", "Compare schools", "clubs", 1],
+    ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/galaxy/", "Galaxy", "galaxy", 1], ["/business/schools/", "Compare schools", "clubs", 1],
     ["Career fairs"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/scan/", "Scan students", "scan", 1], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/results/", "Results", "pulse", 1],
     ["Company"], ["/business/company/", "Company page", "business", 1], ["/business/packages/", "Packages", "pkg"]] : null;
   // Your profile (or company page), switching between student and business, language and sign-out all live in the

@@ -583,7 +583,8 @@
         <section class="card" id="ringList"><h2>${title}</h2><p class="sub">${desc}</p>${people(sets[ring], empty[ring])}</section></div>
         <aside class="feedcol">
           <section class="card"><h2>Grow your orbit</h2><p class="sub">Students land in your orbit when they follow your company, list you as an internship, or go to the same fair.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/business/talent/">Find talent</a><a class="btn" href="/business/fairs/">Career fairs</a><a class="btn" href="/business/company/">Company page</a></div></section></aside>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/business/talent/">Find talent</a><a class="btn" href="/business/fairs/">Career fairs</a><a class="btn" href="/business/company/">Company page</a></div></section>
+          <section class="card"><h2>Your recruiting galaxy</h2><p class="sub">Every school with students on Beat the Pile as its own galaxy: who's open to employers, who studies what you hire for, and each school's next fairs.</p><a class="btn" href="/business/galaxy/">Open the galaxy</a></section></aside>
       </div>`;
     document.querySelectorAll("[data-ring]").forEach((b) => b.onclick = () => pickRing(b.dataset.ring, renderBiz));
     wireFind(); wire($("main")); loadThreads();
