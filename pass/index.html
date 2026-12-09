@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fair Pass | Beat the Pile</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Share your resume with a company at the career fair in 20 seconds. No account needed.">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<style>
+  /* /pass/ Fair Pass (Dec 9 2026, owner: "students can scan it without having to make an account, but then make an account
+     after… it needs to be a fast transaction" + "dont make students do the 6 digit code until after").
+     ?co=<slug>&met=<fair>  = share with that booth (no account: the form once, then one tap; signed in: lead_share)
+     no ?co                 = set up your pass tonight (name, email, major, class year, resume)
+     ?c=<claim code> / ?claim=1 = save the pass to an account (sign-up + its email code happen HERE, after the fair)
+     Server: lib/fairpass.js. The phone keeps localStorage btp_fairpass {token, who, hasResume, shares[]}. */
+  :root{--green:#4A7000;--navy:#060A2C;--lime:#B0F701;--ink:#060A2C;--muted:#55627A;--line:#DCE2EC;--bg:#EEF1F6;--tint:#F2FADF;--font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;overflow-x:clip}
+  .band{background:var(--navy);color:#fff}
+  .band .in{max-width:560px;margin:0 auto;padding:22px 16px 20px}
+  .band .k{color:var(--lime);font-weight:600;font-size:14px;margin:0 0 4px}
+  .band h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px;overflow-wrap:anywhere}
+  .band p{margin:0;color:#C9D2E3}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:20px;overflow-wrap:anywhere}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+  .f + input,.in2{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #C9D2E3;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .years button{font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border:1px solid #C9D2E3;border-radius:8px;background:#fff;color:#2B3850;cursor:pointer;min-width:0;padding-left:4px;padding-right:4px}
+  .years button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .rbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;border:1px dashed #9AA6BA;border-radius:10px;background:#FAFBFD;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;min-height:86px}
+  .rbtn small{font-weight:500;color:var(--muted);font-size:12.5px}
+  .rbtn svg{width:24px;height:24px;stroke:var(--green);fill:none;stroke-width:1.8}
+  .rfile{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #DDF3A8;background:var(--tint);border-radius:10px;font-weight:600;color:#2F4A00}
+  .rfile span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .rfile button{font:inherit;font-size:14px;background:none;border:0;color:var(--green);text-decoration:underline;cursor:pointer}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:14.5px}
+  .chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#4A7000}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;border-radius:999px;padding:12px 20px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;text-align:center}
+  .btn.big{width:100%;font-size:18px;padding:15px 22px;background:var(--green);border-color:var(--green);color:#fff;margin-top:16px}
+  .btn.line{width:100%;color:var(--green);border-color:var(--green);margin-top:10px}
+  .btn[disabled]{opacity:.6;cursor:default}
+  .what{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+  .err{color:#A3261A;margin:12px 0 0;font-weight:500}
+  .me{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#FAFBFD}
+  .me .av{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;outline:2px solid var(--lime)}
+  .me div{min-width:0}.me b{display:block;overflow-wrap:anywhere}.me div span{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+  .me button{margin-left:auto;font:inherit;font-size:14px;background:none;border:0;color:var(--green);text-decoration:underline;cursor:pointer;flex:none}
+  .ok{background:var(--tint);border:1px solid #DDF3A8;border-radius:10px;padding:16px;color:#2F4A00}
+  .ok b{display:block;font-size:19px;color:#2F4A00;overflow-wrap:anywhere}
+  .steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;display:flex;gap:10px;margin:8px 0;font-size:15px}
+  .steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .list{margin:8px 0 0;padding:0;list-style:none}
+  .list li{padding:9px 0;border-top:1px solid #EEF1F6;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+  .list li:first-child{border-top:0}.list li span{color:var(--muted);font-size:13.5px;flex:none}
+  .save{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .save h2{color:#fff}.save .sub{color:#C9D2E3}
+  .save .btn.big{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+  .by{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;margin:22px 0 0}
+  .by img{height:18px}
+  .small{font-size:13.5px;color:var(--muted)}.small a{color:var(--green)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  @media (max-width:380px){.row2,.rbtns{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-fb-button="off">
+<script src="/nav.js"></script>
+<div class="band"><div class="in" id="band"><p class="k">Fair Pass</p><h1>Loading…</h1></div></div>
+<main id="main"><div class="card">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const Q = new URLSearchParams(location.search);
+  const SLUG = (Q.get("co") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  const MET = (Q.get("met") || "").replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  const CODE = (Q.get("c") || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80);
+  const CLAIM = !!CODE || Q.get("claim") === "1";
+  const KEY = "btp_fairpass";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || null; } catch { return null; } };
+  const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} };
+  const S = { pass: load(), co: null, fair: null, user: undefined, form: null, pdf: null, pdfName: "", busy: false, err: "", done: null, editing: false, claim: null };
+  const thisYear = new Date().getFullYear(), YEARS = [0, 1, 2, 3, 4].map((i) => thisYear + i);
+  const BY = `<p class="by">Brought to you by Beat the Pile <img src="/brand/logo.png" alt=""></p>`;
+  const band = (k, h, p) => { $("#band").innerHTML = `<p class="k">${esc(k)}</p><h1 data-noi18n>${esc(h)}</h1>${p ? `<p>${esc(p)}</p>` : ""}`; };
+  const initials = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  const fairLine = () => S.fair ? [S.fair.name, S.fair.school].filter(Boolean).join(" · ") : "";
+
+  // ── resume: a PDF file, or photos of the paper one turned into a PDF right here (nothing leaves the phone until Share) ──
+  const MAX = 3 * 1024 * 1024;
+  const readB64 = (blob) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = bad; r.readAsDataURL(blob); });
+  const loadScript = (src) => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`) && window.jspdf) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  const imgOf = (file) => new Promise((ok, bad) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = u; });
+  async function photosToPdf(files){
+    await loadScript("/vendor/jspdf-2.5.1.umd.min.js");
+    const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" }), W = 612, H = 792;
+    let first = true;
+    for (const f of [...files].slice(0, 4)) {
+      const img = await imgOf(f), scale = Math.min(1, 1700 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const r = Math.min(W / c.width, H / c.height), w = c.width * r, h = c.height * r;
+      if (!first) doc.addPage(); first = false;
+      doc.addImage(c.toDataURL("image/jpeg", 0.72), "JPEG", (W - w) / 2, (H - h) / 2, w, h);
+    }
+    return doc.output("blob");
+  }
+  async function takeFiles(files, photo){
+    S.err = "";
+    try {
+      if (!files || !files.length) return;
+      let blob;
+      if (photo || /^image\//.test(files[0].type)) { S.pdfName = files.length > 1 ? `Photo of resume (${files.length} pages)` : "Photo of resume"; paintResume("Making a PDF…"); blob = await photosToPdf(files); }
+      else { if (files[0].type !== "application/pdf" && !/\.pdf$/i.test(files[0].name)) throw new Error("Pick a PDF, or take a photo of your resume."); blob = files[0]; S.pdfName = files[0].name; }
+      if (blob.size > MAX) throw new Error("That's over 3 MB. Try a photo, or a smaller PDF.");
+      S.pdf = await readB64(blob);
+    } catch (e) { S.pdf = null; S.pdfName = ""; S.err = e.message || "Couldn't read that file."; }
+    paintResume(); paintErr();
+  }
+  function resumeHtml(note){
+    if (note) return `<div class="rfile"><span>${esc(note)}</span></div>`;
+    if (S.pdf) return `<div class="rfile"><span data-noi18n>${esc(S.pdfName)}</span><button type="button" id="rmPdf">Change</button></div>`;
+    if (S.pass && S.pass.hasResume && !S.editing) return "";
+    return `<div class="rbtns">
+      <button type="button" class="rbtn" id="pickPdf"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>Upload PDF<small>Files, Drive or iCloud</small></button>
+      <button type="button" class="rbtn" id="pickPhoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo<small>Of your paper resume</small></button></div>
+      <input type="file" id="fPdf" accept="application/pdf,.pdf" hidden><input type="file" id="fPhoto" accept="image/*" capture="environment" multiple hidden>`;
+  }
+  function paintResume(note){
+    const box = $("#resume"); if (!box) return;
+    box.innerHTML = resumeHtml(note);
+    $("#pickPdf")?.addEventListener("click", () => $("#fPdf").click());
+    $("#pickPhoto")?.addEventListener("click", () => $("#fPhoto").click());
+    $("#fPdf")?.addEventListener("change", (e) => takeFiles(e.target.files, false));
+    $("#fPhoto")?.addEventListener("change", (e) => takeFiles(e.target.files, true));
+    $("#rmPdf")?.addEventListener("click", () => { S.pdf = null; S.pdfName = ""; paintResume(); });
+  }
+  const paintErr = () => { const e = $("#err"); if (e) e.textContent = S.err || ""; };
+
+  // ── the form (first booth, or setting it up tonight) ──
+  function formHtml(setup){
+    const w = (S.pass && S.pass.who) || {}, school = w.school || (S.fair && S.fair.school) || "";
+    const co = S.co ? (S.co.company?.company || S.co.person?.name || "this company") : "";
+    return `<section class="card"><h2>${setup ? "Set up your Fair Pass" : `Share your resume with <span data-noi18n>${esc(co)}</span>`}</h2>
+      <p class="sub">${setup ? "Do it tonight. At the fair, every booth is one tap." : "No account needed. About 20 seconds. Every next booth is one tap."}</p>
+      <form id="pf" novalidate>
+        <label class="f" for="pName">Your name</label><input id="pName" autocomplete="name" value="${esc(w.name || "")}" required>
+        <label class="f" for="pEmail">Email</label><input id="pEmail" type="email" inputmode="email" autocomplete="email" value="${esc(w.email || "")}" required>
+        <label class="f" for="pMajor">Major</label><input id="pMajor" data-pick="major" autocomplete="off" placeholder="Start typing your major" value="${esc(w.major || "")}">
+        ${setup || !school ? `<label class="f" for="pSchool">School</label><input id="pSchool" data-pick="school" autocomplete="off" placeholder="Your school" value="${esc(school)}">` : ""}
+        <span class="f" style="display:block;font-weight:600;font-size:14px;margin:12px 0 5px">Graduating</span>
+        <div class="years" role="group" aria-label="Graduation year">${YEARS.map((y) => `<button type="button" data-y="${y}" aria-pressed="${String(Number(w.grad) === y)}">${y}</button>`).join("")}</div>
+        <span class="f" style="display:block;font-weight:600;font-size:14px;margin:14px 0 6px">Resume</span>
+        <div id="resume"></div>
+        <input class="hp" id="pWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="chk"><input type="checkbox" id="pAge"${S.pass ? " checked" : ""}> I'm 16 or older</label>
+        <button class="btn big" type="submit" id="go">${setup ? "Save my Fair Pass" : `<span>Share with <span data-noi18n>${esc(co)}</span></span>`}</button>
+        <p class="err" id="err" role="alert"></p>
+        <p class="what">${setup ? "Your pass stays on this phone. Nothing goes to a company until you tap Share at their booth." : `<span data-noi18n>${esc(co)}</span> gets your name, email, major, graduation year and resume.`} Unsaved passes are deleted 30 days after your last share. <a href="/privacy/#fairpass" style="color:var(--green)">Privacy</a></p>
+      </form></section>`;
+  }
+  function wireForm(setup){
+    let grad = Number((S.pass && S.pass.who && S.pass.who.grad) || 0);
+    document.querySelectorAll("[data-y]").forEach((b) => b.onclick = () => { grad = Number(b.dataset.y); document.querySelectorAll("[data-y]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+    paintResume();
+    $("#pf").onsubmit = async (ev) => {
+      ev.preventDefault(); S.err = "";
+      const who = { name: $("#pName").value.trim(), email: $("#pEmail").value.trim(), major: $("#pMajor").value.trim(), grad: grad || "",
+        school: ($("#pSchool") ? $("#pSchool").value.trim() : "") || (S.fair && S.fair.school) || (S.pass && S.pass.who && S.pass.who.school) || "" };
+      if (who.name.length < 2) S.err = "Add your name, so they know who you are.";
+      else if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(who.email)) S.err = "Add an email they can reach you at.";
+      else if (!S.pdf && !(S.pass && S.pass.hasResume)) S.err = setup ? "" : "Add your resume: a PDF or a photo of the paper one.";
+      else if (!$("#pAge").checked) S.err = "Tick that you're 16 or older.";
+      if (S.err) return paintErr();
+      await send(setup ? "pass_setup" : "pass_share", who);
+    };
+  }
+  async function send(action, who){
+    const b = $("#go") || $("#tap"); if (b) b.disabled = true; S.err = "";
+    try {
+      const body = { action, who, age: true, token: S.pass && S.pass.token, hasResume: !!(S.pass && S.pass.hasResume), website: $("#pWeb") ? $("#pWeb").value : "" };
+      if (S.pdf) body.resume = S.pdf;
+      if (action === "pass_share") { body.slug = SLUG; body.fair = MET; }
+      const r = await fetch("/api/me?pass=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "That didn't go through. Tap again.");
+      const shares = (S.pass && S.pass.shares) || [];
+      if (action === "pass_share" && !shares.some((x) => x.slug === SLUG && x.fair === MET)) shares.push({ slug: SLUG, fair: MET, company: j.company, at: new Date().toISOString() });
+      S.pass = { token: j.token, who, hasResume: !!j.hasResume, shares, at: new Date().toISOString() }; save(S.pass);
+      S.pdf = null; S.editing = false; S.done = action === "pass_share" ? { company: j.company, again: j.again } : { setup: true };
+      render();
+    } catch (e) { S.err = e.message === "Failed to fetch" ? "No connection. Tap again in a moment." : e.message; if (b) b.disabled = false; paintErr(); }
+  }
+
+  // ── screens ──
+  function passCard(){
+    const w = S.pass.who || {};
+    return `<div class="me"><span class="av" aria-hidden="true">${esc(initials(w.name))}</span><div><b data-noi18n>${esc(w.name)}</b><span data-noi18n>${esc([w.major, w.grad && "Class of " + w.grad].filter(Boolean).join(" · "))}</span><span>${S.pass.hasResume ? "Resume attached" : "No resume yet"}</span></div><button type="button" id="edit">Edit</button></div>`;
+  }
+  function saveCard(){
+    const n = (S.pass && S.pass.shares || []).length;
+    return `<section class="card save"><h2>Keep your Fair Pass</h2><p class="sub">${n ? `See who has your resume, follow ${n === 1 ? "that company" : "those companies"} and get a reminder to follow up.` : "See who has your resume after the fair, follow companies and get reminders."} Takes a minute, whenever you like. We'll also email you after the fair.</p>
+      <a class="btn big" href="/pass/?claim=1">Save my pass</a></section>`;
+  }
+  function sharedList(){
+    const list = (S.pass && S.pass.shares) || []; if (!list.length) return "";
+    return `<section class="card"><h2>Your resume is with</h2><ul class="list">${list.slice().reverse().map((x) => `<li><b data-noi18n>${esc(x.company || "A company")}</b><span>${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></li>`).join("")}</ul></section>`;
+  }
+  function shareScreen(){
+    const co = S.co.company?.company || S.co.person?.name || "this company";
+    band(fairLine() || "Career fair", co, "Share your resume with this booth.");
+    if (S.done) {
+      return `<section class="card"><div class="ok"><b>Shared with <span data-noi18n>${esc(S.done.company || co)}</span></b>${S.done.again ? "Updated what they have." : "They have your name, email, major and resume."}</div>
+        <ul class="steps"><li>Next booth: scan their QR with your camera.</li><li>Tap Share. Your pass fills itself in.</li></ul></section>${sharedList()}${saveCard()}${BY}`;
+    }
+    if (S.user) {   // signed in: your profile is your pass
+      return `<section class="card"><h2>Share your profile with <span data-noi18n>${esc(co)}</span></h2><p class="sub">Your name, school, major, graduation, email and resume (when your resume QR is on in Career Fair).</p>
+        <button class="btn big" type="button" id="tapAcct"><span>Share with <span data-noi18n>${esc(co)}</span></span></button><p class="err" id="err" role="alert"></p></section>${BY}`;
+    }
+    if (S.pass && S.pass.token && !S.editing) {
+      return `<section class="card"><h2>Share with <span data-noi18n>${esc(co)}</span></h2><p class="sub">One tap. Your Fair Pass is on this phone.</p>${passCard()}
+        <input class="hp" id="pWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn big" type="button" id="tap"><span>Share with <span data-noi18n>${esc(co)}</span></span></button><p class="err" id="err" role="alert"></p>
+        <p class="what"><span data-noi18n>${esc(co)}</span> gets your name, email, major, graduation year${S.pass.hasResume ? " and resume" : ""}.</p></section>${sharedList()}${saveCard()}${BY}`;
+    }
+    return formHtml(false) + BY;
+  }
+  function setupScreen(){
+    band("Career fair", "Fair Pass", "Your resume, ready for every booth. No account needed.");
+    if (S.user) return `<section class="card"><h2>You're signed in</h2><p class="sub">Your profile is your pass. Turn on your resume QR in Career Fair, then scan any booth's QR and tap Share.</p><a class="btn big" href="/fair/">Open Career Fair</a></section>${BY}`;
+    if (S.done && S.done.setup || (S.pass && S.pass.token && !S.editing)) {
+      return `<section class="card"><div class="ok"><b>You're ready</b>Your Fair Pass is saved on this phone.</div><div style="margin-top:12px">${passCard()}</div>
+        <ul class="steps"><li>At a booth, scan the company's QR with your camera.</li><li>Tap Share. Done in a second.</li><li>The morning after, we email you who has your resume.</li></ul></section>${sharedList()}${saveCard()}${BY}`;
+    }
+    return formHtml(true) + BY;
+  }
+  function claimScreen(){
+    band("Fair Pass", "Save your pass", "");
+    const c = S.claim;
+    if (!c) return `<section class="card">Loading…</section>`;
+    if (c.error) return `<section class="card"><h2>This link isn't working</h2><p class="sub">${esc(c.error)}</p><a class="btn" href="/fair/">Open Career Fair</a></section>`;
+    if (c.moved !== undefined) {
+      try { localStorage.removeItem(KEY); } catch {}
+      return `<section class="card"><div class="ok"><b>Saved to your account</b>${c.companies.length ? `Your resume is with ${c.companies.length} ${c.companies.length === 1 ? "company" : "companies"}.` : "Everything from your pass is on your account."}</div>
+        ${c.companies.length ? `<ul class="list">${c.companies.map((n) => `<li><b data-noi18n>${esc(n)}</b></li>`).join("")}</ul>` : ""}
+        <p class="sub" style="margin-top:12px">${c.resume ? "Your resume is in Career Fair too, private until you turn its QR on. " : ""}We filled in your profile from your pass.</p>
+        <a class="btn big" href="/u/">See my profile</a><a class="btn line" href="/fair/">Career Fair: follow-ups</a></section>`;
+    }
+    const n = c.count || 0;
+    return `<section class="card"><h2>${c.first ? esc(c.first) + ", your" : "Your"} resume is with ${n} ${n === 1 ? "company" : "companies"}</h2>
+      ${n ? `<ul class="list">${c.companies.map((x) => `<li><b data-noi18n>${esc(x)}</b></li>`).join("")}</ul>` : `<p class="sub">Nothing on this pass yet.</p>`}
+      <p class="sub" style="margin-top:12px">Make your account to keep them: follow those companies, see their jobs and get a reminder to follow up. We send a 6-digit code to your email to sign in.</p>
+      ${S.user ? `<button class="btn big" id="doClaim" type="button">Move them to my account</button>` : `<a class="btn big" href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Create my account</a><p class="small" style="margin:10px 0 0">Already have one? <a href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a></p>`}
+      <p class="err" id="err" role="alert"></p></section>${BY}`;
+  }
+  function render(){
+    let html;
+    if (CLAIM) html = claimScreen();
+    else if (SLUG && !S.co) html = `<section class="card"><h2>This booth isn't on Beat the Pile</h2><p class="sub">Check the QR, or ask them for the link.</p><a class="btn" href="/pass/">Set up your Fair Pass</a></section>`;
+    else html = SLUG ? shareScreen() : setupScreen();
+    $("#main").innerHTML = html;
+    if ($("#pf")) wireForm(!SLUG);
+    $("#edit")?.addEventListener("click", () => { S.editing = true; S.done = null; render(); });
+    $("#tap")?.addEventListener("click", () => send("pass_share", S.pass.who));
+    $("#tapAcct")?.addEventListener("click", async (ev) => {
+      const b = ev.currentTarget; b.disabled = true;
+      try { const d = await biz.api({ action: "lead_share", slug: SLUG, fair: MET, email: true, resume: true });
+        S.done = { company: d.company, again: d.scanned }; render(); }
+      catch (e) { b.disabled = false; S.err = e.message; paintErr(); }
+    });
+    $("#doClaim")?.addEventListener("click", claim);
+  }
+  async function claim(){
+    const b = $("#doClaim"); if (b) b.disabled = true;
+    try { const d = await biz.api({ action: "pass_claim", ...(CODE ? { c: CODE } : { token: S.pass && S.pass.token }) }); S.claim = { moved: d.moved, companies: d.companies || [], resume: d.resume }; render(); }
+    catch (e) { if (!b) render(); else b.disabled = false; S.err = e.message; paintErr(); }
+  }
+
+  async function boot(){
+    if (CLAIM) {
+      if (!CODE && !(S.pass && S.pass.token)) { S.claim = { error: "There's no Fair Pass on this phone. Open the link from your email instead." }; return render(); }
+      try { const r = await fetch("/api/me?pass=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pass_status", ...(CODE ? { c: CODE } : { token: S.pass.token }) }) });
+        const j = await r.json().catch(() => ({})); S.claim = r.ok ? j : { error: j.error || "Try again in a minute." }; }
+      catch { S.claim = { error: "No connection. Refresh in a moment." }; }
+      if (S.user && S.claim.count) return claim();   // signed in already (back from sign-up): finish it
+      return render();
+    }
+    if (SLUG) {
+      const [c, fairs] = await Promise.all([fetch("/api/me?co=" + encodeURIComponent(SLUG)).then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("/fair/fairs.json").then((r) => r.json()).then((d) => d.fairs || []).catch(() => [])]);
+      S.co = c; S.fair = fairs.find((f) => f.id === MET) || null;
+    }
+    render();
+  }
+  biz.start(async (u) => {
+    // only a student account shares as itself; a business sign-in on this phone uses the guest pass like anyone else
+    const role = (u && u.unsafeMetadata && u.unsafeMetadata.role) || "";
+    S.user = u && role !== "employer" ? u : null;
+    if (S.user && CLAIM && S.claim && !S.claim.error && S.claim.moved === undefined && S.claim.count) return claim();   // back from sign-up: finish it
+    if (S.co || CLAIM || !SLUG) render();
+  });
+  boot();
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

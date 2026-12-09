@@ -117,7 +117,7 @@
   // Dec 7 (redesign): a small breadcrumb above every page title (Business / Career fairs / Leads). Pages may pass
   // crumb: ["Leads"] or [["Leads", "/business/leads/"], "Ada Lovelace"], or crumb: false. Home and signed-out pages get none.
   const CRUMB = { talent: ["Recruit", "Talent"], messages: ["Recruit", "Messages"], schools: ["Recruit", "Compare schools"], galaxy: ["Recruit", "Galaxy"],
-    fairs: ["Career fairs"], scan: ["Career fairs", "Scan students"], leads: ["Career fairs", "Leads"], scorecard: ["Career fairs", "Scorecard"],
+    fairs: ["Career fairs"], scan: ["Career fairs", "Scan students"], station: ["Career fairs", "Booth station"], leads: ["Career fairs", "Leads"], scorecard: ["Career fairs", "Scorecard"],
     results: ["Career fairs", "Results"], company: ["Company page"], packages: ["Company", "Packages"], setup: ["Company setup"], admin: ["Owner admin"] };
   function crumbOf(p){
     const k = (/^\/business\/([a-z]+)\//.exec(p) || [])[1]; if (!k || !CRUMB[k]) return null;

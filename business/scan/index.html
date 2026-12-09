@@ -75,6 +75,14 @@
   }
   .who.slim{gap:12px;align-items:flex-start}.who.slim .av{width:44px;height:44px;font-size:15px;flex:none}.who.slim h2{font-size:18px;line-height:1.25}.who.slim .m{font-size:13.5px}
   #lastCard{padding:14px 16px}#lastCard .ok2{margin:8px 0 0;font-size:14px}#lastCard .atsline{margin:4px 0 0;font-size:13.5px}
+  .paperrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #EEF1F6}
+  .paperrow div{min-width:0;flex:1 1 240px}.paperrow b{display:block;font-size:15px}.paperrow span{font-size:13.5px;color:var(--muted)}
+  .pdlg{border:0;border-radius:12px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+  .pdlg h2{margin:0 0 2px;font-size:20px}.pdlg label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+  .pdlg input,.pdlg select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #C9D2E3;border-radius:8px;min-width:0}
+  .pdlg .g2{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px}
+  .pdlg .pgot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#F2FADF;border:1px solid #DDF3A8;border-radius:10px;color:#2F4A00}
+  .pdlg .err{color:#A3261A;margin:10px 0 0}
   .howto{font-size:14px;color:#2B3850}.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
 </style>
 </head>
@@ -126,7 +134,8 @@
       ${!l && !ST.done ? `<section class="card ready"><h2>Ready to scan</h2>
         ${canCam() ? `<button class="btn pri camgo big" type="button" data-cam>${CAM_ICON}Open camera</button>` : ""}
         <div class="howto"><ol><li>Pick your school and fair at the top.</li><li>Tap <b>Open camera</b> and point it at the QR in the student's Beat the Pile app.</li><li>They're saved here the moment it reads${ST.ats && ST.ats.auto ? ` and sent to ${esc(ST.ats.name)}` : ""}. Their resume and your <a href="/business/scorecard/">scorecard</a> open right after.</li></ol>
-        <p class="small muted">Camera blocked? Your phone's own camera app works too: the QR link opens this page.</p></div></section>` : ""}
+        <p class="small muted">Camera blocked? Your phone's own camera app works too: the QR link opens this page.</p></div>
+        <div class="paperrow"><div><b>Student without a phone?</b><span>Snap their paper resume. They're saved like a scan, and we email them to keep it.</span></div><button class="btn" type="button" data-paper>Snap a paper resume</button></div></section>` : ""}
       <div id="camBox"></div>
       <section class="card live" id="live" aria-live="polite">${liveHtml()}</section>
       <section class="card today"><h2>Today's scans</h2>${todays.length ? todays.map((x) => `<div class="it">${av(x)}<div class="t"><a href="?lead=${esc(x.id)}" data-open="${esc(x.id)}" style="color:inherit;font-weight:600;text-decoration:none">${esc(x.name)}</a><small>${esc(sub(x))}${x.by && !x.mine ? " · " + esc(x.by) : ""}</small></div>${ovTag(x)}${atsTag(x)}</div>`).join("") : `<p class="empty">Nobody yet today.</p>`}
@@ -392,6 +401,65 @@
       try { for (const t of await read()) { const ref = refOf(t); if (ref) { if (navigator.vibrate) navigator.vibrate(60); return scan(ref); } if (++bad === 6) { const tip = document.querySelector(".camtip"); if (tip) tip.textContent = "That QR isn't a Beat the Pile student code"; } } } catch {}
       finally { busyCam = false; } }, 250);
   }
+  // ── Dec 9 (Fair Pass): a student with no phone hands over a paper resume → the recruiter snaps it (photos → PDF here,
+  // jsPDF from /vendor/) → lead_paper (lib/fairpass.js) = a guest lead with the resume; with an email, the student gets the
+  // "Your resume is with N companies" email the next morning and can keep it on an account. ──
+  function paperOpen(){
+    let d = document.getElementById("paperDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "paperDlg"; d.className = "pdlg"; document.body.appendChild(d); }
+    const thisYear = new Date().getFullYear();
+    d.innerHTML = `<form method="dialog" id="paperF"><h2>Snap a paper resume</h2><p class="sub">For a student without a phone. Saved to your leads like a scan.</p>
+      <div class="pshots" id="pShots"><button class="btn pri camgo big" type="button" id="pCam">${CAM_ICON}Take a photo of the resume</button></div>
+      <input type="file" id="pFile" accept="image/*,application/pdf" capture="environment" multiple hidden>
+      <label for="pN">Name</label><input id="pN" autocomplete="off" required>
+      <label for="pE">Email <span class="muted small">(so we can send it to them)</span></label><input id="pE" type="email" inputmode="email" autocomplete="off">
+      <div class="g2"><div><label for="pM">Major</label><input id="pM" data-pick="major" autocomplete="off"></div>
+      <div><label for="pY">Graduating</label><select id="pY"><option value="">Year</option>${[0, 1, 2, 3, 4].map((i) => `<option>${thisYear + i}</option>`).join("")}</select></div></div>
+      <p class="err small" id="pErr" role="alert"></p>
+      <div class="acts"><button class="btn pri" type="button" id="pSave" disabled>Save lead</button><button class="btn" type="button" id="pX">Cancel</button></div></form>`;
+    let pdf = null, pages = 0;
+    const err = (t) => { d.querySelector("#pErr").textContent = t || ""; };
+    d.querySelector("#pCam").onclick = () => d.querySelector("#pFile").click();
+    d.querySelector("#pFile").onchange = async (e) => {
+      const files = [...e.target.files]; if (!files.length) return; err("");
+      try {
+        if (files[0].type === "application/pdf") pdf = files[0];
+        else {
+          if (!window.jspdf) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "/vendor/jspdf-2.5.1.umd.min.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+          const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
+          for (let i = 0; i < Math.min(files.length, 4); i++) {
+            const img = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = URL.createObjectURL(files[i]); });
+            const k = Math.min(1, 1700 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+            const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+            const r = Math.min(612 / c.width, 792 / c.height); if (i) doc.addPage();
+            doc.addImage(c.toDataURL("image/jpeg", 0.72), "JPEG", (612 - c.width * r) / 2, (792 - c.height * r) / 2, c.width * r, c.height * r);
+          }
+          pdf = doc.output("blob");
+        }
+        if (pdf.size > 3 * 1024 * 1024) { pdf = null; return err("That's over 3 MB. Try one photo per page."); }
+        pages = files.length;
+        d.querySelector("#pShots").innerHTML = `<div class="pgot"><b>${pages === 1 ? "Resume photo ready" : pages + " pages ready"}</b><button class="btn" type="button" id="pAgain">Retake</button></div>`;
+        d.querySelector("#pAgain").onclick = () => d.querySelector("#pFile").click();
+        d.querySelector("#pSave").disabled = false; d.querySelector("#pN").focus();
+      } catch { err("Couldn't read that photo. Try again."); }
+    };
+    d.querySelector("#pX").onclick = () => d.close();
+    d.querySelector("#pSave").onclick = async (ev) => {
+      const b = ev.currentTarget, name = d.querySelector("#pN").value.trim();
+      if (name.length < 2) return err("Add the student's name.");
+      b.disabled = true; err("");
+      try {
+        const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = bad; r.readAsDataURL(pdf); });
+        const out = await biz.api({ action: "lead_paper", fair: fairNow(), pdf: b64, who: { name, email: d.querySelector("#pE").value.trim(), major: d.querySelector("#pM").value.trim(), grad: d.querySelector("#pY").value } });
+        d.close();
+        const list = await biz.api({ action: "leads" }).catch(() => null); if (list) ST.leads = list.leads || ST.leads;
+        const lead = ST.leads.find((x) => x.name === out.name && x.guest);
+        if (lead) { ST.last = { lead, viewing: true }; render(); toStudent(); } else render();
+      } catch (e) { b.disabled = false; err(e.message); }
+    };
+    d.showModal();
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-paper]")) paperOpen(); });
   function refOf(text){
     try { const u = new URL(text, location.origin); if (!/(^|\.)beatthepile\.com$|^localhost$|vercel\.app$/.test(u.hostname) && u.origin !== location.origin) return null;
       let m = u.pathname.match(/^\/r\/([A-Za-z0-9_-]{16,40})\/?$/); if (m) return { token: m[1] };
