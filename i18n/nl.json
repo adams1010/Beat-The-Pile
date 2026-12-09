@@ -1,6 +1,9 @@
 {
  "lang": "nl",
  "strings": {
+  "AI voices come from OpenAI (the company behind ChatGPT): only the question's text is sent, never your answer, voice or video. If an AI voice is busy, your device reads the question instead.": "AI-stemmen komen van OpenAI (het bedrijf achter ChatGPT): alleen de tekst van de vraag wordt verstuurd, nooit je antwoord, stem of video. Is een AI-stem bezet, dan leest je apparaat de vraag voor.",
+  "AI voices (ChatGPT)": "AI-stemmen (ChatGPT)",
+  "Your device's voices": "Stemmen van je apparaat",
 "Company (optional)": "Bedrijf (optioneel)",
 "Start typing, like SAP or Lockheed Martin": "Begin met typen, zoals SAP of Lockheed Martin",
 "Summer intern": "Zomerstagiair",

@@ -162,7 +162,7 @@
     <label id="rateL">Speaking speed<select id="rate" data-native><option value="1">Normal</option><option value="1.15">A bit faster</option><option value="1.3">Fast</option><option value="1.45">Very fast</option></select></label>
     <button class="btn sm dark" type="button" id="hear">Hear it</button>
   </div>
-  <p class="vnote" id="vnote" hidden>Voices come from your device. The ones marked "most natural" sound the most human. On a Mac or iPhone you can download better ones in Settings, Accessibility, Spoken Content, Voices.</p>
+  <p class="vnote" id="vnote" hidden>AI voices come from OpenAI (the company behind ChatGPT): only the question's text is sent, never your answer, voice or video. If an AI voice is busy, your device reads the question instead.</p>
 </div></header>
 <main id="main" class="wrap">
   <div class="studio">
@@ -377,29 +377,65 @@
     const nm = v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*Online\s*/i, " ").replace(/\s*\((Natural|Neural|Premium|Enhanced)\)/ig, "").replace(/\s*-\s*English.*$/i, "").replace(/\s+/g, " ").trim();
     return `${nm} · ${region}${nat ? " · most natural" : ""}`; }
   const pickVoice = () => { const all = voices(); return all.find((v) => v.voiceURI === S.voice) || all[0] || null; };
+  // ── Dec 9: AI interviewer voices (OpenAI text-to-speech through /api/generate feature "voice"). They're the default.
+  // Only the question's text is sent. Not set up, busy or offline → the same question in the device's voice.
+  const AIV = [["marin", "Marin · warm, natural"], ["cedar", "Cedar · calm, natural"], ["coral", "Coral · bright"], ["ash", "Ash · clear"], ["sage", "Sage · soft"],
+    ["nova", "Nova · upbeat"], ["shimmer", "Shimmer · gentle"], ["alloy", "Alloy · even"], ["echo", "Echo · steady"], ["onyx", "Onyx · deep"]];
+  let aiOff = (() => { try { return sessionStorage.getItem("btp_iv_aioff") === "1"; } catch { return false; } })();
+  const isAI = () => !aiOff && (!S.voice || S.voice.startsWith("ai:"));
+  const aiName = () => (AIV.find(([k]) => "ai:" + k === S.voice) || AIV[0])[0];
+  const AUD = new Audio(), clips = new Map();
+  // a short silent clip, played inside the tap, so iPhones let the same player talk later
+  const SILENT = (() => { const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
+    let x = ""; b.forEach((c) => { x += String.fromCharCode(c); }); return "data:audio/wav;base64," + btoa(x); })();
   function paintVoices(){
-    const all = voices(), cur = pickVoice();
-    $("voice").innerHTML = all.length ? all.map((v) => `<option value="${esc(v.voiceURI)}" data-noi18n>${esc(vLabel(v))}</option>`).join("") : `<option value="">Your device's default voice</option>`;
-    if (cur) $("voice").value = cur.voiceURI;
+    const dev = voices(), cur = pickVoice();
+    const ai = aiOff ? "" : `<optgroup label="AI voices (ChatGPT)">${AIV.map(([k, l]) => `<option value="ai:${k}" data-noi18n>${l}</option>`).join("")}</optgroup>`;
+    const own = dev.length ? `<optgroup label="Your device's voices">${dev.map((v) => `<option value="${esc(v.voiceURI)}" data-noi18n>${esc(vLabel(v))}</option>`).join("")}</optgroup>`
+      : canSpeak ? `<option value="dev:">Your device's default voice</option>` : "";
+    $("voice").innerHTML = ai + own;
+    $("voice").value = isAI() ? "ai:" + aiName() : cur ? cur.voiceURI : "dev:";
   }
   function paintVoiceBar(){ $("voiceL").hidden = $("rateL").hidden = $("hear").hidden = $("vnote").hidden = !S.read; }
-  function hush(){ try { canSpeak && speechSynthesis.cancel(); } catch {} }
-  function say(text){ return new Promise((done) => {
+  function hush(){ try { canSpeak && speechSynthesis.cancel(); } catch {} try { AUD.pause(); } catch {} }
+  function sayDevice(text){ return new Promise((done) => {
     if (!canSpeak) return done(); hush();
     const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
     u.rate = S.rate; let moved = false; const go = () => { if (!moved) { moved = true; done(); } };
     u.onend = go; u.onerror = go; setTimeout(go, Math.min(30000, 2000 + text.length * 70 / S.rate));   // a broken voice never gets stuck
     REC.sayDone = go; speechSynthesis.speak(u); }); }
-  // iPhones only let a page talk from inside a tap: a silent word right away unlocks the voice for the question that follows
-  const prime = () => { if (!S.read || !canSpeak) return; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} };
-  if (canSpeak) {
-    $("voiceBar").hidden = false; $("readQ").checked = S.read; $("rate").value = String(S.rate); paintVoices(); paintVoiceBar();
-    try { speechSynthesis.addEventListener("voiceschanged", paintVoices); } catch {}
-    $("readQ").addEventListener("change", (e) => { S.read = e.target.checked; saveSetup(); paintVoiceBar(); });
-    $("voice").addEventListener("change", (e) => { S.voice = e.target.value; ls.set("btp_iv_voice", S.voice); });
-    $("rate").addEventListener("change", (e) => { S.rate = +e.target.value; ls.set("btp_iv_rate", String(S.rate)); });
-    $("hear").addEventListener("click", () => say("Hi, thanks for coming in today. Let's start with you, tell me a little about yourself."));
+  async function clip(text){   // one fetch per voice + question; replays are free
+    const k = aiName() + "|" + text; if (clips.has(k)) return clips.get(k);
+    const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ feature: "voice", input: { voice: aiName(), text: text.slice(0, 600) } }) });
+    if (r.status === 503) { aiOff = true; try { sessionStorage.setItem("btp_iv_aioff", "1"); } catch {} paintVoices(); }
+    if (!r.ok || !/audio/.test(r.headers.get("Content-Type") || "")) return null;
+    const url = URL.createObjectURL(await r.blob()); clips.set(k, url); return url;
   }
+  async function sayAI(text){
+    let url = null; try { url = await clip(text); } catch { url = null; }
+    if (!url || REC.skipSay) return !!url;
+    return new Promise((done) => { hush(); let moved = false; const go = () => { if (!moved) { moved = true; AUD.onended = AUD.onerror = null; done(true); } };
+      AUD.onended = go; AUD.onerror = () => { moved = true; done(false); };
+      AUD.src = url; AUD.playbackRate = S.rate; try { AUD.preservesPitch = true; } catch {}
+      REC.sayDone = () => { try { AUD.pause(); } catch {} go(); };
+      setTimeout(go, Math.min(45000, 4000 + text.length * 90 / S.rate));
+      AUD.play().catch(() => { moved = true; done(false); }); });
+  }
+  function say(text){ REC.skipSay = false; let skip; const skipped = new Promise((r) => { skip = r; }); REC.sayDone = skip;   // Skip works even while the clip loads
+    const run = (async () => { if (isAI() && await sayAI(text)) return; if (!REC.skipSay) await sayDevice(text); })();
+    return Promise.race([run, skipped]); }
+  // iPhones only let a page talk from inside a tap: a silent sound right away unlocks the voice for the question that follows
+  const prime = () => { if (!S.read) return;
+    if (isAI()) { try { AUD.src = SILENT; AUD.play().catch(() => {}); } catch {} }
+    if (canSpeak) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} } };
+  $("voiceBar").hidden = false; $("readQ").checked = S.read; $("rate").value = String(S.rate); paintVoices(); paintVoiceBar();
+  if (canSpeak) try { speechSynthesis.addEventListener("voiceschanged", paintVoices); } catch {}
+  $("readQ").addEventListener("change", (e) => { S.read = e.target.checked; saveSetup(); paintVoiceBar(); });
+  $("voice").addEventListener("change", (e) => { S.voice = e.target.value; ls.set("btp_iv_voice", S.voice); });
+  $("rate").addEventListener("change", (e) => { S.rate = +e.target.value; ls.set("btp_iv_rate", String(S.rate)); });
+  $("hear").addEventListener("click", () => { prime(); say("Hi, thanks for coming in today. Let's start with you, tell me a little about yourself."); });
   $("qnext").addEventListener("click", () => !REC.on && pickQuestion());
   // ── company: look it up (same list as everywhere: hiring on Beat the Pile first, then 10k known names) + a short brief ──
   let coLast = S.company;
@@ -435,9 +471,9 @@
     $("count").classList.remove("on");
   }
   async function readOut(){
-    if (!S.read || !canSpeak) return;
+    if (!S.read || (!canSpeak && !isAI())) return;
     $("countT").textContent = "Your interviewer is asking"; $("countN").textContent = "…"; $("countB").textContent = ""; $("skipThink").textContent = "Skip";
-    $("count").classList.add("on"); $("skipThink").onclick = () => { hush(); REC.sayDone && REC.sayDone(); };
+    $("count").classList.add("on"); $("skipThink").onclick = () => { REC.skipSay = true; hush(); REC.sayDone && REC.sayDone(); };
     await say(S.q); $("count").classList.remove("on");
   }
   async function start(){
