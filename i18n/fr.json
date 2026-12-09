@@ -1,6 +1,9 @@
 {
  "lang": "fr",
  "strings": {
+  "AI voices come from OpenAI (the company behind ChatGPT): only the question's text is sent, never your answer, voice or video. If an AI voice is busy, your device reads the question instead.": "Les voix IA viennent d'OpenAI (l'entreprise derrière ChatGPT) : seul le texte de la question est envoyé, jamais ta réponse, ta voix ni ta vidéo. Si une voix IA est occupée, ton appareil lit la question à la place.",
+  "AI voices (ChatGPT)": "Voix IA (ChatGPT)",
+  "Your device's voices": "Voix de ton appareil",
 "Company (optional)": "Entreprise (facultatif)",
 "Start typing, like SAP or Lockheed Martin": "Commencez à taper, comme SAP ou Lockheed Martin",
 "Summer intern": "Stagiaire d'été",
