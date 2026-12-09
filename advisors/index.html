@@ -481,6 +481,7 @@
     const box = (t, txt) => `<section class="card"><h2>${t}</h2><div class="copybox">${esc(txt)}</div><button class="btn sm" type="button" data-copy="${esc(txt)}" style="margin-top:10px">Copy</button></section>`;
     $("#main").innerHTML = `<div class="two"><div>${box("For your newsletter or class announcement", blurb)}${box("To a colleague", colleague)}</div>
       <div><section class="card"><h2>Your students' link</h2><p class="sub">Everything you post, for ${esc(m.school)}. Students see only what's for their major.</p><div class="copybox">${esc(link)}</div><button class="btn sm" type="button" data-copy="${esc(link)}" style="margin-top:10px">Copy link</button></section>
+      <section class="card"><h2>Invite companies</h2><p class="sub">Employers who recruit your students can set up a page: your students follow them, see their roles and share resumes at their booth with one scan. You send the invite from your own email.</p><button class="btn" type="button" data-invite-co="">Invite a company</button></section>
       <section class="card"><h2>Show someone how it works</h2><p class="sub">A short walkthrough made for advisors and career centers.</p><a class="btn" href="/business/tour/?for=school">Open the school tour</a></section></div></div>`;
     document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; }).catch(() => {}));
   }

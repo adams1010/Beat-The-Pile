@@ -31,6 +31,7 @@
 //   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" (+ marks) / "lead_resume" {id} / "scorecard_get|scorecard_save" (booth scorecard, lib/scorecard.js) / "leads_push" / "ats_save" / "ats_test" → fair leads + ATS (lib/leads.js)
 //   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
 //   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
+//   POST /api/me { action:"co_invite_stats" } → companies that joined from your company invite link (/invite-co.js)
 //   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
 //   POST /api/me { action:"biz_schools" } → Compare schools for employers (lib/bizschools.js): counts per school, never names
 //   POST /api/me { action:"biz_results" } → the employer results page: Apply clicks, students met, follows, booth plans by week
@@ -986,6 +987,14 @@ export default async function handler(req, res) {
       const row = await loadRow(uid);
       const joined = row?.handle ? await db.countAsAdmin(`user_jobs?referred_by=eq.${encodeURIComponent(row.handle)}`).catch(() => null) : 0;
       return res.status(200).json({ handle: row?.handle || null, isPublic: row?.profile_public === true, joined });
+    }
+    if (action === "co_invite_stats") {        // Dec 9: companies that set up a page from your invite link (names of verified ones only)
+      const row = await loadRow(uid);
+      if (!row?.handle) return res.status(200).json({ handle: null, joined: 0, live: [] });
+      const emps = await db.selectAllAsAdmin(`employers?select=status,reviewed_by,profile&order=clerk_user_id.asc`).catch(() => []);
+      const mine = emps.filter((e) => e.profile?.invitedBy?.from === row.handle && e.reviewed_by !== "deleted" && e.reviewed_by !== "removed");
+      return res.status(200).json({ handle: row.handle, isPublic: row.profile_public === true, joined: mine.length,
+        live: mine.filter((e) => e.status === "verified").map((e) => String(e.profile?.company || "").slice(0, 80)).filter(Boolean).slice(0, 20) });
     }
     if (action === "remind_test") {            // send yourself one sample reminder (3 a day)
       if (!process.env.RESEND_API_KEY) return res.status(400).json({ error: "Email reminders aren't switched on yet" });

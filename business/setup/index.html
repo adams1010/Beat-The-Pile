@@ -55,6 +55,8 @@
     sel.onchange = () => { $("#hdx").hidden = sel.value !== "other"; keep(); if (sel.value === "other") $("#hdx").focus(); };
     $("#hdx").oninput = keep;
   }
+  // Dec 9: a company invite link (/business/claim/?from=<handle>) → who invited this company, saved once on the first save
+  const invitedVal = () => { let f = new URLSearchParams(location.search).get("from") || ""; try { f = f || sessionStorage.getItem("btp_invite_from") || ""; } catch {} return /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(f) ? { invited: f } : {}; };
   const heardVal = () => ($("#hd") && $("#hd").value ? { heard: { src: $("#hd").value, detail: $("#hdx").value } } : {});
 
   // Nov 9: recruiter (a person, own profile + orbit) or company page — picked at sign-up (?kind=), saved as profile.kind
@@ -88,7 +90,7 @@
     $("#go").onclick = async () => {
       const b = $("#go"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
       const prof = { ...p, kind: "company", company: $("#c").value, website: $("#w").value, industry: $("#ind").value, size: ($("#sz").value || "").replace(/ employees$/, ""), hq: $("#hq").value, name: $("#nm").value, title: $("#ti").value };
-      try { B = await biz.api({ action: "biz_save", profile: prof, ...heardVal() }); S.edit = false; render(); window.scrollTo(0, 0); }
+      try { B = await biz.api({ action: "biz_save", profile: prof, ...heardVal(), ...invitedVal() }); S.edit = false; render(); window.scrollTo(0, 0); }
       catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
     };
   }
@@ -112,7 +114,7 @@
       const b = $("#go"); b.disabled = true; $("#msg").className = "msg"; $("#msg").textContent = "Saving…";
       if (!$("#nm").value.trim()) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = "Add your name."; return; }
       const prof = { ...p, kind: "recruiter", name: $("#nm").value, title: $("#ti").value, company: $("#c").value, website: $("#w").value, bio: $("#bio").value };
-      try { B = await biz.api({ action: "biz_save", profile: prof, ...heardVal() }); S.edit = false; render(); window.scrollTo(0, 0); }
+      try { B = await biz.api({ action: "biz_save", profile: prof, ...heardVal(), ...invitedVal() }); S.edit = false; render(); window.scrollTo(0, 0); }
       catch (e) { b.disabled = false; $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
     };
   }

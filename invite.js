@@ -24,7 +24,8 @@
     el.innerHTML = `<section class="btpinv"><h2>Invite classmates</h2>
       <p>Orbit works best when your friends are on it. Send your link to the people in your major or your group chats.</p>
       <div class="row"><button type="button" class="go" data-inv="share">Invite friends</button><button type="button" data-inv="copy">Copy link</button></div>
-      <div class="n">${n ? `<b>${n}</b> ${n === 1 ? "friend" : "friends"} joined from your link` : "Nobody has joined from your link yet"}</div></section>`;
+      <div class="n">${n ? `<b>${n}</b> ${n === 1 ? "friend" : "friends"} joined from your link` : "Nobody has joined from your link yet"}</div>
+      <div class="n">A company you want to work for isn't here? <button type="button" data-invite-co="" style="font:inherit;background:none;border:0;padding:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer">Invite a company</button></div></section>`;
     el.querySelector('[data-inv="share"]').onclick = async (e) => {
       if (navigator.share) { try { await navigator.share({ title: "Beat the Pile", text: msg, url: link }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
       if (/iPhone|iPad|Android/i.test(navigator.userAgent)) { location.href = `sms:?&body=${encodeURIComponent(msg)}`; return; }
