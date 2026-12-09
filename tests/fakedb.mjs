@@ -106,6 +106,9 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
       return em ? resp(200, { email_addresses: [{ email_address: em, verification: { status: "verified" } }] }) : resp(404, {}); }
     if (u.startsWith("https://api.resend.com/emails")) { calls.emails = calls.emails || []; const b = JSON.parse(o.body); calls.emails.push(b);
       return calls.resendFail ? resp(500, {}) : resp(200, { id: "em_" + calls.emails.length }); }
+    if (u.includes("api.openai.com/v1/audio/speech")) { calls.openai = (calls.openai || []); const body = JSON.parse(o.body); calls.openai.push({ body, auth: o.headers?.Authorization });
+      if (calls.openaiFail) return resp(500, { error: { message: "nope" } });
+      const r = resp(200, undefined, { "content-type": "audio/mpeg" }); r.arrayBuffer = async () => new Uint8Array([73, 68, 51, 4]).buffer; return r; }
     if (u.includes("api.anthropic.com")) { calls.anthropic++; const body = JSON.parse(o.body); calls.prompts.push(body.messages[0].content);
       const out = anthropic ? await anthropic(body) : { text: "ok" };
       if (out.status && out.status >= 300) return resp(out.status, { error: { message: "nope" } });
