@@ -29,6 +29,9 @@
   .hits{list-style:none;padding:0;margin:10px 0 0;max-width:560px}.hits a{display:block;padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px;color:var(--ink);text-decoration:none;font-weight:600}
   .hits a:hover{border-color:var(--green)}
   .lg{width:56px;height:56px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#060A2C;display:grid;place-items:center;font-weight:700;font-size:19px;overflow:hidden;flex:none}.lg img{width:100%;height:100%;object-fit:contain}
+  .invited{display:flex;gap:14px;align-items:center;border-left:4px solid #4A7000}.invited div{min-width:0}.invited b{font-size:16px;overflow-wrap:anywhere}.invited b span{font-weight:500}
+  .invited .av{width:48px;height:48px;border-radius:50%;background:#060A2C;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden}.invited .av img{width:100%;height:100%;object-fit:cover}
+  .invited a{color:#4A7000}
 </style>
 </head>
 <body>
@@ -43,7 +46,22 @@
   const { esc, $ } = biz;
   const id = (new URLSearchParams(location.search).get("c") || "").trim().slice(0, 90);
   const KIND = [["intern", "Open internships"], ["fulltime", "Entry-level jobs"], ["hourly", "Part-time & hourly"]];
-  const claimUrl = (name) => "/start/?role=employer&next=" + encodeURIComponent("/business/setup/?kind=company&company=" + encodeURIComponent(name));
+  // Dec 9: invite links (/invite-co.js) add ?from=<inviter's @handle> (and ?name=<company> for a company we don't track yet).
+  // The inviter shows on top (public profile only, else "Someone on Beat the Pile"); setup saves who invited them.
+  const QS = new URLSearchParams(location.search);
+  const FROM = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test((QS.get("from") || "").toLowerCase()) ? QS.get("from").toLowerCase() : "";
+  const QNAME = (QS.get("name") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 100);
+  if (FROM) { try { sessionStorage.setItem("btp_invite_from", FROM); } catch {} }
+  const claimUrl = (name) => "/start/?role=employer&next=" + encodeURIComponent("/business/setup/?kind=company&company=" + encodeURIComponent(name) + (FROM ? "&from=" + FROM : ""));
+  const inviterP = FROM ? fetch("/api/me?u=" + encodeURIComponent(FROM)).then((r) => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+  const poss = (n) => /s$/i.test(String(n).trim()) ? n + "'" : n + "'s";
+  async function inviteCard(company){
+    if (!FROM) return "";
+    const p = await inviterP, pr = p && p.profile, b = (p && p.badges || [])[0];
+    const who = pr && pr.name ? `<a href="/u/${encodeURIComponent(FROM)}" data-noi18n>${esc(pr.name)}</a>` : "Someone on Beat the Pile";
+    const what = b ? esc([b.label, b.org].filter(Boolean).join(" · ")) : pr && pr.major ? `${esc(pr.major)} student${pr.schoolShort ? " at " + esc(pr.schoolShort) : ""}` : pr && pr.schoolShort ? `student at ${esc(pr.schoolShort)}` : "";
+    return `<section class="card invited"><span class="av" aria-hidden="true">${pr && pr.photo ? `<img alt="" src="${esc(pr.photo)}">` : esc(biz.initials(pr && pr.name || "B P"))}</span><div><b>${who}${what ? `, <span>${what}</span>,` : ""} invited <span data-noi18n>${esc(company)}</span> to Beat the Pile</b><p class="sub" style="margin:4px 0 0">Here's what students already see about ${esc(company)}, and what a company page gets you.</p></div></section>`;
+  }
   const n = (x) => Number(x || 0).toLocaleString();
 
   function search(){
@@ -89,9 +107,10 @@
     biz.head({ lead: `<span class="lg" data-logo-id="${esc(c.id)}">${esc(ini)}</span>`, title: `${c.company} on Beat the Pile`,
       sub: c.claimed ? `${c.company} already has a verified company page.` : `Students already find ${c.company} here, read straight from your own job board. Claim your page to meet them at career fairs and get every lead into your ATS.`,
       acts: c.claimed ? `<a class="btn lime" href="/co/${encodeURIComponent(c.claimed)}">View the company page</a><a class="btn" href="/start/?role=employer&next=${encodeURIComponent("/business/setup/?kind=recruiter&badge=1")}">Work there? Join as a recruiter</a>`
-        : `<a class="btn lime" href="${claimUrl(c.company)}">Claim ${esc(c.company)}'s page</a><a class="btn" href="/business/tour/">How it works</a>` });
+        : `<a class="btn lime" href="${claimUrl(c.company)}">Claim ${esc(poss(c.company))} page</a><a class="btn" href="/business/tour/">How it works</a>` });
     const I = c;
-    $("main").innerHTML = `<div class="tiles five">
+    const inv = c.claimed ? "" : await inviteCard(c.company);
+    $("main").innerHTML = `${inv}<div class="tiles five">
         ${KIND.map(([k, l]) => `<div class="tile"><b>${n(c.jobs[k])}</b><span>${l}</span></div>`).join("")}
         <div class="tile"><b>${n(I.followers)}</b><span>Students follow you</span></div>
         <div class="tile"><b>${n(I.savers)}</b><span>Saved one of your roles</span></div>
@@ -111,9 +130,23 @@
         <div><b>1. Sign up with your work email</b>We send a 6-digit code to an address at your company's website domain.</div>
         <div><b>2. We check the company</b>A person on our team confirms it, usually within a day.</div>
         <div><b>3. Your page goes live</b>Add your logo, who you hire and your fairs. Your team joins as recruiters.</div></div>
-        <p style="margin:14px 0 0"><a class="btn pri" href="${claimUrl(c.company)}">Claim ${esc(c.company)}'s page</a></p></section>`}`;
+        <p style="margin:14px 0 0"><a class="btn pri" href="${claimUrl(c.company)}">Claim ${esc(poss(c.company))} page</a></p></section>`}`;
   }
-  if (id) show(); else search();
+  async function named(){   // an invite for a company we don't track: find it by name, else a page to set it up
+    let hit = null;
+    try { const list = (await (await fetch("/api/listings?names=1")).json()).companies || [], n = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      hit = list.find((x) => n(x.company) === n(QNAME)); } catch {}
+    if (hit) { location.replace(`?c=${encodeURIComponent(hit.id)}${FROM ? "&from=" + FROM : ""}`); return; }
+    document.title = `${QNAME} on Beat the Pile | Set up your page`;
+    biz.head({ lead: `<span class="lg">${esc(biz.initials(QNAME))}</span>`, title: `${QNAME} on Beat the Pile`, sub: "Set up a verified company page so students can follow you, find your roles and share their resumes at your booth.",
+      acts: `<a class="btn lime" href="${claimUrl(QNAME)}">Set up ${esc(poss(QNAME))} page</a><a class="btn" href="/business/tour/">How it works</a>` });
+    $("main").innerHTML = `${await inviteCard(QNAME)}${gets(QNAME)}<section class="card"><h2>How it works</h2><div class="steps3">
+        <div><b>1. Sign up with your work email</b>We send a 6-digit code to an address at your company's website domain.</div>
+        <div><b>2. We check the company</b>A person on our team confirms it, usually within a day.</div>
+        <div><b>3. Your page goes live</b>Add your logo, who you hire and your fairs. Your team joins as recruiters.</div></div>
+        <p style="margin:14px 0 0"><a class="btn pri" href="${claimUrl(QNAME)}">Set up ${esc(poss(QNAME))} page</a></p></section>`;
+  }
+  if (id) show(); else if (QNAME) named(); else search();
 })();
 </script>
 <script src="/ph.js" defer></script>
