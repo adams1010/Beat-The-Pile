@@ -22,20 +22,20 @@
      /business/packages.json. Buying = a Stripe Payment Link with client_reference_id "<slug>__<fair or school-term>";
      the owner then adds the company to /fair/featured.json, which /fair shows to students. Student numbers are live counts. */
   .schrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  #schSel{width:auto;min-width:260px;max-width:100%;background:#0E1440;color:#fff;border:1px solid #2A3566;border-radius:999px;padding:9px 14px;font-size:14px}
-  .step{margin-top:18px}.step .lb{font-size:13px;color:#C9D2E3;margin:0 0 8px;display:block}
+  #schSel{width:auto;min-width:260px;max-width:100%;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:9px 12px;font-size:14px}
+  .step{margin-top:18px}.step .lb{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;display:block}
   .chips2{display:flex;gap:8px;flex-wrap:wrap}
-  .chips2 button{font:inherit;font-size:14px;border:1px solid #2A3566;background:#0E1440;color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left}
-  .chips2 button small{display:block;font-size:12px;color:#AEB9CF}
-  .chips2 button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--navy)}.chips2 button[aria-pressed=true] small{color:#2B3850}
-  .chips2.fairs button{border-radius:10px;padding:9px 14px}
-  .what{margin-top:16px;border-top:1px solid #2A3566;padding-top:14px;color:#DDE3EE;font-size:14px}.what b{color:#fff}
+  .chips2 button{font:inherit;font-size:14px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;text-align:left}
+  .chips2 button small{display:block;font-size:12px;color:var(--muted)}.chips2 button:hover{border-color:#B9C3D3;background:#F8F9FB}
+  .chips2 button[aria-pressed=true]{background:var(--tint);border-color:var(--green);color:var(--ink);box-shadow:inset 0 0 0 1px var(--green)}.chips2 button[aria-pressed=true] small{color:#2B3850}
+  .chips2.fairs button{padding:9px 14px}
+  .what{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;color:#2B3850;font-size:14px}.what b{color:var(--ink)}
   .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 16px}
   @media (max-width:900px){.tiers{grid-template-columns:minmax(0,1fr);row-gap:28px}}
-  .tier{background:#fff;border:2px solid #C3CBD9;border-radius:var(--r);padding:24px;display:flex;flex-direction:column;position:relative}
-  .tier.pick{border:3px solid var(--green);background:#FBFEF4}
+  .tier{background:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;position:relative}
+  .tier.pick{border:2px solid var(--green);background:#fff}
   .tier.pick .tag{background:var(--green);color:#fff}
-  .tier .tag{position:absolute;top:-13px;left:22px;font-size:12.5px;font-weight:600;background:var(--tint);color:var(--green);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  .tier .tag{position:absolute;top:-13px;left:22px;font-size:12.5px;font-weight:600;background:var(--tint);color:var(--green);border-radius:6px;padding:3px 10px;margin-bottom:10px}
   .tier h2{font-size:19px}.tier .pitch{color:var(--muted);font-size:14px;margin:2px 0 14px}
   .price{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}.price small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
   .tier ul{margin:4px 0 18px;padding-left:18px;font-size:14px;line-height:1.55;flex:1}.tier li{margin:6px 0}
@@ -141,7 +141,7 @@
       extra: `<div class="step"><span class="lb">1. School</span><div class="schrow">${mySchools.length ? `<div class="chips2" id="schChips">${mySchools.map((n) => `<button type="button" data-sch="${esc(n)}" aria-pressed="${f && f.school === n}">${esc(n)}</button>`).join("")}</div>` : ""}
         <select id="schSel" aria-label="${mySchools.length ? "Another school" : "School"}"><option value="">${mySchools.length ? "Another school…" : "Choose a school"}</option>${schools.filter((n) => !mySchools.includes(n)).map((n) => `<option${f && f.school === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div></div>
         ${f ? `<div class="step"><span class="lb">2. Career fair at ${esc(f.school)}</span><div class="chips2 fairs">${up.filter((x) => x.school === f.school).map((x) => `<button type="button" data-fair="${esc(x.id)}" aria-pressed="${x.id === f.id}">${esc(x.name)}<small>${esc(x.when || x.date)}${x.term ? " · " + esc(x.term) : ""}</small></button>`).join("")}</div></div>
-        <div class="what"><b>${esc(f.name)}</b> · ${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}<br>${going ? `<b>${going.toLocaleString()}</b> student${going === 1 ? "" : "s"} on Beat the Pile already said they're going (live count). ` : "Students say they're going in their Orbit; counts update live. "}${(f.companies || []).length ? `${f.companies.length} employers are on the school's list. ` : "The school hasn't posted its employer list yet, so featured companies are the first students see. "}${f.source ? `<a href="${esc(f.source)}" target="_blank" rel="noopener" style="color:var(--lime)">School's fair page</a>` : ""}</div>` : ""}` });
+        <div class="what"><b>${esc(f.name)}</b> · ${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}<br>${going ? `<b>${going.toLocaleString()}</b> student${going === 1 ? "" : "s"} on Beat the Pile already said they're going (live count). ` : "Students say they're going in their Orbit; counts update live. "}${(f.companies || []).length ? `${f.companies.length} employers are on the school's list. ` : "The school hasn't posted its employer list yet, so featured companies are the first students see. "}${f.source ? `<a href="${esc(f.source)}" target="_blank" rel="noopener" style="color:var(--green)">School's fair page</a>` : ""}</div>` : ""}` });
     $("main").innerHTML = `${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
       ${B ? biz.statusBanner(B) : ""}
       ${!v ? `<div class="banner">Packages are for verified company pages, since they link students to yours. <a href="/business/setup/">Finish verification</a> first, then come back.</div>` : ""}

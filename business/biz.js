@@ -74,12 +74,24 @@
   // Nov 29: the navy page band (same as the student pages). head({title, sub, hi, lead, acts, extra, narrow: true|"mid"}) — title/acts/lead/extra
   // are HTML (escape your own text), sub/hi are plain text. Pages put a static <header class="bhead" id="bhead"> above <main>
   // so the title shows before sign-in loads; head() creates one if a page has none.
+  // Dec 7 (redesign): a small breadcrumb above every page title (Business / Career fairs / Leads). Pages may pass
+  // crumb: ["Leads"] or [["Leads", "/business/leads/"], "Ada Lovelace"], or crumb: false. Home and signed-out pages get none.
+  const CRUMB = { talent: ["Recruit", "Talent"], messages: ["Recruit", "Messages"], schools: ["Recruit", "Compare schools"],
+    fairs: ["Career fairs"], scan: ["Career fairs", "Scan students"], leads: ["Career fairs", "Leads"], scorecard: ["Career fairs", "Scorecard"],
+    results: ["Career fairs", "Results"], company: ["Company page"], packages: ["Company", "Packages"], setup: ["Company setup"], admin: ["Owner admin"] };
+  function crumbOf(p){
+    const k = (/^\/business\/([a-z]+)\//.exec(p) || [])[1]; if (!k || !CRUMB[k]) return null;
+    try { if (localStorage.getItem("btp_role") !== "employer") return null; } catch { return null; }
+    return CRUMB[k];
+  }
   function head(o = {}) {
     let h = document.getElementById("bhead");
     if (!h) { h = document.createElement("header"); h.id = "bhead"; h.className = "bhead"; const m = document.querySelector("main"); m.parentNode.insertBefore(h, m); }
     h.classList.toggle("narrow", o.narrow === true); h.classList.toggle("mid", o.narrow === "mid");
     const m = document.querySelector("main"); if (m) { m.classList.toggle("narrow", o.narrow === true); m.classList.toggle("mid", o.narrow === "mid"); }
-    h.innerHTML = `<div class="in">${o.lead || ""}<div class="t">${o.hi ? `<div class="hi">${esc(o.hi)}</div>` : ""}<h1>${o.title || ""}</h1>${o.sub ? `<p>${esc(o.sub)}</p>` : ""}</div>${o.acts ? `<div class="acts">${o.acts}</div>` : ""}${o.extra ? `<div class="extra">${o.extra}</div>` : ""}</div>`;
+    const cr = o.crumb === false ? null : (o.crumb || crumbOf(location.pathname));
+    const crumb = cr ? `<nav class="crumb" aria-label="Breadcrumb"><a href="/business/home/">Business</a>${cr.map((c) => `<i aria-hidden="true">/</i>${Array.isArray(c) ? `<a href="${esc(c[1])}">${esc(c[0])}</a>` : `<span>${esc(c)}</span>`}`).join("")}</nav>` : "";
+    h.innerHTML = `<div class="in">${o.lead || ""}<div class="t">${crumb}${o.hi ? `<div class="hi">${esc(o.hi)}</div>` : ""}<h1>${o.title || ""}</h1>${o.sub ? `<p>${esc(o.sub)}</p>` : ""}</div>${o.acts ? `<div class="acts">${o.acts}</div>` : ""}${o.extra ? `<div class="extra">${o.extra}</div>` : ""}</div>`;
     return h;
   }
   // ── Nov 30 (owner: "these lists have to be perfect and organized very cleanly"): one way to show career fairs in every

@@ -17,58 +17,59 @@
 <style>
   /* /business/ (Nov 2026): the employer side. Every number here is live (api/listings?summary=1, fair/fairs.json).
      No testimonials, no logos of companies that haven't agreed, no prices. The talent mock is labeled "Example". */
-  :root{--navy:#060A2C;--navy2:#0E1440;--lime:#B0F701;--green:#4A7000;--tint:#F2FADF;--ink:#060A2C;--muted:#55627A;--line:#DCE2EC;--bg:#EEF1F6;--font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  :root{--navy:#060A2C;--navy2:#0E1440;--lime:#B0F701;--green:#4A7000;--tint:#EEF5DF;--ink:#060A2C;--muted:#55627A;--line:#E3E7EE;--bg:#F5F6F8;--font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
   *{box-sizing:border-box}
   body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
   .wrap{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
   a{color:var(--green)}
-  .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:15px;border-radius:999px;padding:12px 22px;text-decoration:none;cursor:pointer;border:0}
-  .btn.lime{background:var(--lime);color:var(--navy)}.btn.lime:hover{background:#C4FA3A}
-  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28)}.btn.ghost:hover{border-color:#fff}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:15px;border-radius:8px;padding:12px 22px;text-decoration:none;cursor:pointer;border:1px solid transparent}
+  .btn.lime{background:var(--green);color:#fff}.btn.lime:hover{background:#3A5A00}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid #CDD4DF}.btn.ghost:hover{background:#F4F6F9;border-color:#B9C3D3}
   .btn.dark{background:var(--navy);color:#fff}.btn.dark:hover{background:#141B4D}
 
-  .hero{background:var(--navy);color:#fff;padding:64px 0 72px;overflow:hidden}
+  /* Dec 7 redesign: light hero on the business look (white, hairlines, one dark-lime action), no navy bands */
+  .hero{background:#fff;color:var(--ink);padding:64px 0 64px;overflow:hidden;border-bottom:1px solid var(--line)}
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
-  .kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#D9F99A;margin:0 0 18px}
-  .kick i{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+  .kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--green);margin:0 0 18px}
+  .kick i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
   h1{font-size:clamp(2.2rem,4.8vw,3.5rem);line-height:1.04;letter-spacing:-.035em;font-weight:650;margin:0 0 18px}
-  h1 em{font-style:normal;color:var(--lime)}
-  .hero p.sub{font-size:18px;color:#C9D2E3;max-width:34em;margin:0 0 28px}
+  h1 em{font-style:normal;color:var(--green)}
+  .hero p.sub{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 28px}
   .ctas{display:flex;gap:12px;flex-wrap:wrap}
-  .note{font-size:13px;color:#8D9AB3;margin-top:16px}
+  .note{font-size:13px;color:#5E6A80;margin-top:16px}
 
   /* the example search card */
-  .mock{background:#fff;color:var(--ink);border-radius:10px;padding:18px;box-shadow:none;position:relative}
-  .mock .tag{position:absolute;top:-11px;right:16px;background:#FFF4E6;color:#8A4B08;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid #F3D3A8}
+  .mock{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:none;position:relative;outline:8px solid var(--bg)}
+  .mock .tag{position:absolute;top:-11px;right:16px;background:#FFF4E6;color:#8A4B08;font-size:12px;font-weight:600;border-radius:6px;padding:3px 10px;border:1px solid #F3D3A8}
   .mock .bar{display:flex;gap:8px;margin-bottom:12px}
   .mock .in{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--muted)}
-  .mock .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+  .mock .chip{border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:13px;white-space:nowrap}
   .mock .chip.on{background:var(--tint);border-color:#DDF3A8;color:var(--green);font-weight:600}
   .person{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid #EEF1F6}
   .person:first-of-type{border-top:0}
-  .av{width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--lime);display:grid;place-items:center;font-weight:600;font-size:14px;flex-shrink:0}
+  .av{width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex-shrink:0}
   .person b{display:block;font-size:15px}.person span{font-size:13px;color:var(--muted)}
-  .sk{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.sk i{font-style:normal;font-size:11.5px;background:#F1F4F9;border-radius:999px;padding:2px 8px;color:#3A4560}
+  .sk{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.sk i{font-style:normal;font-size:11.5px;background:#F1F4F9;border-radius:6px;padding:2px 8px;color:#3A4560}
 
-  .live{background:var(--navy2);color:#fff;border-top:1px solid #1A2350}
+  .live{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
   .live .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:22px;padding-bottom:22px}
   .live div{display:flex;align-items:baseline;gap:10px}
-  .live b{font-size:28px;font-weight:650;color:var(--lime);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .live span{font-size:14px;color:#C9D2E3}
+  .live b{font-size:28px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .live span{font-size:14px;color:var(--muted)}
 
   section{padding:76px 0}
   .eyebrow{font-size:14px;font-weight:600;color:var(--green);margin:0 0 8px}
   h2{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.1;letter-spacing:-.025em;margin:0 0 12px}
   .intro{color:var(--muted);font-size:17px;max-width:44em;margin:0 0 36px}
   .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  .feat{border:1px solid var(--line);border-radius:10px;padding:24px;background:#fff}
+  .feat{border:1px solid var(--line);border-radius:8px;padding:24px;background:#fff}
   .feat .ic{width:44px;height:44px;border-radius:10px;background:var(--navy);color:var(--lime);display:grid;place-items:center;margin-bottom:14px}
   .feat h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}.feat p{margin:0;color:var(--muted)}
 
   .how{background:var(--bg)}
   .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}@media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;position:relative}
-  .step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:700;display:grid;place-items:center;margin-bottom:14px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;display:grid;place-items:center;margin-bottom:14px;box-sizing:border-box}
   .step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--muted)}
 
   .compare{width:100%;border-collapse:collapse;font-size:15px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -84,8 +85,8 @@
   .faq p{color:var(--muted);margin:10px 0 0}
   @media (min-width:900px){.faq .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}.faq .wrap > .eyebrow,.faq .wrap > h2{grid-column:1/-1}}
 
-  .cta{background:var(--navy);color:#fff;text-align:center;padding:72px 0}
-  .cta h2{color:#fff}.cta p{color:#C9D2E3;margin:0 auto 26px;max-width:40em}
+  .cta{background:var(--bg);color:var(--ink);text-align:center;padding:72px 0;border-top:1px solid var(--line)}
+  .cta h2{color:var(--ink)}.cta p{color:var(--muted);margin:0 auto 26px;max-width:40em}
 
   @media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.grid4,.steps{grid-template-columns:minmax(0,1fr)}.live .wrap{grid-template-columns:minmax(0,1fr);gap:8px}}
 </style>
@@ -101,7 +102,7 @@
         <p class="sub">Scan a student's QR at your booth. Their name, school, major, graduation date and resume land in Greenhouse, Lever or Ashby on their own, or in a spreadsheet any other ATS can import. No stack of paper resumes to type in after the fair.</p>
         <div class="ctas"><a class="btn lime" href="/start/?role=employer">Set up your company</a><a class="btn ghost" href="/business/tour/">See exactly how it works</a></div>
         <p class="note">Your phone's camera, nothing to install · verified employers only · students choose to share</p>
-        <p class="note">Your internships may already be here, read from your own job board. <a href="/business/claim/" style="color:var(--lime)">Look up your company</a></p>
+        <p class="note">Your internships may already be here, read from your own job board. <a href="/business/claim/" style="font-weight:600">Look up your company</a></p>
       </div>
       <div class="mock" aria-label="Example of the scans from one career fair">
         <span class="tag">Example</span>
