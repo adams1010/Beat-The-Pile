@@ -66,7 +66,7 @@ import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adm
 import { runOpenings } from "../lib/opened.js";
 import { cleanInternship, internPeers } from "../lib/internship.js";
 import { cleanGrad } from "../lib/gradpaths.js";
-import { foundingCount, foundingFor } from "../lib/founding.js";
+import { foundingCount, foundingFor, allUsers, holdsSpot, roleAccounts, FOUNDING_CAP } from "../lib/founding.js";
 import { schoolIdFor, shortSchool, officialSchool } from "../lib/schools.js";
 import { talentFor, roleOf } from "../lib/talent.js";
 import { staffAction, staffAdmin, keepStaffVerified, shownStaff } from "../lib/staffcheck.js";
@@ -289,6 +289,17 @@ function cleanProfile(p) {
     photo: cleanPhoto(p.photo),
     staff: STAFF_ROLES.includes(p.staff) ? p.staff : null,   // Nov 9: faculty & staff (professor, advisor, career center…) — shown as a tag, never in Find talent
   };
+}
+// Dec 9: deleted accounts, for the owners' "Founding spots" list. Only what the counter needs: no name or email (the
+// person asked to be erased). Read before the sign-in is removed, written once Clerk confirms it's gone.
+async function deletedInfo(id) {
+  const u = await clerkUser(id).catch(() => null);
+  const r = u?.unsafe_metadata?.role;
+  return { role: r === "employer" ? "Business" : r === "educator" ? "School staff" : "Student", founding: +u?.public_metadata?.founding || null,
+    created: u?.created_at ? new Date(u.created_at).toISOString().slice(0, 10) : null };
+}
+async function logDeleted(info, by) {
+  try { await db.insert("feedback", [{ page: "account", kind: "account_deleted", message: JSON.stringify({ ...info, by }), handled_at: new Date().toISOString() }]); } catch {}
 }
 async function clerkUser(uid) {
   if (!process.env.CLERK_SECRET_KEY) return null;
@@ -566,17 +577,31 @@ export default async function handler(req, res) {
       await deleteOrbitData(uid);
       await deleteLeads(uid);
       await deleteCheckins(uid);
+      const gone = await deletedInfo(uid);
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(uid)}`).catch(() => {});
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       const del = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(uid)}`, { method: "DELETE", headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } });
       if (!del.ok && del.status !== 404) return res.status(502).json({ error: "Your data is deleted, but the sign-in couldn't be removed. Try again in a minute." });
+      if (del.ok) await logDeleted(gone, "self");
       return res.status(200).json({ ok: true, deleted: true, account: true });
     }
 
     // ── Owner: your duplicate sign-ins (Nov 16). Lists every account with YOUR name (from sign-in or profile) so you can tell
     // them apart (founding #, @handle, companies on the profile, masked email), and deletes one you pick: its data here
     // (same as Delete all my data) + the sign-in itself at Clerk. Never the account you're signed in with. ──
+    // ── Owner: Founding spots (Dec 9). Who isn't counted (business + school staff accounts, and whether they still hold a
+    // spot) and accounts deleted since Dec 9. Masked emails, like Your accounts. ──
+    if (action === "admin_founding") {
+      const { isAdmin } = await import("../lib/employer.js");
+      if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
+      let all; try { all = await allUsers(); } catch { return res.status(503).json({ error: "Couldn't list accounts right now" }); }
+      const holding = all.filter(holdsSpot).length;
+      const rows = await db.selectAsAdmin("feedback?select=created_at,message&kind=eq.account_deleted&order=created_at.desc&limit=100").catch(() => []);
+      const deleted = rows.map((r) => { let m = {}; try { m = JSON.parse(r.message || "{}"); } catch {}
+        return { at: String(r.created_at || "").slice(0, 10), by: m.by === "owner" ? "An owner" : "Themselves", role: m.role || null, founding: m.founding || null, created: m.created || null }; });
+      return res.status(200).json({ taken: Math.min(FOUNDING_CAP, holding), total: FOUNDING_CAP, left: Math.max(0, FOUNDING_CAP - holding), accounts: all.length, notStudents: roleAccounts(all), deleted });
+    }
     if (action === "admin_my_accounts" || action === "admin_delete_account") {
       const { isAdmin } = await import("../lib/employer.js");
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
@@ -605,6 +630,7 @@ export default async function handler(req, res) {
       if (!hit) return res.status(404).json({ error: "That account isn't one of yours" });
       if (hit.id === uid) return res.status(400).json({ error: "That's the account you're signed in with. Sign in to the one you want to keep, then delete the other." });
       if (body.confirm !== "DELETE") return res.status(400).json({ error: "Confirm by typing DELETE" });
+      const gone = await deletedInfo(hit.id);
       const row = await loadRow(hit.id);
       if (row?.resume_path) await deletePdf(row.resume_path);
       await deleteOrbitData(hit.id);
@@ -614,6 +640,7 @@ export default async function handler(req, res) {
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(hit.id)}`).catch(() => {});
       const del = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(hit.id)}`, { method: "DELETE", headers: CK });
       if (!del.ok) return res.status(502).json({ error: "Deleted the data, but the sign-in itself couldn't be removed. Try again." });
+      await logDeleted(gone, "owner");
       console.log("[admin] deleted duplicate account", key(hit.id));
       return res.status(200).json({ ok: true, deleted: true });
     }
@@ -825,7 +852,7 @@ export default async function handler(req, res) {
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
       const id = Number(body.id);
       if (action === "admin_feedback") {
-        const rows = await db.selectAsAdmin("feedback?select=id,created_at,page,kind,message,contact,listing_id,handled_at&kind=not.like.school_*&order=handled_at.desc.nullsfirst,created_at.desc&limit=150");
+        const rows = await db.selectAsAdmin("feedback?select=id,created_at,page,kind,message,contact,listing_id,handled_at&kind=not.like.school_*&kind=not.like.account_*&order=handled_at.desc.nullsfirst,created_at.desc&limit=150");
         return res.status(200).json({ items: rows.map((r) => ({ ...r, suspendable: r.kind === "orbit_report" && /Reported user: [A-Za-z0-9_]{3,80}\b/.test(r.message || "") })) });
       }
       if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Pick an item" });
