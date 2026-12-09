@@ -291,7 +291,7 @@
   const MAIN = BIZ
     ? [["/business/home/", "Home", "home"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/packages/", "Packages", "pkg"]]
     : [["/", "Home", "home"], ["/jobs/", "Jobs", "jobs"], ["/fair/", "Career Fair", "fair"], ["/orbit/", "Orbit", "orbit"], ["/season/", "My Season", "season"], ["/tracker/", "Tracker", "tracker"]];
-  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a sidebar (right side since Dec 9) in
+  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a navy left sidebar in
   // groups. The 8 MAIN pages stay the tabs on tablets and the phone picks; the extra rows (x) show only in the sidebar.
   const SIDE = BIZ ? [["/business/home/", "Home", "home"],
     ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/galaxy/", "Galaxy", "galaxy", 1], ["/business/schools/", "Compare schools", "clubs", 1],
@@ -316,7 +316,7 @@
   const path = location.pathname.replace(/index\.html$/, "");
   const cur = (h) => h === path || h.slice(0, -1) === path;
   // Dec 7 (business redesign): the employer chrome. Light top bar with hairline rule, ink text, dark-lime active state;
-  // desktop (≥1101px) = a sidebar of grouped pages (Dec 9, Maddox: on the RIGHT and navy, the left white one read as Handshake);
+  // desktop (≥1101px) = a navy sidebar of grouped pages on the left (Dec 9: tried the right side; Maddox moved it back left, kept navy);
   // tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
   const BIZCSS = `
 html.btp-biz .btpnav .in{max-width:none;min-height:60px}
@@ -329,12 +329,12 @@ html.btp-biz .btpnav .btpbadge{background:#B0F701;color:#060A2C}
 html.btp-biz .btpnav details.acct.btphiring::after{background:#B0F701;color:#060A2C;border-color:#060A2C}
 html.btp-biz .btpfoot .cols > div:first-child{display:none}
 @media (min-width:1101px){
-  html.btp-biz body.btp-has-nav{padding-right:232px}
-  html.btp-biz .btpnav{margin-right:-232px}
-  html.btp-biz .btpnav .in{padding-left:24px}
-  html.btp-biz .btpnav .logo{margin-right:20px}
-  html.btp-biz .btpnav .links{position:fixed;top:61px;right:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
-    overflow-y:auto;overflow-x:hidden;padding:14px 12px 150px;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent;border-left:1px solid #16223A;
+  html.btp-biz body.btp-has-nav{padding-left:232px}
+  html.btp-biz .btpnav{margin-left:-232px}
+  html.btp-biz .btpnav .in{padding-left:20px}
+  html.btp-biz .btpnav .logo{width:196px;margin-right:16px}
+  html.btp-biz .btpnav .links{position:fixed;top:61px;left:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
+    overflow-y:auto;overflow-x:hidden;padding:14px 12px 150px;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent;border-right:1px solid #16223A;
     background:#060A2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='232' height='170' viewBox='0 0 232 170'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Cellipse cx='150' cy='120' rx='46' ry='18' transform='rotate(-20 150 120)' stroke-opacity='.35'/%3E%3Cellipse cx='150' cy='120' rx='86' ry='34' transform='rotate(-20 150 120)' stroke-opacity='.2'/%3E%3Cellipse cx='150' cy='120' rx='128' ry='52' transform='rotate(-20 150 120)' stroke-opacity='.1'/%3E%3C/g%3E%3Ccircle cx='150' cy='120' r='7' fill='%23B0F701'/%3E%3Ccircle cx='108' cy='126' r='3' fill='%23FFFFFF' fill-opacity='.8'/%3E%3Ccircle cx='222' cy='86' r='2.5' fill='%23B0F701' fill-opacity='.8'/%3E%3Ccircle cx='70' cy='160' r='2' fill='%23FFFFFF' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat right bottom}
   html.btp-biz .btpnav .links .x{display:flex}
   html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#8D9AB3;padding:20px 12px 8px}
@@ -348,8 +348,7 @@ html.btp-biz .btpfoot .cols > div:first-child{display:none}
   html.btp-biz .btpnav .links :focus-visible{outline:2px solid #B0F701;outline-offset:-2px}
   html.btp-biz .btpnav .btpbw .btpbadge{left:11px;background:#B0F701;color:#060A2C;box-shadow:0 0 0 2px #060A2C}
   html.btp-biz .btpnav .right{margin-left:auto}
-  html.btp-biz .btpfoot{border-top-color:#E3E7EE}
-  html.btp-biz .iqfb-btn{right:246px}}
+  html.btp-biz .btpfoot{border-top-color:#E3E7EE}}
 @media (max-width:640px){
   html.btp-biz .btpnav .logo img{height:32px}
   html.btp-biz .btptab{background:#fff;border-top:1px solid #E3E7EE}

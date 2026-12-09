@@ -12,4 +12,6 @@ const nav = fs.readFileSync(root + "nav.js", "utf8");
 assert.ok(nav.includes('["/business/galaxy/", "Galaxy", "galaxy", 1]') && nav.includes("galaxy: '<circle"), "sidebar row with its own icon");
 assert.ok(fs.readFileSync(root + "orbit/index.html", "utf8").includes('href="/business/galaxy/"'), "business Orbit links it");
 assert.ok(fs.readFileSync(root + "business/schools/index.html", "utf8").includes('href="/business/galaxy/"'), "Compare schools links it");
+assert.ok(g.includes('action: "biz_schools", galaxy: true') && g.includes('id="goSel"'), "every school + a Go to a school picker");
+assert.match(fs.readFileSync(root + "api/me.js", "utf8"), /bizSchools\(uid, Date\.now\(\), \{ all: \(body \|\| \{\}\)\.galaxy === true \}\)/);
 console.log("galaxy ok");

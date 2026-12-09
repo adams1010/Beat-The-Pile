@@ -36,10 +36,22 @@ assert.equal(none.hireSet, false); assert.equal(none.schools[0].inFields, null, 
 const m = hireMatcher(["Civil Engineering"]);
 assert.equal(m("Construction Engineering"), true); assert.equal(m("Biology"), false); assert.equal(hireMatcher([]), null);
 // no names or ids leave the function
-assert.deepEqual(Object.keys(vt).sort(), ["fairs", "followers", "inFields", "key", "majors", "name", "open", "total", "unitid", "years", "yours"], "counts only, no people");
+assert.deepEqual(Object.keys(vt).sort(), ["fairs", "followers", "hasFairs", "inFields", "key", "majors", "name", "open", "total", "unitid", "years", "yours"], "counts only, no people");
 // wired up
 const me = fs.readFileSync(new URL("../api/me.js", import.meta.url), "utf8");
-assert.ok(me.includes('action === "biz_schools" ? await bizSchools(uid)'));
+assert.ok(me.includes('action === "biz_schools" ? await bizSchools(uid, Date.now(), { all: (body || {}).galaxy === true })'));
 const page = fs.readFileSync(new URL("../business/schools/index.html", import.meta.url), "utf8");
 assert.ok(page.includes('action: "biz_schools"') && page.includes("groups of 3 or more"));
 console.log("bizschools-test: ok");
+
+// Dec 9 pm (galaxy): all = every school with any student (no 3-student floor) + every school we list fairs for, students first
+{
+  const solo = [{ starred: [], profile: { schoolId: 217882, school: "Clemson University", major: "Civil Engineering" } }];
+  const fairs = [{ id: "psu-x", unitid: 214777, school: "Penn State", name: "Career Days", date: "2099-02-01" }, { id: "old", unitid: 100751, school: "Alabama", name: "Old fair", date: "2001-02-01" }];
+  const a = compareSchools(solo, { fairs, today: "2026-12-09", all: true });
+  assert.deepEqual(a.schools.map((x) => x.unitid), [217882, 214777, 100751], "1-student school first, then every fair school (past fairs too)");
+  assert.equal(a.schools[0].total, 1); assert.equal(a.schools[1].hasFairs, true); assert.equal(a.schools[0].hasFairs, false);
+  assert.deepEqual(a.schools[0].majors, [], "majors still only in groups of 3+");
+  const b = compareSchools(solo, { fairs, today: "2026-12-09" });
+  assert.equal(b.schools.length, 0, "Compare schools keeps the 3-student floor");
+}

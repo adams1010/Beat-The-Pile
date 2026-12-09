@@ -706,7 +706,7 @@ export default async function handler(req, res) {
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
           : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
-          : action === "ats_test" ? await atsTest(uid, deps) : action === "biz_results" ? await bizResults(uid) : action === "biz_schools" ? await bizSchools(uid)
+          : action === "ats_test" ? await atsTest(uid, deps) : action === "biz_results" ? await bizResults(uid) : action === "biz_schools" ? await bizSchools(uid, Date.now(), { all: (body || {}).galaxy === true })
           : action === "lead_resume" ? await leadResume(uid, body || {}, deps)
           : action === "scorecard_get" || action === "scorecard_save" ? await scorecardAction(uid, action, body || {}) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
