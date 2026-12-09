@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How career fairs work | Beat the Pile Business</title>
+<meta name="description" content="How your booth works on Beat the Pile: print your table sign, students scan it and share their profile, your team scans in a busy line, and everyone lands in one list for your ATS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beat the Pile">
+<meta property="og:title" content="How career fairs work | Beat the Pile Business">
+<meta property="og:description" content="Your booth on fair day, step by step, with a demo.">
+<meta property="og:url" content="https://www.beatthepile.com/business/fairs/how/">
+<meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png?v=4">
+<meta name="theme-color" content="#060A2C">
+<link rel="stylesheet" href="/business/biz.css">
+<style>
+  /* Dec 9 (owner: "a link on the side that says more information on how fairs work, and then a demo at that link"):
+     the full fair-day walkthrough lives here; /business/fairs/ keeps a short 4-step strip. Works signed out too, so the
+     owners can show it to employers (then it uses an example company, labeled Example). */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+  @media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
+  .step{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+  .step .n{font-size:13px;font-weight:600;color:var(--muted)}.step h3{margin:0;font-size:15px}.step p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .stage{background:var(--soft);border:1px solid var(--line);border-radius:8px;height:322px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:8px}
+  .tag{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1}
+  .cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.7em}
+  .dayhd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.dayhd>div{min-width:0;flex:1 1 280px}
+  
+  .tent{width:168px;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:12px 12px 10px;text-align:center}
+  .tent .co{font-weight:650;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.tent .qq{width:112px;height:112px;margin:8px auto}.tent .qq svg{width:100%;height:100%;display:block}
+  .tent .l1{font-size:11.5px;font-weight:600;line-height:1.3}.tent .l2{font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+  .phone{width:172px;height:276px;border:6px solid var(--navy);border-radius:22px;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-size:10.5px;line-height:1.35;text-align:left}
+  .phone .bar{background:var(--navy);color:#fff;padding:6px 9px;font-weight:600;font-size:10px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  .phone .bar span:last-child{color:var(--lime);font-weight:500}
+  .phone .in{padding:8px;display:flex;flex-direction:column;gap:5px;min-height:0}
+  .phone .hd{display:flex;align-items:center;gap:6px;font-weight:650;font-size:11px;min-width:0}.phone .hd span{min-width:0;overflow-wrap:anywhere}
+  .phone .lg{width:20px;height:20px;border-radius:5px;background:var(--navy);color:#fff;font-size:9px;font-weight:650;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.phone .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .phone .box{border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px}
+  .phone .box b{font-size:10.5px;overflow-wrap:anywhere}.phone .mut{color:var(--muted);font-size:9.5px}
+  .phone .ck{display:flex;gap:4px;align-items:center;font-size:9.5px}.phone .ck i{width:9px;height:9px;border-radius:2px;background:var(--green);flex:none}
+  .phone .sel{border:1px solid var(--line2);border-radius:5px;padding:2px 5px;font-size:9.5px;overflow-wrap:anywhere}
+  .phone .go{background:var(--green);color:#fff;border-radius:5px;padding:4px 6px;text-align:center;font-weight:600;font-size:10px}
+  .phone .stars{color:var(--green);letter-spacing:1px;font-size:12px}
+  .mini{width:100%;max-width:230px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:11px;overflow:hidden}
+  .mini .h{display:flex;justify-content:space-between;padding:6px 8px;background:var(--soft);border-bottom:1px solid var(--line);font-weight:600}
+  .mini .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:6px 8px;border-top:1px solid var(--line)}.mini .r:first-of-type{border-top:0}
+  .mini .r small{display:block;color:var(--muted);font-size:10px}.mini .via{font-size:10px;font-weight:600;color:var(--green);border:1px solid var(--tint2);background:var(--tint);border-radius:5px;padding:0 5px;align-self:center;white-space:nowrap}
+  .mini .f{padding:6px 8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px}
+  .good{margin:16px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.6}
+  .demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+  @media (max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}}
+  .demo .stage{height:360px}
+  .demo .stage .tent{transform:scale(1.15)}.demo .stage .phone{transform:scale(1.15)}.demo .stage .mini{transform:scale(1.2);transform-origin:center}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 18px}
+  @media (max-width:640px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .tabs button{font:inherit;font-size:13.5px;font-weight:600;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);cursor:pointer;min-width:0}
+  .tabs button b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
+  .tabs button[aria-selected="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);color:var(--green)}
+  .say .n{font-size:13px;font-weight:600;color:var(--muted)}.say h2{font-size:22px;margin:4px 0 8px}.say p{font-size:15px;line-height:1.6;color:#2B3850;margin:0 0 10px}
+  .say ul{margin:0 0 14px;padding-left:18px;font-size:14.5px;line-height:1.6}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.ctl .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+  table.how{width:100%;border-collapse:collapse;font-size:14px}
+  table.how th,table.how td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line);line-height:1.5}
+  table.how thead th{border-top:0;font-size:13px;color:var(--muted);font-weight:600;background:var(--soft)}
+  table.how tbody th{font-weight:650;width:18%}
+  @media (max-width:700px){table.how thead{display:none}table.how tr{display:block;border-top:1px solid var(--line);padding:10px 0}table.how tbody th,table.how td{display:block;border:0;padding:3px 0;width:auto}
+    table.how td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:600}}
+  .ex{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<header class="bhead" id="bhead"><div class="in"><div class="t"><h1>How career fairs work</h1><p>Your booth on fair day, step by step.</p></div></div></header>
+<main id="main"><div class="card center">Loading…</div></main>
+<script src="/business/biz.js"></script>
+<script src="/fair/qrcode.js"></script>
+<script>
+(() => {
+  const esc = biz.esc, $ = (s) => document.querySelector(s);
+  let CO = null, FAIRS = [], MINE = [], I = 0, PLAY = null;
+  const name = () => CO ? CO.name : "Example Co";
+  const qrUrl = (fair) => CO && CO.slug ? `https://www.beatthepile.com/co/${CO.slug}${fair ? "?met=" + encodeURIComponent(fair) : ""}` : "https://www.beatthepile.com/business/";
+  const qrSvg = (t) => { const q = qrcode(0, "M"); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
+  const fair = () => { const t = new Date().toISOString().slice(0, 10); return FAIRS.find((f) => MINE.includes(f.id) && (!f.date || f.date >= t)) || null; };
+  function previews(){
+    const n = esc(name()), f = fair(), fairT = f ? esc(f.name) : "Your career fair";
+    const lg = CO && CO.logo ? `<span class="lg"><img src="${esc(CO.logo)}" alt=""></span>` : `<span class="lg" data-noi18n>${esc(biz.initials(name()))}</span>`;
+    return [
+      `<span class="tag">${CO ? "Preview" : "Example"}</span><div class="tent"><div class="co cl2" data-noi18n>${n}</div><div class="qq">${qrSvg(qrUrl(f ? f.id : ""))}</div><div class="l1">Scan with your phone camera</div><div class="l2 cl2">Share your profile with <span data-noi18n>${n}</span></div></div>`,
+      `<span class="tag">${CO ? "Preview" : "Example"}</span><div class="phone"><div class="bar"><span>Beat the Pile</span><span>Student</span></div><div class="in"><div class="hd">${lg}<span class="cl2" data-noi18n>${n}</span></div>
+        <div class="box"><b class="cl2">Share your profile</b><span class="mut">Where you met</span><span class="sel cl2" data-noi18n>${fairT}</span><span class="ck"><i></i>Include my email</span><span class="ck"><i></i>Include my resume link</span><span class="go">Share my profile</span></div></div></div>`,
+      `<span class="tag">Example student</span><div class="phone"><div class="bar"><span>Scan students</span><span>Live</span></div><div class="in"><span class="mut cl2" data-noi18n>${fairT}</span>
+        <div class="box"><b>Jordan Lee</b><span class="mut">Mechanical Engineering · Class of 2027</span><span class="stars" aria-label="4 of 5 stars">★★★★☆</span><span class="sel">Strong CAD, ask about co-op</span><span class="go">Done, scan next</span></div><span class="mut">Today: 14 scans · you 6</span></div></div>`,
+      `<span class="tag">Example</span><div class="mini"><div class="h"><span>Fair leads</span><span>3</span></div>
+        <div class="r"><span>Jordan Lee<small>ME · 2027 · 4 stars</small></span><span class="via">Scanned</span></div>
+        <div class="r"><span>Priya Shah<small>CS · 2026</small></span><span class="via">Booth QR</span></div>
+        <div class="r"><span>Sam Ortiz<small>ISE · 2027</small></span><span class="via">Booth QR</span></div><div class="f">Send to ATS · Export CSV · Message</div></div>`];
+  }
+  const STEPS = [
+    { n: "1 · Before the fair", t: "Print your table sign", p: "Tick the fairs you'll be at on Career fairs. Each one gets its own booth QR, so every student is tagged with where you met.",
+      li: ["Print table sign makes a full page with your QR, your name and the fair.", "Stand it on your table or tape it to your banner.", "Or download the QR as a PNG for your own banner."] },
+    { n: "2 · At your booth", t: "Students scan it", p: "Their phone camera opens your company page with a Share button. No app to download.",
+      li: ["They always share name, school, major and graduation.", "Email and resume only if they tick them.", "They can take it back any time."] },
+    { n: "3 · Busy line", t: "Or you scan them", p: "Open Scan students on any phone and point it at the student's Beat the Pile QR.",
+      li: ["Rate them and add a note while they're in front of you.", "Your whole team's scans go to one list.", "A live count shows today's scans per teammate."] },
+    { n: "4 · After the fair", t: "Everyone in one list", p: "Every student lands in Fair leads, tagged with the fair. Tap a name for their resume and profile.",
+      li: ["Send them to Greenhouse, Lever or Ashby.", "Export a CSV for any other ATS.", "Message them on Beat the Pile: replies land in Messages."] }];
+  function paint(){
+    const P = previews(), s = STEPS[I], f = fair(), signedCo = !!CO;
+    $("main").innerHTML = `
+      <section class="card"><div class="tabs" role="tablist" aria-label="Fair day steps">${STEPS.map((x, k) => `<button type="button" role="tab" aria-selected="${k === I}" data-i="${k}">${esc(x.n)}<b>${esc(x.t)}</b></button>`).join("")}</div>
+        <div class="demo" aria-live="polite"><div class="stage">${P[I]}</div>
+          <div class="say"><span class="n">${esc(s.n)}</span><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><ul>${s.li.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            <div class="ctl"><button type="button" class="btn" id="dBack" ${I ? "" : "disabled"}>Back</button><button type="button" class="btn pri" id="dNext">${I < 3 ? "Next" : "Start over"}</button>
+              <button type="button" class="btn" id="dPlay" aria-pressed="${!!PLAY}">${PLAY ? "Pause" : "Play the demo"}</button><span class="count">${I + 1} of 4</span></div></div></div>
+        <p class="ex">${signedCo ? `Built from your company page${f ? ` and <span data-noi18n>${esc(f.name)}</span>` : ""}. People in the previews are examples.` : "Example company and example students. Your own name, logo and QR show here once you sign in."}</p></section>
+      <section class="card"><h2>Who does what</h2>
+        <table class="how"><thead><tr><th>Step</th><th>You</th><th>The student</th><th>What you get</th></tr></thead><tbody>
+          <tr><th>Before the fair</th><td data-l="You">Tick your fairs, print your table sign</td><td data-l="The student">Sees you're going on your company page and the fair page</td><td data-l="What you get">A QR for each fair, students planning to visit</td></tr>
+          <tr><th>At your booth</th><td data-l="You">Talk. The sign does the collecting</td><td data-l="The student">Scans with the phone camera, taps Share</td><td data-l="What you get">Name, school, major, graduation, plus email and resume if they choose</td></tr>
+          <tr><th>Busy line</th><td data-l="You">Scan their QR, rate, add a note</td><td data-l="The student">Shows their Beat the Pile QR</td><td data-l="What you get">Your team's notes and ratings on one list</td></tr>
+          <tr><th>After the fair</th><td data-l="You">Send to your ATS or export, message the best ones</td><td data-l="The student">Gets your message in Beat the Pile and can reply</td><td data-l="What you get">An after-fair report: students going, met and new followers</td></tr>
+        </tbody></table></section>
+      <section class="card"><h2>Good to know</h2><ul class="good" style="margin-top:6px"><li>Works with the camera app on any iPhone or Android phone.</li><li>Students sign in (or sign up) before they share, so every lead is a real person with a profile.</li><li>Your booth QR and scanning come with every verified company page.</li></ul>
+        <div class="ctas" style="margin-top:16px">${signedCo ? `<a class="btn pri" href="/business/fairs/">Pick your fairs</a><a class="btn" href="/business/fairs/#boothQR">Print your booth QR</a><a class="btn" href="/business/leads/">Open Fair leads</a>`
+          : `<a class="btn pri" href="/start/?role=employer&next=${encodeURIComponent("/business/setup/?kind=company")}">Set up your company page</a><a class="btn" href="/business/tour/">See the full employer tour</a>`}</div></section>`;
+    document.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { stop(); I = +b.dataset.i; paint(); });
+    $("#dBack").onclick = () => { stop(); I = Math.max(0, I - 1); paint(); };
+    $("#dNext").onclick = () => { stop(); I = I < 3 ? I + 1 : 0; paint(); };
+    $("#dPlay").onclick = () => { if (PLAY) { stop(); paint(); } else { PLAY = setInterval(() => { I = (I + 1) % 4; paint(); }, 6000); paint(); } };
+  }
+  function stop(){ if (PLAY) { clearInterval(PLAY); PLAY = null; } }
+  document.addEventListener("keydown", (e) => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowRight") { stop(); I = Math.min(3, I + 1); paint(); } if (e.key === "ArrowLeft") { stop(); I = Math.max(0, I - 1); paint(); } });
+  const sub = (t) => { const p = document.querySelector("#bhead p"); if (p) p.textContent = t; };
+  biz.start(async (u) => {
+    CO = null;
+    if (u) {
+      try {
+        const [b, fj, c] = await Promise.all([biz.api({ action: "biz_get" }), fetch("/fair/fairs.json").then((r) => r.json()).catch(() => ({})), biz.api({ action: "biz_fair_counts" }).catch(() => ({}))]);
+        if (b && b.status === "verified" && b.slug) CO = { name: (b.profile && (b.profile.company || b.profile.name)) || "Your company", slug: b.slug, logo: b.profile && b.profile.logo };
+        FAIRS = fj.fairs || []; MINE = Array.isArray(c.mine) ? c.mine : [];
+      } catch {}
+    }
+    sub(CO ? "Your booth on fair day, step by step. The previews use your company page." : "Your booth on fair day, step by step. Tap through the demo.");
+    paint();
+  });
+})();
+</script>
+<script src="/ph.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
