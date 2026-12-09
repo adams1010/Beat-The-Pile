@@ -11,6 +11,9 @@ const no = ["Senior Mechanical Engineer", "Mechanical Engineer II", "Engineering
 // Dec 8 nightly hunt: dropped titles from live Greenhouse/Lever boards
 yes.push("Capital Markets Specialist I, Early Career", "Junior Estimator", "Material Planner I", "Quality Control Chemist I", "Mergers & Acquisitions Associate (0–2 Years)", "Estimator I");
 no.push("Auto Repair Specialist I", "Senior Planner I", "Planner II", "Senior Specialist, Early Career Programs", "Implementation Specialist I");
+// Dec 9 nightly hunt: trading-firm "Graduate" titles + junior traders (IMC, DV Trading boards)
+yes.push("Graduate Hardware Engineer", "Graduate Quantitative Researcher (BS/MS)", "2027 Quantitative Trader Graduate (DV Equities)", "Junior Quantitative Trader");
+no.push("Graduate Quantitative Researcher (PhD)", "Graduate Student Researcher", "Senior Quantitative Trader", "Graduate Program Manager", "Graduate Research Assistant");
 for (const t of yes) assert.ok(isEarlyCareer(t), "should be early-career: " + t);
 for (const t of no) assert.ok(!isEarlyCareer(t), "should NOT be early-career: " + t);
 assert.equal(kindOf("Finance Intern"), "intern"); assert.equal(kindOf("Associate Engineer"), "fulltime"); assert.equal(kindOf("Senior Engineer"), null);
