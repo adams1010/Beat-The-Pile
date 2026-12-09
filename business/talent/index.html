@@ -24,6 +24,11 @@
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
   /* Dec 7 redesign: a white page header (breadcrumb, title, line) with the search as a toolbar under it */
   .band{background:#fff;color:var(--ink);padding:22px 0 20px;border-bottom:1px solid var(--line)}
+  /* Dec 9 (Maddox: less white): the same navy header with orbit rings as every business page (biz.css .bhead) */
+  .band{background:#060A2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='300' viewBox='0 0 560 300'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Ccircle cx='450' cy='150' r='70' stroke-opacity='.30'/%3E%3Ccircle cx='450' cy='150' r='128' stroke-opacity='.18'/%3E%3Ccircle cx='450' cy='150' r='196' stroke-opacity='.11'/%3E%3Ccircle cx='450' cy='150' r='272' stroke-opacity='.07'/%3E%3C/g%3E%3Ccircle cx='450' cy='150' r='7' fill='%23B0F701' fill-opacity='.45'/%3E%3Ccircle cx='508' cy='92' r='4' fill='%23B0F701'/%3E%3C/svg%3E") no-repeat right -150px top -40px;color:#fff;border-bottom-color:#060A2C;padding:26px 0 24px}
+  .band h1{color:#fff}.band p{color:#C3CCDB!important}.band p a{color:#B0F701!important}
+  .band .crumb,.band .crumb a{color:#AEB9CC}.band .crumb a:hover{color:#fff}.band .crumb i{color:#5E6A80}
+  .band .btn.lime{background:#B0F701;border-color:#B0F701;color:#060A2C}.band .btn.lime:hover{background:#C4FB3D;border-color:#C4FB3D}
   .crumb{display:flex;gap:6px;font-size:13px;color:#5E6A80;margin:0 0 6px}.crumb a{color:#5E6A80;text-decoration:none}.crumb a:hover{color:var(--ink);text-decoration:underline}.crumb i{font-style:normal;color:#A3ADBD}
   .wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
   h1{font-size:26px;font-weight:650;margin:0 0 4px;letter-spacing:-.02em;line-height:1.2}.band p{margin:0;color:var(--muted);font-size:14.5px}.band p a{color:var(--green);font-weight:600}

@@ -2,10 +2,10 @@
    crispy, flowy, its own thing, not the student side").
 
    DESIGN RULES (business side only; the student side keeps Direction D)
-   1. Chrome: light top bar with a hairline rule + a left sidebar of grouped pages on desktop (nav.js, ≥1101px); 8 tabs in
-      the bar on tablets; the bottom tab bar on phones. No navy page bands: every page opens with a white page header
-      (breadcrumb, title, one plain line, actions on the right) drawn by biz.head().
-   2. Surfaces: page #F5F6F8, white cards, 1px hairline #E3E7EE, 8px radius everywhere (buttons too: no pills on the
+   1. Chrome: light top bar with a hairline rule + a NAVY sidebar of grouped pages on the RIGHT on desktop (nav.js, ≥1101px;
+      Dec 9, Maddox: the left white sidebar read as Handshake); 8 tabs in the bar on tablets; the bottom tab bar on phones.
+      Every page opens with a navy page header with orbit line art (breadcrumb, title, one line, actions; biz.head()).
+   2. Surfaces: page #EEF1F6 (Dec 9; was #F5F6F8), white cards, 1px hairline #E3E7EE, 8px radius everywhere (buttons too: no pills on the
       business side, so it reads as its own product). No shadows, gradients, blur or hover lifts.
    3. Color: ink #060A2C for text, muted #55627A, one action color = dark lime #4A7000 on white (white text on it, 5.9:1).
       Lime #B0F701 only on dark surfaces. Navy fills only for small identity marks (logo tile, avatar initials). AA contrast.
@@ -17,7 +17,7 @@
       per area. Tags/chips are 6px-radius labels, never stacked pill clusters.
 */
 :root{--navy:#060A2C;--lime:#B0F701;--green:#4A7000;--green-d:#3A5A00;--tint:#EEF5DF;--tint2:#D3E7A8;--ink:#060A2C;--muted:#55627A;--faint:#5E6A80;
-  --line:#E3E7EE;--line2:#CDD4DF;--bg:#F5F6F8;--soft:#F8F9FB;--r:8px;
+  --line:#E3E7EE;--line2:#CDD4DF;--bg:#EEF1F6;--soft:#F8F9FB;--r:8px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
   --font:"Geist",-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box}
@@ -112,25 +112,67 @@ th:first-child,td:first-child{padding-left:12px}
 dialog{border:1px solid var(--line);border-radius:10px;color:var(--ink)}
 dialog::backdrop{background:rgba(6,10,44,.45)}
 
-/* ── page header (biz.head) ── white strip under the top bar: breadcrumb, title, one line, actions */
-.bhead{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
-.bhead .in{max-width:1320px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+/* ── page header (biz.head) ── Dec 9 (Maddox: "too much like Handshake… not a fan of how white it is… a little more intricate"):
+   a navy header with orbit line art on the right (thin rings + a few lime dots: SVG, no gradient), white title, lime primary.
+   Breadcrumb, title, one line, actions. Inputs inside it stay white. */
+.bhead{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='300' viewBox='0 0 560 300'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Cellipse cx='450' cy='150' rx='70' ry='70' stroke-opacity='.30'/%3E%3Cellipse cx='450' cy='150' rx='128' ry='128' stroke-opacity='.18'/%3E%3Cellipse cx='450' cy='150' rx='196' ry='196' stroke-opacity='.11'/%3E%3Cellipse cx='450' cy='150' rx='272' ry='272' stroke-opacity='.07'/%3E%3C/g%3E%3Ccircle cx='450' cy='150' r='7' fill='%23B0F701' fill-opacity='.45'/%3E%3Ccircle cx='508' cy='92' r='4' fill='%23B0F701'/%3E%3Ccircle cx='565' cy='78' r='3' fill='%23B0F701' fill-opacity='.7'/%3E%3Ccircle cx='400' cy='262' r='2.5' fill='%23FFFFFF' fill-opacity='.5'/%3E%3Ccircle cx='520' cy='265' r='2.5' fill='%23B0F701' fill-opacity='.5'/%3E%3C/svg%3E");
+  background:#060A2C var(--ring) no-repeat right -150px center;color:#fff;border-bottom:1px solid #060A2C}
+.bhead .in{max-width:1320px;margin:0 auto;padding:26px max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
 .bhead.narrow .in{max-width:780px}.bhead.mid .in{max-width:1000px}
 .bhead .t{flex:1;min-width:min(100%,280px)}
-.bhead .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--faint);margin:0 0 6px}
-.bhead .crumb a{color:var(--faint);text-decoration:none}.bhead .crumb a:hover{color:var(--ink);text-decoration:underline}
-.bhead .crumb i{font-style:normal;color:#A3ADBD}
-.bhead h1{color:var(--ink);font-size:26px;font-weight:650;letter-spacing:-.02em;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.2}
-.bhead p{color:var(--muted);margin:6px 0 0;max-width:72ch;font-size:14.5px}
-.bhead .hi{color:var(--muted);font-size:13.5px;margin:0 0 4px}
+.bhead .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#AEB9CC;margin:0 0 6px}
+.bhead .crumb a{color:#AEB9CC;text-decoration:none}.bhead .crumb a:hover{color:#fff;text-decoration:underline}
+.bhead .crumb i{font-style:normal;color:#5E6A80}
+.bhead h1{color:#fff;font-size:26px;font-weight:650;letter-spacing:-.02em;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.2}
+.bhead p{color:#C3CCDB;margin:6px 0 0;max-width:72ch;font-size:14.5px}
+.bhead .hi{color:#AEB9CC;font-size:13.5px;margin:0 0 4px}
 .bhead .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bhead .chip{font-size:12.5px;font-weight:600}
-.bhead .chip.on{background:var(--tint);color:var(--green-d);border-color:var(--tint2)}
-.bhead .clogo{border-color:var(--line)}
-.bhead .steps{margin:8px 0 0;width:100%;border-bottom:0}
+.bhead .btn{background:transparent;color:#fff;border-color:#3A4866}
+.bhead .btn:hover{background:#16223A;border-color:#5E6A80}
+.bhead .btn.pri,.bhead .btn.lime{background:#B0F701;border-color:#B0F701;color:#060A2C}
+.bhead .btn.pri:hover,.bhead .btn.lime:hover{background:#C4FB3D;border-color:#C4FB3D}
+.bhead .btn:focus-visible{outline:2px solid #B0F701;outline-offset:2px}
+.bhead .chip{font-size:12.5px;font-weight:600;background:#16223A;color:#C3CCDB;border-color:#2A3756}
+.bhead .chip.on{background:#B0F701;color:#060A2C;border-color:#B0F701}
+.bhead .clogo{border-color:#2A3756}
+.bhead .steps{margin:8px 0 0;width:100%;border-bottom:0}.bhead .steps span{color:#8D9AB3}.bhead .steps span.on{color:#fff;border-bottom-color:#B0F701}.bhead .steps span.done{color:#B0F701}
 .bhead .extra{width:100%}
-.bhead a:not(.btn):not(.chip){color:var(--green)}
-@media (max-width:640px){.bhead .in{padding-top:18px;padding-bottom:16px}.bhead h1{font-size:22px}.bhead .acts{width:100%}.bhead .acts .btn{flex:1 1 auto}}
+.bhead a:not(.btn):not(.chip){color:#B0F701}
+.bhead .crumb a:not(.btn){color:#AEB9CC}.bhead .crumb a:not(.btn):hover{color:#fff}
+.bhead label,.bhead .lb,.bhead .step .lb{color:#AEB9CC}
+.bhead .what{color:#C3CCDB;border-top-color:#22304E}.bhead .what b{color:#fff}
+.bhead .muted,.bhead .small.muted{color:#AEB9CC}
+.bhead input,.bhead select{background:#fff;color:#060A2C}
+@media (max-width:640px){.bhead{background-position:right -260px center}.bhead .in{padding-top:20px;padding-bottom:18px}.bhead h1{font-size:22px}.bhead .acts{width:100%}.bhead .acts .btn{flex:1 1 auto}}
+
+/* Dec 9: a little more structure on the page itself (no shadows, no gradients) */
+.tile{position:relative;border-top:3px solid var(--navy);padding-top:14px}
+.tile .ic{position:absolute;top:14px;right:14px;width:20px;height:20px;color:var(--green)}
+.tile b{color:var(--ink)}
+.tile span{padding-right:26px}
+a.tile:hover{border-color:#B9C3D3;border-top-color:var(--green)}
+
+/* Dec 9: "You're going" → packages (biz.featurePrompt) */
+dialog.featdlg{border:0;border-radius:10px;padding:0;width:min(620px,94vw);max-height:92vh;overflow:auto;background:#fff;color:var(--ink)}
+dialog.featdlg::backdrop{background:rgba(6,10,44,.55)}
+.featdlg .fdtop{display:flex;gap:14px;align-items:flex-start;background:#060A2C var(--ring,none) no-repeat right -180px center;color:#fff;padding:22px 24px}
+.featdlg .fdtop{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Ccircle cx='300' cy='100' r='50' stroke-opacity='.3'/%3E%3Ccircle cx='300' cy='100' r='95' stroke-opacity='.16'/%3E%3Ccircle cx='300' cy='100' r='150' stroke-opacity='.08'/%3E%3C/g%3E%3Ccircle cx='255' cy='78' r='3.5' fill='%23B0F701'/%3E%3C/svg%3E")}
+.featdlg .ok{flex:none;width:34px;height:34px;border-radius:50%;background:#B0F701;color:#060A2C;display:grid;place-items:center;margin-top:2px}
+.featdlg .k{margin:0;font-size:13px;color:#B0F701;font-weight:600}
+.featdlg h2{color:#fff;font-size:20px;margin:2px 0 4px}
+.featdlg .w{margin:0;color:#C3CCDB;font-size:14px}
+.featdlg .fdbody{padding:20px 24px 6px}
+.featdlg h3{font-size:17px;margin:0 0 4px}
+.featdlg .fdopts{display:grid;gap:10px;margin:4px 0 0}
+.featdlg .fdo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:1px solid var(--line2);border-radius:var(--r);padding:12px 14px;text-decoration:none;color:inherit}
+.featdlg .fdo:hover{border-color:var(--green);background:#FAFCF5}
+.featdlg .fdo.rec{border:2px solid var(--green);padding:11px 13px}
+.featdlg .fdo .nm{font-weight:650;font-size:15px}.featdlg .fdo .nm i{font-style:normal;font-size:12px;font-weight:600;background:var(--green);color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:1px}
+.featdlg .fdo .pr{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}.featdlg .fdo .pr small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.featdlg .fdo .pt{grid-column:1;color:var(--muted);font-size:13.5px}
+.featdlg .fdo .lim{grid-column:1/-1;color:var(--green);font-size:12.5px;font-weight:600}
+.featdlg .fdbtns{display:flex;gap:8px;justify-content:flex-end;padding:16px 24px 20px;flex-wrap:wrap}
+@media (max-width:520px){.featdlg .fdbtns .btn{flex:1 1 auto}}
 
 /* a section header inside a card: title + one line on the left, actions on the right */
 .shead{display:flex;gap:12px 16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s3)}

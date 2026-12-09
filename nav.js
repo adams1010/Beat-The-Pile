@@ -239,6 +239,7 @@
     home: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
     jobs: '<path d="M4 15.5 12 19.5l8-4"/><path d="M4 12 12 16l8-4"/><path d="M12 3.5v8"/><path d="m8.5 7 3.5-3.5L15.5 7"/>',   // Nov 10: our own mark — a pile with one rising off the top (not LinkedIn's briefcase)
     fair: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5h1c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
+    galaxy: '<circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="19" cy="6.5" r="1.2"/><circle cx="5" cy="17.5" r="1"/>',   // Dec 9: Your recruiting galaxy (business)
     orbit: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z"/>',
     season: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/>',
     tracker: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5V20"/><path d="m5.6 6.9.9.9 1.6-1.6"/><path d="M12 14.5h6"/><path d="M12 17.5h4"/>',   // Nov 12: Tracker — a sheet with a ticked box
@@ -291,10 +292,10 @@
   const MAIN = BIZ
     ? [["/business/home/", "Home", "home"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/packages/", "Packages", "pkg"]]
     : [["/", "Home", "home"], ["/jobs/", "Jobs", "jobs"], ["/fair/", "Career Fair", "fair"], ["/orbit/", "Orbit", "orbit"], ["/season/", "My Season", "season"], ["/tracker/", "Tracker", "tracker"]];
-  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a left sidebar in
+  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a sidebar (right side since Dec 9) in
   // groups. The 8 MAIN pages stay the tabs on tablets and the phone picks; the extra rows (x) show only in the sidebar.
   const SIDE = BIZ ? [["/business/home/", "Home", "home"],
-    ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/schools/", "Compare schools", "clubs", 1],
+    ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/galaxy/", "Galaxy", "galaxy", 1], ["/business/schools/", "Compare schools", "clubs", 1],
     ["Career fairs"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/scan/", "Scan students", "scan", 1], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/results/", "Results", "pulse", 1],
     ["Company"], ["/business/company/", "Company page", "business", 1], ["/business/packages/", "Packages", "pkg"]] : null;
   // Your profile (or company page), switching between student and business, language and sign-out all live in the
@@ -316,7 +317,8 @@
   const path = location.pathname.replace(/index\.html$/, "");
   const cur = (h) => h === path || h.slice(0, -1) === path;
   // Dec 7 (business redesign): the employer chrome. Light top bar with hairline rule, ink text, dark-lime active state;
-  // desktop (≥1101px) = a left sidebar of grouped pages; tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
+  // desktop (≥1101px) = a sidebar of grouped pages (Dec 9, Maddox: on the RIGHT and navy, the left white one read as Handshake);
+  // tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
   const BIZCSS = `
 html.btp-biz .btpnav{--n-bg:#FFFFFF;--n-fg:#060A2C;--n-dim:#46526A;--n-line:#E3E7EE;--n-acc:#4A7000;background:#fff;color:#060A2C}
 html.btp-biz .btpnav .in{max-width:none;min-height:60px}
@@ -343,23 +345,26 @@ html.btp-biz .btpnav :focus-visible{outline-color:#4A7000}
 html.btp-biz .btpnav .menu{border-color:#E3E7EE}
 html.btp-biz .btpfoot .cols > div:first-child{display:none}
 @media (min-width:1101px){
-  html.btp-biz body.btp-has-nav{padding-left:232px}
-  html.btp-biz .btpnav{margin-left:-232px}
-  html.btp-biz .btpnav .in{padding-left:20px}
-  html.btp-biz .btpnav .logo{width:196px;margin-right:16px}
-  html.btp-biz .btpnav .links{position:fixed;top:61px;left:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
-    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#FAFBFC;border-right:1px solid #E3E7EE;z-index:49}
+  html.btp-biz body.btp-has-nav{padding-right:232px}
+  html.btp-biz .btpnav{margin-right:-232px}
+  html.btp-biz .btpnav .in{padding-left:24px}
+  html.btp-biz .btpnav .logo{margin-right:20px}
+  html.btp-biz .btpnav .links{position:fixed;top:61px;right:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
+    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#060A2C;border-left:1px solid #060A2C;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent}
   html.btp-biz .btpnav .links .x{display:flex}
-  html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#5E6A80;padding:18px 12px 8px}
-  html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:8px 12px;font-size:14px;font-weight:500;line-height:1.25;
-    color:#2B3850;border:0;border-radius:6px;white-space:normal}
-  html.btp-biz .btpnav .links>a .btpic{width:19px;height:19px;color:#5E6A80}
-  html.btp-biz .btpnav .links>a:hover{background:#EEF1F5;color:#060A2C}
-  html.btp-biz .btpnav .links>a[aria-current=page]{background:#EEF5DF;color:#060A2C;font-weight:600;box-shadow:inset 3px 0 0 #4A7000}
-  html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#4A7000}
-  html.btp-biz .btpnav .btpbw .btpbadge{left:11px}
+  html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#8D9AB3;padding:20px 12px 8px}
+  html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:9px 12px;font-size:14px;font-weight:500;line-height:1.25;
+    color:#C9D2E3;border:0;border-radius:6px;white-space:normal}
+  html.btp-biz .btpnav .links>a .btpic{width:19px;height:19px;color:#8D9AB3}
+  html.btp-biz .btpnav .links>a:hover{background:#16223A;color:#fff}
+  html.btp-biz .btpnav .links>a:hover .btpic{color:#C9D2E3}
+  html.btp-biz .btpnav .links>a[aria-current=page]{background:#16223A;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #B0F701}
+  html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#B0F701}
+  html.btp-biz .btpnav .links :focus-visible{outline:2px solid #B0F701;outline-offset:-2px}
+  html.btp-biz .btpnav .btpbw .btpbadge{left:11px;background:#B0F701;color:#060A2C;box-shadow:0 0 0 2px #060A2C}
   html.btp-biz .btpnav .right{margin-left:auto}
-  html.btp-biz .btpfoot{border-top-color:#E3E7EE}}
+  html.btp-biz .btpfoot{border-top-color:#E3E7EE}
+  html.btp-biz .iqfb-btn{right:246px}}
 @media (max-width:640px){
   html.btp-biz .btpnav .logo img{height:32px}
   html.btp-biz .btptab{background:#fff;border-top:1px solid #E3E7EE}

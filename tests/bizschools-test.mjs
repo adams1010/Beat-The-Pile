@@ -26,7 +26,7 @@ assert.equal(out.schools[0].yours, true, "your fairs first");
 const vt = by[VT];
 assert.equal(vt.total, 5); assert.equal(vt.open, 4); assert.equal(vt.followers, 1);
 assert.equal(vt.inFields, 4, "mechanical + aerospace (same job areas) count as what you hire");
-assert.deepEqual(vt.majors, [{ name: "Mechanical Engineering", n: 3 }], `majors only in groups of ${MIN_GROUP}+`);
+assert.deepEqual(vt.majors, [{ name: "Mechanical Engineering", n: 3, fit: true }], `majors only in groups of ${MIN_GROUP}+ (fit = a major they hire for, Dec 9 galaxy)`);
 assert.deepEqual(vt.years, [{ name: "2028", n: 3 }]);
 assert.deepEqual(vt.fairs.map((f) => f.id), ["vt-spring"], "past fairs dropped");
 assert.equal(by[UVA].fairs[0].plan, 4); assert.equal(by[UVA].fairs[0].mine, true); assert.equal(by[UVA].followers, 1);

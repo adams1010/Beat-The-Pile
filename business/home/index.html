@@ -37,11 +37,17 @@
   .bars .b span{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
   .bars .b:hover .nm{color:var(--green)}
   .fair .d{display:flex;gap:12px;align-items:center}
-  .fair .cal{width:52px;border:1px solid var(--line);border-radius:10px;text-align:center;padding:4px 0;line-height:1.15;flex-shrink:0}
-  .fair .cal b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.fair .cal span{font-size:11px;color:var(--muted);font-weight:600}
+  .fair .cal{width:56px;background:#060A2C;border-radius:8px;text-align:center;padding:6px 0 7px;line-height:1.15;flex-shrink:0;color:#fff}
+  .fair .cal b{display:block;font-size:21px;font-variant-numeric:tabular-nums;color:#B0F701}.fair .cal span{font-size:11px;color:#C3CCDB;font-weight:600}
+  .fair .gobtn{margin-top:14px;width:100%}
   .fair .n{font-size:13.5px;margin:10px 0 0}.fair .n b{font-variant-numeric:tabular-nums}
-  .promo{background:#fff;border:1px solid var(--line);border-top:3px solid var(--green);border-radius:var(--r);padding:20px 24px;margin-bottom:16px}
-  .promo h2{color:var(--ink)}.promo p{color:var(--muted);font-size:14px;margin:4px 0 14px}.promo .from{color:var(--green);font-weight:600}
+  /* Dec 9 (Maddox: less white, more intricate): the Get featured card is navy with the orbit rings, the fair date is a navy tile */
+  .promo{background:#060A2C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23B0F701'%3E%3Ccircle cx='250' cy='60' r='40' stroke-opacity='.32'/%3E%3Ccircle cx='250' cy='60' r='80' stroke-opacity='.18'/%3E%3Ccircle cx='250' cy='60' r='125' stroke-opacity='.09'/%3E%3C/g%3E%3Ccircle cx='214' cy='42' r='3.5' fill='%23B0F701'/%3E%3Ccircle cx='250' cy='60' r='6' fill='%23B0F701' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat right -40px top -30px;
+    border:1px solid #060A2C;border-radius:var(--r);padding:22px 24px;margin-bottom:16px;color:#fff}
+  .promo .k{margin:0 0 4px;font-size:13px;font-weight:600;color:#B0F701}
+  .promo h2{color:#fff;font-size:18px;max-width:22ch}.promo p{color:#C3CCDB;font-size:14px;margin:6px 0 14px}.promo .from{color:#fff;font-weight:600}.promo .from b{color:#B0F701;font-size:22px;font-variant-numeric:tabular-nums}
+  .promo .btn.lime{background:#B0F701;border-color:#B0F701;color:#060A2C}.promo .btn.lime:hover{background:#C4FB3D}
+  .promo .btn.lime:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:980px){.tiles.five{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.five>*{grid-column:span 2}.tiles.five>*:nth-child(4),.tiles.five>*:nth-child(5){grid-column:span 3}}@media (max-width:640px){.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.five>*,.tiles.five>*:nth-child(4){grid-column:auto}.tiles.five>*:nth-child(5){grid-column:1/-1}}
   .acts2 .a{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #EEF1F6}.acts2 .a:first-child{border-top:0}
   .acts2 b{display:block;font-size:14.5px}.acts2 small{color:var(--muted);font-size:13px}.acts2 .btn{flex-shrink:0;padding:7px 14px}
@@ -61,7 +67,9 @@
   .flowp .fh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}@media (max-width:640px){.flowp .fh{flex-direction:column}}
   .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media (max-width:760px){.steps3{grid-template-columns:minmax(0,1fr)}}
   .s3{display:block;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:inherit}.s3:hover{border-color:var(--green)}
-  .s3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font-size:12px;font-weight:700;margin-bottom:8px}
+  .s3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#060A2C;color:#B0F701;font-size:12px;font-weight:700;margin-bottom:8px;position:relative}
+  .steps3{position:relative}.s3{position:relative;background:#fff}
+  @media (min-width:761px){.s3:not(:last-child)::after{content:"";position:absolute;top:27px;right:-11px;width:12px;border-top:2px dashed #B9C3D3}}
   .s3 b{display:block;font-size:15px}.s3 small{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:2px}.s3.on{background:var(--tint);border-color:var(--tint2)}
   .mini{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid #EEF1F6}.mini:first-of-type{border-top:0}.mini b{font-variant-numeric:tabular-nums}
 </style>
@@ -86,6 +94,13 @@
   // Nov 30 (owner): saving the company page / recruiter profile brings you here; say it saved (this visit only, fixed wording)
   const FLASH = (() => { let m = null; try { m = sessionStorage.getItem("btp_biz_flash"); sessionStorage.removeItem("btp_biz_flash"); } catch {}
     return ["Company page saved", "Profile saved"].includes(m) ? m : null; })();
+  // Dec 9: small line icons on the number tiles (same stroke style as the top bar's icons)
+  const ico = (d) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = { jobs: ico('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>'),
+    people: ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>'),
+    orbit: ico('<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/>'),
+    msg: ico('<path d="M4 5h16v11H9l-5 4z"/>'),
+    flag: ico('<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>') };
   const shortD = (iso) => { const d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso); return isNaN(d) ? "" : MON[d.getMonth()] + " " + d.getDate(); };
   function render(d, fairs, counts, pk){
     if (d) { ST.D = d; ST.F = fairs; ST.C = counts; ST.PK = pk; } else { d = ST.D; fairs = ST.F; counts = ST.C; pk = ST.PK; }
@@ -111,7 +126,7 @@
     const noApply = live.filter((j) => !j.apply).length; if (noApply) acts.push([`Add an apply link to ${noApply} job${noApply === 1 ? "" : "s"}`, "Without it students can only message you", "#jobs", "Edit"]);
     const soon = live.filter((j) => j.deadline && j.deadline <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10));
     if (soon.length) acts.push([`${soon.length} job${soon.length === 1 ? " closes" : "s close"} within a week`, soon.map((j) => j.title).slice(0, 2).join(", "), "#jobs", "Review"]);
-    if (next && !mine.length && !p.noFairs) acts.push([`Going to ${next.name}?`, `${next.school} · ${shortD(next.date)}`, `/business/fairs/?school=${encodeURIComponent(next.school)}`, "Say you'll be there"]);
+    if (next && !mine.length && !p.noFairs) acts.push([`Going to ${next.name}?`, `${next.school} · ${shortD(next.date)}`, "#go:" + next.id, "We'll be there"]);
     if (s.following) acts.push([`${fmt(s.following)} student${s.following === 1 ? " follows" : "s follow"} you`, "Say hi from your Orbit", "/orbit/", "See them"]);
     const max = Math.max(1, ...(s.topMajors || []).map((m) => m.n));
     const dt = next ? new Date(next.date + "T12:00:00") : null;
@@ -124,15 +139,15 @@
     $("main").innerHTML = `${FLASH ? `<div class="banner ok" role="status">${esc(FLASH)}</div>` : ""}${biz.statusBanner(d)}
       ${nextStep ? `<div class="setup"><div class="bar"><i style="width:${(done / todo.length) * 100}%"></i></div><div class="tx"><b>${done} of ${todo.length} done</b><span class="muted">Next: ${esc(nextStep[0])}</span></div><a class="btn pri" href="${nextStep[2]}">Continue</a></div>` : ""}
       <div class="tiles five">
-        <a class="tile" href="#jobs"><b>${fmt(live.length)}</b><span>Open job posts</span></a>
-        <a class="tile" href="/business/talent/"><b>${fmt(s.openStudents)}</b><span>Students open to employers</span></a>
-        <a class="tile" href="/orbit/"><b>${fmt(s.following)}</b><span>Following you</span></a>
-        <a class="tile" href="/business/messages/"><b>${fmt(s.unread)}</b><span>Unread messages</span></a>
-        <a class="tile" href="/business/fairs/"><b>${fmt(mine.length)}</b><span>Fairs you're attending</span></a>
+        <a class="tile" href="#jobs">${IC.jobs}<b>${fmt(live.length)}</b><span>Open job posts</span></a>
+        <a class="tile" href="/business/talent/">${IC.people}<b>${fmt(s.openStudents)}</b><span>Students open to employers</span></a>
+        <a class="tile" href="/orbit/">${IC.orbit}<b>${fmt(s.following)}</b><span>Following you</span></a>
+        <a class="tile" href="/business/messages/">${IC.msg}<b>${fmt(s.unread)}</b><span>Unread messages</span></a>
+        <a class="tile" href="/business/fairs/">${IC.flag}<b>${fmt(mine.length)}</b><span>Fairs you're attending</span></a>
       </div>
       <div class="cols"><div>
         ${leadsPanel(v)}
-        ${acts.length ? `<section class="card"><h2>Today's actions</h2><div class="acts2">${acts.slice(0, 5).map(([t, sub, h, b]) => `<div class="a"><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>${h === "#post" ? `<button class="btn" type="button" data-post>${esc(b)}</button>` : `<a class="btn" href="${esc(h)}">${esc(b)}</a>`}</div>`).join("")}</div></section>` : ""}
+        ${acts.length ? `<section class="card"><h2>Today's actions</h2><div class="acts2">${acts.slice(0, 5).map(([t, sub, h, b]) => `<div class="a"><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>${h === "#post" ? `<button class="btn" type="button" data-post>${esc(b)}</button>` : h.startsWith("#go:") ? `<button class="btn pri" type="button" data-go="${esc(h.slice(4))}">${esc(b)}</button>` : `<a class="btn" href="${esc(h)}">${esc(b)}</a>`}</div>`).join("")}</div></section>` : ""}
         <section class="card" id="jobs"><div class="jh"><div><h2>Your jobs</h2><p class="sub" style="margin:0">Post roles here, even if your company doesn't use a job board we read. Open posts show on your company page${v ? "" : " once you're verified"}, and on Career Fair Mode when you're featured at a fair.</p></div><button class="btn pri" type="button" data-post>Post a job</button></div>
           <div class="jtabs">${tabs.map(([k, l, n]) => `<button type="button" data-jt="${k}" aria-pressed="${ST.tab === k}">${l} <span>${n}</span></button>`).join("")}</div>
           ${shown.length ? `<div class="jl">${shown.map((j) => { const past = j.deadline && j.deadline < today;
@@ -147,12 +162,13 @@
             : `<p class="empty">No students have opened their profile to employers yet. This fills in as students join.</p>`}</section>
         </div>
         <div>
-          ${next ? `<section class="promo"><h2>Get featured at ${esc(next.name)}</h2><p>Put your company and your open jobs at the top of Career Fair Mode for this fair, where students plan who they'll visit.${(() => { const pl = (d.plans || []).find((x) => x.fair === next.id); return pl && pl.n ? ` ${fmt(pl.n)} student${pl.n === 1 ? " already has" : "s already have"} you on their plan.` : ""; })()}${going ? ` ${fmt(going)} student${going === 1 ? " has" : "s have"} said they're going.` : ""}</p>
-            ${from > 0 ? `<p class="from" style="margin:0 0 14px">From $${fmt(from)} per fair</p>` : ""}<a class="btn lime" href="/business/packages/?fair=${encodeURIComponent(next.id)}">See packages</a></section>` : ""}
+          ${next ? `<section class="promo"><p class="k">${mine.length ? "You're going" : "Coming up"} · ${esc(shortD(next.date))}</p><h2>Get featured at ${esc(next.name)}</h2><p>Put your company and your open jobs at the top of Career Fair Mode for this fair, where students plan who they'll visit.${(() => { const pl = (d.plans || []).find((x) => x.fair === next.id); return pl && pl.n ? ` ${fmt(pl.n)} student${pl.n === 1 ? " already has" : "s already have"} you on their plan.` : ""; })()}${going ? ` ${fmt(going)} student${going === 1 ? " has" : "s have"} said they're going.` : ""}</p>
+            ${from > 0 ? `<p class="from" style="margin:0 0 14px">From <b>$${fmt(from)}</b> per fair</p>` : ""}<a class="btn lime" href="/business/packages/?fair=${encodeURIComponent(next.id)}">See packages</a></section>` : ""}
           <section class="card fair"><h2>${mine.length ? "Your next fair" : "Next fair"}</h2>${next ? `<div class="d"><div class="cal"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b></div><div><b>${esc(next.name)}</b><div class="small muted">${esc([next.school, next.term].filter(Boolean).join(" · "))}</div></div></div>
             <p class="n"><b>${fmt(going)}</b> student${going === 1 ? "" : "s"} on Beat the Pile going</p>
             ${(() => { const pl = (d.plans || []).find((x) => x.fair === next.id); return pl ? `<p class="n" title="Students who starred you in Career Fair Mode and go to this school or said they're going to this fair"><b>${fmt(pl.n)}</b> student${pl.n === 1 ? " has" : "s have"} you on their plan</p>${pl.majors.length ? `<p class="small muted" style="margin:2px 0 0">${pl.majors.slice(0, 3).map((m) => `${esc(m.name)} · ${m.n}`).join(", ")}</p>` : ""}` : ""; })()}
-            <p class="links" style="margin:12px 0 0;display:flex;flex-direction:column;gap:6px"><a href="/business/fairs/">${mine.length ? "All your fairs" : "Say you'll be there"}</a>${v ? `<a href="/business/leads/">Your booth QR and leads</a><a href="/business/results/">Your results, week by week</a>` : ""}<a href="/business/schools/">Compare schools</a></p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
+            ${mine.length || p.noFairs ? "" : `<button type="button" class="btn pri gobtn" data-go="${esc(next.id)}">We'll be there</button>`}
+            <p class="links" style="margin:12px 0 0;display:flex;flex-direction:column;gap:6px"><a href="/business/fairs/">${mine.length ? "All your fairs" : "See every fair"}</a>${v ? `<a href="/business/leads/">Your booth QR and leads</a><a href="/business/results/">Your results, week by week</a>` : ""}<a href="/business/schools/">Compare schools</a></p>` : `<p class="empty">No upcoming fairs listed.</p>`}</section>
           ${d.status === "verified" ? `<section class="card" id="recap"><h2>Monday recap email</h2><p class="small muted" style="margin:0 0 10px">Last week's Apply clicks, students you met, your next fair and your top schools, in one short email to your work address. Counts only.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ${d.recapOn ? "" : "pri"}" data-recap="${d.recapOn ? "off" : "on"}" aria-pressed="${d.recapOn ? "true" : "false"}">${d.recapOn ? "Turn it off" : "Email me every Monday"}</button><button type="button" class="btn" data-recaptest>Send me one now</button></div>
             <p class="small muted" id="recapMsg" role="status" style="margin:8px 0 0">${d.recapOn ? "On. It comes Monday mornings." : ""}</p></section>` : ""}
@@ -163,6 +179,17 @@
         </div>
       </div>`;
     document.querySelectorAll("[data-post]").forEach((b) => b.onclick = () => editPost(null));
+    // Dec 9 (Maddox: "once they hit we'll be there, prompt them to the packages… they're already in the buying mood"):
+    // one tap saves the fair here, then biz.featurePrompt offers the packages for that fair (verified companies only)
+    document.querySelectorAll("[data-go]").forEach((b) => b.onclick = async () => {
+      const id = b.dataset.go, f = (fairs || []).find((x) => x.id === id); if (!f) return;
+      b.disabled = true; b.textContent = "Saving…";
+      try {
+        const r = await biz.api({ action: "biz_fairs", fairs: [...new Set([...(d.fairs || []), id])] });
+        d.fairs = r.fairs || [...(d.fairs || []), id]; render(d, fairs, counts, pk);
+        if (d.status === "verified") { const pl = (d.plans || []).find((x) => x.fair === id); biz.featurePrompt(f, { slug: d.slug, going: (counts.students || {})[id] || 0, plan: pl ? pl.n : 0 }); }
+      } catch (e) { b.disabled = false; b.textContent = "We'll be there"; alert(e.message); }
+    });
     // Dec 5: employer Monday recap (opt-in, lib/bizmail.js)
     const rmsg = (t) => { const m = $("recapMsg"); if (m) m.textContent = t; };
     document.querySelectorAll("[data-recap]").forEach((b) => b.onclick = async () => {

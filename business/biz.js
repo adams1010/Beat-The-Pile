@@ -76,7 +76,7 @@
   // so the title shows before sign-in loads; head() creates one if a page has none.
   // Dec 7 (redesign): a small breadcrumb above every page title (Business / Career fairs / Leads). Pages may pass
   // crumb: ["Leads"] or [["Leads", "/business/leads/"], "Ada Lovelace"], or crumb: false. Home and signed-out pages get none.
-  const CRUMB = { talent: ["Recruit", "Talent"], messages: ["Recruit", "Messages"], schools: ["Recruit", "Compare schools"],
+  const CRUMB = { talent: ["Recruit", "Talent"], messages: ["Recruit", "Messages"], schools: ["Recruit", "Compare schools"], galaxy: ["Recruit", "Galaxy"],
     fairs: ["Career fairs"], scan: ["Career fairs", "Scan students"], leads: ["Career fairs", "Leads"], scorecard: ["Career fairs", "Scorecard"],
     results: ["Career fairs", "Results"], company: ["Company page"], packages: ["Company", "Packages"], setup: ["Company setup"], admin: ["Owner admin"] };
   function crumbOf(p){
@@ -211,5 +211,31 @@
     "Consumer Goods & Retail", "Education", "Energy & Utilities", "Engineering Services", "Government & Public Sector", "Healthcare", "Insurance",
     "Manufacturing", "Media & Entertainment", "Nonprofit", "Software & Internet", "Telecommunications", "Transportation & Logistics", "Other"];
   const industryOptions = (cur) => `<option value="">Choose</option>${INDUSTRIES.map((x) => `<option${cur === x ? " selected" : ""}>${esc(x)}</option>`).join("")}${cur && !INDUSTRIES.includes(cur) ? `<option selected>${esc(cur)}</option>` : ""}`;
-  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairPick, fairPickWire, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, $: (s) => document.querySelector(s), clerk: () => S.clerk };
+  // Dec 9 (Maddox: "once they hit we'll be there, they should automatically be prompted to go to the packages page… they're
+  // already in the buying mood"): right after a company says it's going to a fair, offer the packages for THAT fair.
+  // featurePrompt(fair, {slug, going, plan}) — verified companies only (callers check); never when they're already featured
+  // there (fair/featured.json). Every option links to /business/packages/?fair=<id>&tier=<tier>. Counts shown are live only.
+  async function featurePrompt(f, o = {}){
+    if (!f || !f.id) return;
+    const [P, FJ] = await Promise.all([fetch("/business/packages.json").then((r) => r.json()).catch(() => null), fetch("/fair/featured.json").then((r) => r.json()).catch(() => ({}))]);
+    if (!P || !(P.tiers || []).length) return;
+    const t0 = today(), mine = ((FJ && FJ.featured) || []).filter((x) => o.slug && x.slug === o.slug && (!x.until || x.until >= t0));
+    if (mine.some((x) => (x.fairs || []).includes(f.id) || (x.tier === "season" && String(x.school) === String(f.unitid || "")))) return;
+    const money = (n) => "$" + Number(n).toLocaleString();
+    const href = (t) => `/business/packages/?fair=${encodeURIComponent(f.id)}&tier=${encodeURIComponent(t.id)}`;
+    const live = [o.going ? `<b>${Number(o.going).toLocaleString()}</b> student${o.going === 1 ? " has" : "s have"} said they're going` : "",
+      o.plan ? `<b>${Number(o.plan).toLocaleString()}</b> already ha${o.plan === 1 ? "s" : "ve"} you on their plan` : ""].filter(Boolean).join(" · ");
+    let d = document.getElementById("featDlg"); if (!d) { d = document.createElement("dialog"); d.id = "featDlg"; d.className = "featdlg"; document.body.appendChild(d); }
+    d.innerHTML = `<div class="fdtop"><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div><p class="k">You're going</p><h2>${esc(f.name)}</h2><p class="w">${esc([f.school, fairDay(f)].filter(Boolean).join(" · "))}. It's on your company page now.</p></div></div>
+      <div class="fdbody"><h3>Want students to plan their route around your booth?</h3>
+        <p class="sub">Students pick which booths to visit in Career Fair Mode before the fair. A package puts you on ${esc(f.name)}'s page there.${live ? `<br>${live} (live).` : ""}</p>
+        <div class="fdopts">${P.tiers.map((t) => `<a class="fdo${t.pick ? " rec" : ""}" href="${esc(href(t))}"><span class="nm">${esc(t.name)}${t.pick ? ` <i>Recommended</i>` : ""}</span>
+          <span class="pr">${money(t.price)} <small>${esc(t.per || "")}</small></span><span class="pt">${esc(t.scope === "school" ? `Featured at every ${f.school || "school"} fair this term` : t.pitch || "")}</span>${t.share ? `<span class="lim">Limited: top 10% of the fair</span>` : ""}</a>`).join("")}</div></div>
+      <div class="fdbtns"><button type="button" class="btn" data-close autofocus>Not now</button><a class="btn pri" href="/business/packages/?fair=${encodeURIComponent(f.id)}">Compare packages</a></div>`;
+    d.querySelector("[data-close]").onclick = () => d.close();
+    d.onclick = (e) => { if (e.target === d) d.close(); };
+    if (!d.open) d.showModal();
+  }
+  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairPick, fairPickWire, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, featurePrompt, $: (s) => document.querySelector(s), clerk: () => S.clerk };
 })();
