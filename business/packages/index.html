@@ -120,7 +120,9 @@
     // spots are counted from fair/featured.json. Campus season = Featured at every fair at one school this semester, no limit,
     // priced under 2 Featured fairs so it pays for itself at 2.
     const n = Math.max(1, sf.length), feat = P.tiers.find((t) => t.id === "featured"), season = P.tiers.find((t) => t.scope === "school");
-    const rec = season && feat && n >= 2 && season.price < feat.price * 2 ? season.id : ((P.tiers.find((t) => t.pick) || {}).id || "");
+    const rec0 = season && feat && n >= 2 && season.price < feat.price * 2 ? season.id : ((P.tiers.find((t) => t.pick) || {}).id || "");
+    // Dec 9: the "You're going" prompt links ?tier=<id>; that card is the highlighted one (and scrolled to once)
+    const rec = P.tiers.some((t) => t.id === qs.get("tier")) ? qs.get("tier") : rec0;
     const live = (x) => x && (!x.until || x.until >= today);
     const spotTaken = f ? SOLD.filter((x) => live(x) && x.tier === "spotlight" && (x.fairs || []).includes(f.id)).length : 0;
     // Dec 8 (owner): Spotlight spots = 10% of this fair's employers, at least 3 (lib/spotlight.js, `share`/`min` on the tier).
@@ -148,7 +150,7 @@
       ${(P.included || []).length ? `<section class="card incl"><h2>Every verified company page includes</h2><p class="sub" style="margin:0">No package needed for any of this.</p>
         <div class="grid">${P.included.map((x) => `<a class="it" href="${esc(x.href)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`).join("")}</div></section>` : ""}
       ${f ? `<div class="tiersh"><h2>Packages: be the booth students plan around</h2><p>Paid placement on ${esc(f.name)}'s page in Career Fair Mode, where students decide which booths to visit. Priced per fair, no annual contract.</p></div>
-      <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}">${isRec ? `<span class="tag">${t.scope === "school" ? "Best value" : "Recommended"}</span>` : lim(t) ? `<span class="tag">Top 10% of the fair</span>` : ""}
+      <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}" id="tier-${esc(t.id)}">${isRec ? `<span class="tag">${t.id === qs.get("tier") ? "You picked this" : t.scope === "school" ? "Best value" : "Recommended"}</span>` : lim(t) ? `<span class="tag">Top 10% of the fair</span>` : ""}
         ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
         <div class="price">${money(t.price)}<small>${esc(t.per)}</small></div>
         ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : perStudent(t)}
@@ -210,6 +212,8 @@
     document.querySelectorAll("[data-sch]").forEach((b) => b.onclick = () => { const first = upcoming().find((x) => x.school === b.dataset.sch); if (first) go(first.id); });
     document.getElementById("schSel") && (document.getElementById("schSel").onchange = (e) => { const first = upcoming().find((x) => x.school === e.target.value); if (first) go(first.id); });
     document.querySelectorAll("[data-fair]").forEach((b) => b.onclick = () => go(b.dataset.fair));
+    const tp = document.getElementById("tier-" + qs.get("tier"));
+    if (tp && !render.scrolled) { render.scrolled = true; tp.scrollIntoView({ block: "center" }); }
   }
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }

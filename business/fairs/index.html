@@ -104,7 +104,10 @@
     document.querySelectorAll("[data-fair]").forEach((cb) => cb.onchange = async () => {
       const set = new Set(C.mine); cb.checked ? set.add(cb.dataset.fair) : set.delete(cb.dataset.fair);
       cb.disabled = true;
-      try { const r = await biz.api({ action: "biz_fairs", fairs: [...set] }); C.mine = r.fairs; B = r; render(); }
+      const added = cb.checked ? cb.dataset.fair : null;
+      try { const r = await biz.api({ action: "biz_fairs", fairs: [...set] }); C.mine = r.fairs; B = r; render();
+        // Dec 9 (Maddox): saying "We'll be there" is the buying moment → offer that fair's packages (verified only)
+        if (added && B && B.status === "verified") biz.featurePrompt(FAIRS.find((f) => f.id === added), { slug: B.slug, going: C.students[added] || 0 }); }
       catch (e) { cb.checked = !cb.checked; cb.disabled = false; alert(e.message); }
     });
   }

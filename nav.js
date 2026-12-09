@@ -291,7 +291,7 @@
   const MAIN = BIZ
     ? [["/business/home/", "Home", "home"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/fairs/", "Career Fairs", "fair"], ["/business/leads/", "Leads", "leads"], ["/business/scorecard/", "Scorecard", "card"], ["/business/packages/", "Packages", "pkg"]]
     : [["/", "Home", "home"], ["/jobs/", "Jobs", "jobs"], ["/fair/", "Career Fair", "fair"], ["/orbit/", "Orbit", "orbit"], ["/season/", "My Season", "season"], ["/tracker/", "Tracker", "tracker"]];
-  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a left sidebar in
+  // Dec 7 (Maddox: "its own thing, like an official employer page"): on desktop the employer pages get a sidebar (right side since Dec 9) in
   // groups. The 8 MAIN pages stay the tabs on tablets and the phone picks; the extra rows (x) show only in the sidebar.
   const SIDE = BIZ ? [["/business/home/", "Home", "home"],
     ["Recruit"], ["/business/talent/", "Talent", "talent"], ["/business/messages/", "Messages", "msg"], ["/orbit/", "Orbit", "orbit"], ["/business/schools/", "Compare schools", "clubs", 1],
@@ -316,7 +316,8 @@
   const path = location.pathname.replace(/index\.html$/, "");
   const cur = (h) => h === path || h.slice(0, -1) === path;
   // Dec 7 (business redesign): the employer chrome. Light top bar with hairline rule, ink text, dark-lime active state;
-  // desktop (≥1101px) = a left sidebar of grouped pages; tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
+  // desktop (≥1101px) = a sidebar of grouped pages (Dec 9, Maddox: on the RIGHT and navy, the left white one read as Handshake);
+  // tablets keep the 8 tabs in the bar; phones keep the tab bar (light).
   const BIZCSS = `
 html.btp-biz .btpnav{--n-bg:#FFFFFF;--n-fg:#060A2C;--n-dim:#46526A;--n-line:#E3E7EE;--n-acc:#4A7000;background:#fff;color:#060A2C}
 html.btp-biz .btpnav .in{max-width:none;min-height:60px}
@@ -343,23 +344,26 @@ html.btp-biz .btpnav :focus-visible{outline-color:#4A7000}
 html.btp-biz .btpnav .menu{border-color:#E3E7EE}
 html.btp-biz .btpfoot .cols > div:first-child{display:none}
 @media (min-width:1101px){
-  html.btp-biz body.btp-has-nav{padding-left:232px}
-  html.btp-biz .btpnav{margin-left:-232px}
-  html.btp-biz .btpnav .in{padding-left:20px}
-  html.btp-biz .btpnav .logo{width:196px;margin-right:16px}
-  html.btp-biz .btpnav .links{position:fixed;top:61px;left:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
-    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#FAFBFC;border-right:1px solid #E3E7EE;z-index:49}
+  html.btp-biz body.btp-has-nav{padding-right:232px}
+  html.btp-biz .btpnav{margin-right:-232px}
+  html.btp-biz .btpnav .in{padding-left:24px}
+  html.btp-biz .btpnav .logo{margin-right:20px}
+  html.btp-biz .btpnav .links{position:fixed;top:61px;right:0;bottom:0;width:232px;margin:0;flex-direction:column;align-items:stretch;gap:1px;
+    overflow-y:auto;overflow-x:hidden;padding:14px 12px 24px;background:#060A2C;border-left:1px solid #060A2C;z-index:49;scrollbar-width:thin;scrollbar-color:#2A3756 transparent}
   html.btp-biz .btpnav .links .x{display:flex}
-  html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#5E6A80;padding:18px 12px 8px}
-  html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:8px 12px;font-size:14px;font-weight:500;line-height:1.25;
-    color:#2B3850;border:0;border-radius:6px;white-space:normal}
-  html.btp-biz .btpnav .links>a .btpic{width:19px;height:19px;color:#5E6A80}
-  html.btp-biz .btpnav .links>a:hover{background:#EEF1F5;color:#060A2C}
-  html.btp-biz .btpnav .links>a[aria-current=page]{background:#EEF5DF;color:#060A2C;font-weight:600;box-shadow:inset 3px 0 0 #4A7000}
-  html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#4A7000}
-  html.btp-biz .btpnav .btpbw .btpbadge{left:11px}
+  html.btp-biz .btpnav .grp{display:block;font:600 12px/1 "Geist",sans-serif;color:#8D9AB3;padding:20px 12px 8px}
+  html.btp-biz .btpnav .links>a{flex-direction:row;justify-content:flex-start;gap:11px;min-width:0;padding:9px 12px;font-size:14px;font-weight:500;line-height:1.25;
+    color:#C9D2E3;border:0;border-radius:6px;white-space:normal}
+  html.btp-biz .btpnav .links>a .btpic{width:19px;height:19px;color:#8D9AB3}
+  html.btp-biz .btpnav .links>a:hover{background:#16223A;color:#fff}
+  html.btp-biz .btpnav .links>a:hover .btpic{color:#C9D2E3}
+  html.btp-biz .btpnav .links>a[aria-current=page]{background:#16223A;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #B0F701}
+  html.btp-biz .btpnav .links>a[aria-current=page] .btpic{color:#B0F701}
+  html.btp-biz .btpnav .links :focus-visible{outline:2px solid #B0F701;outline-offset:-2px}
+  html.btp-biz .btpnav .btpbw .btpbadge{left:11px;background:#B0F701;color:#060A2C;box-shadow:0 0 0 2px #060A2C}
   html.btp-biz .btpnav .right{margin-left:auto}
-  html.btp-biz .btpfoot{border-top-color:#E3E7EE}}
+  html.btp-biz .btpfoot{border-top-color:#E3E7EE}
+  html.btp-biz .iqfb-btn{right:246px}}
 @media (max-width:640px){
   html.btp-biz .btpnav .logo img{height:32px}
   html.btp-biz .btptab{background:#fff;border-top:1px solid #E3E7EE}
