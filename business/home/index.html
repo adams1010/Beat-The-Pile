@@ -108,7 +108,8 @@
     const today = new Date().toISOString().slice(0, 10);
     const up = (fairs || []).filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     const mine = up.filter((f) => (d.fairs || []).includes(f.id));
-    const next = mine[0] || up[0] || null, going = next ? (counts.students || {})[next.id] || 0 : 0;
+    // Dec 9 (owner): never "the soonest fair anywhere" (that was Kennesaw State): your fairs, then your remembered school
+    const next = mine[0] || biz.pickFair(fairs, d.fairs || [], "") || null, going = next ? (counts.students || {})[next.id] || 0 : 0;
     const from = Math.min(...((pk && pk.tiers) || [{ price: 0 }]).map((t) => t.price));
     const live = posts.filter((j) => j.status === "open" && (!j.deadline || j.deadline >= today));
     const todo = [

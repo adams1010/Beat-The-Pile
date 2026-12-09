@@ -139,7 +139,7 @@
   <p>Answer out loud like it's the real thing. Watch yourself back with your pace, filler words and long pauses marked, then get feedback on what you said. Your video stays on this device.</p>
   <div class="setup" id="setupCo">
     <label id="coL">Company (optional)<input id="co" data-pick="company" placeholder="Start typing, like SAP or Lockheed Martin" autocomplete="off"></label>
-    <label id="roleL">Role<input id="role" placeholder="Summer intern" autocomplete="off"></label>
+    <label id="roleL">Role<input id="role" placeholder="Pick or type a role, like Summer intern" autocomplete="off"></label>
   </div>
   <div class="brief" id="brief" hidden></div>
   <div class="modes" role="group" aria-label="Interview type">
@@ -443,6 +443,52 @@
   $("co").addEventListener("change", coChanged); $("co").addEventListener("blur", () => setTimeout(coChanged, 200));
   $("co").addEventListener("keydown", (e) => { if (e.key === "Enter") setTimeout(coChanged, 50); });
   $("role").addEventListener("change", () => { S.role = $("role").value.trim(); });
+  // ── Dec 9 (owner: "add dropdowns for the roles"): the Role box opens a list on tap: roles the picked company is hiring for on
+  // Beat the Pile right now (real open titles), then common roles for your major, then every common role by area. Your own text still works.
+  const ROLE_GROUPS = [
+    ["Internships", ["Summer intern", "Co-op", "Fall intern", "Spring intern", "Research intern"]],
+    ["Engineering", ["Mechanical engineering intern", "Electrical engineering intern", "Civil engineering intern", "Chemical engineering intern", "Industrial engineering intern", "Aerospace engineering intern", "Manufacturing engineering intern", "Construction management intern", "Quality engineering intern"]],
+    ["Software and data", ["Software engineering intern", "Data analyst intern", "Data science intern", "Cybersecurity intern", "IT intern", "Product management intern", "UX design intern"]],
+    ["Business", ["Business analyst intern", "Finance intern", "Accounting intern", "Marketing intern", "Sales intern", "Consulting intern", "Supply chain intern", "Operations intern", "Human resources intern", "Project management intern"]],
+    ["Science and health", ["Research assistant", "Lab assistant", "Clinical research intern", "Medical assistant", "Patient care technician", "Public health intern"]],
+    ["Education, policy and media", ["Teaching assistant", "Policy intern", "Legal intern", "Communications intern", "Social media intern", "Graphic design intern"]],
+    ["Full-time and part-time", ["New grad engineer", "Entry-level analyst", "Associate consultant", "New grad software engineer", "Customer service representative", "Sales associate", "Part-time team member"]],
+  ];
+  const MAJOR_HINT = [[/mechanic|aerospace|manufactur/i, "Engineering"], [/electric|computer eng/i, "Engineering"], [/civil|construct|architect/i, "Engineering"], [/chemical|industrial|systems eng/i, "Engineering"],
+    [/computer|software|data|informat|cyber|math|statist/i, "Software and data"], [/business|financ|account|market|econ|management|supply|hospitality/i, "Business"],
+    [/bio|chem|nurs|health|med|neuro|psych|kinesi|nutri/i, "Science and health"], [/educat|politic|law|journal|commun|english|history|art|design/i, "Education, policy and media"]];
+  const roleCache = {};
+  async function hiringRoles(co){
+    const k = co.toLowerCase(); if (!co || co.length < 2) return [];
+    if (roleCache[k]) return roleCache[k];
+    try {
+      const names = await (roleCache._names ||= fetch("/api/listings?names=1").then((r) => r.ok ? r.json() : { companies: [] }).catch(() => ({ companies: [] })));
+      const hit = (names.companies || []).find((c) => String(c.company || "").toLowerCase() === k); if (!hit) return (roleCache[k] = []);
+      const r = await fetch(`/api/listings?companies=${encodeURIComponent(hit.id)}&field=all&kind=all&limit=300`); if (!r.ok) return [];
+      const j = await r.json(), seen = new Set(), out = [];
+      for (const x of (j.listings || j.rows || j || [])) { const t = String(x.title || "").replace(/\s+/g, " ").trim(); const n = t.toLowerCase(); if (t && !seen.has(n)) { seen.add(n); out.push(t); } if (out.length >= 40) break; }
+      return (roleCache[k] = out);
+    } catch { return []; }
+  }
+  async function roleItems(){
+    const co = ($("co").value || "").trim(), out = [], seen = new Set();
+    const add = (label, group) => { const n = label.toLowerCase(); if (!seen.has(n)) { seen.add(n); out.push({ label, group }); } };
+    (await hiringRoles(co)).forEach((t) => add(t, `Hiring now at ${co}`));
+    const mine = major && (MAJOR_HINT.find(([re]) => re.test(major)) || [])[1];
+    for (const [g, list] of [...ROLE_GROUPS.filter(([g]) => g === mine), ...ROLE_GROUPS.filter(([g]) => g !== mine)]) list.forEach((t) => add(t, g === mine ? `For ${major}` : g));
+    return out;
+  }
+  (function wireRole(){
+    const go = () => {
+      if (!window.btpPick) return setTimeout(go, 60);
+      const inp = $("role");
+      window.btpPick.attach(inp, { load: roleItems, empty: true, emptyAll: true, emptyMax: 200, max: 60, other: true, otherLabel: "Use", fireInput: true,
+        onPick: (it) => { S.role = it ? it.label : ""; } });
+      inp.setAttribute("aria-label", "Role");
+    };
+    go();
+  })();
+  $("co").addEventListener("change", () => setTimeout(() => $("role")._bpkReload && $("role")._bpkReload(), 0));
   function loadBrief(name){
     const b = $("brief"); name = String(name || "").trim(); if (name.length < 2) { b.hidden = true; return; }
     b.hidden = false; b.innerHTML = `<b>About <span data-noi18n>${esc(name)}</span></b>Looking it up…`;

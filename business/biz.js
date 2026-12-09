@@ -132,6 +132,22 @@
     const rest = [...by.keys()].filter((k) => !mineS.includes(k)).sort((a, b) => a.localeCompare(b));
     return { by, mineS, rest };
   }
+  // Dec 9 (owner: "it keeps going to Kennesaw State when I've clearly clicked VT… don't resort to the nearest one"): ONE remembered
+  // school for the whole business side (btp_biz_school), saved whenever a school or fair is picked on any page. Defaults are always:
+  // the saved fair → your ticked fairs → your remembered school's next fair → nothing (ask). Never "the soonest fair anywhere".
+  const lsGet = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+  function keepSchool(name){ try { name ? localStorage.setItem("btp_biz_school", name) : 0; } catch {} }
+  function prefSchool(fairs){
+    const s = lsGet("btp_biz_school"); if (s) return s;
+    for (const k of ["btp_pkg_fair", "btp_scan_fair", "btp_leads_fair"]) { const f = (fairs || []).find((x) => x.id === lsGet(k)); if (f && f.school) return f.school; }
+    return lsGet("btp_bizfairs_school");
+  }
+  function pickFair(fairs, mine, saved){
+    const t = today(), up = (fairs || []).filter((f) => !f.date || f.date >= t).sort((a, b) => String(a.date || "9").localeCompare(String(b.date || "9")));
+    const by = (id) => up.find((f) => f.id === id);
+    const sch = prefSchool(fairs);
+    return (saved && by(saved)) || up.find((f) => (mine || []).includes(f.id)) || (sch && up.find((f) => f.school === sch)) || null;
+  }
   function fpSchoolOf(o, D, v){
     if (!v) return ""; if (v.startsWith("school:")) return v.slice(7);
     for (const [k, L] of D.by) if (L.some((f) => f.id === v)) return k; return "";
@@ -154,7 +170,7 @@
     const anyPast = !o.past && (o.fairs || []).some(fpPast);
     let v = o.selected || "", school = fpSchoolOf(o, D, v);
     const special = (o.extra || []).some(([x]) => x === v) ? v : "";
-    if (!school && !special && !o.none && !o.every) { school = D.mineS[0] || D.rest[0] || ""; v = ((D.by.get(school) || [])[0] || {}).id || ""; }
+    if (!school && !special && !o.none && !o.every) { const ps = prefSchool(o.fairs); school = D.mineS[0] || (ps && D.by.has(ps) ? ps : "") || D.rest[0] || ""; v = ((D.by.get(school) || [])[0] || {}).id || ""; }
     const sv = special ? "v:" + special : school ? "s:" + school : "v:";
     const sel = (x) => x === sv ? " selected" : "", opt = (k) => `<option value="s:${esc(k)}"${sel("s:" + k)}>${esc(k)}</option>`;
     const top = o.none || o.every ? `<option value="v:"${sel("v:")}>${esc(o.none || o.every)}</option>` : "";
@@ -170,7 +186,7 @@
     s.onchange = () => {
       const v = s.value;
       if (v.startsWith("v:")) { f.innerHTML = `<option value="${esc(v.slice(2))}" selected></option>`; f.hidden = true; }
-      else { const k = v.slice(2); f.innerHTML = fpFairOpts(R.o, R.D, k, ""); f.hidden = false; }
+      else { const k = v.slice(2); keepSchool(k); f.innerHTML = fpFairOpts(R.o, R.D, k, ""); f.hidden = false; }
       onChange && onChange(f.value);
     };
     f.onchange = () => onChange && onChange(f.value);
@@ -237,5 +253,5 @@
     d.onclick = (e) => { if (e.target === d) d.close(); };
     if (!d.open) d.showModal();
   }
-  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairPick, fairPickWire, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, featurePrompt, $: (s) => document.querySelector(s), clerk: () => S.clerk };
+  window.biz = { start, api, esc, initials, logo, when, signInCard, statusBanner, head, fairGroups, fairOptions, fairPick, fairPickWire, fairLabel, fairDay, majorChips, INDUSTRIES, industryOptions, featurePrompt, keepSchool, prefSchool, pickFair, $: (s) => document.querySelector(s), clerk: () => S.clerk };
 })();
