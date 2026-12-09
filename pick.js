@@ -86,6 +86,7 @@
       input.dispatchEvent(new Event("change", { bubbles: true })); };
     input.addEventListener("input", () => { if (muted) return; fresh = false; paint(); });
     input.addEventListener("focus", () => { fresh = true; if (input.value.trim() || o.empty || o.hint) paint(); });
+    input._bpkReload = () => { items = null; if (document.activeElement === input) paint(); };   // Dec 9: lists that change (interview roles follow the company)
     input.addEventListener("keydown", (e) => {
       if (o.multi && (e.key === "Enter" || e.key === ",") && input.value.trim()) {   // Enter or a comma adds the highlighted one, else what's typed
         e.preventDefault(); const btn = !box.hidden && box.querySelectorAll("button")[sel];

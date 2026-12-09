@@ -1,6 +1,7 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+"Pick or type a role, like Summer intern": "Elige o escribe un puesto, como Summer intern",
 "Pick a card": "Elige una tarjeta",
 "Most teams use one of these as is.": "La mayoría de los equipos usa una de estas tal cual.",
 "More cards": "Más tarjetas",
