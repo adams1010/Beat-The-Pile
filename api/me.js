@@ -80,9 +80,10 @@ import { schoolIdFor, shortSchool, officialSchool } from "../lib/schools.js";
 import { talentFor, roleOf } from "../lib/talent.js";
 import { staffAction, staffAdmin, keepStaffVerified, shownStaff } from "../lib/staffcheck.js";
 import { loadRecruiters, badgesOf } from "../lib/badges.js";
-import { cleanHeard, tally } from "../lib/heard.js";
+import { cleanHeard, tally, labelOf as heardLabel } from "../lib/heard.js";
 import { buildHeardEmail } from "../lib/heardmail.js";
-import { isAdminEmail } from "../lib/admins.js";
+import { isAdminEmail, ownerEmails } from "../lib/admins.js";
+import { notifySignup } from "../lib/signupnotify.js";
 import { isAdminAction, logAdmin } from "../lib/adminlog.js";
 
 const LISTS = ["saved", "applied"];
@@ -261,6 +262,8 @@ async function autoHandle(uid, profile) {
 // Nov 15: "Get to know me" prompts (fixed list so profiles stay comparable and nothing free-form becomes a heading)
 export const PROMPTS = ["How I got my first internship", "Best recruiting advice I ever got", "What I wish I knew as a freshman", "A project I'm proud of, and why",
   "Something I'm working on right now", "Why I picked my major", "My go-to interview tip", "Outside of class, you'll find me"];
+// Dec 10: owners' "someone new joined" email (lib/signupnotify.js); only when Resend is set up
+const signupDeps = () => ({ ownerEmails: () => ownerEmails(), isAdminEmail, sendEmail: process.env.RESEND_API_KEY ? sendEmail : null });
 const STAFF_ROLES = ["Professor", "Lecturer or instructor", "Academic advisor", "Career center", "Department staff", "Other school staff"];
 /** "3.6", "3.62", "3.6/4.0", "3.62 / 4.00" (scales up to 5 or 10); anything else is dropped. */
 export function gpaTxt(v) {
@@ -874,7 +877,7 @@ export default async function handler(req, res) {
     // ── Business side (lib/employer.js): company setup, work-email code, owner review, dashboard, business Orbit ──
     if (typeof action === "string" && /^biz_(get|save|email_start|email_confirm|fairs|fair_counts|home|posts|orbit|admin_list|admin_review|admin_delete)$/.test(action)) {
       if (!(await rateOk(`biz:${uid}`, 60, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
-      const out = await bizAction(uid, action, body || {}, { rateOk, sendEmail, clerkUser });
+      const out = await bizAction(uid, action, body || {}, { rateOk, sendEmail, clerkUser, notifySignup: (k, info) => notifySignup(k, info, signupDeps()) });
       return res.status(out.status).json(out.body);
     }
 
@@ -1038,6 +1041,12 @@ export default async function handler(req, res) {
       // Its own write, best effort, so sign-up never fails over it (e.g. before supabase/heard.sql has run).
       const heard = !out.error && cleanHeard(body.heard, "student");
       if (heard) await db.update(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}&heard_from=is.null`, { heard_from: { ...heard, via: "signup" } }).catch((e) => console.warn("[heard]", e?.message));
+      // Dec 10 (Adam): the owners get an email for every new person (first sign-up only: no profile before). Best effort, ≤4 s.
+      if (!out.error && !cur?.profile) await notifySignup(profile.staff ? "staff" : "student", async () => ({
+        name: profile.name, school: shortSchool(profile.school) || profile.school, major: profile.major, staffRole: profile.staff,
+        grad: [profile.gradTerm, profile.gradYear].filter(Boolean).join(" "), heard: heard ? [heardLabel("student", heard.src), heard.detail].filter(Boolean).join(": ") : "",
+        ref: refOk ? ref : "", email: await emailFor(uid).catch(() => ""),
+        total: await db.countAsAdmin("user_jobs?profile=not.is.null").catch(() => undefined) }), signupDeps());
       return send(out);
     }
     if (action === "invite_stats") {           // Nov 16: your invite link + how many students joined from it

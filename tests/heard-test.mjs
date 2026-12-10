@@ -73,6 +73,7 @@ assert.equal(r.body.email.waiting, 4);
 console.log("✓ heard: owner counts, no names");
 
 // ── the one-time email ──
+f.calls.emails = [];   // Dec 10: sign-ups above emailed the owners (lib/signupnotify.js); count only this section
 assert.equal((await call("u_a", { action: "admin_heard_email", test: true })).code, 403);
 assert.equal((await call("u_own", { action: "admin_heard_email" })).code, 400, "needs SEND");
 r = await call("u_own", { action: "admin_heard_email", test: true });
