@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       code: { description: "JS to run (async, has fetch)", required: true }
+# Dec 10 (security): the GitHub token in this run can only read the repo (this run never pushes)
+permissions: { contents: read }
 jobs:
   run:
     runs-on: ubuntu-latest

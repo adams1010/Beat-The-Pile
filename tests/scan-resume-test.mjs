@@ -13,7 +13,7 @@ assert.deepEqual(L.cleanMarks(null), { v: 1, pages: {} });
 const big = { pages: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [String(i + 1), Array.from({ length: 400 }, () => ({ p: Array.from({ length: 700 }, () => [0.5, 0.5]) }))])) };
 const cb = L.cleanMarks(big); assert.ok(Object.keys(cb.pages).length <= 20 && cb.pages[1].length <= 600 && cb.pages[1][0].p.length <= 2000, "caps on pages, strokes, points");
 const src = readFileSync(new URL("../lib/leads.js", import.meta.url), "utf8");
-assert.match(src, /patch\.marks = /); assert.match(src, /MARKS_MAX/); assert.match(src, /export async function leadResume/);
+assert.match(src, /out\.marks = /); assert.match(src, /MARKS_MAX/); assert.match(src, /export async function leadResume/);
 assert.match(src, /Drawing on resumes switches on after one quick database update/, "works before the column exists");
 const me = readFileSync(new URL("../api/me.js", import.meta.url), "utf8");
 assert.match(me, /action === "lead_resume" \? await leadResume\(uid, body \|\| \{\}, deps\)/);
