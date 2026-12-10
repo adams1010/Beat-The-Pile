@@ -125,6 +125,6 @@ assert.match(scan, /\.lv\.side\{display:grid/, "card next to the resume on a tab
 assert.match(scan, /data-done>Done with/, "Done finishes the student"); assert.match(scan, /function finish\(\)/); assert.match(scan, /Go to Leads/);
 assert.match(read("nav.js"), /: \["\/", "\/jobs\/", "\/orbit\/", "\/fair\/"\];/, "students' phone bar starts Home · Jobs · Orbit · Fair");
 const leads = read("business/leads/index.html");
-assert.match(leads, /l\.cardText/); assert.match(leads, /"Scorecard", "Source"/);
+assert.match(leads, /l\.cardText/); assert.match(leads, /"Scorecard", "Office preference", "Relevant experience", "Interview", "Source"/);
 assert.match(read("lib/employer.js"), /\.\.\.\(scorecard \? \{ scorecard \} : \{\}\)/, "saving the company page keeps the scorecard");
 console.log("✓ Scorecard: templates + rating systems, team card, answer patches drive rating/stage/notes, pencil ink, pages");

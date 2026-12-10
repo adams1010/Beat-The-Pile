@@ -29,6 +29,8 @@ export function fieldHtml(f, ans) {
     case "rating": body = scaleHtml(f.scale, v, q); break;
     case "grid": body = `<div class="sgrid">${f.rows.map((r) => `<div class="sgr"><span>${esc(r.label)}</span>${scaleHtml(f.scale, v && v[r.id], q, r.id, true)}</div>`).join("")}</div>`; break;
     case "choice": case "next": body = `<div class="spills">${f.options.map((o) => `<button type="button" class="spill${f.type === "next" ? " t-" + (o.stage === "pass" ? "bad" : o.stage === "new" ? "mid" : "good") : ""}" data-q="${q}" data-v="${esc(o.id)}" aria-pressed="${v === o.id}">${esc(o.label)}</button>`).join("")}</div>`; break;
+    case "rank": { const cur = Array.isArray(v) ? v : [];   // Dec 9: tap in order of preference; tap again to take it out
+      body = `<div class="sranks">${f.options.map((o) => { const n = cur.indexOf(o.id) + 1; return `<button type="button" data-q="${q}" data-v="${esc(o.id)}" data-rank aria-pressed="${n > 0}" aria-label="${esc(o.label)}${n ? ", choice " + n : ""}"><i aria-hidden="true">${n || ""}</i>${esc(o.label)}</button>`; }).join("")}</div>${cur.length ? "" : `<div class="sqh" style="margin:6px 0 0">Tap their first choice first.</div>`}`; break; }
     case "tags": body = `<div class="stags">${f.options.map((o) => `<button type="button" data-q="${q}" data-v="${esc(o.id)}" data-multi aria-pressed="${Array.isArray(v) && v.includes(o.id)}">${esc(o.label)}</button>`).join("")}</div>`; break;
     case "check": body = `<div class="schecks">${f.options.map((o) => `<button type="button" data-q="${q}" data-v="${esc(o.id)}" data-multi aria-pressed="${Array.isArray(v) && v.includes(o.id)}"><i aria-hidden="true"></i>${esc(o.label)}</button>`).join("")}</div>`; break;
     case "yesno": body = `<div class="spills"><button type="button" class="spill t-good" data-q="${q}" data-v="yes" aria-pressed="${v === "yes"}">Yes</button><button type="button" class="spill t-bad" data-q="${q}" data-v="no" aria-pressed="${v === "no"}">No</button></div>`; break;
@@ -55,6 +57,7 @@ export function mountCard(root, def, answers, opts = {}) {
     const v = b.dataset.v;
     if (f.type === "grid") { const cur = { ...(A[f.id] || {}) }; if (cur[b.dataset.row] === v) delete cur[b.dataset.row]; else cur[b.dataset.row] = v;
       A[f.id] = Object.keys(cur).length ? cur : undefined; send({ [f.id]: A[f.id] || null }); }
+    else if (b.hasAttribute("data-rank")) { const cur = [...(A[f.id] || [])], k = cur.indexOf(v); if (k >= 0) cur.splice(k, 1); else cur.push(v); A[f.id] = cur.length ? cur : undefined; send({ [f.id]: A[f.id] || null }); }
     else if (b.hasAttribute("data-multi")) { const cur = new Set(A[f.id] || []); cur.has(v) ? cur.delete(v) : cur.add(v); A[f.id] = cur.size ? [...cur] : undefined; send({ [f.id]: A[f.id] || null }); }
     else { A[f.id] = A[f.id] === v ? undefined : v; send({ [f.id]: A[f.id] || null }); }
     if (A[f.id] === undefined) delete A[f.id];
@@ -117,6 +120,11 @@ export const CSS = `
 .stags{display:flex;gap:6px;flex-wrap:wrap}
 .stags button{font:inherit;font-size:14px;border:1px solid #DCE2EC;background:#fff;color:#060A2C;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
 .stags button[aria-pressed=true]{background:#F2FADF;border-color:#4A7000;color:#3A5A00;font-weight:600}
+.sranks{display:flex;gap:6px;flex-wrap:wrap}
+.sranks button{font:inherit;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;border:1px solid #DCE2EC;background:#fff;color:#060A2C;border-radius:999px;padding:6px 14px 6px 6px;cursor:pointer;min-height:44px}
+.sranks button i{width:28px;height:28px;border-radius:50%;border:2px dashed #B9C3D3;display:inline-grid;place-items:center;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.sranks button[aria-pressed=true]{border-color:#060A2C;font-weight:600}
+.sranks button[aria-pressed=true] i{background:#060A2C;border:2px solid #060A2C;color:#B0F701}
 .schecks{display:grid;gap:6px}
 .schecks button{font:inherit;font-size:14.5px;text-align:left;display:flex;align-items:center;gap:10px;border:1px solid #DCE2EC;background:#fff;color:#060A2C;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
 .schecks button i{width:22px;height:22px;border-radius:6px;border:2px solid #B9C3D3;flex:none;display:inline-grid;place-items:center}
