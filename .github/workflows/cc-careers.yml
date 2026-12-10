@@ -8,6 +8,8 @@ on:
     inputs:
       args: { description: "e.g. --dry --limit=300", required: false, default: "" }
 concurrency: { group: cc-careers, cancel-in-progress: false }
+# Dec 10 (security): the GitHub token in this run can only read the repo (this run never pushes)
+permissions: { contents: read }
 jobs:
   run:
     runs-on: ubuntu-latest

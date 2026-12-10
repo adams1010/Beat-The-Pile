@@ -20,7 +20,7 @@
     return pdfjs;
   }
   async function pdfText(buf) {
-    const pdf = await (await loadPdf()).getDocument({ data: buf }).promise;
+    const pdf = await (await loadPdf()).getDocument({ data: buf, isEvalSupported: false }).promise;
     let out = "";
     for (let i = 1; i <= pdf.numPages; i++) {
       const items = (await (await pdf.getPage(i)).getTextContent()).items;

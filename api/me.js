@@ -82,6 +82,7 @@ import { cleanHeard, tally } from "../lib/heard.js";
 import { buildHeardEmail } from "../lib/heardmail.js";
 import { isAdminEmail, ownerEmails } from "../lib/admins.js";
 import { notifySignup } from "../lib/signupnotify.js";
+import { isAdminAction, logAdmin } from "../lib/adminlog.js";
 
 const LISTS = ["saved", "applied"];
 const MAX = 500;
@@ -568,6 +569,8 @@ export default async function handler(req, res) {
     let body = req.body;
     if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
     const action = body?.action;
+    // Dec 10 (security): every owner action is written to admin_log before it runs (lib/adminlog.js)
+    if (isAdminAction(action)) await logAdmin({ actor: uid, action, body, ip: String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim() });
 
     // ── Career fair: resume + QR ──
     if (action === "resume") {
