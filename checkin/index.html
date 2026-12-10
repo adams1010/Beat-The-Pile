@@ -36,7 +36,7 @@
 </head>
 <body>
 <script src="/nav.js"></script>
-<div class="band"><div class="in"><h1>Check in</h1><p>Tap once and your advisor knows you came.</p></div></div>
+<div class="band"><div class="in"><h1>Check in</h1><p>Tap once and your career specialist knows you came.</p></div></div>
 <main><div class="card" id="box">Loading…</div></main>
 <script src="/business/biz.js"></script>
 <script>
@@ -50,11 +50,11 @@
   const token = async () => { try { return await biz.clerk().session.getToken(); } catch { return null; } };
   function render(){
     const I = S.info;
-    if (!I) { box.innerHTML = `<h2>This check-in link isn't working</h2><p class="facts">${esc(S.err || "Ask for the QR again, or check the link.")}</p><a class="btn" href="/picks/">From your advisors</a>`; return; }
+    if (!I) { box.innerHTML = `<h2>This check-in link isn't working</h2><p class="facts">${esc(S.err || "Ask for the QR again, or check the link.")}</p><a class="btn" href="/picks/">Outreach opportunities</a>`; return; }
     const facts = [I.date && day(I.date), I.time, I.venue].filter(Boolean).join(" · ");
     let act;
     if (S.done) act = `<div class="ok">You're checked in.${I.count > 1 ? ` <span class="count">${(I.count - 1).toLocaleString()}</span> other ${I.count === 2 ? "student is" : "students are"} here too.` : ""}</div>
-      <div class="next">${I.company ? `<a class="btn" href="/jobs/?q=${encodeURIComponent(I.company)}&kind=all">See ${esc(I.company)} jobs</a>` : ""}<a class="btn" href="/picks/">More from your advisors</a></div>`;
+      <div class="next">${I.company ? `<a class="btn" href="/jobs/?q=${encodeURIComponent(I.company)}&kind=all">See ${esc(I.company)} jobs</a>` : ""}<a class="btn" href="/picks/">More outreach opportunities</a></div>`;
     else if (!I.open) act = `<p class="facts" style="margin:0">Check-in for this event isn't open today. It opens ${I.date ? "on " + esc(day(new Date(new Date(I.date + "T12:00:00").getTime() - 864e5).toISOString().slice(0, 10))) + ", the day before" : "the day before the event"}.</p>`;
     else if (!S.signedIn) act = `<a class="btn big" href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Sign in to check in</a><p class="small" style="margin:10px 0 0">New here? Making an account takes a minute, and every student feature is free.</p>`;
     else act = `<button class="btn big" type="button" id="go">Check in</button><p class="small" style="margin:10px 0 0">Your name, major and class year go to ${esc(I.office || "the office running this event")}.</p>`;

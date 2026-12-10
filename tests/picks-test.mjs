@@ -26,7 +26,7 @@ f.T("user_jobs").push({ clerk_user_id: "u_own", handle: "adam", version: 1, prof
 // who can post
 let r = await call("u_stu", { action: "picks_mine" }); assert.equal(r.code, 200); assert.equal(r.body.can, false);
 assert.equal((await call("u_stu", { action: "picks_save", pick: { title: "Fake", url: "https://x.com" } })).code, 403, "students can't post");
-r = await call("u_adv", { action: "picks_mine" }); assert.deepEqual([r.body.can, r.body.schoolId, r.body.label], [true, VT, "Academic advisor · Virginia Tech"]);
+r = await call("u_adv", { action: "picks_mine" }); assert.deepEqual([r.body.can, r.body.schoolId, r.body.label], [true, VT, "Career specialist · Virginia Tech"]);
 r = await call("u_own", { action: "picks_mine" }); assert.deepEqual([r.body.can, r.body.label], [true, "Beat the Pile team"], "owners can try it, labeled as the team");
 
 // cleaning
@@ -51,7 +51,7 @@ r = await get({ picks: String(VT), major: "Mechanical Engineering" });
 assert.equal(r.code, 200); assert.equal(r.body.school, "Virginia Tech");
 assert.ok(!r.body.picks.some((p) => p.title === "Old one"), "past deadlines are hidden");
 assert.deepEqual(r.body.picks.map((p) => [p.title, p.fit]), [["Resume workshop", true], ["Boeing ME intern", true], ["Finance intern", false]], "every-major + my major first, newest first");
-assert.equal(r.body.picks[1].by.label, "Academic advisor · Virginia Tech");
+assert.equal(r.body.picks[1].by.label, "Career specialist · Virginia Tech");
 assert.ok(!JSON.stringify(r.body).includes("u_adv"), "no Clerk ids");
 assert.equal((await get({ picks: "999999" })).body.picks.length, 0, "another school sees none");
 assert.equal(P.fits({ majors: ["Aerospace Engineering"] }, "Mechanical Engineering"), true, "close majors match by job area");
@@ -105,7 +105,7 @@ const em = await P.picksForEmail({ schoolId: VT, major: "Mechanical Engineering"
 assert.ok(em.some((p) => p.id === night) && !(await P.picksForEmail({ schoolId: VT, major: "Finance" }, "2000-01-01")).some((p) => p.id === night), "weekly email follows the same targeting");
 const { buildAlert } = await import("../lib/alerts.js");
 const mail = buildAlert({ alert_major: "mechanical" }, [], "tok", em);
-assert.ok(mail.html.includes("From your advisors") && mail.html.includes("ME Industry Night") && mail.text.includes(`/picks/?school=${VT}#p-`), "advisor posts go in the weekly email");
+assert.ok(mail.html.includes("Outreach opportunities") && mail.html.includes("ME Industry Night") && mail.text.includes(`/picks/?school=${VT}#p-`), "advisor posts go in the weekly email");
 
 // the pages + links
 const page = fs.readFileSync(new URL("../picks/index.html", import.meta.url), "utf8");
@@ -121,11 +121,11 @@ console.log("✓ advisor hub: verified staff post to only the majors/years they 
   assert.ok(st.includes('advisor: "educator"') && st.includes('staff ? "/advisors/" : "/"'), "/start/?role=advisor makes a school staff account and lands on the hub");
   const sc = await import("../lib/staffcheck.js");
   const ok = sc.decisionEmail("verified", { role: "Academic advisor", school: "Virginia Tech" });
-  assert.ok(/Advisor hub is ready/.test(ok.subject) && ok.html.includes("/advisors/") && !/—/.test(ok.text + ok.html), "approval email links the hub");
+  assert.ok(/Career specialist hub is ready/.test(ok.subject) && ok.html.includes("/advisors/") && !/—/.test(ok.text + ok.html), "approval email links the hub");
   const no = sc.decisionEmail("rejected", { role: "Professor", school: "VT" }, "not a directory page");
   assert.ok(no.text.includes("not a directory page") && no.html.includes("Try again"), "rejection email says why");
   console.log("✓ advisors sign up on /start/?role=advisor and verify on the hub; emails both ways"); }
 // Dec 3 (owner): owners see a box on the hub with the two ways to go through it like an advisor
 { const fs = await import("node:fs"); const h = fs.readFileSync(new URL("../advisors/index.html", import.meta.url), "utf8");
-  for (const k of ["You're seeing this as the Beat the Pile team", "/advisors/?setup=demo", "/business/admin/#staffAdmin", "Make a real test advisor account"]) if (!h.includes(k)) throw new Error("owner box missing " + k);
+  for (const k of ["You're seeing this as the Beat the Pile team", "/advisors/?setup=demo", "/business/admin/#staffAdmin", "Make a real test career specialist account"]) if (!h.includes(k)) throw new Error("owner box missing " + k);
   console.log("✓ owners: test-advisor box on the hub"); }

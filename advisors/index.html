@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Advisor hub | Beat the Pile</title>
+<title>Career specialist hub | Beat the Pile</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beat the Pile">
-<meta property="og:title" content="Advisor hub | Beat the Pile">
-<meta property="og:description" content="For career advisors and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
+<meta property="og:title" content="Career specialist hub | Beat the Pile">
+<meta property="og:description" content="For career specialists and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
 <meta property="og:url" content="https://www.beatthepile.com/advisors/">
 <meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="For career advisors and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
+<meta name="description" content="For career specialists and faculty: send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's fairs.">
 <link rel="canonical" href="https://www.beatthepile.com/advisors/">
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <meta name="theme-color" content="#060A2C">
@@ -128,11 +128,11 @@
 <body>
 <script src="/nav.js"></script>
 <header class="band"><div class="in">
-  <div class="who" id="who">For career advisors, faculty and staff</div>
-  <h1>Advisor hub</h1>
+  <div class="who" id="who">For career specialists, faculty and staff</div>
+  <h1>Career specialist hub</h1>
   <p id="lead">Send events and opportunities to only the majors you choose, see who's coming, and see which companies are going to your school's career fairs.</p>
   <div class="bacts" id="bacts"></div>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Advisor hub sections" hidden></nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Career specialist hub sections" hidden></nav>
 </div></header>
 <main id="main"><p class="muted">Loading…</p></main>
 <script src="/pick.js"></script>
@@ -184,12 +184,12 @@
       <div><b>Companies at your career fairs</b>See which companies are coming to each fair and which have open roles for your majors.</div>
       <div><b>Your students at a glance</b>How many students in each major and class year are on Beat the Pile, so you know who you'll reach.</div>
       <div><b>Opens and RSVPs per post</b>Totals for every post, so you know what landed.</div></div>`;
-  const HOW = `<ol class="hsteps"><li><b>Make an account</b><span>Any email works. Takes a minute.</span></li><li><b>Pick your school and role</b><span>Advisor, professor, career center or department staff.</span></li>
+  const HOW = `<ol class="hsteps"><li><b>Make an account</b><span>Any email works. Takes a minute.</span></li><li><b>Pick your school and role</b><span>Career specialist, professor, career center or department staff.</span></li>
       <li><b>Confirm your school email</b><span>We send a 6-digit code to your address at your school.</span></li><li><b>Send your directory page</b><span>The page on your school's site that lists you. We check it, usually within a day, and email you.</span></li></ol>`;
   function signedOut() {
-    $("#main").innerHTML = `<div class="two"><section class="card"><h2>Built for advisors who send a lot of email</h2><p class="sub">Post an event or opening once and it reaches exactly the students it's for: on Beat the Pile, and in their weekly email.</p>${FEATS}</section>
-      <section class="card"><h2>How advisors sign up</h2><p class="sub">For advisors, professors and career center staff at any US college. Students never pay, and neither do you.</p>${HOW}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/start/?role=advisor&next=${encodeURIComponent("/advisors/")}">Set up my Advisor hub</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div>
+    $("#main").innerHTML = `<div class="two"><section class="card"><h2>Built for career specialists who send a lot of email</h2><p class="sub">Post an event or opening once and it reaches exactly the students it's for: on Beat the Pile, and in their weekly email.</p>${FEATS}</section>
+      <section class="card"><h2>How career specialists sign up</h2><p class="sub">For career specialists, professors and career center staff at any US college. Students never pay, and neither do you.</p>${HOW}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/start/?role=advisor&next=${encodeURIComponent("/advisors/")}">Set up my Career specialist hub</a><a class="btn" href="/business/tour/?for=school">See how it works</a></div>
       <p class="small muted" style="margin:12px 0 0">Already have an account? The same button signs you in. <a href="/advisors/?setup=demo">See the setup steps first</a>.</p></section></div>`;
   }
   // Dec 2 (owner: "I don't really know how advisors would sign up"): the whole check happens here, one step at a time,
@@ -215,7 +215,7 @@
         <div class="form">
           <label class="full">Your name<input id="sNm" maxlength="80" value="${esc(name)}" autocomplete="name"></label>
           <label class="full">School<input id="sSc" value="${esc(v.school || "")}" placeholder="Start typing, like Virginia Tech" autocomplete="off"></label>
-          <label>Your role<select id="sRl" data-native><option value="">Pick one</option>${ROLES.map((r) => `<option${v.role === r ? " selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+          <label>Your role<select id="sRl" data-native><option value="">Pick one</option>${ROLES.map((r) => `<option value="${esc(r)}"${v.role === r ? " selected" : ""}>${esc(r === "Academic advisor" ? "Career specialist" : r)}</option>`).join("")}</select></label>
           <label>Department <span class="hint">· optional</span><input id="sDp" maxlength="80" placeholder="Mechanical Engineering"></label></div>
         <label class="chk" style="margin-top:10px"><input type="checkbox" id="sShow" checked> <span>Show me to students at my school in Orbit (name, school, role, photo). You can turn this off any time.</span></label>
         <div style="margin-top:14px"><button class="btn pri" type="button" id="sGo">Continue</button></div>`;
@@ -226,9 +226,9 @@
         <p class="small muted" style="margin:14px 0 0">Wrong school? <button class="lk" type="button" id="vBack">Change it</button></p>`;
     else if (step === 3) body = `<h2>Send your directory page</h2><p class="sub">Email confirmed. Last step: the link to your page in ${esc(v.school)}'s faculty or staff directory, on ${esc(v.schoolDomain)}. Search your name on your school's site; it's the page with your title and office.</p>
         <div class="vrow"><input id="vDir" type="url" placeholder="https://www.${esc(v.schoolDomain)}/people/your-name" value="${esc(v.dir || "")}"><button class="btn pri" type="button" id="vSub">Send for review</button></div>`;
-    else if (step === 4) body = `<h2>Thanks, we're checking it</h2><p class="sub">We open your directory page and turn on your Advisor hub, usually within a day. We'll email you at your school address when it's on.</p>
+    else if (step === 4) body = `<h2>Thanks, we're checking it</h2><p class="sub">We open your directory page and turn on your Career specialist hub, usually within a day. We'll email you at your school address when it's on.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/business/tour/?for=school">See how it works meanwhile</a><a class="btn" href="/picks/">See what students see</a>${DEMO ? `<button class="btn" type="button" id="dAgain">Start the example over</button>` : ""}</div>`;
-    $("#main").innerHTML = `${DEMO ? `<p class="demo">Example: this is what an advisor sees while setting up. Nothing you type here is saved. <a href="/advisors/">Leave the example</a></p>` : ""}<section class="card"><p class="small muted" style="margin:0 0 4px">Set up your Advisor hub</p>${bar}${err}${rej}${body}</section>
+    $("#main").innerHTML = `${DEMO ? `<p class="demo">Example: this is what a career specialist sees while setting up. Nothing you type here is saved. <a href="/advisors/">Leave the example</a></p>` : ""}<section class="card"><p class="small muted" style="margin:0 0 4px">Set up your Career specialist hub</p>${bar}${err}${rej}${body}</section>
       <section class="card"><h2>What you get</h2>${FEATS}</section>`;
     const busy = (b) => { if (b) b.disabled = true; };
     if (DEMO) {   // every button just moves the example forward
@@ -271,10 +271,10 @@
     const fairs = (S.fairs?.fairs || []).slice(0, 3);
     // Dec 3 (owner: "make it so Maddox and I can make an advisor page so we can easily go through it")
     const ownerBox = m.label === "Beat the Pile team" ? `<section class="card ownbox"><h2>You're seeing this as the Beat the Pile team</h2>
-        <p class="sub">Owners always have the hub, so you never see an advisor's setup. Two ways to go through it like an advisor:</p>
+        <p class="sub">Owners always have the hub, so you never see a career specialist's setup. Two ways to go through it like a career specialist:</p>
         <ol class="hsteps"><li><b>Click through the setup screens</b><span>The same 4 screens with example info. Nothing is saved.</span></li>
-        <li><b>Make a real test advisor account</b><span>In a private window, sign up with a second email and pick "I work at a school". Use your own school email for the code (it only checks the domain) and any page on your school's site as the directory link. Then approve it on Admin. Delete it later under Admin, Your accounts.</span></li></ol>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/advisors/?setup=demo">See the setup screens</a><a class="btn" href="/start/?role=advisor&next=%2Fadvisors%2F" target="_blank" rel="noopener">Advisor sign-up page</a><a class="btn" href="/business/admin/#staffAdmin">Approve advisors</a></div></section>` : "";
+        <li><b>Make a real test career specialist account</b><span>In a private window, sign up with a second email and pick "I work at a school". Use your own school email for the code (it only checks the domain) and any page on your school's site as the directory link. Then approve it on Admin. Delete it later under Admin, Your accounts.</span></li></ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/advisors/?setup=demo">See the setup screens</a><a class="btn" href="/start/?role=advisor&next=%2Fadvisors%2F" target="_blank" rel="noopener">Career specialist sign-up page</a><a class="btn" href="/business/admin/#staffAdmin">Approve career specialists</a></div></section>` : "";
     $("#main").innerHTML = `${ownerBox}<div class="tiles">
         <div class="tile"><b>${r.total ?? "…"}</b><span>${esc(m.school)} students on Beat the Pile</span></div>
         <div class="tile"><b>${r.alerts ?? "…"}</b><span>get the weekly email your posts go into</span></div>
@@ -476,13 +476,13 @@
   // ── share kit ─────────────────────────────────────────────────────────────
   function share() {
     const m = S.mine, link = `https://www.beatthepile.com/picks/?school=${m.schoolId}`;
-    const blurb = `Beat the Pile (beatthepile.com) puts almost 14,000 internships in one place, pulled straight from each company's own job board, with a Career Fair Mode for ${m.school} fairs: who's coming, what each company is hiring for, and a plan for the day. It's free for students. Advisors post events there too, so you'll see the ones for your major: ${link}`;
+    const blurb = `Beat the Pile (beatthepile.com) puts almost 14,000 internships in one place, pulled straight from each company's own job board, with a Career Fair Mode for ${m.school} fairs: who's coming, what each company is hiring for, and a plan for the day. It's free for students. Career specialists post events there too, so you'll see the ones for your major: ${link}`;
     const colleague = `Hi,\n\nI've started posting events and opportunities for our students on Beat the Pile. I can send each one to only the majors and class years it's for, students RSVP with one tap, and I get the list. It also shows which companies are coming to our career fairs.\n\nIt takes a couple of minutes to get verified as staff: https://www.beatthepile.com/advisors/\n\nBest,`;
     const box = (t, txt) => `<section class="card"><h2>${t}</h2><div class="copybox">${esc(txt)}</div><button class="btn sm" type="button" data-copy="${esc(txt)}" style="margin-top:10px">Copy</button></section>`;
     $("#main").innerHTML = `<div class="two"><div>${box("For your newsletter or class announcement", blurb)}${box("To a colleague", colleague)}</div>
       <div><section class="card"><h2>Your students' link</h2><p class="sub">Everything you post, for ${esc(m.school)}. Students see only what's for their major.</p><div class="copybox">${esc(link)}</div><button class="btn sm" type="button" data-copy="${esc(link)}" style="margin-top:10px">Copy link</button></section>
       <section class="card"><h2>Invite companies</h2><p class="sub">Employers who recruit your students can set up a page: your students follow them, see their roles and share resumes at their booth with one scan. You send the invite from your own email.</p><button class="btn" type="button" data-invite-co="">Invite a company</button></section>
-      <section class="card"><h2>Show someone how it works</h2><p class="sub">A short walkthrough made for advisors and career centers.</p><a class="btn" href="/business/tour/?for=school">Open the school tour</a></section></div></div>`;
+      <section class="card"><h2>Show someone how it works</h2><p class="sub">A short walkthrough made for career specialists and career centers.</p><a class="btn" href="/business/tour/?for=school">Open the school tour</a></section></div></div>`;
     document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; }).catch(() => {}));
   }
 

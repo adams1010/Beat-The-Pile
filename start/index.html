@@ -74,7 +74,7 @@
   // Dec 2: ?role=advisor (or educator) = school staff sign-up: account → school and role → the Advisor hub, where they verify
   let pre = ({ student: "student", employer: "employer", advisor: "educator", educator: "educator", staff: "educator" })[qs.get("role")] || null;
   if (pre === "employer") { const s2 = document.getElementById("s2"); if (s2) s2.textContent = "2 · Your company"; }
-  if (pre === "educator") { const s2 = document.getElementById("s2"), s3 = document.getElementById("s3"); if (s2) s2.textContent = "2 · Your school and role"; if (s3) s3.textContent = "3 · Verify on the Advisor hub"; }
+  if (pre === "educator") { const s2 = document.getElementById("s2"), s3 = document.getElementById("s3"); if (s2) s2.textContent = "2 · Your school and role"; if (s3) s3.textContent = "3 · Verify on the Career specialist hub"; }
   const roleNow = () => { const u = window.Clerk && window.Clerk.user; return (u && u.unsafeMetadata && u.unsafeMetadata.role) || ""; };
   const wantSchool = qs.get("school") === "1";
   const pickAgain = qs.get("pick") === "1";   // Dec 4 (owner): "Picked the wrong one?" links land here to choose again   // sent here by the top bar / welcome sheet: no school on file yet
@@ -82,7 +82,7 @@
   function stepEmail(C){
     $("#s1").className = "on"; $("#s2").className = "";
     $("#view").innerHTML = `<h1>Beat the pile. <em>Start here.</em></h1>
-      <p class="lead">${pre === "employer" ? "Sign in or create your company account. Next you'll set up your company and confirm your work email." : pre === "educator" ? "Advisors, professors and career centers: sign in or create your account with any email. Next you'll pick your school and role, then confirm your school email on the Advisor hub." : "Enter your email to sign in or create a free account. Students, school staff and companies all start here."}</p>
+      <p class="lead">${pre === "employer" ? "Sign in or create your company account. Next you'll set up your company and confirm your work email." : pre === "educator" ? "Career specialists, professors and career centers: sign in or create your account with any email. Next you'll pick your school and role, then confirm your school email on the Career specialist hub." : "Enter your email to sign in or create a free account. Students, school staff and companies all start here."}</p>
       ${pre === "employer" ? "" : `<p class="lead" id="found" hidden></p>`}
       <div class="panel"><div id="signin"></div></div>
       <p class="lead small" style="font-size:13.5px;margin-top:10px">No code yet? Check your Junk or Spam folder. School email often puts it there.</p>
@@ -100,7 +100,7 @@
     $("#s1").className = ""; $("#s2").className = "on";
     // Came from "Find interns" on /business/: no "looking or hiring?" question — straight to company setup.
     if (pre === "employer") { $("#view").innerHTML = `<div class="panel center">Setting up your company account…</div>`; window.btpSaveRole("employer", next || "/business/setup/"); return; }
-    if (pre === "educator") {   // Dec 2: came from "For advisors": no question, straight to school and role
+    if (pre === "educator") {   // Dec 2: came from "For career specialists": no question, straight to school and role
       const at = Date.now();
       try { localStorage.setItem("btp_role", "educator"); localStorage.setItem("btp_role_at", String(at)); } catch {}
       C.user.update({ unsafeMetadata: { ...(C.user.unsafeMetadata || {}), role: "educator", roleAt: at } }).catch(() => {});
@@ -155,15 +155,15 @@
     let H = null; try { H = await import("/lib/heard.js"); } catch {}
     const fromRef = (() => { try { return !!localStorage.getItem("btp_ref"); } catch { return false; } })();
     const heardBox = H ? `<label for="o_hd">How did you hear about Beat the Pile? <span class="muted">(optional)</span></label><select id="o_hd"><option value="">Choose one</option>${H.shuffled("student").map(([k, l]) => `<option value="${k}"${fromRef && k === "friend" ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><input id="o_hdx" hidden maxlength="60" placeholder="Where did you hear about us?" style="margin-top:6px">` : "";
-    const ROLES = ["Professor", "Lecturer or instructor", "Academic advisor", "Career center", "Department staff", "Other school staff"];
+    const ROLES = ["Academic advisor", "Professor", "Lecturer or instructor", "Career center", "Department staff", "Other school staff"];
     $("#view").innerHTML = `${staff ? `<h1>Where do you <em>work</em>?</h1>
-      <p class="lead">Pick your school from the list so we know its website. Next, on your Advisor hub, you'll confirm a code sent to your school email. Then you can post to students.</p>` : `<h1>Where do you go to <em>school</em>?</h1>
+      <p class="lead">Pick your school from the list so we know its website. Next, on your Career specialist hub, you'll confirm a code sent to your school email. Then you can post to students.</p>` : `<h1>Where do you go to <em>school</em>?</h1>
       <p class="lead">We use this to show you classmates in Orbit and internships for your major.</p>`}
       ${confirm ? `<p class="lead"><b>Is this still right?</b> Pick your school from the list so classmates and your school's career fairs find you.</p>` : ""}
       <div class="panel f">
         <label for="o_nm">Your name</label><input id="o_nm" value="${esc(nm)}" autocomplete="name" placeholder="Jordan Lee">
         <label for="o_sc">School</label><input id="o_sc" value="${esc(st.school)}" placeholder="Start typing, e.g. Virginia Tech">
-        ${staff ? `<label for="o_rl">Your role</label><select id="o_rl"><option value="">Pick one</option>${ROLES.map((r) => `<option${mine.staff === r ? " selected" : ""}>${r}</option>`).join("")}</select>` : ""}
+        ${staff ? `<label for="o_rl">Your role</label><select id="o_rl"><option value="">Pick one</option>${ROLES.map((r) => `<option value="${r}"${mine.staff === r ? " selected" : ""}>${r === "Academic advisor" ? "Career specialist" : r}</option>`).join("")}</select>` : ""}
         <div id="o_mjw"><label for="o_mj">${staff ? "Department (optional)" : "Major"}</label><input id="o_mj" value="${esc(st.major)}" placeholder="Pick your school first"></div>
         <div class="two"${staff ? ' style="display:none"' : ""}><div><label for="o_gt">Graduation</label><select id="o_gt"><option value="">Term</option>${["Spring", "Summer", "Fall", "Winter"].map((t) => `<option${mine.gradTerm === t ? " selected" : ""}>${t}</option>`).join("")}</select></div>
           <div><label for="o_gy">Year</label><select id="o_gy"><option value="">Year</option>${Array.from({ length: 8 }, (_, i) => Y + i - 1).map((y) => `<option${+mine.gradYear === y ? " selected" : ""}>${y}</option>`).join("")}</select></div></div>

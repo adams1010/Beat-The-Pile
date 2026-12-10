@@ -336,7 +336,7 @@
     ["/pay/", "Pay & trends", "What jobs really pay and what opened this week"],
     ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs, hours and timeline"],
     ["/clubs/", "Clubs & teams", "Which clubs fit your major and lead to internships"],
-    ["/picks/", "From your advisors", "Events and opportunities sent to your major"],
+    ["/picks/", "Outreach opportunities", "Events and opportunities sent to your major"],
     ["/about/", "About us", "Who we are and why we built this"],
   ];
   const path = location.pathname.replace(/index\.html$/, "");
@@ -873,7 +873,7 @@ html,body{overflow-x:clip}`;
       <button class="btprole-card${pre !== "employer" && pre !== "educator" ? " on" : ""}" data-role="student"><span class="btprole-ic">${svg("jobs")}</span><b>I'm a student</b>
         <small>Find internships and jobs straight from company job boards, plan your career fairs and join your school's orbit.</small><span class="btprole-go">Create my account →</span></button>
       <button class="btprole-card${pre === "educator" ? " on" : ""}" data-role="educator"><span class="btprole-ic">${svg("grad")}</span><b>I work at a school</b>
-        <small>Advisors, professors and career centers. Send events and openings to only the majors you pick, get RSVPs and check-ins, run your office's events.</small><span class="btprole-go">Set up my Advisor hub →</span></button>
+        <small>Career specialists, professors and career centers. Send events and openings to only the majors you pick, get RSVPs and check-ins, run your office's events.</small><span class="btprole-go">Set up my Career specialist hub →</span></button>
       <button class="btprole-card${pre === "employer" ? " on" : ""}" data-role="employer" data-kind="company"><span class="btprole-ic">${svg("talent")}</span><b>I hire students</b>
         <small>Your company page, booth QR and fair leads straight into your ATS. We confirm your work email before it goes live.</small><span class="btprole-go">Set up the company page →</span></button></div>`;
   // Nov 9: three ways in — student, recruiter (a person, own orbit), company page. Both business kinds are role "employer";

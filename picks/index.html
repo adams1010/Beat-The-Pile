@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>From your advisors | Beat the Pile</title>
+<title>Outreach opportunities | Beat the Pile</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beat the Pile">
-<meta property="og:title" content="From your advisors | Beat the Pile">
-<meta property="og:description" content="Events, deadlines and opportunities your school's advisors and professors sent to your major.">
+<meta property="og:title" content="Outreach opportunities | Beat the Pile">
+<meta property="og:description" content="Events, deadlines and opportunities your school's career specialists and professors sent to your major.">
 <meta property="og:url" content="https://www.beatthepile.com/picks/">
 <meta property="og:image" content="https://www.beatthepile.com/icons/og-1200x630.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Events, deadlines and opportunities your school's advisors and professors sent to your major.">
+<meta name="description" content="Events, deadlines and opportunities your school's career specialists and professors sent to your major.">
 <link rel="canonical" href="https://www.beatthepile.com/picks/">
 <link rel="icon" href="/icons/icon-192.png?v=4">
 <meta name="theme-color" content="#060A2C">
@@ -82,8 +82,8 @@
 </head>
 <body>
 <script src="/nav.js"></script>
-<header class="band"><div class="in"><h1>From your advisors</h1>
-  <p>Events, deadlines and opportunities your school's advisors and professors sent to your major. RSVP in one tap and add it to your calendar.</p>
+<header class="band"><div class="in"><h1>Outreach opportunities</h1>
+  <p>Events, deadlines and opportunities your school's career specialists and professors sent to your major. RSVP in one tap and add it to your calendar.</p>
   <div class="srow" id="srow"></div></div></header>
 <main id="main">
   <div id="adv"></div>
@@ -169,25 +169,25 @@
   }
   function renderList() {
     const d = S.data, L = $("#list"), seg = $("#seg");
-    if (!S.school) { seg.innerHTML = ""; L.innerHTML = `<div class="empty">Find your school above to see what its advisors sent.</div>`; return; }
+    if (!S.school) { seg.innerHTML = ""; L.innerHTML = `<div class="empty">Find your school above to see what its career specialists sent.</div>`; return; }
     if (!d) { L.innerHTML = `<p class="muted">Loading…</p>`; return; }
     if (d.error) { L.innerHTML = `<div class="empty">${esc(d.error)}</div>`; return; }
     const up = d.picks.filter((p) => p.date || p.deadline).sort((a, b) => (a.date || a.deadline).localeCompare(b.date || b.deadline));
     const opp = d.picks.filter((p) => !["event", "announcement", "deadline"].includes(p.kind));
     const view = S.view || "all", rows = view === "up" ? up : view === "opp" ? opp : d.picks;
-    seg.innerHTML = (S.signedIn ? "" : `<div class="note2">Some posts are only for certain majors. <a href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a> to see everything your advisors sent to your major.</div>`)
+    seg.innerHTML = (S.signedIn ? "" : `<div class="note2">Some posts are only for certain majors. <a href="/start/?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a> to see everything your career specialists sent to your major.</div>`)
       + (d.picks.length ? `<div class="seg" role="group" aria-label="Show"><button type="button" data-v="all" aria-pressed="${view === "all"}">Everything</button><button type="button" data-v="up" aria-pressed="${view === "up"}">Coming up</button><button type="button" data-v="opp" aria-pressed="${view === "opp"}">Opportunities</button></div>` : "");
     seg.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => { S.view = b.dataset.v; renderList(); });
     L.innerHTML = rows.length ? `<div class="list">${rows.map(card).join("")}</div>`
       : d.picks.length ? `<div class="empty">Nothing here right now. <button class="lk2" type="button" data-v2="all">See everything</button></div>`
-      : `<div class="empty">Nothing from ${esc(d.school || "your school")}'s advisors yet${S.major ? " for " + esc(S.major) : ""}.</div>`;
+      : `<div class="empty">Nothing from ${esc(d.school || "your school")}'s career specialists yet${S.major ? " for " + esc(S.major) : ""}.</div>`;
     L.querySelectorAll("[data-v2]").forEach((b) => b.onclick = () => { S.view = "all"; renderList(); });
     if (location.hash.startsWith("#p-") && !S.jumped) { S.jumped = true; const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: "center" }); }
   }
   function renderAdv() {
     const el = $("#adv"), m = S.mine;
-    el.innerHTML = m && m.can ? `<div class="note2">You can post here as <b>${esc(m.label)}</b>. <a href="/advisors/">Open your advisor hub</a> to send something new, see RSVPs and companies at your fairs.</div>`
-      : `<div class="note2">Advisor or professor? <a href="/advisors/">The advisor hub</a> lets you send events to only the majors you choose and see who's coming.</div>`;
+    el.innerHTML = m && m.can ? `<div class="note2">You can post here as <b>${esc(m.label)}</b>. <a href="/advisors/">Open your career specialist hub</a> to send something new, see RSVPs and companies at your fairs.</div>`
+      : `<div class="note2">Career specialist or professor? <a href="/advisors/">The career specialist hub</a> lets you send events to only the majors you choose and see who's coming.</div>`;
   }
 
   async function load() {

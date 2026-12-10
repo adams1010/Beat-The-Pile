@@ -602,7 +602,7 @@
   <div class="bd" id="tlBody"></div>
 </dialog>
       <a class="radars" id="radarS" hidden href="/radar/"></a>
-      <section class="advp" id="advp" hidden aria-label="Advisor picks at your school"></section>
+      <section class="advp" id="advp" hidden aria-label="Career specialist picks at your school"></section>
       <section class="swipebox" id="swipeBox" hidden aria-label="Swipe through jobs"></section>
       <div class="list" id="list">
         <div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -1102,7 +1102,7 @@
     if (!ADVP || ADVP.key !== sid + "|" + mj) { try { const tk = await token(); const r = await fetch(`/api/me?picks=${encodeURIComponent(sid)}${mj && !tk ? "&major=" + encodeURIComponent(mj) : ""}`, tk ? { headers: { Authorization: "Bearer " + tk } } : {}); ADVP = { key: sid + "|" + mj, d: r.ok ? await r.json() : null }; } catch { ADVP = { key: sid + "|" + mj, d: null }; } }
     const picks = (ADVP.d && ADVP.d.picks) || []; if (!picks.length) { box.hidden = true; return; }
     const fmtD = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    box.innerHTML = `<div class="h"><b>Picked by your advisors</b><a href="/picks/?school=${encodeURIComponent(sid)}">See all ${picks.length}</a></div>` + picks.slice(0, 3).map((p) =>
+    box.innerHTML = `<div class="h"><b>Outreach opportunities</b><a href="/picks/?school=${encodeURIComponent(sid)}">See all ${picks.length}</a></div>` + picks.slice(0, 3).map((p) =>
       `<a class="r" href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="${esc(p.id)}"><span>${esc(p.title)}${p.org ? ` · ${esc(p.org)}` : ""}</span><small>${esc(p.kindName)}${p.deadline ? " · by " + esc(fmtD(p.deadline)) : ""}</small></a>`).join("");
     box.querySelectorAll("[data-pk]").forEach((a) => a.onclick = () => { try { fetch("/api/me?pickclick=" + encodeURIComponent(a.dataset.pk), { keepalive: true }); } catch {} });
     box.hidden = false;
