@@ -93,7 +93,8 @@
     return `<section class="card bqr" id="boothQR"><h2>Your booth QR</h2><p class="small muted" style="margin:0 0 10px">One per fair, so every student is tagged with where you met.</p>
       <label class="small" style="display:block;text-align:left;font-weight:600">Fair<select id="qrFair" style="margin-top:4px">${opts}</select></label>
       <div class="qrbox" role="img" aria-label="Booth QR code">${qrSvg(qrUrl(QF))}</div><p class="url" data-noi18n>${esc(qrUrl(QF))}</p>
-      <div class="acts"><button class="btn pri" type="button" id="qrPrint">Print table sign</button><button class="btn" type="button" id="qrPng">Download PNG</button></div>
+      <div class="acts"><button class="btn pri" type="button" id="qrPrint">Print table sign</button><button class="btn" type="button" id="qrPng">Download PNG</button><a class="btn" href="/business/station/">Booth station</a></div>
+      <p class="hint" style="margin-top:8px">Students without an account can share too: they add their resume in about 20 seconds and make the account after the fair.</p>
       ${mineUp.length ? "" : `<p class="hint">Tick the fairs you'll be at to get a QR for each one.</p>`}
       <p class="hint"><a href="/business/fairs/how/">How it works on fair day</a></p></section>`;
   }

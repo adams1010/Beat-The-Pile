@@ -31,6 +31,7 @@
 //   POST /api/me { action:"lead_scan", token|handle, fair } / "leads" / "lead_update" (+ marks) / "lead_resume" {id} / "scorecard_get|scorecard_save" (booth scorecard, lib/scorecard.js) / "leads_push" / "ats_save" / "ats_test" → fair leads + ATS (lib/leads.js)
 //   POST /api/me { action:"lead_share"|"lead_unshare"|"lead_status", slug, fair, email, resume } → booth QR, student side (lib/leads.js)
 //   POST /api/me { action:"event_rsvp", slug, event, email, off } → RSVP to a company's info session (lib/leads.js)
+//   POST /api/me?pass=1 { action:"pass_share"|"pass_setup"|"pass_status" } → Fair Pass, NO sign-in (lib/fairpass.js); signed in: "pass_claim" {token|c}, company: "lead_paper"
 //   POST /api/me { action:"co_invite_stats" } → companies that joined from your company invite link (/invite-co.js)
 //   POST /api/me { action:"leads_message", ids, text } / "leads_today" { fair, since } → message your leads · live fair-day counter
 //   POST /api/me { action:"iv_create", ids, title, where, len, tz, slots, note } / "iv_close" { set, open } → interview invites (lib/interviews.js)
@@ -65,6 +66,7 @@ import { botOn, logRun } from "../lib/bots.js";
 import { orbitFor, schoolKey, majorKey, sameSchool, sameMajor } from "../lib/orbit.js";
 import { orbitExtras, orbitAction, deleteOrbitData, blockedList, orbitExport } from "../lib/orbitnet.js";
 import { bizAction, publicCompany, isVerifiedEmployer, isAdmin } from "../lib/employer.js";
+import { passPublic, passStatus, passClaim, leadPaper, runPassMail, runPassCleanup } from "../lib/fairpass.js";
 import { leadScan, leadsList, leadUpdate, leadsPush, atsSave, LeadsNotReady, adminInterest, deleteLeads, leadAction, leadsMessage, leadsToday, claimInfo, runRsvpReminders, atsTest, bizResults, bizSchools, leadResume, scorecardAction } from "../lib/leads.js";
 import { runOpenings } from "../lib/opened.js";
 import { interviewAction, bookLink } from "../lib/interviews.js";
@@ -177,6 +179,13 @@ async function dbDelete(path) {
 async function deletePdf(path) {
   const r = await fetch(storageUrl(`object/${BUCKET}/${path}`), { method: "DELETE", headers: storageHeaders() });
   if (!r.ok && r.status !== 404 && r.status !== 400) throw new Error(`storage delete ${r.status}`);
+}
+async function getPdf(path) {   // Dec 9: Fair Pass claim copies the shared resume to the new account
+  const r = await fetch(storageUrl(`object/authenticated/${BUCKET}/${path}`), { headers: storageHeaders() });
+  if (!r.ok) throw new Error(`storage read ${r.status}`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.subarray(0, 5).toString() !== "%PDF-") throw new Error("not a pdf");
+  return buf;
 }
 // QR links hand out a 2-minute signed file link, so turning sharing off (or a new link) takes effect within 2 minutes.
 async function signedLink(path, seconds = 120) {
@@ -476,6 +485,17 @@ export default async function handler(req, res) {
   if (req.method === "GET" && req.query?.u !== undefined) {
     try { return await publicProfile(req, res); } catch { return res.status(503).json({ error: "Profiles are temporarily unavailable" }); }
   }
+  // Dec 9: Fair Pass (lib/fairpass.js). A student with NO account shares with a booth; the account comes after the fair.
+  if (req.method === "POST" && req.query?.pass !== undefined) {
+    try {
+      let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = {}; } }
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+      const a = b?.action;
+      const out = a === "pass_status" ? await passStatus(b, ip, { rateOk })
+        : a === "pass_share" || a === "pass_setup" ? await passPublic(a, b, ip, { rateOk, putPdf }) : { status: 400, body: { error: "Unknown action" } };
+      return res.status(out.status).json(out.body);
+    } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); console.error("[pass]", e?.message); return res.status(503).json({ error: "Couldn't share right now. Try again in a moment." }); }
+  }
   if (req.query?.cron === "remind") {             // daily Vercel cron (vercel.json: /api/remind → here)
     if (!isAuthorizedCron(req)) return res.status(401).json({ error: "cron only" });
     if (!(await botOn("remind"))) { await logRun("remind", true, "Switched off"); return res.status(200).json({ off: true }); }
@@ -492,9 +512,12 @@ export default async function handler(req, res) {
       // Dec 5: the employer Monday recap (opt-in only, lib/bizmail.js; skips itself on other days)
       let br = { sent: 0 };
       try { br = await runBizRecap(Date.now()); } catch (e) { br = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
-      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed && !br.failed;
-      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}${br.skipped ? "" : ` · employer Monday recap: ${br.sent}`}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br });
-      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br });
+      // Dec 9: Fair Pass "your resume is with N companies" the morning after + delete unclaimed passes after 30 days
+      let fp = { sent: 0 };
+      try { fp = await runPassMail(Date.now(), { rateOk, sendEmail }); fp.cleaned = (await runPassCleanup(Date.now(), { deletePdf })).removed; } catch (e) { fp = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed && !br.failed && !fp.failed;
+      await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}${br.skipped ? "" : ` · employer Monday recap: ${br.sent}`} · Fair Pass emails: ${fp.sent || 0}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br, fairPass: fp });
+      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br, fairPass: fp });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
   // Dec 9 (HITT): the student's "pick an interview time" link. The token is lead id + invite id + HMAC; opening it never books.
@@ -573,6 +596,7 @@ export default async function handler(req, res) {
       if (body.confirm !== "DELETE") return res.status(400).json({ error: "Confirm by sending confirm: \"DELETE\"" });
       const row = await loadRow(uid);
       if (row?.resume_path) await deletePdf(row.resume_path);
+      await deletePdf(`${uid}/pass.pdf`).catch(() => {});
       await deleteOrbitData(uid);
       await deleteLeads(uid);
       await deleteCheckins(uid);
@@ -588,6 +612,7 @@ export default async function handler(req, res) {
       if (!process.env.CLERK_SECRET_KEY) return res.status(503).json({ error: "Account deletion is temporarily unavailable" });
       const row = await loadRow(uid);
       if (row?.resume_path) await deletePdf(row.resume_path);
+      await deletePdf(`${uid}/pass.pdf`).catch(() => {});
       await deleteOrbitData(uid);
       await deleteLeads(uid);
       await deleteCheckins(uid);
@@ -647,6 +672,7 @@ export default async function handler(req, res) {
       const gone = await deletedInfo(hit.id);
       const row = await loadRow(hit.id);
       if (row?.resume_path) await deletePdf(row.resume_path);
+      await deletePdf(`${hit.id}/pass.pdf`).catch(() => {});
       await deleteOrbitData(hit.id);
       await deleteLeads(hit.id);
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(hit.id)}`);
@@ -802,7 +828,7 @@ export default async function handler(req, res) {
 
     // ── Fair leads + ATS (Nov 30, lib/leads.js): a recruiter scans a student's QR at the fair → the company's lead list →
     // their ATS (Greenhouse / Lever / Ashby) or CSV. Verified, not-blocked companies only. Owners: interest in any company. ──
-    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results" || action === "biz_schools" || action === "lead_resume" || action === "scorecard_get" || action === "scorecard_save" || action === "iv_create" || action === "iv_close") {
+    if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results" || action === "biz_schools" || action === "lead_resume" || action === "scorecard_get" || action === "scorecard_save" || action === "iv_create" || action === "iv_close" || action === "lead_paper") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
         const deps = { clerkUser, signedLink, rateOk };
@@ -810,7 +836,7 @@ export default async function handler(req, res) {
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
           : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
           : action === "ats_test" ? await atsTest(uid, deps) : action === "biz_results" ? await bizResults(uid) : action === "biz_schools" ? await bizSchools(uid, Date.now(), { all: (body || {}).galaxy === true })
-          : action === "lead_resume" ? await leadResume(uid, body || {}, deps)
+          : action === "lead_resume" ? await leadResume(uid, body || {}, deps) : action === "lead_paper" ? await leadPaper(uid, body || {}, { rateOk, putPdf })
           : action === "iv_create" || action === "iv_close" ? await interviewAction(uid, action, body || {}, deps)
           : action === "scorecard_get" || action === "scorecard_save" ? await scorecardAction(uid, action, body || {}) : await atsSave(uid, body || {});
         return res.status(out.status).json(out.body);
@@ -822,6 +848,10 @@ export default async function handler(req, res) {
         const out = await leadAction(uid, action, body || {}, { rateOk, loadRow });
         return res.status(out.status).json(out.body);
       } catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
+    }
+    if (action === "pass_claim") {   // Dec 9: the account comes after the fair: move the Fair Pass leads here
+      try { const out = await passClaim(uid, body || {}, { rateOk, mutate, loadRow, getPdf, putPdf, deletePdf }); return res.status(out.status).json(out.body); }
+      catch (e) { if (e instanceof LeadsNotReady) return res.status(503).json({ error: e.message, notReady: true }); throw e; }
     }
     if (action === "admin_interest") {
       const out = await adminInterest(uid, body || {}, { clerkUser });
