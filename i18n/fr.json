@@ -1,6 +1,7 @@
 {
  "lang": "fr",
  "strings": {
+"Beat the Pile isn't sending emails right now, so there's nothing to turn on or off here yet.": "Beat the Pile n'envoie pas d'e-mails pour le moment, il n'y a donc rien à activer ou désactiver ici pour l'instant.",
 "Export to Excel": "Exporter vers Excel",
 "Export these to Excel": "Exporter ceux-ci vers Excel",
 "Sort by": "Trier par",

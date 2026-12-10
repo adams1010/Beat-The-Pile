@@ -506,7 +506,7 @@
   // Nov 21 (audit): turn emails on/off here too, not only from the unsubscribe link or /jobs
   function emailCard(){
     const me = S.me || {};
-    if (me.emailReady === false) return "";
+    if (me.emailReady === false) return `<section class="card" id="emails"><h2>Emails</h2><p class="small muted">Beat the Pile isn't sending emails right now, so there's nothing to turn on or off here yet.</p></section>`;
     const row = (id, on, t, d) => `<label class="chk" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" data-email="${id}" ${on ? "checked" : ""} style="margin-top:3px"><span><b>${t}</b><br><span class="small muted">${d}</span></span></label>`;
     return `<section class="card" id="emails"><h2>Emails</h2>
       ${row("alerts", !!me.alerts, "Weekly job alerts", "New jobs for your major, at most once a week. Nothing is sent in weeks with nothing new.")}

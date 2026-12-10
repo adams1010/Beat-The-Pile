@@ -14,6 +14,12 @@ no.push("Auto Repair Specialist I", "Senior Planner I", "Planner II", "Senior Sp
 // Dec 9 nightly hunt: trading-firm "Graduate" titles + junior traders (IMC, DV Trading boards)
 yes.push("Graduate Hardware Engineer", "Graduate Quantitative Researcher (BS/MS)", "2027 Quantitative Trader Graduate (DV Equities)", "Junior Quantitative Trader");
 no.push("Graduate Quantitative Researcher (PhD)", "Graduate Student Researcher", "Senior Quantitative Trader", "Graduate Program Manager", "Graduate Research Assistant");
+// Dec 10 nightly hunt: "Jr." spelled short (Accenture Federal), "Campus Full Time" (Five Rings), "Rotational Development Program" (Flexport)
+yes.push("Jr. Software Engineer", "Jr. Data Scientist", "Jr. Systems Engineer", "Campus Full Time 2027 - Software Developer", "Campus Full Time 2027 - Quantitative Trader", "Rotational Development Program");
+no.push("Sr. Software Engineer", "Jr. Account Manager", "Campus Full Time 2025 - Software Developer");
+// Astranis posts its term internships as "<role> Associate (Summer 2027)"
+for (const t of ["Flight Software Associate (Summer 2027)", "CAD Engineer Associate (Winter 2027)", "FPGA Associate (Spring 2027)"]) assert.equal(kindOf(t), "intern", t);
+for (const t of ["Associate (Summer 2025)", "Finance Associate", "Associate General Counsel"]) assert.notEqual(kindOf(t), "intern", t);
 for (const t of yes) assert.ok(isEarlyCareer(t), "should be early-career: " + t);
 for (const t of no) assert.ok(!isEarlyCareer(t), "should NOT be early-career: " + t);
 assert.equal(kindOf("Finance Intern"), "intern"); assert.equal(kindOf("Associate Engineer"), "fulltime"); assert.equal(kindOf("Senior Engineer"), null);

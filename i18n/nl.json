@@ -1,6 +1,7 @@
 {
  "lang": "nl",
  "strings": {
+"Beat the Pile isn't sending emails right now, so there's nothing to turn on or off here yet.": "Beat the Pile verstuurt op dit moment geen e-mails, dus hier valt nog niets aan of uit te zetten.",
 "Export to Excel": "Exporteren naar Excel",
 "Export these to Excel": "Deze exporteren naar Excel",
 "Sort by": "Sorteren op",
