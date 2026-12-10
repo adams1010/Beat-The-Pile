@@ -78,7 +78,7 @@ import { schoolIdFor, shortSchool, officialSchool } from "../lib/schools.js";
 import { talentFor, roleOf } from "../lib/talent.js";
 import { staffAction, staffAdmin, keepStaffVerified, shownStaff } from "../lib/staffcheck.js";
 import { loadRecruiters, badgesOf } from "../lib/badges.js";
-import { cleanHeard, tally } from "../lib/heard.js";
+import { cleanHeard, tally, labelOf as heardLabel } from "../lib/heard.js";
 import { buildHeardEmail } from "../lib/heardmail.js";
 import { isAdminEmail, ownerEmails } from "../lib/admins.js";
 import { notifySignup } from "../lib/signupnotify.js";
@@ -1038,7 +1038,7 @@ export default async function handler(req, res) {
       // Dec 10 (Adam): the owners get an email for every new person (first sign-up only: no profile before). Best effort, ≤4 s.
       if (!out.error && !cur?.profile) await notifySignup(profile.staff ? "staff" : "student", async () => ({
         name: profile.name, school: shortSchool(profile.school) || profile.school, major: profile.major, staffRole: profile.staff,
-        grad: [profile.gradTerm, profile.gradYear].filter(Boolean).join(" "), heard: heard ? [heard.src, heard.detail].filter(Boolean).join(": ") : "",
+        grad: [profile.gradTerm, profile.gradYear].filter(Boolean).join(" "), heard: heard ? [heardLabel("student", heard.src), heard.detail].filter(Boolean).join(": ") : "",
         ref: refOk ? ref : "", email: await emailFor(uid).catch(() => ""),
         total: await db.countAsAdmin("user_jobs?profile=not.is.null").catch(() => undefined) }), signupDeps());
       return send(out);

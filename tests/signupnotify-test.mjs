@@ -43,11 +43,12 @@ assert.equal(r.sent, 0, "a failed send never throws");
 console.log("✓ signup-notify: both owners, owners' own sign-ups skipped, push hook, time limit");
 
 // ── wired into sign-up ──
-let res = await call("u_s", { action: "onboard", name: "Sam S", ...VT, heard: { src: "instagram" } });
+let res = await call("u_s", { action: "onboard", name: "Sam S", ...VT, heard: { src: "event" } });
 assert.equal(res.code, 200);
 let got = mails(); assert.equal(got.length, 2, "one per owner");
 assert.deepEqual(got.map((x) => x.to[0]).sort(), ["admin@example.com", "owner@example.com"]);
 assert.match(got[0].subject, /New student.*Sam S, Student at Virginia Tech/); assert.match(got[0].text, /sam@vt\.edu/); assert.match(got[0].text, /Spring 2028/);
+assert.match(got[0].text, /Heard about us: At an event or presentation/, "the readable answer, not the key");
 await call("u_s", { action: "onboard", name: "Sam S", ...VT });
 assert.equal(mails().length, 2, "saving again is not a new person");
 await call("u_p", { action: "onboard", name: "Pat P", ...VT, staff: "Professor" });
@@ -55,9 +56,9 @@ assert.match(mails().at(-1).subject, /New school staff.*Pat P, Professor at Virg
 const before = mails().length;
 await call("u_own", { action: "onboard", name: "Adam S", ...VT });
 assert.equal(mails().length, before, "owners joining don't email themselves");
-res = await call("u_co", { action: "biz_save", profile: { company: "HITT Contracting", website: "hitt.com", name: "Jane Doe", title: "Campus Recruiter" } });
+res = await call("u_co", { action: "biz_save", profile: { company: "HITT Contracting", website: "hitt.com", name: "Jane Doe", title: "Campus Recruiter" }, heard: { src: "event" } });
 assert.equal(res.code, 200);
-assert.match(mails().at(-1).subject, /New business.*Jane Doe, Campus Recruiter at HITT Contracting/); assert.match(mails().at(-1).text, /jane@hitt\.com/);
+assert.match(mails().at(-1).subject, /New business.*Jane Doe, Campus Recruiter at HITT Contracting/); assert.match(mails().at(-1).text, /jane@hitt\.com/); assert.match(mails().at(-1).text, /Heard about us: At an event or presentation \(conference/);
 const n = mails().length;
 await call("u_co", { action: "biz_save", profile: { company: "HITT Contracting", website: "hitt.com", name: "Jane Doe", title: "Campus Recruiter", about: "x" } });
 assert.equal(mails().length, n, "editing the page later sends nothing");
