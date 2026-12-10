@@ -521,7 +521,8 @@
     if (!S.user) {
       el.innerHTML = `<div class="qrtitle">Your resume, as a QR code</div>
         <p class="muted small" style="margin:4px 0 12px">Recruiters scan it with their phone camera, no app needed. Sign in to set it up; browsing the fair is free.</p>
-        <button class="btn go" id="qrSign">Sign in to get your QR</button>`;
+        <button class="btn go" id="qrSign">Sign in to get your QR</button>
+        <p class="muted small" style="margin:12px 0 0">No account yet? <a href="/pass/">Set up a Fair Pass</a>: your resume, ready for any Beat the Pile booth in one tap. Make the account after the fair.</p>`;
       $("#qrSign").onclick = () => signIn();
       return;
     }

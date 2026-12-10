@@ -117,6 +117,9 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
     const url = new URL(u);
     if (url.pathname.startsWith("/storage/v1/object/sign/")) { const p = url.pathname.replace("/storage/v1/object/sign/", "");
       if (!files.has(p)) return resp(400, { error: "not found" }); return resp(200, { signedURL: `/object/sign/${p}?token=SIGNED&exp=${JSON.parse(o.body).expiresIn}` }); }
+    if (url.pathname.startsWith("/storage/v1/object/authenticated/") && m === "GET") { const p = url.pathname.replace("/storage/v1/object/authenticated/", "");
+      if (!files.has(p)) return resp(400, { error: "not found" }); const body = files.get(p); const r = resp(200, undefined, { "content-type": "application/pdf" });
+      r.arrayBuffer = async () => { const b = Buffer.isBuffer(body) ? body : Buffer.from(body); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }; return r; }
     if (url.pathname.startsWith("/storage/v1/object/")) { const p = url.pathname.replace("/storage/v1/object/", "");
       if (m === "DELETE") { files.delete(p); return resp(200, {}); } files.set(p, o.body); return resp(200, {}); }
     if (!url.pathname.startsWith("/rest/v1/")) throw new Error("unexpected fetch " + u);

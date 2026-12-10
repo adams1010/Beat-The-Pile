@@ -251,7 +251,8 @@
     box.querySelector("[data-share]").onclick = async (ev) => {
       const b = ev.currentTarget; b.disabled = true;
       const u = await signedIn();
-      if (!u) { b.disabled = false; location.href = "/start/?next=" + encodeURIComponent(location.pathname + location.search); return; }
+      // Dec 9: no account → the Fair Pass (share now, make the account after the fair)
+      if (!u) { b.disabled = false; location.href = `/pass/?co=${encodeURIComponent(c.slug)}${$("#shareFair").value ? "&met=" + encodeURIComponent($("#shareFair").value) : ""}`; return; }
       try { const d = await biz.api({ action: "lead_share", slug: c.slug, fair: $("#shareFair").value, email: $("#shareEmail").checked, resume: $("#shareResume").checked });
         if (d.scanned) { b.disabled = false; msg("They already scanned your QR at this fair, so they have you."); return; }
         SHARED = [...new Set([...(SHARED || []), d.fair])]; refresh();
@@ -266,6 +267,10 @@
 
   // ── public: /co/<slug> ──
   async function publicView(){
+    // Dec 9 (Fair Pass): a booth QR opened by someone who has never signed in on this phone goes straight to the 20-second
+    // share (/pass/), no sign-in wall. Signed-in students keep this page with its share card.
+    if (MET && !isBiz()) { let known = false; try { known = !!(localStorage.getItem("btp_me") || localStorage.getItem("btp_role")); } catch {}
+      if (!known) { location.replace(`/pass/?co=${encodeURIComponent(slug)}&met=${encodeURIComponent(MET)}`); return; } }
     try {
       const r = await fetch("/api/me?co=" + encodeURIComponent(slug)); const c = await r.json().catch(() => ({}));
       if (r.status === 404) { $("main").innerHTML = `<div class="card center"><h1>No company page here</h1><p class="sub">This company hasn't set up a verified page on Beat the Pile yet.</p><a class="btn pri" href="/jobs/">Browse internships</a></div>`; return; }
