@@ -1033,3 +1033,23 @@ html,body{overflow-x:clip}`;
     mount(); new MutationObserver(() => { if (!q) q = requestAnimationFrame(mount); }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+// Dec 10 (owner: "the access code is going to spam"): whenever Clerk's code box is on screen (the /start/ page or any sign-in
+// pop-up), say right under it where to look. Shown only at the code step, so it never clutters the email step.
+(() => {
+  const B = "Can't find the code? Check your Junk or Spam folder.";
+  const S = "It comes from Beat the Pile (noreply@beatthepile.com). Tap “Not junk” on it so your next code lands in your inbox.";
+  const st = document.createElement("style");
+  st.textContent = `.btpspam{margin:12px 0 2px;padding:10px 12px;border-radius:8px;background:#F2FADF;border:1px solid #DDF3A8;color:#060A2C;font:13.5px/1.45 Geist,system-ui,sans-serif;text-align:left}
+.btpspam b{display:block;font-weight:600}.btpspam span{display:block;color:#3D4A60;margin-top:2px}`;
+  document.head.appendChild(st);
+  const add = () => { q = 0;
+    document.querySelectorAll('.cl-otpCodeField, [class*="cl-"] input[autocomplete="one-time-code"]').forEach((el) => {
+      const box = el.closest(".cl-otpCodeField") || el.closest('[class*="cl-formField"]') || el.parentElement;
+      if (!box || !box.parentElement || box.parentElement.querySelector(":scope > .btpspam")) return;
+      const p = document.createElement("div"); p.className = "btpspam"; p.setAttribute("role", "note");
+      const b = document.createElement("b"); b.textContent = B; const s = document.createElement("span"); s.textContent = S;
+      p.append(b, s); box.after(p); }); };
+  let q = 0; add();
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(add); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
