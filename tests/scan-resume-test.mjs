@@ -27,3 +27,12 @@ assert.ok(!/alert\(/.test(page), "no browser dialogs");
 assert.match(readFileSync(new URL("../business/leads/index.html", import.meta.url), "utf8"), /\/business\/scan\/\?lead=/, "Leads → Resume opens the same view");
 assert.match(readFileSync(new URL("../supabase/leads_marks.sql", import.meta.url), "utf8"), /add column if not exists marks jsonb/);
 console.log("✓ Scan → resume first, finger drawing saved on the lead, rating + quick notes + stage under it");
+
+// Dec 10 (Adam): "Snap a paper resume" opens a live camera in the dialog, never the phone's file picker first
+const paper = page.slice(page.indexOf("function paperOpen"), page.indexOf("function refOf"));
+assert.match(paper, /getUserMedia/, "live camera in the dialog");
+assert.match(paper, /id="pShoot"/, "a Take photo shutter");
+assert.match(paper, /\n    openCam\(\);\n  \}/, "the camera opens as soon as the dialog does");
+assert.ok(!/multiple/.test(paper), "no multi-file picker (iPhone ignores the camera for those)");
+assert.match(paper, /Upload a photo or PDF instead/, "the file picker is only a small fallback");
+console.log("✓ Snap a paper resume = live camera + Take photo, pages shown as pictures; upload only as a fallback");

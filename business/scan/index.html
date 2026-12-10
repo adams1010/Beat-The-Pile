@@ -83,6 +83,15 @@
   .pdlg .g2{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px}
   .pdlg .pgot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#F2FADF;border:1px solid #DDF3A8;border-radius:10px;color:#2F4A00}
   .pdlg .err{color:#A3261A;margin:10px 0 0}
+  .pdlg .pcam{position:relative;border-radius:10px;overflow:hidden;background:#000}.pdlg .pcam video{width:100%;display:block;max-height:52vh;object-fit:cover}
+  .pdlg .pcam .camtip{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 2px #000}
+  .pdlg .pframe{position:absolute;inset:6% 14%;border:2px dashed rgba(255,255,255,.85);border-radius:6px;pointer-events:none}
+  .pdlg .pcamacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pdlg .pcamacts .btn{flex:1 1 auto}
+  .pdlg .pthumbs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.pdlg .pthumbs figure{margin:0;flex:0 0 auto;width:120px}
+  .pdlg .pthumbs img{width:120px;height:155px;object-fit:cover;border:1px solid #C9D2E3;border-radius:8px;display:block;background:#fff}
+  .pdlg .pthumbs figcaption{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:4px}
+  .pdlg .lnk{background:none;border:0;padding:0;font:inherit;color:#4A7000;text-decoration:underline;cursor:pointer}
+  .pdlg .pup{display:block;margin:10px auto 0;font-size:14px}
   .howto{font-size:14px;color:#2B3850}.howto ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
 </style>
 </head>
@@ -405,51 +414,83 @@
   // ── Dec 9 (Fair Pass): a student with no phone hands over a paper resume → the recruiter snaps it (photos → PDF here,
   // jsPDF from /vendor/) → lead_paper (lib/fairpass.js) = a guest lead with the resume; with an email, the student gets the
   // "Your resume is with N companies" email the next morning and can keep it on an account. ──
+  // Dec 10 (Adam: "the snap of paper takes you to a file, that can't happen"): the button opens a live camera INSIDE the
+  // dialog (getUserMedia) with a shutter; each shot shows as a picture of the page. The phone's file/photo picker is only a
+  // small "Upload a photo or PDF instead" link, or the fallback when the camera can't open.
   function paperOpen(){
+    stopCam();
     let d = document.getElementById("paperDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "paperDlg"; d.className = "pdlg"; document.body.appendChild(d); }
-    const thisYear = new Date().getFullYear();
+    const thisYear = new Date().getFullYear(), MAXP = 4;
     d.innerHTML = `<form method="dialog" id="paperF"><h2>Snap a paper resume</h2><p class="sub">For a student without a phone. Saved to your leads like a scan.</p>
-      <div class="pshots" id="pShots"><button class="btn pri camgo big" type="button" id="pCam">${CAM_ICON}Take a photo of the resume</button></div>
-      <input type="file" id="pFile" accept="image/*,application/pdf" capture="environment" multiple hidden>
+      <div class="pshots" id="pShots"></div>
+      <input type="file" id="pFile" accept="image/*,application/pdf" hidden>
       <label for="pN">Name</label><input id="pN" autocomplete="off" required>
       <label for="pE">Email <span class="muted small">(so we can send it to them)</span></label><input id="pE" type="email" inputmode="email" autocomplete="off">
       <div class="g2"><div><label for="pM">Major</label><input id="pM" data-pick="major" autocomplete="off"></div>
       <div><label for="pY">Graduating</label><select id="pY"><option value="">Year</option>${[0, 1, 2, 3, 4].map((i) => `<option>${thisYear + i}</option>`).join("")}</select></div></div>
       <p class="err small" id="pErr" role="alert"></p>
       <div class="acts"><button class="btn pri" type="button" id="pSave" disabled>Save lead</button><button class="btn" type="button" id="pX">Cancel</button></div></form>`;
-    let pdf = null, pages = 0;
+    let shots = [], upPdf = null, pstream = null;
     const err = (t) => { d.querySelector("#pErr").textContent = t || ""; };
-    d.querySelector("#pCam").onclick = () => d.querySelector("#pFile").click();
-    d.querySelector("#pFile").onchange = async (e) => {
-      const files = [...e.target.files]; if (!files.length) return; err("");
+    const box = d.querySelector("#pShots"), file = d.querySelector("#pFile");
+    const camOff = () => { if (pstream) pstream.getTracks().forEach((t) => t.stop()); pstream = null; };
+    // one page = a white-backed canvas ≤1700 px on the long side
+    const toCanvas = (src, w, h) => { const k = Math.min(1, 1700 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height); return c; };
+    function paint(){
+      d.querySelector("#pSave").disabled = !(shots.length || upPdf);
+      if (pstream) {
+        box.innerHTML = `<div class="pcam"><video id="pVid" playsinline muted autoplay></video><div class="pframe"></div><p class="camtip">Fit the whole page in the frame</p></div>
+          <div class="pcamacts"><button class="btn pri big" type="button" id="pShoot">${CAM_ICON}Take photo${shots.length ? ` of page ${shots.length + 1}` : ""}</button>${shots.length ? `<button class="btn" type="button" id="pDone">Done</button>` : ""}</div>`;
+        const v = box.querySelector("#pVid"); v.srcObject = pstream; v.play().catch(() => {});
+        box.querySelector("#pShoot").onclick = () => { if (!v.videoWidth) return; shots.push(toCanvas(v, v.videoWidth, v.videoHeight)); upPdf = null; if (shots.length >= MAXP) camOff(); paint(); if (!pstream) d.querySelector("#pN").focus(); };
+        const dn = box.querySelector("#pDone"); if (dn) dn.onclick = () => { camOff(); paint(); d.querySelector("#pN").focus(); };
+        return;
+      }
+      if (upPdf) { box.innerHTML = `<div class="pgot"><b>Resume PDF ready</b><button class="btn" type="button" id="pAgain">Take a photo instead</button></div>`; box.querySelector("#pAgain").onclick = () => { upPdf = null; openCam(); }; return; }
+      if (shots.length) {
+        box.innerHTML = `<div class="pthumbs">${shots.map((c, i) => `<figure><img src="${c.toDataURL("image/jpeg", 0.5)}" alt="Page ${i + 1} of the resume"><figcaption>Page ${i + 1} <button class="lnk" type="button" data-rm="${i}">Remove</button></figcaption></figure>`).join("")}</div>
+          <div class="pcamacts">${shots.length < MAXP ? `<button class="btn" type="button" id="pMore">${CAM_ICON}Add a page</button>` : ""}<button class="btn" type="button" id="pRe">Retake</button></div>`;
+        box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { shots.splice(+b.dataset.rm, 1); paint(); });
+        const m = box.querySelector("#pMore"); if (m) m.onclick = openCam;
+        box.querySelector("#pRe").onclick = () => { shots = []; openCam(); };
+        return;
+      }
+      box.innerHTML = `<button class="btn pri camgo big" type="button" id="pCam">${CAM_ICON}Take a photo of the resume</button><button class="lnk pup" type="button" id="pUp">Upload a photo or PDF instead</button>`;
+      box.querySelector("#pCam").onclick = openCam; box.querySelector("#pUp").onclick = () => file.click();
+    }
+    async function openCam(){
+      err("");
+      if (!canCam()) { paint(); return file.click(); }
+      try { pstream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+      catch (e) { pstream = null; paint(); return err(e && e.name === "NotAllowedError" ? "Camera access was blocked. Allow the camera for this site in your browser settings, or use Upload a photo or PDF instead." : "Your camera isn't available right now. Use Upload a photo or PDF instead."); }
+      paint();
+    }
+    file.onchange = async (e) => {
+      const f = e.target.files[0]; file.value = ""; if (!f) return; err("");
       try {
-        if (files[0].type === "application/pdf") pdf = files[0];
-        else {
-          if (!window.jspdf) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "/vendor/jspdf-2.5.1.umd.min.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
-          const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
-          for (let i = 0; i < Math.min(files.length, 4); i++) {
-            const img = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = URL.createObjectURL(files[i]); });
-            const k = Math.min(1, 1700 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
-            const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-            const r = Math.min(612 / c.width, 792 / c.height); if (i) doc.addPage();
-            doc.addImage(c.toDataURL("image/jpeg", 0.72), "JPEG", (612 - c.width * r) / 2, (792 - c.height * r) / 2, c.width * r, c.height * r);
-          }
-          pdf = doc.output("blob");
-        }
-        if (pdf.size > 3 * 1024 * 1024) { pdf = null; return err("That's over 3 MB. Try one photo per page."); }
-        pages = files.length;
-        d.querySelector("#pShots").innerHTML = `<div class="pgot"><b>${pages === 1 ? "Resume photo ready" : pages + " pages ready"}</b><button class="btn" type="button" id="pAgain">Retake</button></div>`;
-        d.querySelector("#pAgain").onclick = () => d.querySelector("#pFile").click();
-        d.querySelector("#pSave").disabled = false; d.querySelector("#pN").focus();
+        if (f.type === "application/pdf") { if (f.size > 3 * 1024 * 1024) return err("That's over 3 MB. Take a photo instead."); upPdf = f; shots = []; }
+        else { if (shots.length >= MAXP) return; const img = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = URL.createObjectURL(f); }); shots.push(toCanvas(img, img.width, img.height)); upPdf = null; }
+        paint(); d.querySelector("#pN").focus();
       } catch { err("Couldn't read that photo. Try again."); }
     };
+    async function buildPdf(){
+      if (upPdf) return upPdf;
+      if (!window.jspdf) await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "/vendor/jspdf-2.5.1.umd.min.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+      const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
+      shots.forEach((c, i) => { const r = Math.min(612 / c.width, 792 / c.height); if (i) doc.addPage(); doc.addImage(c.toDataURL("image/jpeg", 0.72), "JPEG", (612 - c.width * r) / 2, (792 - c.height * r) / 2, c.width * r, c.height * r); });
+      return doc.output("blob");
+    }
+    d.addEventListener("close", camOff, { once: true });
     d.querySelector("#pX").onclick = () => d.close();
     d.querySelector("#pSave").onclick = async (ev) => {
       const b = ev.currentTarget, name = d.querySelector("#pN").value.trim();
       if (name.length < 2) return err("Add the student's name.");
       b.disabled = true; err("");
       try {
+        const pdf = await buildPdf();
+        if (pdf.size > 3 * 1024 * 1024) { b.disabled = false; return err("That's over 3 MB. Try fewer pages."); }
         const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, "")); r.onerror = bad; r.readAsDataURL(pdf); });
         const out = await biz.api({ action: "lead_paper", fair: fairNow(), pdf: b64, who: { name, email: d.querySelector("#pE").value.trim(), major: d.querySelector("#pM").value.trim(), grad: d.querySelector("#pY").value } });
         d.close();
@@ -458,7 +499,9 @@
         if (lead) { ST.last = { lead, viewing: true }; render(); toStudent(); } else render();
       } catch (e) { b.disabled = false; err(e.message); }
     };
+    paint();
     d.showModal();
+    openCam();
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-paper]")) paperOpen(); });
   function refOf(text){
