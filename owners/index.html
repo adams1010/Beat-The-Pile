@@ -80,7 +80,7 @@
     student: [
       ["Find jobs", [
         ["/", "Homepage", "Live job map, founding spots, newest internships and fairs coming up.", []],
-        ["/jobs/", "Jobs", "Every job we've proven, by major, place and type. Advisor picks show on top for your school.", []],
+        ["/jobs/", "Jobs", "Every job we've proven, by major, place and type. Career specialist picks show on top for your school.", []],
         ["/jobs/?mode=swipe", "Swipe jobs", "The same search as a swipe deck: right = Wishlist, up = apply.", []],
         ["/#quiz", "Match quiz", "Real openings near a ZIP, scored for a major, plus Jobs you may also like.", []],
         ["/majors/", "Every major", "All 109 quiz majors and the job areas each one maps to.", []],
@@ -93,10 +93,10 @@
         ["/guides/", "Internship guides", "15 guides for search engines and AI assistants (src/guides.mjs → scripts/build-seo.mjs).", []]]],
       ["Career fairs and school", [
         ["/fair/?school=" + VT, "Career Fair Mode", "Pick a fair, star companies, get a walking route, QR resume, notes and follow-ups.", []],
-        ["/picks/?school=" + VT, "From your advisors", "What students see: posts advisors sent to their major, with RSVP and Add to calendar.", []],
+        ["/picks/?school=" + VT, "Outreach opportunities", "What students see: posts career specialists sent to their major, with RSVP and Add to calendar.", []],
         ["/pass/", "Fair Pass", "Students with no account share their resume at a booth in ~20 s (/pass/?co=<slug>&met=<fair>), set it up the night before (/pass/), or save it to an account after (?c= from the morning-after email).", []],
-        ["/checkin/", "Event check-in", "Where an advisor's door QR lands: the student taps Check in and Attended counts itself.", []],
-        ["/advisors/", "Advisor hub", "Advisors post to only the majors and class years they pick, see RSVPs, reach by major and companies at each fair. Owners can post too (labeled Beat the Pile team).", []],
+        ["/checkin/", "Event check-in", "Where a career specialist's door QR lands: the student taps Check in and Attended counts itself.", []],
+        ["/advisors/", "Career specialist hub", "Career specialists post to only the majors and class years they pick, see RSVPs, reach by major and companies at each fair. Owners can post too (labeled Beat the Pile team).", []],
         ["/clubs/", "Clubs & teams", "Clubs and design teams by school, every fact from the school's own pages.", []],
         ["/grad/", "Grad school paths", "Pre-med, PA, law, PhD: jobs that count, an hours log and a dated timeline.", []]]],
       ["A student's own stuff", [
@@ -128,9 +128,9 @@
     business: [
       ["Selling to employers", [
         ["/business/", "For employers (sales page)", "Hero, Already on Handshake?, before/after the fair, FAQ. Signed out view.", []],
-        ["/business/tour/", "Employer tour", "14 chapters with a Present button. ?for=school for advisors.", []],
+        ["/business/tour/", "Employer tour", "14 chapters with a Present button. ?for=school for career specialists.", []],
         ["/business/tour/?present=1", "Employer tour, present mode", "One chapter per screen, chapter menu at the bottom.", []],
-        ["/business/tour/?for=school&present=1", "School tour, present mode", "Advisors and professors first: Advisor picks, what students control.", []],
+        ["/business/tour/?for=school&present=1", "School tour, present mode", "Career specialists and professors first: Career specialist picks, what students control.", []],
         ["/business/packages/", "Packages", "What every company page includes, the 3 packages, 25 questions answered.", ["biz"]],
         ["/business/claim/", "Claim your page", "Look up any company we track: open jobs and student interest.", []]]],
       ["A company's account", [
@@ -154,7 +154,7 @@
         ["/business/admin/#emp", "Verify employers", "Approve, reject or remove company pages and recruiters. Every check shown.", ["own"]],
         ["/business/admin/#fbAdmin", "Reports & feedback", "Report a problem notes, contact form, Orbit reports, suspend.", ["own"]],
         ["/business/admin/#saAdmin", "School additions", "Fairs, clubs and career pages people sent. Approve with the source.", ["own"]],
-        ["/business/admin/#staffAdmin", "Verify faculty & staff", "Advisors and professors waiting. Approving lets them post Advisor picks.", ["own"]],
+        ["/business/admin/#staffAdmin", "Verify faculty & staff", "Career specialists and professors waiting. Approving lets them post Career specialist picks.", ["own"]],
         ["/business/admin/#heardAdmin", "How people found us", "Counts by source, Other notes, the one-time survey email.", ["own"]],
         ["/business/admin/#interestAdmin", "Student interest in a company", "Real follower + saver counts for outreach emails.", ["own"]],
         ["/business/admin/#myAccts", "Your accounts", "Duplicate sign-ins with your name. Delete the extras.", ["own"]]]],
@@ -173,7 +173,7 @@
     ["https://us.posthog.com/project/713300", "PostHog", "Site analytics (only after cookie consent)."],
     ["https://resend.com/emails", "Resend", "Every email the site sends."],
     ["https://claude.ai/artifact/XXm6c1oDEqbn2yeHQGQux1", "Beat the Pile HQ", "Tasks, Growth plan, work log, finances."],
-    ["https://claude.ai/artifact/1mQgCvRdSzhCGAcLeS6ZBt", "How-to guide", "How every side works (students, business, advisors, owners), demo scripts, what changed this week."],
+    ["https://claude.ai/artifact/1mQgCvRdSzhCGAcLeS6ZBt", "How-to guide", "How every side works (students, business, career specialists, owners), demo scripts, what changed this week."],
     ["https://claude.ai/artifact/GA54v4iztT1UJUJfzTDDQY", "Big-picture map", "Where we're going, the employer pitch, what to build."]];
   const ROBOTS = [
     ["Company Finder", "Finds each company's job board and proves it's theirs before any job shows.", "Nonstop, ~40-minute runs"],
@@ -189,7 +189,7 @@
     ["Careers Finder", "Looks for job-board links on parked companies' own sites.", "Sundays"],
     ["Emails", "Follow-up reminders, weekly job alerts, \"just opened\" emails, RSVP reminders.", "Daily"]];
   const TABS = [["start", "Start here"], ["present", "Present"], ["student", "Student site"], ["business", "Business site"], ["admin", "Admin & numbers"],
-    ["schools", "Schools & advisors"], ["robots", "Robots"], ["deploy", "How it goes live"], ["dash", "Dashboards"]];
+    ["schools", "Schools & career specialists"], ["robots", "Robots"], ["deploy", "How it goes live"], ["dash", "Dashboards"]];
 
   const tagHtml = (t) => t.map((x) => x === "in" ? '<span class="tag in">Student sign-in</span>' : x === "biz" ? '<span class="tag biz">Business account</span>' : '<span class="tag own">Owners only</span>').join("");
   const card = ([href, title, desc, tags]) => `<div class="lk"><div class="t"><b>${esc(title)}</b><code>${esc(href)}</code></div>${desc ? `<p>${esc(desc)}</p>` : ""}${tags.length ? `<div class="tags">${tagHtml(tags)}</div>` : ""}
@@ -200,15 +200,15 @@
 
   const VIEW = {
     start: () => `<h2>Start here</h2><p class="sub">Live numbers from the site, what shipped last, and the shortcuts you'll use most.</p>
-      <div class="tiles" id="tiles">${["Internships open", "Entry-level jobs", "Part-time & hourly", "Companies hiring", "Founding spots left", "Career fairs listed", "Schools with fairs", "Advisor picks at VT"].map((l) => `<div class="tile"><b>…</b><span>${l}</span></div>`).join("")}</div>
-      <div class="flow"><div class="card"><b>Presenting to an employer</b><p class="muted" style="margin:4px 0 10px">Tour in present mode, then the real packages page.</p><a class="btn pri" href="/business/tour/?present=1" target="_blank" rel="noopener">Start the employer tour</a><a class="steps" href="#present">See all 6 steps</a></div>
-        <div class="card"><b>Presenting to an advisor or professor</b><p class="muted" style="margin:4px 0 10px">School tour, then Advisor picks live.</p><a class="btn pri" href="/business/tour/?for=school&amp;present=1" target="_blank" rel="noopener">Start the school tour</a><a class="steps" href="#present">See all 5 steps</a></div>
-        <div class="card"><b>Showing a student</b><p class="muted" style="margin:4px 0 10px">Homepage, match quiz, Jobs, Career Fair.</p><a class="btn pri" href="/" target="_blank" rel="noopener">Open the homepage</a><a class="steps" href="#present">See all 6 steps</a></div></div>
+      <div class="tiles" id="tiles">${["Internships open", "Entry-level jobs", "Part-time & hourly", "Companies hiring", "Founding spots left", "Career fairs listed", "Schools with fairs", "Career specialist picks at VT"].map((l) => `<div class="tile"><b>…</b><span>${l}</span></div>`).join("")}</div>
+      <div class="flow"><div class="card"><b>Show an employer</b><p class="muted" style="margin:4px 0 10px">Straight to Business home, what a recruiter sees. Be on the Beat the Pile business account (your picture, Your accounts).</p><a class="btn pri" href="/business/home/" target="_blank" rel="noopener">Open Business home</a><a class="steps" href="#present">See all 7 steps</a></div>
+        <div class="card"><b>Show a career specialist or professor</b><p class="muted" style="margin:4px 0 10px">Straight to the Career specialist hub, what they see once they're verified.</p><a class="btn pri" href="/advisors/" target="_blank" rel="noopener">Open the Career specialist hub</a><a class="steps" href="#present">See all 6 steps</a></div>
+        <div class="card"><b>Show a student</b><p class="muted" style="margin:4px 0 10px">Homepage, match quiz, Jobs, Career Fair.</p><a class="btn pri" href="/" target="_blank" rel="noopener">Open the student homepage</a><a class="steps" href="#present">See all 5 steps</a></div></div>
       <div class="card"><b>What shipped last</b> <span class="muted">(from GitHub; every push to main goes live)</span><div id="commits"><p class="muted">Loading…</p></div></div>`,
-    present: () => `<h2>Present</h2><p class="sub">Click through in this order. Each link opens in a new tab so this list stays put. In present mode use the arrow keys or the chapter menu at the bottom.</p>
+    present: () => `<h2>Present</h2><p class="sub">Click through in this order. Each link opens in a new tab so this list stays put.</p>
       <div class="flow">
         <div class="card"><b>To an employer or recruiter</b><ol>
-          ${step("/business/tour/?present=1", "Employer tour, present mode", "One chapter per screen. Chapter 1: type their company name, it counts their open jobs live.")}
+          ${step("/business/home/", "Business home", "What a recruiter sees after sign-in: today's actions, their jobs, the next fair. On the Beat the Pile business account.")}
           ${step("/business/#handshake", "Already on Handshake?", "Keep Handshake, add us for the fair: 4 reasons.")}
           ${step("/business/packages/", "Packages", "What every company page includes, then the 3 packages and the Q&A.")}
           ${step("/business/claim/", "Claim your page", "Their real page: open jobs and how many students follow or saved them.")}
@@ -216,12 +216,11 @@
           ${step("/business/leads/", "Fair leads", "The list, stages, booth QR and Send a test lead.")}
           ${step("/business/results/", "Results", "Apply clicks, students met, and how many students have them on their fair plan. Save as PDF.")}
         </ol></div>
-        <div class="card"><b>To an advisor, professor or career center</b><ol>
-          ${step("/business/tour/?for=school&present=1", "School tour, present mode", "Starts with what their students get and Advisor picks.")}
+        <div class="card"><b>To a career specialist, professor or career center</b><ol>
+          ${step("/advisors/", "Career specialist hub", "What they see once verified. Post an event to only ME students live in front of them, then show Career fairs and Your students.")}
           ${step("/advisors/?setup=demo", "How they'd sign up", "The 4 setup screens with example values. Nothing is saved.")}
-          ${step("/advisors/", "Advisor hub", "Post an event to only ME students live in front of them, then show Career fairs and Your students.")}
           ${step("/picks/?school=" + VT, "What students see", "The post, I'm going, Add to calendar. It also lands in their weekly email.")}
-          ${step("/jobs/", "Jobs", "The Picked by your advisors strip sits at the top for their students.")}
+          ${step("/jobs/", "Jobs", "The Outreach opportunities strip sits at the top for their students.")}
           ${step("/fair/?school=" + VT, "Career Fair Mode", "Their own fairs, the walking route, the QR resume.")}
           ${step("/privacy/", "Privacy", "What students control and what we never do.")}
         </ol><p class="muted" style="margin:12px 0 0;font-size:13.5px">So they can post themselves: they sign up, then Profile, Edit, "Verify you work at your school". You approve them under Admin, Verify faculty & staff.</p></div>
@@ -231,20 +230,19 @@
           ${step("/jobs/", "Jobs", "Search, flip a card for the summary, try Swipe.")}
           ${step("/fair/?school=" + VT, "Career Fair Mode", "Star companies, get the route.")}
           ${step("/orbit/", "Orbit", "Classmates in their major and school.")}
-          ${step("/demo/", "Student demo tour", "When you can't sign in on their phone.")}
         </ol></div></div>`,
     student: () => `<h2>Student site</h2><p class="sub">Every page a student can reach. Pages marked Student sign-in need you signed in to your personal account.</p>${groups(PAGES.student)}`,
     business: () => `<h2>Business site</h2><p class="sub">Every employer page. Pages marked Business account open the business side: switch with your picture (top right), Your accounts. You both share the Beat the Pile business account.</p>${groups(PAGES.business)}`,
     admin: () => `<h2>Admin & numbers</h2><p class="sub">Owner-only tools. The admin page is one long page; these links jump straight to each section.</p>${groups(PAGES.admin)}`,
-    schools: () => `<h2>Schools & advisors</h2><p class="sub">How schools come in, and how an advisor starts posting picks.</p>
-      <div class="tiles"><div class="tile"><b id="sFairs">…</b><span>Career fairs listed</span></div><div class="tile"><b id="sSchools">…</b><span>Schools with fairs</span></div><div class="tile"><b id="sPicks">…</b><span>Advisor picks at VT now</span></div><div class="tile"><b>3,867</b><span>US colleges in the school picker</span></div></div>
+    schools: () => `<h2>Schools & career specialists</h2><p class="sub">How schools come in, and how a career specialist starts posting picks.</p>
+      <div class="tiles"><div class="tile"><b id="sFairs">…</b><span>Career fairs listed</span></div><div class="tile"><b id="sSchools">…</b><span>Schools with fairs</span></div><div class="tile"><b id="sPicks">…</b><span>Career specialist picks at VT now</span></div><div class="tile"><b>3,867</b><span>US colleges in the school picker</span></div></div>
       <div class="flow">
-        <div class="card"><b>An advisor starts posting picks</b><ol>
-          ${step("/advisors/", "They open the Advisor hub", "Signed out it explains the 4 steps. Send advisors this link, or the I work at a school card on sign-up.")}
-          ${step("/start/?role=advisor", "They make an account", "Any email. Then their school and role (advisor, professor, career center…).")}
+        <div class="card"><b>A career specialist starts posting picks</b><ol>
+          ${step("/advisors/", "They open the Career specialist hub", "Signed out it explains the 4 steps. Send career specialists this link, or the I work at a school card on sign-up.")}
+          ${step("/start/?role=advisor", "They make an account", "Any email. Then their school and role (career specialist, professor, career center…).")}
           ${step("/advisors/?setup=demo", "They verify on the hub", "A code to their school email, then their directory page. Open this link to click through the exact screens with nothing saved.")}
           ${step("/business/admin/#staffAdmin", "You approve them", "You both get an email the moment one is waiting (ADMIN_EMAILS). Open their directory page, then Approve. They get an email that their hub is on.")}
-          ${step("/advisors/#post", "They post", "To only the majors and years they pick. It shows on From your advisors, on Jobs, and in those students' weekly email.")}
+          ${step("/advisors/#post", "They post", "To only the majors and years they pick. It shows on Outreach opportunities, on Jobs, and in those students' weekly email.")}
         </ol></div>
         <div class="card"><b>A school's fairs and clubs</b><ol>
           ${step("/fair/", "Career Fair Mode", "Anyone can pick their school and press Add a fair at that school.")}
@@ -252,7 +250,7 @@
           ${step("/clubs/", "Clubs & teams", "Same Add flow for clubs.")}
         </ol></div>
         <div class="card"><b>Links to share</b><ol>
-          ${step("/picks/?school=" + VT, "VT Advisor picks", "Give advisors this link for Canvas or newsletters.")}
+          ${step("/picks/?school=" + VT, "VT Career specialist picks", "Give career specialists this link for Canvas or newsletters.")}
           ${step("/fair/?school=" + VT, "VT Career Fair Mode", "For class announcements before a fair.")}
           ${step("/business/tour/?for=school", "School tour", "Send to career centers before a meeting.")}
         </ol></div></div>`,

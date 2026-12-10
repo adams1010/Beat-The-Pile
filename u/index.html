@@ -803,7 +803,7 @@
         <p class="small muted" style="margin:-4px 0 10px">Recruit or work at a school? Earn a badge. Each one is checked by our team, so students and schools know it's real.</p>
         <div class="bdg-row"><div><b>Recruiter</b><div class="small muted">Shows "Recruiter · your company" and unlocks Find talent. Needs your work email.</div></div><div id="bdgRec" class="bdg-st">…</div></div>
         <div class="bdg-row"><div><b>Faculty &amp; staff</b><div class="small muted">Shows "Professor · your school" (or your role). Needs your school email and your page in the school's directory.</div></div>
-          <div class="bdg-st"><select id="f_staff" aria-label="Your role at school"><option value="">Not school staff</option>${STAFF_ROLES.map((r) => `<option${d.p.staff === r ? " selected" : ""}>${r}</option>`).join("")}</select></div></div>
+          <div class="bdg-st"><select id="f_staff" aria-label="Your role at school"><option value="">Not school staff</option>${STAFF_ROLES.map((r) => `<option value="${r}"${d.p.staff === r ? " selected" : ""}>${r === "Academic advisor" ? "Career specialist" : r}</option>`).join("")}</select></div></div>
         ${d.p.staff ? `<div class="stv" id="staffVerify" aria-live="polite"></div>` : ""}
       </section>
       <section class="card"><h2>Basics</h2>
