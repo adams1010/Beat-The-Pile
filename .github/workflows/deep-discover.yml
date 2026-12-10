@@ -8,6 +8,8 @@ on:
     inputs:
       args: { description: "e.g. --dry --limit=15", required: false, default: "--limit=60" }
 concurrency: { group: deep-discover, cancel-in-progress: false }
+# Dec 10 (security): the GitHub token in this run can only read the repo (this run never pushes)
+permissions: { contents: read }
 jobs:
   run:
     runs-on: ubuntu-24.04

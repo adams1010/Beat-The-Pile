@@ -1,4 +1,4 @@
-/* built from src/home.jsx 983d9e9791290b68 — do not edit; run node scripts/build-home.mjs */
+/* built from src/home.jsx effae5f66e190116 — do not edit; run node scripts/build-home.mjs */
 const {
   useState,
   useEffect,
@@ -6222,7 +6222,8 @@ function App() {
       const pdfjs = await loadPdfJs();
       const buf = await file.arrayBuffer();
       const pdf = await pdfjs.getDocument({
-        data: buf
+        data: buf,
+        isEvalSupported: false
       }).promise;
       let out = "";
       for (let i = 1; i <= pdf.numPages; i++) {

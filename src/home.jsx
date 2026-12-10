@@ -2403,7 +2403,7 @@ function App(){
     if(name.endsWith(".pdf")||file.type==="application/pdf"){
       const pdfjs=await loadPdfJs();
       const buf=await file.arrayBuffer();
-      const pdf=await pdfjs.getDocument({data:buf}).promise;
+      const pdf=await pdfjs.getDocument({data:buf,isEvalSupported:false}).promise;
       let out="";
       for(let i=1;i<=pdf.numPages;i++){
         const page=await pdf.getPage(i);
