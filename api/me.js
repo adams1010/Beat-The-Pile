@@ -60,6 +60,7 @@ import { runBizRecap, bizRecapAction } from "../lib/bizmail.js";
 import { postedInfo } from "../lib/dates.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
+import { notifyMet } from "../lib/fairmet.js";
 import { runAlerts, cleanMajor, cleanStates, buildAlert, freshListings, matchesFor, defaultAlertMajor } from "../lib/alerts.js";
 import { dueFollowUps } from "../lib/followups.js";
 import { botOn, logRun } from "../lib/bots.js";
@@ -202,7 +203,7 @@ const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().
 function cleanNote(n) {
   const iso = (v) => { if (v == null || v === "") return null; const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
   return {
-    id: /^[a-z0-9-]{6,40}$/i.test(n?.id || "") ? n.id : crypto.randomUUID(),
+    id: /^[a-z0-9-]{6,40}$/i.test(n?.id || "") || /^met-[a-z0-9-]{1,30}$/i.test(n?.id || "") ? n.id : crypto.randomUUID(),
     company: clean(n?.company, 100),
     companyId: clean(n?.companyId, 80) || null,
     fair: clean(n?.fair, 80) || null,
@@ -214,6 +215,9 @@ function cleanNote(n) {
     talkedAt: iso(n?.talkedAt) || new Date().toISOString(),
     followUpAt: iso(n?.followUpAt),
     done: n?.done === true,
+    // Dec 10: a conversation a recruiter's scan added (lib/fairmet.js). Kept through the student's edits.
+    ...(n?.src === "scan" ? { src: "scan", seen: n?.seen === true } : {}),
+    ...(n?.scanned === true ? { scanned: true } : {}),
   };
 }
 
@@ -831,7 +835,7 @@ export default async function handler(req, res) {
     if (action === "lead_scan" || action === "leads" || action === "lead_update" || action === "leads_push" || action === "ats_save" || action === "ats_test" || action === "leads_message" || action === "leads_today" || action === "biz_results" || action === "biz_schools" || action === "lead_resume" || action === "scorecard_get" || action === "scorecard_save" || action === "iv_create" || action === "iv_close" || action === "lead_paper") {
       if (!(await rateOk(`biz:${uid}`, 60, 120))) return res.status(429).json({ error: "Slow down a little and try again" });
       try {
-        const deps = { clerkUser, signedLink, rateOk };
+        const deps = { clerkUser, signedLink, rateOk, onMet: (sid, info) => notifyMet(sid, info, { mutate, sendEmail, emailFor, rateOk }) };
         const out = action === "lead_scan" ? await leadScan(uid, body || {}, deps) : action === "leads" ? await leadsList(uid)
           : action === "lead_update" ? await leadUpdate(uid, body || {}) : action === "leads_push" ? await leadsPush(uid, body || {}, deps)
           : action === "leads_message" ? await leadsMessage(uid, body || {}, deps) : action === "leads_today" ? await leadsToday(uid, body || {})
@@ -1154,6 +1158,13 @@ Rules: under 130 words. Warm but professional, not over the top. Mention one or 
 Reply with ONLY this JSON: {"subject": "...", "body": "..."}`;
       const j = parseJson(await claude(prompt, 600, "followup_email"));
       return res.status(200).json({ subject: clean(j.subject, 160), body: String(j.body || "").slice(0, 2000) });
+    }
+
+    // ── Career fair: "Not now" on a scan nudge (bell / banner / Follow-ups) ──
+    if (action === "met_seen") {
+      const ids = new Set((Array.isArray(body.ids) ? body.ids : [body.id]).map(String).filter((x) => /^met-[a-z0-9-]{1,30}$/i.test(x)).slice(0, 50));
+      if (!ids.size) return res.status(400).json({ error: "Bad request" });
+      return send(await mutate(uid, (row) => ({ fair_notes: (Array.isArray(row.fair_notes) ? row.fair_notes : []).map((n) => ids.has(n.id) ? { ...n, seen: true } : n) })));
     }
 
     // ── Career fair: conversation notes ──

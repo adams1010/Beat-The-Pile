@@ -1,6 +1,15 @@
 {
  "_about": "Spanish UI strings (Nov 2026). Key = the English text exactly as shown (whitespace collapsed). Used by /i18n.js when the student picks Español. Job titles, company names and places are data and stay as-is.",
  "strings": {
+  "Write my notes": "Escribir mis notas",
+  "Write notes": "Escribir notas",
+  "Congrats on talking to": "Felicidades por hablar con",
+  "Reflect on the conversation while it's fresh": "Reflexiona sobre la conversación mientras la tienes fresca",
+  "Reflect on the conversation while it's fresh: who you met, what they said, what to follow up on.": "Reflexiona sobre la conversación mientras la tienes fresca: con quién hablaste, qué te dijeron y qué seguimiento hacer.",
+  "Career fair conversations": "Conversaciones en ferias de empleo",
+  "Reflect now": "Reflexionar ahora",
+  "Open notes": "Abrir notas",
+  "From Career Fair Mode": "Desde el modo feria de empleo",
 "Beat the Pile isn't sending emails right now, so there's nothing to turn on or off here yet.": "Beat the Pile no está enviando correos ahora mismo, así que aún no hay nada que activar o desactivar aquí.",
 "Export to Excel": "Exportar a Excel",
 "Export these to Excel": "Exportar estos a Excel",

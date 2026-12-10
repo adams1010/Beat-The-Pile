@@ -71,6 +71,9 @@
   .spk .linkish{font:inherit;background:none;border:0;padding:0;color:var(--green);font-weight:600;text-decoration:underline;cursor:pointer}
   .spk details summary{cursor:pointer;font-weight:600;color:var(--navy);margin:6px 0 10px}
   .spk .foot{margin:12px 0 0;font-size:13px;color:var(--muted)}.spk .foot a{color:var(--green);font-weight:600}
+  .fu.met{border:2px solid var(--green)}
+  .mettag{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:#4A7000;background:#F2FADF;border-radius:6px;padding:2px 8px}
+  .metask{margin-top:10px;background:#F2FADF;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45}
   nav.tabs{display:flex;gap:4px;margin-top:14px}
   nav.tabs button{flex:1;font:inherit;font-size:14px;font-weight:700;color:#CBD5E1;background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 4px;cursor:pointer;position:relative}
   nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--green)}
@@ -385,6 +388,12 @@
       else if (!S.school) renderSchoolPick(); }   // their school has no fairs with us yet: the picker says so
     renderAll();
     if (S.user && S.draft) { const d = S.draft; S.draft = null; openNote(d.company, d.companyId, d); }
+    // Dec 10: /fair/?tab=follow&note=met-123 (the bell, banner and email after a recruiter scanned you) opens that conversation
+    const q1 = new URLSearchParams(location.search), nid = q1.get("note");
+    if (S.user && nid && !S.noteOpened) { S.noteOpened = true; const n = (S.me.notes || []).find((x) => x.id === nid);
+      document.querySelector('nav.tabs button[data-tab="follow"]')?.click();
+      if (n) { document.getElementById("note-" + nid)?.scrollIntoView({ block: "center" }); openNote(n.company, n.companyId, n); } }
+    else if (q1.get("tab") === "follow" && !S.tabOpened) { S.tabOpened = true; document.querySelector('nav.tabs button[data-tab="follow"]')?.click(); }
   }
   function signIn(why){ if (!S.clerk) return toast("Sign-in is unavailable right now"); if (why) toast(why); S.clerk.openSignIn(); }
   function renderAcct(){
@@ -939,8 +948,11 @@ ${me}${email ? "\n" + email : ""}`;
     el.innerHTML = notes.map((n) => {
       const [k, label] = fuState(n), d = S.polished[n.id] || draft(n);
       const mail = `mailto:${encodeURIComponent(n.contactEmail || "")}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
-      return `<div class="card fu ${k}" data-id="${esc(n.id)}">
+      const reflect = n.src === "scan" && !String(n.said || "").trim() && !n.contact;
+      return `<div class="card fu ${k}${reflect ? " met" : ""}" data-id="${esc(n.id)}" id="note-${esc(n.id)}">
         <div class="row" style="justify-content:space-between"><strong style="color:var(--navy);font-size:17px">${esc(n.company)}</strong><span class="status ${k}">${esc(label)}</span></div>
+        ${n.src === "scan" || n.scanned ? `<div class="mettag">${esc(n.company)} scanned your QR</div>` : ""}
+        ${reflect ? `<div class="metask"><b>Congrats on talking to ${esc(n.company)}!</b> Reflect on the conversation while it's fresh: who you met, what they said, what to follow up on.<div class="row" style="margin-top:8px"><button class="btn go edit">Write my notes</button></div></div>` : ""}
         <div class="muted small">${esc([n.contact, n.fair, "talked " + when(n.talkedAt), { great: "", good: "", meh: "" }[n.feel]].filter(Boolean).join(" · "))}</div>
         ${n.roles ? `<div class="small" style="margin-top:6px"><b>Roles:</b> ${esc(n.roles)}</div>` : ""}
         ${n.said ? `<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(n.said)}</div>` : ""}

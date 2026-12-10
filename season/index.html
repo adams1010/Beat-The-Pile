@@ -94,7 +94,7 @@
   .fu h2{font-size:16px;margin:0}.fu h2 i{font-style:normal;background:var(--amber-light);color:var(--amber);border-radius:999px;padding:1px 8px;font-size:12.5px;margin-left:4px}
   .fuhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fuhead .muted{font-size:13px}
   .furow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
-  .furow .btn{flex-shrink:0}.muted{color:var(--muted)}
+  .furow .btn{flex-shrink:0}.furow>span{min-width:0}.muted{color:var(--muted)}
   .remind{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rbtns{display:flex;gap:8px;align-items:center}
   .tog{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--green)}
 </style>
@@ -205,6 +205,18 @@
       <div class="acts">${acts}${a.url ? `<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}<button class="btn ghost" data-del>Remove</button></div></div>`;
   }
 
+  // Dec 10: companies you talked to at career fairs (Career Fair notes; a recruiter's scan adds one by itself, lib/fairmet.js)
+  function metCard(){
+    const notes = (S.me.notes || []).slice().sort((a, b) => Date.parse(b.talkedAt) - Date.parse(a.talkedAt));
+    if (!notes.length) return "";
+    const open = (n) => `/fair/?tab=follow&note=${encodeURIComponent(n.id)}`;
+    const empty = (n) => !String(n.said || "").trim() && !n.contact;
+    const todo = notes.filter((n) => n.src === "scan" && empty(n) && !n.done).length;
+    return `<section class="card fu met"><div class="fuhead"><h2>Career fair conversations <i>${notes.length}</i></h2><span class="muted">${todo ? `${todo} waiting for your notes` : "From Career Fair Mode"}</span></div>
+      ${notes.slice(0, 6).map((n) => `<div class="furow"><span><b>${esc(n.company)}</b> <span class="muted">· ${esc([n.fair, n.src === "scan" || n.scanned ? "scanned your QR" : "", daysAgo(n.talkedAt) ? daysAgo(n.talkedAt) + " days ago" : "today"].filter(Boolean).join(" · "))}</span></span>
+        <a class="btn${n.src === "scan" && empty(n) && !n.done ? " go" : ""}" href="${open(n)}">${n.src === "scan" && empty(n) && !n.done ? "Reflect now" : n.done ? "Followed up" : "Open notes"}</a></div>`).join("")}
+      ${notes.length > 6 ? `<p class="muted" style="margin:8px 0 0;font-size:13px"><a href="/fair/?tab=follow">See all ${notes.length} in Career Fair follow-ups</a></p>` : ""}</section>`;
+  }
   function render(){
     const el = $("#app");
     if (!S.user) {
@@ -246,6 +258,7 @@
       </div>
       ${st.speed != null ? (st.speed <= 3 ? `<div class="nudge good"><span><b>Early bird.</b> You apply ${st.speed < 1 ? "the same day" : `about ${st.speed.toFixed(1)} days`} after a job posts, before most of the pile shows up.</span></div>`
         : `<div class="nudge"><span>You apply about <b>${st.speed.toFixed(1)} days</b> after a job posts. Popular postings fill fast, so try to get in within 3 days. <a href="/radar/">Opening Radar</a> tells you when companies open.</span></div>`) : ""}
+      ${metCard()}
       ${stale.length ? `<section class="card fu"><div class="fuhead"><h2>Follow-ups due <i>${stale.length}</i></h2><span class="muted">Applied 5+ days ago, no update yet</span></div>
         ${stale.slice(0, 6).map((a) => `<div class="furow" data-fu="${esc(a.id)}"><span><b>${esc(a.company)}</b> <span class="muted">· ${esc(a.title || "Internship")} · ${daysAgo(a.appliedAt)} days ago</span></span><button class="btn" data-fudone>I followed up</button></div>`).join("")}
         ${stale.length > 6 ? `<p class="muted" style="margin:8px 0 0;font-size:13px">+${stale.length - 6} more in Applied</p>` : ""}

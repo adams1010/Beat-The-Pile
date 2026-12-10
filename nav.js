@@ -914,7 +914,7 @@ html,body{overflow-x:clip}`;
     try {
       const t = await C.session.getToken(); if (!t) return;
       const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "orbit_count" }) });
-      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (j.schoolId) { try { localStorage.setItem("btp_school_id", j.schoolId); } catch {} } else if (j.schoolName) { try { localStorage.setItem("btp_school_name", j.schoolName); } catch {} } SCH.paint(); if (j.needsSchool) askSchool(C); }
+      if (r.ok) { const j = await r.json(); window.btpOrbitBadge(j.n); if (!BIZ && Array.isArray(j.met)) metBanner(j.met, C); if (j.schoolId) { try { localStorage.setItem("btp_school_id", j.schoolId); } catch {} } else if (j.schoolName) { try { localStorage.setItem("btp_school_name", j.schoolName); } catch {} } SCH.paint(); if (j.needsSchool) askSchool(C); }
     } catch {} finally { badgeBusy = false; }
   }
   // Nov 10: a student (or school staff) with no school on file goes to the quick school step once per visit,
@@ -924,6 +924,27 @@ html,body{overflow-x:clip}`;
     if (!["student", "educator"].includes(role) || /^\/(start|u|privacy|business|co)\b/.test(path)) return;
     try { if (sessionStorage.getItem("btp_school_skip")) return; } catch {}
     location.href = "/start/?school=1&next=" + encodeURIComponent(location.pathname + location.search + location.hash);
+  }
+  // Dec 10: a recruiter scanned you at a fair (lib/fairmet.js). One banner per conversation, on whatever page you're on:
+  // the web stand-in for the app's push notification (same words). "Not now" stops the nudge everywhere (met_seen).
+  function metBanner(list, C){
+    let shown = []; try { shown = JSON.parse(localStorage.getItem("btp_met_shown") || "[]"); } catch {}
+    const m = list.find((x) => !shown.includes(x.id)); if (!m || document.getElementById("btpMet")) return;
+    if (/[?&](note=|tab=follow)/.test(location.search)) return;   // already looking at it in Career Fair follow-ups
+    try { localStorage.setItem("btp_met_shown", JSON.stringify(shown.concat(m.id).slice(-60))); } catch {}
+    if (!document.getElementById("btpMetCss")) { const st = document.createElement("style"); st.id = "btpMetCss"; st.textContent = `
+#btpMet{position:fixed;left:16px;bottom:16px;z-index:70;max-width:380px;width:calc(100% - 32px);background:#060A2C;color:#fff;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border:2px solid #B0F701}
+#btpMet .mi{flex:none;width:36px;height:36px;border-radius:50%;background:#B0F701;color:#060A2C;display:grid;place-items:center}#btpMet .mi svg{width:20px;height:20px}
+#btpMet .mt{min-width:0;flex:1}#btpMet b{display:block;font-size:15px;line-height:1.3}#btpMet p{margin:4px 0 10px;font-size:13.5px;color:#CBD5E1;line-height:1.45}
+#btpMet .mb{display:flex;gap:8px;flex-wrap:wrap}#btpMet a{background:#B0F701;color:#060A2C;font-weight:600;font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px}
+#btpMet button{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid #3A4466;border-radius:999px;padding:8px 14px;cursor:pointer}
+@media (max-width:640px){#btpMet{bottom:calc(74px + max(8px, calc(env(safe-area-inset-bottom,0px) - 12px)));left:12px;width:calc(100% - 24px)}}`; document.head.appendChild(st); }
+    const el = document.createElement("div"); el.id = "btpMet"; el.setAttribute("role", "status");
+    const more = list.length > 1 ? ` <span data-noi18n>(+${list.length - 1})</span>` : "";
+    el.innerHTML = `<span class="mi">${svg("fair")}</span><div class="mt"><b>Congrats on talking to <span data-noi18n>${bellEsc(m.company)}</span>!${more}</b><p>Reflect on the conversation while it's fresh: who you met, what they said, what to follow up on.</p><div class="mb"><a href="${bellEsc(m.url)}">Write my notes</a><button type="button">Not now</button></div></div>`;
+    el.querySelector("button").onclick = async () => { el.remove();
+      try { const t = await C.session.getToken(); await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "met_seen", id: m.id }) }); sessionStorage.removeItem("btp_orbit_n"); orbitBadge(C, true); } catch {} };
+    document.body.appendChild(el);
   }
   // The bell's list: people asking to join your orbit, then your newest conversations (orbit_inbox). Loaded when it opens.
   let BELL_C = null;
@@ -940,6 +961,8 @@ html,body{overflow-x:clip}`;
       const chat = (k) => (BIZ ? "/business/messages/?chat=" : "/orbit/?chat=") + encodeURIComponent(k);
       const asks = cnt.asks || 0, th = (inb.threads || []).slice(0, 8);
       let h = "";
+      const met = BIZ ? [] : (cnt.met || []);
+      if (met.length) h += `<div class="bellsec">Career fair</div>` + met.map((m) => `<a class="bi unread" role="menuitem" href="${bellEsc(m.url)}"><span class="me" style="background:#060A2C;color:#B0F701">${svg("fair")}</span><span class="t"><b>Congrats on talking to <span data-noi18n>${bellEsc(m.company)}</span>!</b><small>Reflect on the conversation while it's fresh${m.at ? " · " + bellAgo(m.at) : ""}</small></span><span class="go">Write notes</span></a>`).join("");
       if (asks) h += `<div class="bellsec">Orbit requests</div><a class="bi" role="menuitem" href="${BIZ ? "/business/orbit/" : "/orbit/#requests"}"><span class="me" style="background:#060A2C;color:#B0F701">${asks >= 10 ? "9+" : asks}</span><span class="t"><b>${asks === 1 ? "1 person wants" : asks + " people want"} to join your orbit</b><small>Accept to message each other</small></span><span class="go">Review</span></a>`;
       h += `<div class="bellsec">Messages</div>` + (th.length ? th.map((x) => `<a class="bi${x.unread ? " unread" : ""}" role="menuitem" href="${chat(x.key)}">${bellAv(x)}<span class="t"><b data-noi18n>${bellEsc(x.name)}</b><small data-noi18n>${x.last && x.last.mine ? "You: " : ""}${bellEsc(x.last ? x.last.body : "")}${x.last ? " · " + bellAgo(x.last.at) : ""}</small></span></a>`).join("")
         : `<p class="bellnone">No messages yet. ${BIZ ? "Find students on Talent and say hi." : "Bring someone into your orbit, then say hi."}</p>`);
