@@ -91,7 +91,7 @@
   const qs = new URLSearchParams(location.search);
   let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], sel = qs.get("fair") || (() => { try { return localStorage.getItem("btp_pkg_fair") || ""; } catch { return ""; } })();   // Dec 2: your last pick stays until you change it
   const today = new Date().toISOString().slice(0, 10);
-  const money = (n) => "$" + Number(n).toLocaleString();
+  const money = (n) => P && P.priceLabel ? P.priceLabel : "$" + Number(n).toLocaleString();   // Dec 10 (Adam): prices show "TBD" while packages.json has priceLabel
   const upcoming = () => FAIRS.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const fairOf = (id) => FAIRS.find((f) => f.id === id);
   const schoolFairs = (f) => f ? upcoming().filter((x) => x.school === f.school && x.term === f.term) : [];
@@ -130,9 +130,9 @@
     const left = (t) => lim(t) ? Math.max(0, lim(t) - spotTaken) : null;
     const seasonMath = (t) => {
       if (!feat || n < 2) return `${sf.length ? "1 fair" : "No fairs"} listed at ${esc(f.school)} this term so far. Fairs the school adds later in the term are included.`;
-      return `<b>Pays for itself at 2 fairs.</b> Featured at 2 fairs: <s>${money(feat.price * 2)}</s><br>Covers all ${n} ${esc(f.school)} fairs listed this term, plus any added later.`;
+      return `<b>Pays for itself at 2 fairs.</b>${P.priceLabel ? "" : ` Featured at 2 fairs: <s>${money(feat.price * 2)}</s>`}<br>Covers all ${n} ${esc(f.school)} fairs listed this term, plus any added later.`;
     };
-    const perStudent = (t) => t.scope === "fair" && going >= 50 ? `<p class="math"><b>$${(t.price / going).toFixed(2)}</b> per student going (${going.toLocaleString()} said they're going, live count)</p>` : "";
+    const perStudent = (t) => !P.priceLabel && t.scope === "fair" && going >= 50 ? `<p class="math"><b>$${(t.price / going).toFixed(2)}</b> per student going (${going.toLocaleString()} said they're going, live count)</p>` : "";
     const prev = (t) => t.id === "spotlight"
       ? `<div class="prev" aria-hidden="true"><p class="ph">What students see</p><div class="sp"><span class="on"></span><span></span><span></span></div><div class="rw"><span></span><span></span><span></span><span></span></div><div class="bar"></div><div class="bar"></div></div>`
       : t.scope === "school"
@@ -152,7 +152,7 @@
       ${f ? `<div class="tiersh"><h2>Packages: be the booth students plan around</h2><p>Paid placement on ${esc(f.name)}'s page in Career Fair Mode, where students decide which booths to visit. Priced per fair, no annual contract.</p></div>
       <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}" id="tier-${esc(t.id)}">${isRec ? `<span class="tag">${t.id === qs.get("tier") ? "You picked this" : t.scope === "school" ? "Best value" : "Recommended"}</span>` : lim(t) ? `<span class="tag">Top 10% of the fair</span>` : ""}
         ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
-        <div class="price">${money(t.price)}<small>${esc(t.per)}</small></div>
+        <div class="price">${money(t.price)}<small>${P.priceLabel ? " " : ""}${esc(t.per)}</small></div>
         ${t.scope === "school" ? `<p class="math">${seasonMath(t)}</p>` : perStudent(t)}
         ${lim(t) ? `<p class="left${left(t) ? "" : " out"}">${left(t) ? `${left(t)} of ${lim(t)} Spotlight spots left at this fair` : `Sold out at this fair`}</p>` : `<p class="left">No limit: every company can have one</p>`}
         ${prev(t)}

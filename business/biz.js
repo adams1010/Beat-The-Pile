@@ -277,7 +277,7 @@
     if (!P || !(P.tiers || []).length) return;
     const t0 = today(), mine = ((FJ && FJ.featured) || []).filter((x) => o.slug && x.slug === o.slug && (!x.until || x.until >= t0));
     if (mine.some((x) => (x.fairs || []).includes(f.id) || (x.tier === "season" && String(x.school) === String(f.unitid || "")))) return;
-    const money = (n) => "$" + Number(n).toLocaleString();
+    const money = (n) => P.priceLabel || "$" + Number(n).toLocaleString();   // Dec 10: "TBD" while packages.json has priceLabel
     const href = (t) => `/business/packages/?fair=${encodeURIComponent(f.id)}&tier=${encodeURIComponent(t.id)}`;
     const live = [o.going ? `<b>${Number(o.going).toLocaleString()}</b> student${o.going === 1 ? " has" : "s have"} said they're going` : "",
       o.plan ? `<b>${Number(o.plan).toLocaleString()}</b> already ha${o.plan === 1 ? "s" : "ve"} you on their plan` : ""].filter(Boolean).join(" · ");
