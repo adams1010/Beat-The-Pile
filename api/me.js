@@ -42,6 +42,7 @@
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
 //   GET|POST /api/me?heard=<token> (no sign-in)    → the one-time "How did you find us?" email link (/heard/): GET = valid?, POST {src, detail} records it
+//   POST /api/me?clerkmail=1 (Svix-signed)          → Clerk email.created webhook: sign-in codes sent by Postmark/Resend (lib/maildeliver.js)
 //   GET  /api/me?r=<token>   (no sign-in)          → the QR target: redirects to the resume if sharing is on
 //                                                    (vercel.json maps /r/<token> here)
 // Requires a genuine Clerk session token (signature-checked in lib/auth.js) for everything except ?r=.
@@ -58,6 +59,7 @@ import { officeAction, OFFICE_ACTIONS, checkinInfo, checkinDo, deleteCheckins } 
 import { runAdvisorDigest, advMailAction } from "../lib/advisormail.js";
 import { runBizRecap, bizRecapAction } from "../lib/bizmail.js";
 import { postedInfo } from "../lib/dates.js";
+import { clerkMailHook } from "../lib/maildeliver.js";
 import { isAuthorizedCron } from "../lib/db.js";
 import { runReminders, emailFor, sendEmail, buildEmail } from "../lib/remind.js";
 import { notifyMet } from "../lib/fairmet.js";
@@ -422,6 +424,10 @@ async function resumeRedirect(req, res) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  // Dec 10: Clerk's email.created webhook (sign-in codes through our own sender, lib/maildeliver.js). First, before anything reads the body.
+  if (req.method === "POST" && req.query?.clerkmail !== undefined) {
+    try { return await clerkMailHook(req, res); } catch (e) { console.warn("[clerkmail]", e.message); return res.status(500).json({ error: "Failed" }); }
+  }
   if (req.method === "GET" && req.query?.r !== undefined) {
     try { return await resumeRedirect(req, res); } catch { return res.status(503).send("Resume temporarily unavailable"); }
   }
