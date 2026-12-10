@@ -412,7 +412,7 @@
   fetch("/business/packages.json").then((r) => r.json()).then((p) => {
     $("#incl").innerHTML = (p.included || []).map((x) => `<div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div>`).join("");
     $("#tiers").innerHTML = (p.tiers || []).map((t) => `<div class="tier${t.id === "spotlight" ? " sp" : ""}"><b>${esc(t.name)}</b> <span class="pill">${esc(t.job || "")}</span>
-      <div class="pr">$${Number(t.price).toLocaleString()} <small>${esc(t.per || "")}</small></div>${t.share ? `<p><b>Only ${Math.round(t.share * 100)}% of a fair's employers.</b></p>` : `<p>No limit on how many companies.</p>`}<p>${esc(t.bestFor || "")}</p></div>`).join("");
+      <div class="pr">${p.priceLabel ? esc(p.priceLabel) : "$" + Number(t.price).toLocaleString()} <small>${esc(t.per || "")}</small></div>${t.share ? `<p><b>Only ${Math.round(t.share * 100)}% of a fair's employers.</b></p>` : `<p>No limit on how many companies.</p>`}<p>${esc(t.bestFor || "")}</p></div>`).join("");
   }).catch(() => { $("#tiers").innerHTML = `<p>See the <a href="/business/packages/">packages page</a> for prices.</p>`; });
   // live: how many fairs we list
   fetch("/fair/fairs.json").then((r) => r.json()).then((d) => { const f = d.fairs || [], s = new Set(f.map((x) => x.unitid || x.school).filter(Boolean)).size;

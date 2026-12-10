@@ -1,5 +1,7 @@
 {
   "_about": "Career fair packages. Nov 30 2026 (owner): Featured = the digital booth, no limit per fair. Spotlight = 10% of a fair's employers (`share`, at least `min` 3; Dec 8 owner, was a fixed 3; math in lib/spotlight.js), the main cards on top; the packages page counts Spotlight rows in fair/featured.json for that fair and shows Sold out at the limit. Campus season = Featured at every fair at one school for a semester, no limit, priced to pay for itself at 2 fairs (< 2x Featured, tests/packages-test.mjs). Prices are the owner's call; change them here. `roles` = jobs shown on the student card (fair/index.html renderFeatured). Put each Stripe Payment Link in `stripe` (https://buy.stripe.com/...). With no link the button sends an email to support instead. After paying, add the company to fair/featured.json so it shows on the student Career Fair page. Only promise what the site really does. Dec 1 (owner: packages must be very clear): `included` = what every verified company page gets with no package (shown above the tiers and in the side-by-side table), so it's obvious packages buy placement, not the booth tools.",
+  "priceLabel": "TBD",
+  "_priceLabel": "Dec 10 (Adam): every price shown on the site says this instead of the dollar amount. The `price` numbers below stay for the math/tests; delete priceLabel to show real prices again.",
   "contact": "support@beatthepile.com",
   "included": [
     {
