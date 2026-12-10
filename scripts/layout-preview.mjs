@@ -117,6 +117,26 @@ f.T("fair_leads").push({ id: 1, employer_key: EMP, student_id: USER, fair_id: "v
   f.T("fair_leads").push({ id: 2, employer_key: EMP, student_id: FRIEND, fair_id: "vt-construction-s27", via: "booth", shared: { name: "Christopher Abernathy-Kowalczyk", school: "Virginia Tech", major: "Civil Engineering" }, created_at: iso(9) });
 }
 
+// Dec 10 (HITT round 2): a HITT-style scorecard (3 scales + office ranking + words) and a few more sample leads, so the
+// sort chain, keyword tags, Excel export and the interview board have something real-looking to show. Test database only.
+{ const emp = f.T("employers").find((r) => r.clerk_user_id === EMP);
+  emp.profile.scorecard = { v: 1, name: "Booth card", layout: "side", relevant: ["construction", "contract", "estimat", "superintendent", "project engineer", "field engineer", "GC", "Procore"], fields: [
+    { id: "ov", type: "rating", scale: "stars5", label: "Overall", overall: true },
+    { id: "sk", type: "grid", scale: "num5", label: "How they did", rows: [{ id: "tech", label: "Technical" }, { id: "comm", label: "Communication" }, { id: "fit", label: "Fit with us" }] },
+    { id: "off", type: "rank", label: "Office preference", options: [{ id: "fc", label: "Falls Church, VA" }, { id: "ch", label: "Charleston, SC" }, { id: "fl", label: "Fort Lauderdale, FL" }, { id: "la", label: "Los Angeles, CA" }] },
+    { id: "nt", type: "note", label: "Notes" }] };
+  const xp = (title, org, when, desc = "", type = "internship") => ({ title, org, type, when, desc });
+  const S = [
+    ["Maya Okafor", "Building Construction", 2027, 5, ["ch", "fc"], { tech: "5", comm: "4", fit: "5" }, [xp("Project Engineer Intern", "Clark Construction", "2025-05 – 2025-08", "Procore RFIs, estimating takeoffs for a 9-story GC project"), xp("Field Engineer Co-op", "Skanska", "2026-01 – 2026-05", "superintendent support on site, construction schedules")]],
+    ["Jordan Patel", "Civil Engineering", 2028, 4, ["fc", "ch", "la"], { tech: "4", comm: "5", fit: "4" }, [xp("Estimating Intern", "Barton Malow", "2026-05 – 2026-08", "estimating and bid leveling")]],
+    ["Sofia Hernandez-Whitfield", "Construction Engineering and Management", 2027, 5, ["ch"], { tech: "4", comm: "4", fit: "5" }, [xp("Assistant Superintendent Intern", "Whiting-Turner Contracting", "2025-06 – 2025-08", "daily construction reports"), xp("Lifeguard", "Blacksburg Aquatic Center", "2023-06 – 2024-08", "", "parttime")]],
+    ["Ethan Brooks", "Mechanical Engineering", 2027, 3, ["la", "fl"], { tech: "3", comm: "3", fit: "4" }, [xp("Barista", "Starbucks", "2024-09 – Present", "", "parttime")]],
+    ["Priya Raman", "Building Construction", 2029, 4, ["fl", "ch"], { tech: "3", comm: "5", fit: "4" }, []]];
+  S.forEach(([name, major, gradYear, ov, off, sk, x], i) => f.T("fair_leads").push({ id: 10 + i, employer_key: EMP, student_id: "user_sample_" + i, fair_id: "vt-construction-s27", via: "scan", scans: 1,
+    rating: ov, stage: i === 0 ? "interview" : "new", created_at: iso(1 + i / 10), shared: { name, school: "Virginia Tech", major, gradYear, grad: "Spring " + gradYear, email: name.split(" ")[0].toLowerCase() + "@vt.edu", xp: x, ...(i === 0 ? { resume: "https://www.beatthepile.com/r/samplesample0000resume" } : {}) },
+    marks: { v: 1, pages: {}, card: { ov: String(ov), sk, off } } }));
+}
+
 // ── the real API handlers ──
 const HANDLERS = {};
 for (const name of fs.readdirSync(path.join(ROOT, "api"))) if (name.endsWith(".js")) HANDLERS[name.slice(0, -3)] = null;

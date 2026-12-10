@@ -88,6 +88,24 @@
   .bars2 .r{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px solid #EEF1F6}
   /* Dec 9 (HITT, after the VT fair: "year, major, prior internships, relevant work … location is big … scheduling next-day
      interviews took us three hours … how many of these did we hire"): more filters, tags on each lead, Who you met, interviews */
+  .sortbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-2px 0 12px}.sortbar>.small{font-weight:600;color:var(--muted)}
+  .sc{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:13px;max-width:100%}
+  .sc b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;margin-left:4px;flex:none}
+  .sc button{all:unset;cursor:pointer;padding:4px 8px;overflow-wrap:anywhere;min-width:0}.sc button:focus-visible{outline:2px solid var(--green)}.sc button.x{padding:4px 10px 4px 2px;color:var(--muted);font-size:15px;line-height:1}
+  .sortbar select{width:auto;max-width:100%;font-size:13px;padding:5px 8px;border-radius:999px}
+  .row2.hd .hs{all:unset;cursor:pointer;color:inherit;font-weight:600;display:inline-flex;gap:4px;align-items:center}.row2.hd .hs:hover,.row2.hd .hs:focus-visible{color:var(--ink);text-decoration:underline}
+  .row2.hd .hs.on{color:var(--ink)}.row2.hd .hs i{font-style:normal;font-size:11px}
+  .tag2.kw{background:#FFF6D6;color:#6B4E00}
+  .kwbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:13.5px}.kwbar .tag2{white-space:normal}
+  .lp .pg{position:relative;width:100%;max-width:820px}.lp .pg canvas{display:block}.lp .pg canvas.hl{position:absolute;inset:0;border:0;background:transparent;pointer-events:none;width:100%;height:100%}
+  .lp.nohl .pg canvas.hl{display:none}
+  .lp .xp2 p{margin:4px 0 0;font-size:13px;color:#2B3850;overflow-wrap:anywhere}
+  mark.kwm{background:#E4F7A8;color:inherit;border-radius:3px;padding:0 1px}
+  dialog.ivd .ivwho label{display:flex}dialog.ivd .ivwho input{width:auto}
+  .ivmode{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.ivmode label{display:flex!important;gap:8px;align-items:center;margin:0!important;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font-weight:600!important;cursor:pointer;flex:1 1 200px}
+  .ivmode label:has(input:checked){border-color:var(--green);background:var(--tint)}.ivmode input{width:auto!important;accent-color:var(--green)}.ivmode small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+  .asg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:6px 10px;align-items:center;margin-top:8px}.asg span{font-size:14px;overflow-wrap:anywhere}.asg select{font-size:14px!important;padding:6px 8px!important}.asg select.dup{border-color:#A3261A}
+  @media (max-width:480px){.asg{grid-template-columns:minmax(0,1fr)}.asg select{margin-bottom:6px}}
   .bar.more2{margin-top:-4px}.bar.more2 select{width:auto;max-width:100%}
   .bar .clr{all:unset;cursor:pointer;color:var(--green);font-size:13.5px;font-weight:600;text-decoration:underline}
   .tg3{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.tg3 .tag2{white-space:normal;overflow-wrap:anywhere;max-width:100%}
@@ -130,9 +148,24 @@
   const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: (() => { try { return localStorage.getItem("btp_leads_fair") || ""; } catch { return ""; } })(), status: "", min: 0, stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
     STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" },
     // Dec 9 (HITT): class year · major · experience · office preference · sort, remembered on this device (btp_leads_f)
-    gy: "", mj: "", xpf: "", off: "", sort: "new", rank: null, words: [], wordsFrom: "none", IV: [] };
-  try { const f = JSON.parse(localStorage.getItem("btp_leads_f") || "{}"); for (const k of ["gy", "mj", "xpf", "off", "sort"]) if (typeof f[k] === "string") S[k] = f[k]; if (+f.min) S.min = +f.min; } catch {}
-  const keepF = () => { try { localStorage.setItem("btp_leads_f", JSON.stringify({ gy: S.gy, mj: S.mj, xpf: S.xpf, off: S.off, sort: S.sort, min: S.min })); } catch {} };
+    gy: "", mj: "", xpf: "", off: "", sort: "new", sorts: null, rank: null, words: [], wordsFrom: "none", IV: [] };
+  try { const f = JSON.parse(localStorage.getItem("btp_leads_f") || "{}"); for (const k of ["gy", "mj", "xpf", "off", "sort"]) if (typeof f[k] === "string") S[k] = f[k]; if (+f.min) S.min = +f.min; if (Array.isArray(f.sorts)) S.sorts = f.sorts.filter((c) => c && typeof c.k === "string" && (c.d === 1 || c.d === -1)).slice(0, 3); } catch {}
+  const keepF = () => { try { localStorage.setItem("btp_leads_f", JSON.stringify({ gy: S.gy, mj: S.mj, xpf: S.xpf, off: S.off, sorts: S.sorts || [], min: S.min })); } catch {} };
+  // Dec 10 (HITT: "sort by several things at once", "a real Excel file", "highlight the keywords in their resume"):
+  // business/leadsort.js (sort chain), lib/xlsx.js (Excel), lib/scorecard.js (scales + word matching), loaded once
+  let LS = null, XL = null, SC = null;
+  const MODS = Promise.all([import("/business/leadsort.js"), import("/lib/xlsx.js"), import("/lib/scorecard.js")]).then(([a, b, c]) => { LS = a; XL = b; SC = c; }).catch(() => {});
+  const keys = () => LS ? LS.sortKeys(S.card, S.rank) : [];
+  const moText = (m) => { const y = Math.floor(m / 12), r = m % 12; return [y ? `${y} yr${y > 1 ? "s" : ""}` : "", r ? `${r} mo${r > 1 ? "s" : ""}` : ""].filter(Boolean).join(" ") || "1 mo"; };
+  const kwSum = (l) => (l.kw || []).reduce((n, [, c]) => n + c, 0);
+  const kwLine = (kw) => kw.map(([w, n]) => `${w}${n > 1 ? " ×" + n : ""}`).join(", ");
+  function marked(text, words){
+    const t = String(text || ""); if (!t || !SC || !words.length) return esc(t);
+    const hits = []; for (const w of words) { const re = SC.wordRe(w); let m; while ((m = re.exec(t))) { hits.push([m.index, m.index + m[0].length]); if (!m[0].length) re.lastIndex++; } }
+    hits.sort((a, b) => a[0] - b[0]); let out = "", at = 0;
+    for (const [a, b] of hits) { if (a < at) continue; out += esc(t.slice(at, a)) + `<mark class="kwm">${esc(t.slice(a, b))}</mark>`; at = b; }
+    return out + esc(t.slice(at));
+  }
   const yearOf = (l) => +(l.gradYear || (String(l.grad || "").match(/\b20\d\d\b/) || [])[0] || 0) || 0;
   const SORTS = { new: "Newest first", rating: "Highest rated", year: "Graduating soonest", name: "Name, A to Z" };
   const offOk = (l) => !S.off || (S.off.startsWith("1:") ? (l.prefs || [])[0] === S.off.slice(2) : (l.prefs || []).includes(S.off.slice(4)));
@@ -145,6 +178,8 @@
     const rel = relItems(l), bits = [];
     if (rel.length) bits.push(`<span class="tag2 rel" title="${esc(rel.map(xpLine).join("\n"))}">Relevant: ${esc(xpLine(rel[0]))}${rel.length > 1 ? ` +${rel.length - 1}` : ""}</span>`);
     else if (l.interned) bits.push(`<span class="tag2">Has had an internship</span>`);
+    if (l.relMo) bits.push(`<span class="tag2 rel" title="Months of relevant work on their profile (overlapping jobs counted once)">${esc(moText(l.relMo))} relevant</span>`);
+    if ((l.kw || []).length) bits.push(`<span class="tag2 kw" title="${esc(kwLine(l.kw))}">${kwSum(l)} keyword${kwSum(l) === 1 ? "" : "s"}</span>`);
     if ((l.prefs || []).length) bits.push(`<span class="tag2" title="${esc(S.rank ? S.rank.label : "Preference")}">${esc(l.prefs.slice(0, 3).map((x, i) => `${i + 1}. ${x}`).join(" · "))}${l.prefs.length > 3 ? " …" : ""}</span>`);
     const iv = ivTag(l); if (iv) bits.push(iv);
     return bits.length ? `<div class="tg3">${bits.join("")}</div>` : "";
@@ -155,36 +190,48 @@
   // Dec 6: the company's booth scorecard (lib/scorecard.js): its Overall question fills Rating, its first notes box fills Notes
   const ovF = () => S.card && S.card.fields.find((f) => f.type === "rating" && f.overall);
   const noteF = () => S.card && S.card.fields.find((f) => f.type === "note");
-  const shown = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
+  const filtered = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
     && (!S.gy || String(yearOf(l)) === S.gy) && (!S.mj || (l.major || "") === S.mj) && xpOk(l) && offOk(l)
-    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by, (l.xp || []).map(xpLine).join(" "), (l.prefs || []).join(" ")].join(" ").toLowerCase().includes(S.q.toLowerCase())))
-    .sort(S.sort === "rating" ? (a, b) => (b.rating || 0) - (a.rating || 0) || (b.relevant || 0) - (a.relevant || 0)
-      : S.sort === "year" ? (a, b) => (yearOf(a) || 9999) - (yearOf(b) || 9999) || (b.rating || 0) - (a.rating || 0)
-      : S.sort === "name" ? (a, b) => String(a.name).localeCompare(String(b.name)) : () => 0);
+    && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by, (l.xp || []).map(xpLine).join(" "), (l.prefs || []).join(" ")].join(" ").toLowerCase().includes(S.q.toLowerCase())));
+  const shown = () => LS ? LS.sortLeads(filtered(), S.sorts || [], keys()) : filtered();
   function moreBar(){
     const count = (f) => { const m = new Map(); for (const l of S.leads) { const k = f(l); if (k) m.set(k, (m.get(k) || 0) + 1); } return m; };
     const years = [...count((l) => yearOf(l) ? String(yearOf(l)) : "").keys()].sort();
     const majors = [...count((l) => l.major || "").entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
     const opt = (v, label, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(label)}</option>`;
-    const any = S.gy || S.mj || S.xpf || S.off || S.sort !== "new";
+    const any = S.gy || S.mj || S.xpf || S.off || (S.sorts || []).length;
     const R = S.rank;
     return `<div class="bar more2">
       ${years.length ? `<select id="gyF" aria-label="Class year"><option value="">Any class year</option>${years.map((y) => opt(y, "Class of " + y, S.gy)).join("")}</select>` : ""}
       ${majors.length ? `<select id="mjF" aria-label="Major"><option value="">Any major</option>${majors.map((m) => opt(m, m, S.mj)).join("")}</select>` : ""}
       <select id="xpF" aria-label="Experience">${opt("", "Any experience", S.xpf)}${opt("rel", "Relevant experience", S.xpf)}${opt("intern", "Has had an internship", S.xpf)}${opt("none", "No experience listed", S.xpf)}</select>
       ${R && R.options.length ? `<select id="offF" aria-label="${esc(R.label)}"><option value="">${esc(R.label)}: any</option><optgroup label="First choice">${R.options.map((o) => opt("1:" + o, "1st choice: " + o, S.off)).join("")}</optgroup><optgroup label="Any choice">${R.options.map((o) => opt("any:" + o, "Would go to " + o, S.off)).join("")}</optgroup></select>` : ""}
-      <select id="sortF" aria-label="Sort">${Object.entries(SORTS).map(([k, n]) => opt(k, "Sort: " + n, S.sort)).join("")}</select>
       ${any ? `<button type="button" class="clr" data-clrf>Clear filters</button>` : ""}</div>
+      ${sortBar()}
       ${S.xpf === "rel" ? `<p class="small muted" style="margin:-4px 0 10px">${S.wordsFrom === "none" ? `Relevant experience needs your words: set them in <a href="/business/scorecard/">Scorecard</a>, under Card settings.` : `Relevant = an internship or job on their profile that names ${esc(S.words.slice(0, 6).join(", "))}${S.words.length > 6 ? "…" : ""}. ${S.wordsFrom === "card" ? "Your words" : "Common words for " + esc(S.industry || "your industry")}: change them in <a href="/business/scorecard/">Scorecard</a>, under Card settings.`} Booth shares don't include experience.</p>` : ""}`;
   }
 
+  // the sort chain: "Sort by 1 Graduation, soonest first  2 Ranked Charleston, 1st choice first  + Then by…"
+  function sortBar(){
+    const K = keys(); if (!K.length) return "";
+    const C = S.sorts || [], used = new Set(C.map((c) => c.k));
+    const grp = (name, list) => { const o = list.filter((k) => !used.has(k.k)); return o.length ? `<optgroup label="${esc(name)}">${o.map((k) => `<option value="${esc(k.k)}">${esc(k.label)}</option>`).join("")}</optgroup>` : ""; };
+    const by = (f) => K.filter(f);
+    return `<div class="sortbar" role="group" aria-label="Sort"><span class="small">Sort by</span>
+      ${C.length ? C.map((c, i) => `<span class="sc"><b>${i + 1}</b><button type="button" data-sflip="${i}" title="Tap to flip the order">${esc(LS.sortText(c, K))}</button><button type="button" class="x" data-srm="${i}" aria-label="Stop sorting by ${esc((K.find((k) => k.k === c.k) || {}).label || "")}">×</button></span>`).join("") : `<span class="small muted" style="font-weight:400">Newest first</span>`}
+      ${C.length < 3 ? `<select id="sortAdd" aria-label="${C.length ? "Then sort by" : "Sort by"}"><option value="">${C.length ? "+ Then by…" : "+ Sort by…"}</option>
+        ${grp("Student", by((k) => ["name", "year", "major", "met", "stage"].includes(k.k)))}${grp("Experience", by((k) => k.k === "xp" || k.k === "kw"))}
+        ${grp("Your scorecard", by((k) => k.k === "rating" || /^[fg]:/.test(k.k)))}${grp(S.rank ? S.rank.label : "Ranking", by((k) => k.k.startsWith("o:")))}</select>` : ""}</div>`;
+  }
+  const hs = (k, label) => { const c = (S.sorts || [])[0], on = c && c.k === k, K = keys().find((x) => x.k === k);
+    return K ? `<button type="button" class="hs${on ? " on" : ""}" data-hsort="${k}" aria-label="Sort by ${esc(label)}">${esc(label)}${on ? `<i aria-hidden="true">${c.d === 1 ? "▲" : "▼"}</i>` : ""}</button>` : esc(label); };
   function render(){
     const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
     // fairs you have leads from, newest fair first, each as "Fair name · Feb 4 · School" (same labels everywhere on the business side)
     const fairs = fairList(S.leads.map((l) => l.fair));
     biz.head({ title: "Fair leads", sub: `Everyone you met at a career fair: students you scanned, students who shared from your booth QR and students who RSVP'd to your info sessions.${S.team > 1 ? ` Your whole team (${S.team} people) shares this list.` : ""} ${a ? (a.auto ? `New scans go straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`) : "Connect your ATS and every scan lands there."}`,
-      acts: `<a class="btn lime" href="/business/scan/">Scan students</a><button class="btn" type="button" data-csv>Export CSV</button>${a ? `<button class="btn" type="button" data-push>Send to ${esc(a.name)}</button>` : ""}` });
+      acts: `<a class="btn lime" href="/business/scan/">Scan students</a><button class="btn" type="button" data-xlsx>Export to Excel</button><button class="btn" type="button" data-csv>CSV</button>${a ? `<button class="btn" type="button" data-push>Send to ${esc(a.name)}</button>` : ""}` });
     $("main").innerHTML = `${S.msg ? `<div class="banner ok">${esc(S.msg)}</div>` : ""}
       <div class="tiles four">
         <div class="tile"><b>${S.leads.length.toLocaleString()}</b><span>Leads</span></div>
@@ -199,8 +246,8 @@
           <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
           ${moreBar()}
-          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-iv-sel>Schedule interviews</button><button class="btn" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-csv-sel>Export these</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
-          <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>Student</span><span>Where you met</span><span>Rating</span><span>Stage</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
+          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-iv-sel>Schedule interviews</button><button class="btn" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-xlsx-sel>Export these to Excel</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
+          <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>${hs("name", "Student")}</span><span>${hs("met", "Where you met")}</span><span>${hs("rating", ovF() && ovF().scale !== "stars5" ? ovF().label || "Rating" : "Rating")}</span><span>${hs("stage", "Stage")}</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
           ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
             <div class="who"><button type="button" class="avb" data-open="${esc(l.id)}" tabindex="-1" aria-hidden="true">${av(l)}</button><div style="min-width:0"><button type="button" class="nm" data-open="${esc(l.id)}" title="See everything about ${esc(l.name)}">${esc(l.name)}</button><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}${tagsOf(l)}${l.guest ? `<small><span class="tag2" title="Shared with a Fair Pass: no Beat the Pile account yet. We email them after the fair to keep it.">Guest · not on Beat the Pile yet</span></small>` : ""}</div></div>
             <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.by && S.team > 1 ? ` · ${l.mine ? "you scanned" : "scanned by " + esc(l.by)}` : "") + (l.scans > 1 ? ` · ${l.scans} scans` : "") : l.via === "rsvp" ? " · RSVP'd" : " · shared with you"}</small></div>
@@ -334,12 +381,15 @@
     d = document.createElement("dialog"); d.id = "ivD"; d.className = "ivd"; d.setAttribute("aria-label", "Schedule interviews");
     d.innerHTML = `<form method="dialog" id="ivF"><h2 style="margin:0 0 4px">Schedule interviews</h2><p class="sub" style="margin:0">Each student picks one of your open times. First come, first served.</p>
       <label>Who to invite</label><div class="ivwho">${who.map((l) => `<label><input type="checkbox" value="${esc(l.id)}" ${pick.has(String(l.id)) ? "checked" : ""}><span data-noi18n>${esc(l.name)}</span><small class="muted">${esc([l.major, yearOf(l) ? "Class of " + yearOf(l) : "", l.iv && l.iv.at ? "already booked" : ""].filter(Boolean).join(" · "))}</small></label>`).join("") || '<p class="small muted">No leads in this view.</p>'}</div>
+      <label>How the times get set</label><div class="ivmode" role="radiogroup">
+        <label><input type="radio" name="ivm" value="pick" ${last.mode !== "assign" ? "checked" : ""}><span>Students pick<small>Each one gets a link and picks an open time.</small></span></label>
+        <label><input type="radio" name="ivm" value="assign" ${last.mode === "assign" ? "checked" : ""}><span>I assign the times<small>You give each student a time. They get an email with it right away.</small></span></label></div>
       <label for="ivTitle">What it is</label><input id="ivTitle" maxlength="80" value="${esc(last.title || "Interview with " + (S.company || "our team"))}">
       <label for="ivWhere">Where <span class="muted" style="font-weight:400">(office address, video link or "We'll call you")</span></label><input id="ivWhere" maxlength="200" value="${esc(last.where || "")}" placeholder="Zoom link, phone, or an office address">
       <div class="row"><div><label for="ivLen">Each interview</label><select id="ivLen">${LENS.map((n) => `<option value="${n}"${(+last.len || 30) === n ? " selected" : ""}>${n} minutes</option>`).join("")}</select></div>
         <div><label for="ivGap">Break between</label><select id="ivGap">${[0, 5, 10, 15].map((n) => `<option value="${n}"${(+last.gap || 0) === n ? " selected" : ""}>${n ? n + " minutes" : "No break"}</option>`).join("")}</select></div></div>
       <label>When you're free</label><div id="ivBlks">${blk()}</div><button class="btn" type="button" id="ivAdd" style="margin-top:8px">+ Add another day</button>
-      <div class="ivsum" id="ivSum" role="status"></div>
+      <div class="ivsum" id="ivSum" role="status"></div><div id="ivAsg"></div>
       <label for="ivNote">Note to students <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="ivNote" maxlength="600" placeholder="Bring a copy of your resume. Ask for Sam at the front desk.">${esc(last.note || "")}</textarea>
       <p class="small" id="ivErr" style="color:#A3261A" hidden></p>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="ivGo" value="send">Send invites</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
@@ -351,22 +401,45 @@
         while (a + len * 60e3 <= end && out.length < 80) { if (a > Date.now() + 30 * 60e3) out.push(new Date(a).toISOString()); a += (len + gap) * 60e3; } });
       return [...new Set(out)].sort(); };
     const ticked = () => [...d.querySelectorAll(".ivwho input:checked")].map((x) => +x.value);
-    const sum = () => { const sl = slots(), n = ticked().length; $("#ivSum").textContent = !sl.length ? "No open times yet: pick a day and the hours you're free." : `${sl.length} open time${sl.length === 1 ? "" : "s"} for ${n} student${n === 1 ? "" : "s"}${sl.length < n ? `. That's fewer times than students: ${n - sl.length} won't get one.` : "."}`;
+    // Dec 10 (HITT: "see all the students we chose, assign them times, and they automatically get an email"): assign mode.
+    // Students go in the order of the list (your sort), each into the next open time; change any of them before sending.
+    const ASG = new Map(), mode = () => (d.querySelector('input[name="ivm"]:checked') || {}).value || "pick";
+    const nameOf = (id) => (S.leads.find((l) => String(l.id) === String(id)) || {}).name || "Student";
+    const dups = () => { const seen = new Map(); for (const [, at] of ASG) seen.set(at, (seen.get(at) || 0) + 1); return seen; };
+    function asg(){
+      const box = $("#ivAsg"); if (mode() !== "assign") { box.innerHTML = ""; return; }
+      const sl = slots(), ids = ticked().map(String), tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      for (const k of [...ASG.keys()]) if (!ids.includes(k) || !sl.includes(ASG.get(k))) ASG.delete(k);
+      const used = new Set(ASG.values()); for (const id of ids) if (!ASG.has(id)) { const free = sl.find((x) => !used.has(x)); if (free) { ASG.set(id, free); used.add(free); } }
+      const D = dups(), lab = (iso) => `${new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${hm(iso, tz)}`;
+      box.innerHTML = ids.length && sl.length ? `<div class="asg">${ids.map((id) => `<span data-noi18n>${esc(nameOf(id))}</span><select data-asg="${esc(id)}" aria-label="Time for ${esc(nameOf(id))}" class="${ASG.get(id) && D.get(ASG.get(id)) > 1 ? "dup" : ""}"><option value="">No time yet</option>${sl.map((x) => `<option value="${esc(x)}"${ASG.get(id) === x ? " selected" : ""}>${esc(lab(x))}</option>`).join("")}</select>`).join("")}</div>` : "";
+      box.querySelectorAll("[data-asg]").forEach((x) => x.onchange = (e) => { e.stopPropagation(); if (x.value) ASG.set(x.dataset.asg, x.value); else ASG.delete(x.dataset.asg); asg(); sum(true); });
+    }
+    const sum = (keep) => { if (keep !== true) asg(); const sl = slots(), n = ticked().length;
+      const sub = d.querySelector("form > p.sub"); if (sub) sub.textContent = mode() === "assign" ? "You give each student a time. They get an email with it, and a link to switch if it doesn't work." : "Each student picks one of your open times. First come, first served."; $("#ivSum").textContent = !sl.length ? "No open times yet: pick a day and the hours you're free." : `${sl.length} open time${sl.length === 1 ? "" : "s"} for ${n} student${n === 1 ? "" : "s"}${sl.length < n ? `. That's fewer times than students: ${n - sl.length} won't get one.` : "."}`;
+      if (mode() === "assign" && n) { const miss = ticked().filter((id) => !ASG.get(String(id))).length, dup = [...dups().values()].some((c) => c > 1);
+        $("#ivSum").textContent = `${sl.length} open time${sl.length === 1 ? "" : "s"} · ${n - miss} of ${n} student${n === 1 ? "" : "s"} have a time${dup ? " · two students share a time" : ""}.`; }
+      if (mode() === "assign") { $("#ivGo").textContent = n ? `Send times to ${n} student${n === 1 ? "" : "s"}` : "Send times"; return; }
       $("#ivGo").textContent = n ? `Send to ${n} student${n === 1 ? "" : "s"}` : "Send invites"; };
     const wireBlk = () => d.querySelectorAll("[data-brm]").forEach((b) => b.onclick = () => { if (d.querySelectorAll(".blk").length > 1) b.closest(".blk").remove(); sum(); wireBlk(); });
     $("#ivAdd").onclick = () => { const bs = d.querySelectorAll(".blk"), lastB = bs[bs.length - 1], dd = lastB && lastB.querySelector('[data-b="d"]').value;
       const nx = dd ? new Date(dd + "T12:00") : tom; nx.setDate(nx.getDate() + 1); $("#ivBlks").insertAdjacentHTML("beforeend", blk({ d: ymd(nx), f: lastB && lastB.querySelector('[data-b="f"]').value, t: lastB && lastB.querySelector('[data-b="t"]').value })); wireBlk(); sum(); };
-    d.oninput = d.onchange = sum; wireBlk(); sum();
+    d.oninput = d.onchange = (e) => { if (e && e.target && e.target.hasAttribute && e.target.hasAttribute("data-asg")) return; sum(); }; wireBlk(); sum();
     $("#ivF").onsubmit = async (e) => {
       if (e.submitter && e.submitter.value === "cancel") return;
       e.preventDefault(); const er = $("#ivErr"), go = $("#ivGo"), ids2 = ticked(), sl = slots(); er.hidden = true;
       if (!ids2.length) { er.textContent = "Tick at least one student."; er.hidden = false; return; }
       if (!sl.length) { er.textContent = "Add at least one open time that's still ahead."; er.hidden = false; return; }
       const body = { action: "iv_create", ids: ids2, title: $("#ivTitle").value, where: $("#ivWhere").value, len: +$("#ivLen").value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, slots: sl, note: $("#ivNote").value };
-      try { localStorage.setItem(IVKEY, JSON.stringify({ title: body.title, where: body.where, len: body.len, gap: +$("#ivGap").value, note: body.note })); } catch {}
+      if (mode() === "assign") {
+        if (ids2.some((id) => !ASG.get(String(id)))) { er.textContent = "Give every ticked student a time (or untick them)."; er.hidden = false; return; }
+        if ([...dups().values()].some((c) => c > 1)) { er.textContent = "Two students have the same time. Change one of them."; er.hidden = false; return; }
+        body.assign = Object.fromEntries(ids2.map((id) => [id, ASG.get(String(id))]));
+      }
+      try { localStorage.setItem(IVKEY, JSON.stringify({ title: body.title, where: body.where, len: body.len, gap: +$("#ivGap").value, note: body.note, mode: mode() })); } catch {}
       go.disabled = true; go.textContent = "Sending…";
       try { const r = await biz.api(body); d.close();
-        S.msg = `Invited ${r.invited} student${r.invited === 1 ? "" : "s"} to pick a time${r.emailed ? ` (${r.emailed} by email too)` : r.emailOff ? " (in their Beat the Pile messages; email isn't switched on yet)" : ""}.${r.skipped ? ` ${r.skipped} already had an interview booked, so they were left alone.` : ""} You'll get an email as each one books.`;
+        S.msg = r.assigned ? `Sent interview times to ${r.assigned} student${r.assigned === 1 ? "" : "s"}${r.emailed ? ` (${r.emailed} by email)` : r.emailOff ? " (in their Beat the Pile messages; email isn't switched on yet)" : ""}. Each one can switch to another open time from their email.${r.skipped ? ` ${r.skipped} already had an interview booked, so they were left alone.` : ""}` : `Invited ${r.invited} student${r.invited === 1 ? "" : "s"} to pick a time${r.emailed ? ` (${r.emailed} by email too)` : r.emailOff ? " (in their Beat the Pile messages; email isn't switched on yet)" : ""}.${r.skipped ? ` ${r.skipped} already had an interview booked, so they were left alone.` : ""} You'll get an email as each one books.`;
         await reload(); scrollTo({ top: 0, behavior: "smooth" }); }
       catch (x) { er.textContent = x.message; er.hidden = false; go.disabled = false; sum(); }
     };
@@ -413,7 +486,13 @@
     $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
     for (const [id, k] of [["gyF", "gy"], ["mjF", "mj"], ["xpF", "xpf"], ["offF", "off"], ["sortF", "sort"]]) { const el = $("#" + id); if (el) el.onchange = () => { S[k] = el.value || (k === "sort" ? "new" : ""); keepF(); re(); }; }
     $("#minF") && ($("#minF").addEventListener("change", keepF));
-    document.querySelectorAll("[data-clrf]").forEach((b) => b.onclick = () => { S.gy = S.mj = S.xpf = S.off = ""; S.sort = "new"; S.min = 0; keepF(); re(); });
+    document.querySelectorAll("[data-clrf]").forEach((b) => b.onclick = () => { S.gy = S.mj = S.xpf = S.off = ""; S.sorts = []; S.min = 0; keepF(); re(); });
+    document.querySelectorAll("[data-hsort]").forEach((b) => b.onclick = () => { if (!LS) return; S.sorts = LS.clickSort(S.sorts || [], b.dataset.hsort, keys()); keepF(); re(); });
+    document.querySelectorAll("[data-sflip]").forEach((b) => b.onclick = () => { const i = +b.dataset.sflip; S.sorts = S.sorts.map((c, j) => j === i ? { ...c, d: -c.d } : c); keepF(); re(); });
+    document.querySelectorAll("[data-srm]").forEach((b) => b.onclick = () => { S.sorts = S.sorts.filter((_, j) => j !== +b.dataset.srm); keepF(); re(); });
+    $("#sortAdd") && ($("#sortAdd").onchange = (e) => { const k = keys().find((x) => x.k === e.target.value); if (!k) return; S.sorts = [...(S.sorts || []), { k: k.k, d: k.dir }].slice(0, 3); keepF(); re(); });
+    document.querySelectorAll("[data-xlsx]").forEach((b) => b.onclick = () => xlsx(shown()));
+    document.querySelectorAll("[data-xlsx-sel]").forEach((b) => b.onclick = () => xlsx(shown().filter((l) => S.sel.has(String(l.id)))));
     document.querySelectorAll("[data-iv-sel],[data-iv-new]").forEach((b) => b.onclick = () => ivOpen(b.hasAttribute("data-iv-sel") ? [...S.sel] : []));
     document.querySelectorAll("[data-ivics]").forEach((b) => b.onclick = () => ivIcs(b.dataset.ivics));
     document.querySelectorAll("[data-ivclose]").forEach((b) => b.onclick = async () => { try { await biz.api({ action: "iv_close", set: b.dataset.ivclose, open: b.dataset.open2 === "1" }); await reload(); } catch (e) { alert(e.message); } });
@@ -487,7 +566,7 @@
         <div class="nav">${L.length > 1 && i >= 0 ? `<button class="btn" type="button" data-step="-1" ${i ? "" : "disabled"} aria-label="Previous lead">←</button><span>${i + 1} of ${L.length}</span><button class="btn" type="button" data-step="1" ${i < L.length - 1 ? "" : "disabled"} aria-label="Next lead">→</button>` : ""}<button class="btn" type="button" data-close>Close</button></div></div>
       <div class="lb"><div class="side">
         <div class="box"><h3>Contact</h3>${contact.length ? `<div class="kv">${contact.map(([k, v]) => `<span>${k}</span>${v}`).join("")}</div>` : `<p class="small muted" style="margin:0">They didn't share contact details. Message them on Beat the Pile.</p>`}</div>
-        ${(l.xp || []).length ? `<div class="box"><h3>Experience</h3>${l.xp.map((x) => `<div class="xp2"><b data-noi18n>${esc(xpLine(x))}</b><small>${esc([x.when, x.type].filter(Boolean).join(" · "))}</small>${x.rel ? ` <span class="tag2 rel">Relevant</span>` : ""}</div>`).join("")}</div>` : ""}
+        ${(l.xp || []).length ? `<div class="box"><h3>Experience${l.relMo ? ` <span class="tag2 rel" style="margin-left:4px">${esc(moText(l.relMo))} relevant</span>` : ""}</h3>${l.xp.map((x) => `<div class="xp2"><b data-noi18n>${marked(xpLine(x), x.rel ? S.words : [])}</b><small>${esc([x.when, x.mo ? moText(x.mo) : "", x.type].filter(Boolean).join(" · "))}</small>${x.rel ? ` <span class="tag2 rel">Relevant</span>` : ""}</div>`).join("")}${(l.kw || []).length ? `<p class="small" style="margin:8px 0 0"><b>Your words on their profile:</b> <span data-noi18n>${esc(kwLine(l.kw))}</span></p>` : ""}</div>` : ""}
         ${(l.prefs || []).length ? `<div class="box"><h3>${esc(S.rank ? S.rank.label : "Preference")}</h3><ol style="margin:0;padding-left:20px;font-size:14px" data-noi18n>${l.prefs.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
         <div class="box"><h3>Your review</h3>
           ${card ? `<p style="margin:0 0 8px"><a class="ovtag ${l.overall ? esc(l.overall.tone) : "none"}" href="/business/scan/?lead=${esc(l.id)}">${l.overall ? esc(l.overall.label) : "Not scored"}</a></p>`
@@ -517,33 +596,65 @@
     $("#lpSave").onclick = () => { const n = $("#lpNote").value; save(noteF() ? { card: { [noteF().id]: n } } : { note: n }, "Saved"); };
     $("#lpMsgBtn").onclick = () => { S.sel = new Set([String(l.id)]); d.close(); openMsg(); };
     $("#lpPush") && ($("#lpPush").onclick = async () => { d.close(); await push([String(l.id)], true); openLead(l.id); });
-    $("#lpCsv").onclick = () => csv([l]);
+    $("#lpCsv").onclick = () => xlsx([l]);
     $("#lpIv").onclick = () => { d.close(); if (l.iv && l.iv.at) { setTimeout(() => { const c = $("#interviews"); if (c) c.scrollIntoView({ block: "start" }); }, 50); return; } ivOpen([l.id]); };
     if (l.resume || h) paintBody(l);
+  }
+  // Dec 10 (HITT: "highlight it in their resume"): the company's words (Scorecard → Card settings, else its industry's),
+  // found in the PDF's own text and marked on the page. Counts show above the pages; one tap hides the marks.
+  async function hlPage(pg, v, cv, hits){
+    const words = S.words || []; if (!words.length || !SC) return null;
+    const tc = await pg.getTextContent(), boxes = [], mc = document.createElement("canvas").getContext("2d");
+    for (const it of tc.items) {
+      const str = it.str || ""; if (!str.trim()) continue;
+      const [a, b, c, d, e, f] = window.pdfjsLib.Util.transform(v.transform, it.transform), h = Math.hypot(c, d) || 10, w = (it.width || 0) * v.scale;
+      // where a word sits inside the text run: measured widths in a similar font (letters aren't all the same width)
+      const st = tc.styles && tc.styles[it.fontName]; mc.font = `${/bold/i.test(it.fontName || "") ? "bold " : ""}40px ${st && st.fontFamily || "sans-serif"}`;
+      const full = mc.measureText(str).width || 1, at = (i) => w * (mc.measureText(str.slice(0, i)).width / full);
+      for (const word of words) { const re = SC.wordRe(word); let m;
+        while ((m = re.exec(str))) { if (!m[0].length) { re.lastIndex++; continue; } hits.set(word, (hits.get(word) || 0) + 1);
+          const x0 = at(m.index); boxes.push([e + x0, f - h * 0.86, Math.max(4, at(m.index + m[0].length) - x0), h * 1.12]); } }
+    }
+    if (!boxes.length) return null;
+    const o = document.createElement("canvas"); o.className = "hl"; o.width = cv.width; o.height = cv.height; o.setAttribute("aria-hidden", "true");
+    const g = o.getContext("2d"); g.fillStyle = "rgba(196,240,40,0.42)"; for (const [x, y, w2, h2] of boxes) g.fillRect(x - 1, y, w2 + 2, h2);
+    return o;
+  }
+  function kwBar(hits){
+    const el = $("#lpKw"); if (!el) return;
+    if (!(S.words || []).length) { el.innerHTML = `<span class="small muted">Add the words you look for in <a href="/business/scorecard/">Scorecard</a> (Card settings) and we'll highlight them on every resume.</span>`; return; }
+    if (!hits.length) { el.innerHTML = `<span class="small muted">None of your words show up in this resume's text.</span>`; return; }
+    const n = hits.reduce((x, [, c]) => x + c, 0), lp = $("#lp");
+    el.innerHTML = `<b>${n} highlighted:</b>${hits.map(([w, c]) => `<span class="tag2 kw" data-noi18n>${esc(w)} ×${c}</span>`).join("")}<button type="button" class="linkbtn2" id="kwTog">${lp && lp.classList.contains("nohl") ? "Show highlights" : "Hide highlights"}</button>`;
+    $("#kwTog").onclick = () => { lp.classList.toggle("nohl"); kwBar(hits); };
   }
   async function paintBody(l){
     const box = $("#lpBody"); if (!box) return; const id = l.id;
     if (LP.tab === "resume") {
       if (!l.resume) { box.innerHTML = `<div class="empty2">${esc(l.name)} isn't sharing a resume right now.${handleOf(l) ? " Their profile tab shows their experience." : ""}</div>`; return; }
-      box.innerHTML = `<div class="acts" style="margin:0 0 12px"><a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Open original</a></div><div class="pages" id="lpPages"><div class="empty2">Loading the resume…</div></div>`;
+      box.innerHTML = `<div class="acts" style="margin:0 0 12px"><a class="btn" href="${esc(l.resume)}" target="_blank" rel="noopener">Open original</a></div><div class="kwbar" id="lpKw" role="status"></div><div class="pages" id="lpPages"><div class="empty2">Loading the resume…</div></div>`;
       let pages = LP.res.get(id);
       if (!pages) {
         try {
           const d = await biz.api({ action: "lead_resume", id });
           if (!d.ok) pages = { note: d.reason || "No resume to show." };
           else {
+            await MODS; const hits = new Map();
             const lib = await pdfjs(), doc = await lib.getDocument({ data: Uint8Array.from(atob(d.pdf), (c) => c.charCodeAt(0)), isEvalSupported: false }).promise, out = [];
             for (let i = 1; i <= Math.min(doc.numPages, 12); i++) { const pg = await doc.getPage(i), v = pg.getViewport({ scale: 2 }), cv = document.createElement("canvas");
               cv.width = Math.round(v.width); cv.height = Math.round(v.height); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", `Resume page ${i}`);
-              await pg.render({ canvasContext: cv.getContext("2d"), viewport: v }).promise; out.push(cv); }
-            pages = { canvases: out };
+              await pg.render({ canvasContext: cv.getContext("2d"), viewport: v }).promise;
+              const wrap = document.createElement("div"); wrap.className = "pg"; wrap.appendChild(cv);
+              const hl = await hlPage(pg, v, cv, hits).catch(() => null); if (hl) wrap.appendChild(hl);
+              out.push(wrap); }
+            pages = { canvases: out, hits: [...hits.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) };
           }
         } catch (e) { pages = { note: "Couldn't show the resume here. Use Open original." }; }
         if (!pages.note) LP.res.set(id, pages);
       }
       if (LP.id !== id || LP.tab !== "resume") return;
       const pb = $("#lpPages"); if (!pb) return;
-      if (pages.note) pb.innerHTML = `<div class="empty2">${esc(pages.note)}</div>`; else pb.replaceChildren(...pages.canvases);
+      if (pages.note) pb.innerHTML = `<div class="empty2">${esc(pages.note)}</div>`; else { pb.replaceChildren(...pages.canvases); kwBar(pages.hits || []); }
       return;
     }
     const h = handleOf(l);
@@ -601,10 +712,61 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
+  // Dec 10 (HITT: "export it to Excel … organized … it looked beautiful"): a real .xlsx in the order and filters on screen.
+  // Sheet 1 = one row per student, one column per scorecard scale and per ranked choice; sheet 2 = the counts.
+  async function xlsx(rows){
+    if (!rows.length) return alert("No leads to export.");
+    await MODS; if (!XL || !SC) return csv(rows);
+    const card = S.card, fields = (card && card.fields) || [], ov = ovF();
+    const sv = (scale, v) => { const sc = SC.SCALES[scale], o = sc && sc.opts.find((x) => x[0] === String(v)); return !o ? "" : sc.kind === "stars" || sc.kind === "num" ? Number(o[0]) : o[1]; };
+    const num = (scale) => { const sc = SC.SCALES[scale]; return sc && (sc.kind === "stars" || sc.kind === "num"); };
+    const scales = []; for (const f of fields) {
+      if (f.type === "rating" && !(f.overall && f.scale === "stars5")) scales.push({ h: f.label + (num(f.scale) ? ` (1-${SC.SCALES[f.scale].opts.length})` : ""), kind: num(f.scale) ? "num" : "text", get: (l) => sv(f.scale, l.answers && l.answers[f.id]) });
+      if (f.type === "grid") for (const r of f.rows || []) scales.push({ h: r.label + (num(f.scale) ? ` (1-${SC.SCALES[f.scale].opts.length})` : ""), kind: num(f.scale) ? "num" : "text", get: (l) => { const v = l.answers && l.answers[f.id]; return v && typeof v === "object" ? sv(f.scale, v[r.id]) : ""; } });
+    }
+    const nRank = S.rank ? Math.min(S.rank.options.length, 6) : 0, ord = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+    const cols = [
+      { h: "Name", w: 24, get: (l) => l.name }, { h: "Email", w: 28, get: (l) => l.email },
+      { h: "Phone", w: 15, get: (l) => l.phone }, { h: "School", w: 22, get: (l) => l.school }, { h: "Major", w: 22, get: (l) => l.major },
+      { h: "Graduation", w: 12, kind: "num", get: (l) => yearOf(l) || l.grad || "" },
+      ...(!ov || ov.scale === "stars5" ? [{ h: "Rating (1-5)", w: 12, kind: "num", get: (l) => l.rating || "" }] : []),
+      ...scales.map((x) => ({ ...x, w: Math.max(12, Math.min(22, x.h.length + 2)) })),
+      ...Array.from({ length: nRank }, (_, i) => ({ h: `${ord[i]} choice`, w: 15, get: (l) => (l.prefs || [])[i] || "" })),
+      { h: "Relevant experience", w: 38, get: (l) => relItems(l).map((x) => xpLine(x) + (x.mo ? ` (${moText(x.mo)})` : "")).join("\n") },
+      { h: "Months of relevant work", w: 13, kind: "num", get: (l) => l.relMo || "" },
+      { h: "Keywords found", w: 30, get: (l) => kwLine(l.kw || []) }, { h: "Keyword hits", w: 11, kind: "num", get: (l) => kwSum(l) || "" },
+      { h: "Stage", w: 13, get: (l) => S.STAGES[l.stage || "new"] }, { h: "Interview", w: 24, get: (l) => l.iv && l.iv.at ? ivTime(l.iv.at, l.iv.tz) : l.iv ? "Invited, no time yet" : "" },
+      { h: "Career fair", w: 28, get: (l) => fairText(l.fair) || l.fairName || "" }, { h: "Met on", w: 11, get: (l) => (l.at || "").slice(0, 10) },
+      { h: "Notes", w: 40, get: (l) => l.note }, { h: "Scorecard", w: 48, get: (l) => l.cardText || "" },
+      { h: "Resume", w: 14, kind: "link", get: (l) => l.resume, text: () => "Open resume" }, { h: "Beat the Pile profile", w: 16, kind: "link", get: (l) => l.profile, text: () => "Open profile" },
+      { h: "LinkedIn", w: 14, kind: "link", get: (l) => l.linkedin, text: () => "LinkedIn" }];
+    const texts = new Map(); cols.forEach((c, i) => { if (c.text) texts.set(i, c.text); });
+    const data = rows.map((l) => cols.map((c) => { const v = c.get(l); return v == null ? "" : v; }));
+    // link cells show friendly words; buildXlsx asks linkText per sheet, so look the row/col up by url
+    const label = new Map(); rows.forEach((l, ri) => texts.forEach((f, ci) => { const v = data[ri][ci]; if (v) label.set(v, f(l) || v); }));
+    const cnt = (f) => { const m = new Map(); for (const l of rows) for (const k of [].concat(f(l)).filter(Boolean)) m.set(k, (m.get(k) || 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))); };
+    const sum = [];
+    const sec = (name, list) => { for (const [k, n] of list) sum.push([name, k, n]); };
+    sum.push(["Total", "Students in this export", rows.length]);
+    sec("Class year", cnt((l) => yearOf(l) ? "Class of " + yearOf(l) : "Year not given").sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+    sec("Major", cnt((l) => l.major || "Major not given"));
+    if (S.rank) sec(`${S.rank.label}: 1st choice`, cnt((l) => (l.prefs || [])[0] || ""));
+    sec("Stage", Object.entries(S.STAGES).map(([k, v]) => [v, rows.filter((l) => (l.stage || "new") === k).length]).filter(([, c]) => c));
+    sum.push(["Experience", "Relevant experience", rows.filter((l) => l.relevant > 0).length], ["Experience", "Has had an internship", rows.filter((l) => l.interned).length]);
+    sec("Keywords (students naming it)", cnt((l) => (l.kw || []).map(([w]) => w)));
+    const sortedBy = (S.sorts || []).length ? (S.sorts || []).map((c) => LS.sortText(c, keys())).join(", then ") : "Newest first";
+    const day = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const bytes = XL.buildXlsx({ sheets: [
+      { name: "Leads", freezeCols: 1, cols: cols.map((c) => ({ h: c.h, w: c.w, kind: c.kind })), rows: data, linkText: (v) => label.get(v) || v },
+      { name: "Summary", title: `${S.company || "Your"} career fair leads`, subtitle: `Exported ${day} · ${rows.length} student${rows.length === 1 ? "" : "s"} · sorted by ${sortedBy}`, filter: false,
+        cols: [{ h: "Section", w: 30 }, { h: "Group", w: 36 }, { h: "Students", w: 12, kind: "num" }], rows: sum }] });
+    download(`${(S.company || "fair").replace(/[^\w-]+/g, "-")}-fair-leads-${new Date().toISOString().slice(0, 10)}.xlsx`, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
     try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; if (S.fair && !S.leads.some((l) => fairMatch(l.fair, S.fair))) S.fair = ""; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages; S.card = r.scorecard || null;
+      await MODS; if (!S.sorts) S.sorts = LS ? LS.fromOld(S.sort) : [];
       S.rank = r.rank || null; S.words = r.words || []; S.wordsFrom = r.wordsFrom || "none"; S.industry = r.industry || ""; S.IV = r.interviews || [];
       if (S.off && !(S.rank && S.rank.options.some((o) => S.off.endsWith(":" + o)))) S.off = "";
       if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats" || location.hash === "#interviews") { const el = $(location.hash); if (el) el.scrollIntoView({ block: "start" }); } }
