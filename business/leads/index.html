@@ -92,6 +92,16 @@
   .sc{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:13px;max-width:100%}
   .sc b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;margin-left:4px;flex:none}
   .sc button{all:unset;cursor:pointer;padding:4px 8px;overflow-wrap:anywhere;min-width:0}.sc button:focus-visible{outline:2px solid var(--green)}.sc button.x{padding:4px 10px 4px 2px;color:var(--muted);font-size:15px;line-height:1}
+  .tag2.dupt{all:unset;cursor:pointer;font-size:12px;border-radius:6px;padding:2px 7px;background:#FDECEA;color:#8A1C12;font-weight:600}.tag2.dupt:focus-visible{outline:2px solid var(--green)}
+  .morerows{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 0 4px;flex-wrap:wrap}
+  #ltoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;padding:10px 14px;border-radius:8px;max-width:min(92vw,460px);z-index:90;transition:opacity .15s,transform .15s}
+  #ltoast.on{opacity:1;transform:translate(-50%,0)}#ltoast.bad{background:#7A1C12}
+  .sortbar .nos{all:unset;cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;background:#fff;color:var(--ink)}
+  .sortbar .nos[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.sortbar .nos:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .hidnote{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:13.5px;background:#FFF8E1;border:1px solid #F1DC9A;border-radius:8px;padding:8px 10px;margin:0 0 12px;color:#4A3A00}
+  .hidnote .fchip{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #E5D08A;border-radius:6px;padding:2px 8px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+  .hidnote .fchip i{font-style:normal;color:#8A6D00}.hidnote .fchip:focus-visible,.hidnote .clr:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .hidnote .clr{all:unset;cursor:pointer;color:var(--green);font-weight:600;text-decoration:underline}
   .sortbar select{width:auto;max-width:100%;font-size:13px;padding:5px 8px;border-radius:999px}
   .row2.hd .hs{all:unset;cursor:pointer;color:inherit;font-weight:600;display:inline-flex;gap:4px;align-items:center}.row2.hd .hs:hover,.row2.hd .hs:focus-visible{color:var(--ink);text-decoration:underline}
   .row2.hd .hs.on{color:var(--ink)}.row2.hd .hs i{font-style:normal;font-size:11px}
@@ -145,12 +155,17 @@
   const CSV_COLUMNS = ["First name", "Last name", "Email", "Phone", "School", "Major", "Graduation", "LinkedIn", "GitHub", "Portfolio",
     "Beat the Pile profile", "Resume link", "Career fair", "Rating (1-5)", "Stage", "Notes", "Scorecard", "Office preference", "Relevant experience", "Interview", "Source", "Scanned"];
   const ATSN = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
-  const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: (() => { try { return localStorage.getItem("btp_leads_fair") || ""; } catch { return ""; } })(), status: "", min: 0, stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
+  const S = { leads: [], ats: null, company: "", fairs: [], F: [], slug: "", report: null, rfair: "", q: "", fair: "", status: "", min: 0, rmin: "", stage: "", sel: new Set(), pick: "", busy: false, msg: "", team: 1,
     STAGES: { new: "New", contacted: "Contacted", interview: "Interviewing", offer: "Offer", hired: "Hired", pass: "Not a fit" },
     // Dec 9 (HITT): class year · major · experience · office preference · sort, remembered on this device (btp_leads_f)
-    gy: "", mj: "", xpf: "", off: "", sort: "new", sorts: null, rank: null, words: [], wordsFrom: "none", IV: [] };
-  try { const f = JSON.parse(localStorage.getItem("btp_leads_f") || "{}"); for (const k of ["gy", "mj", "xpf", "off", "sort"]) if (typeof f[k] === "string") S[k] = f[k]; if (+f.min) S.min = +f.min; if (Array.isArray(f.sorts)) S.sorts = f.sorts.filter((c) => c && typeof c.k === "string" && (c.d === 1 || c.d === -1)).slice(0, 3); } catch {}
-  const keepF = () => { try { localStorage.setItem("btp_leads_f", JSON.stringify({ gy: S.gy, mj: S.mj, xpf: S.xpf, off: S.off, sorts: S.sorts || [], min: S.min })); } catch {} };
+    gy: "", mj: "", xpf: "", off: "", sort: "new", cap: 150, dups: new Map(), sorts: null, rank: null, words: [], wordsFrom: "none", IV: [] };
+  // Dec 10 (Adam: "sort by nothing … automatically every time you go back on the page"; a remembered "5 stars" filter hid every
+  // student who hadn't been starred yet): every visit starts with NO sort and NO filters. Nothing is restored from this
+  // device. The old remembered filters (btp_leads_f) are dropped once. The fair you pick is still written to btp_leads_fair
+  // (biz.js reads it to know your school), never read back here.
+  try { localStorage.removeItem("btp_leads_f"); } catch {}
+  S.sorts = [];
+  const keepF = () => {};
   // Dec 10 (HITT: "sort by several things at once", "a real Excel file", "highlight the keywords in their resume"):
   // business/leadsort.js (sort chain), lib/xlsx.js (Excel), lib/scorecard.js (scales + word matching), loaded once
   let LS = null, XL = null, SC = null;
@@ -182,6 +197,7 @@
     if ((l.kw || []).length) bits.push(`<span class="tag2 kw" title="${esc(kwLine(l.kw))}">${kwSum(l)} keyword${kwSum(l) === 1 ? "" : "s"}</span>`);
     if ((l.prefs || []).length) bits.push(`<span class="tag2" title="${esc(S.rank ? S.rank.label : "Preference")}">${esc(l.prefs.slice(0, 3).map((x, i) => `${i + 1}. ${x}`).join(" · "))}${l.prefs.length > 3 ? " …" : ""}</span>`);
     const iv = ivTag(l); if (iv) bits.push(iv);
+    const dd = dupOf(l); if (dd) bits.push(`<button type="button" class="tag2 dupt" data-open="${esc(dd.id)}" title="Same email or same name and school. Open the other one to compare, then remove the extra.">Also in your list${dd.fair !== l.fair ? ": " + esc(fairName0(dd.fair) || "not at a fair") : ""}</button>`);
     return bits.length ? `<div class="tg3">${bits.join("")}</div>` : "";
   }
   const sub = (l) => [l.school, l.major, l.gradYear ? "Class of " + l.gradYear : l.grad].filter(Boolean).join(" · ");
@@ -190,7 +206,55 @@
   // Dec 6: the company's booth scorecard (lib/scorecard.js): its Overall question fills Rating, its first notes box fills Notes
   const ovF = () => S.card && S.card.fields.find((f) => f.type === "rating" && f.overall);
   const noteF = () => S.card && S.card.fields.find((f) => f.type === "note");
-  const filtered = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && (l.rating || 0) >= S.min && (!S.stage || (l.stage || "new") === S.stage)
+  // Rating filter, said plainly. Stars: "Rated 5 stars", "Rated 4 or more", "Not rated yet". A card whose Overall isn't stars
+  // (Yes / Maybe / No, A / B / C…): one option per answer + "Not scored yet". Unrated students only drop out when you pick a
+  // rating, and the "Showing N of M" line under the filters always says so.
+  const starCard = () => !(ovF() && ovF().scale !== "stars5");
+  const ratingOk = (l) => { const v = S.rmin; if (!v) return true;
+    if (v === "none") return starCard() ? !l.rating : !l.overall;
+    if (v.startsWith("ov:")) return !!l.overall && l.overall.label === v.slice(3);
+    return (l.rating || 0) >= +v; };
+  function ratingOpts(){
+    const o = (v, t) => `<option value="${esc(v)}"${S.rmin === v ? " selected" : ""}>${esc(t)}</option>`;
+    if (starCard()) return o("", "Any rating") + o("5", "Rated 5 stars") + o("4", "Rated 4 or more") + o("3", "Rated 3 or more") + o("none", "Not rated yet");
+    const labels = [...new Set(S.leads.map((l) => l.overall && l.overall.label).filter(Boolean))];
+    return o("", `Any ${(ovF().label || "rating").toLowerCase()}`) + labels.map((x) => o("ov:" + x, x)).join("") + o("none", "Not scored yet");
+  }
+  // every filter that is on right now, in words, each with its own ×. Shown above the list whenever anyone is hidden.
+  // Big lists stay fast on a phone: 150 rows at a time (select all, sort, export and bulk actions still cover every match).
+  const PAGE = 150;
+  // the same student twice (a scan and a paper resume, two fairs, a Fair Pass before they made an account): same email, or
+  // same name + school. Flagged on the row so nobody gets two calls or two ATS records.
+  const normName = (x) => String(x || "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  function dupMap(){
+    const by = new Map(), out = new Map();
+    for (const l of S.leads) for (const k of [l.email ? "e:" + String(l.email).trim().toLowerCase() : "", l.name && l.school ? "n:" + normName(l.name) + "|" + normName(l.school) : ""].filter(Boolean)) { if (!by.has(k)) by.set(k, []); by.get(k).push(l); }
+    for (const list of by.values()) if (list.length > 1) for (const l of list) { const o = out.get(l.id) || new Set(); for (const x of list) if (x.id !== l.id) o.add(x); out.set(l.id, o); }
+    return new Map([...out].map(([k, v]) => [k, [...v]]));
+  }
+  const dupOf = (l) => (S.dups.get(l.id) || [])[0] || null;
+  function activeFilters(){
+    const F = [], R = S.rank;
+    if (S.q) F.push(["q", `Search: "${S.q}"`]);
+    if (S.stage) F.push(["stage", "Stage: " + (S.STAGES[S.stage] || S.stage)]);
+    if (S.fair) F.push(["fair", S.fair === "none" ? "Not at a fair" : S.fair.startsWith("school:") ? S.fair.slice(7) : fairText(S.fair) || "One fair"]);
+    if (S.rmin) F.push(["rmin", S.rmin === "none" ? (starCard() ? "Not rated yet" : "Not scored yet") : S.rmin.startsWith("ov:") ? S.rmin.slice(3) : S.rmin === "5" ? "Rated 5 stars" : `Rated ${S.rmin} or more`]);
+    if (S.status) F.push(["status", S.status === "sent" ? "In your ATS" : S.status === "failed" ? "Couldn't send to ATS" : "Not in your ATS yet"]);
+    if (S.gy) F.push(["gy", "Class of " + S.gy]);
+    if (S.mj) F.push(["mj", S.mj]);
+    if (S.xpf) F.push(["xpf", S.xpf === "rel" ? "Relevant experience" : S.xpf === "intern" ? "Has had an internship" : "No experience listed"]);
+    if (S.off && R) F.push(["off", S.off.startsWith("1:") ? "1st choice: " + S.off.slice(2) : "Would go to " + S.off.slice(4)]);
+    return F;
+  }
+  function clearFilter(k){ if (k === "all") { S.q = S.fair = S.stage = S.rmin = S.status = S.gy = S.mj = S.xpf = S.off = ""; return; } S[k] = ""; }
+  function hiddenLine(shownN){
+    const F = activeFilters(); if (!F.length) return "";
+    const n = S.leads.length, hid = n - shownN;
+    return `<div class="hidnote" role="status"><span><b>Showing ${shownN.toLocaleString()} of ${n.toLocaleString()}</b>${hid ? ` · ${hid.toLocaleString()} hidden by` : " · filtered by"}</span>
+      ${F.map(([k, t]) => `<button type="button" class="fchip" data-unf="${k}" aria-label="Turn off filter ${esc(t)}"><span data-noi18n>${esc(t)}</span><i aria-hidden="true">×</i></button>`).join("")}
+      <button type="button" class="clr" data-unf="all">Show everyone</button></div>`;
+  }
+  const filtered = () => S.leads.filter((l) => fairMatch(l.fair, S.fair) && ratingOk(l) && (!S.stage || (l.stage || "new") === S.stage)
     && (!S.status || (S.status === "sent" ? l.ats?.status === "sent" : S.status === "failed" ? l.ats?.status === "failed" : l.ats?.status !== "sent"))
     && (!S.gy || String(yearOf(l)) === S.gy) && (!S.mj || (l.major || "") === S.mj) && xpOk(l) && offOk(l)
     && (!S.q || [l.name, l.school, l.major, l.email, l.note, l.fairName, l.by, (l.xp || []).map(xpLine).join(" "), (l.prefs || []).join(" ")].join(" ").toLowerCase().includes(S.q.toLowerCase())));
@@ -200,7 +264,7 @@
     const years = [...count((l) => yearOf(l) ? String(yearOf(l)) : "").keys()].sort();
     const majors = [...count((l) => l.major || "").entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
     const opt = (v, label, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(label)}</option>`;
-    const any = S.gy || S.mj || S.xpf || S.off || (S.sorts || []).length;
+    const any = activeFilters().length;
     const R = S.rank;
     return `<div class="bar more2">
       ${years.length ? `<select id="gyF" aria-label="Class year"><option value="">Any class year</option>${years.map((y) => opt(y, "Class of " + y, S.gy)).join("")}</select>` : ""}
@@ -219,7 +283,8 @@
     const grp = (name, list) => { const o = list.filter((k) => !used.has(k.k)); return o.length ? `<optgroup label="${esc(name)}">${o.map((k) => `<option value="${esc(k.k)}">${esc(k.label)}</option>`).join("")}</optgroup>` : ""; };
     const by = (f) => K.filter(f);
     return `<div class="sortbar" role="group" aria-label="Sort"><span class="small">Sort by</span>
-      ${C.length ? C.map((c, i) => `<span class="sc"><b>${i + 1}</b><button type="button" data-sflip="${i}" title="Tap to flip the order">${esc(LS.sortText(c, K))}</button><button type="button" class="x" data-srm="${i}" aria-label="Stop sorting by ${esc((K.find((k) => k.k === c.k) || {}).label || "")}">×</button></span>`).join("") : `<span class="small muted" style="font-weight:400">Newest first</span>`}
+      <button type="button" class="nos" data-nosort aria-pressed="${!C.length}" title="No sort: the order you met them, newest first">No sort</button>
+      ${C.length ? C.map((c, i) => `<span class="sc"><b>${i + 1}</b><button type="button" data-sflip="${i}" title="Tap to flip the order">${esc(LS.sortText(c, K))}</button><button type="button" class="x" data-srm="${i}" aria-label="Stop sorting by ${esc((K.find((k) => k.k === c.k) || {}).label || "")}">×</button></span>`).join("") : `<span class="small muted" style="font-weight:400">Order you met them, newest first</span>`}
       ${C.length < 3 ? `<select id="sortAdd" aria-label="${C.length ? "Then sort by" : "Sort by"}"><option value="">${C.length ? "+ Then by…" : "+ Sort by…"}</option>
         ${grp("Student", by((k) => ["name", "year", "major", "met", "stage"].includes(k.k)))}${grp("Experience", by((k) => k.k === "xp" || k.k === "kw"))}
         ${grp("Your scorecard", by((k) => k.k === "rating" || /^[fg]:/.test(k.k)))}${grp(S.rank ? S.rank.label : "Ranking", by((k) => k.k.startsWith("o:")))}</select>` : ""}</div>`;
@@ -228,6 +293,9 @@
     return K ? `<button type="button" class="hs${on ? " on" : ""}" data-hsort="${k}" aria-label="Sort by ${esc(label)}">${esc(label)}${on ? `<i aria-hidden="true">${c.d === 1 ? "▲" : "▼"}</i>` : ""}</button>` : esc(label); };
   function render(){
     const L = shown(), week = Date.now() - 7 * 864e5, a = S.ats;
+    // never act on someone you can't see: a selection only holds students in the list as it is now
+    const vis = new Set(L.map((l) => String(l.id))); for (const id of [...S.sel]) if (!vis.has(id)) S.sel.delete(id);
+    S.dups = dupMap();
     // fairs you have leads from, newest fair first, each as "Fair name · Feb 4 · School" (same labels everywhere on the business side)
     const fairs = fairList(S.leads.map((l) => l.fair));
     biz.head({ title: "Fair leads", sub: `Everyone you met at a career fair: students you scanned, students who shared from your booth QR and students who RSVP'd to your info sessions.${S.team > 1 ? ` Your whole team (${S.team} people) shares this list.` : ""} ${a ? (a.auto ? `New scans go straight to ${a.name}.` : `Send them to ${a.name} when you're ready.`) : "Connect your ATS and every scan lands there."}`,
@@ -243,20 +311,21 @@
         ${S.leads.length ? `<div class="pipe" role="group" aria-label="Pipeline">${[["", "Everyone", S.leads.length], ...Object.entries(S.STAGES).map(([k, n]) => [k, n, S.leads.filter((l) => (l.stage || "new") === k).length])].map(([k, n, c]) => `<button type="button" data-stage-f="${k}" aria-pressed="${S.stage === k}">${esc(n)}<b>${c}</b></button>`).join("")}</div>
           <div class="bar"><input type="search" id="q" placeholder="Search name, school, major, notes" value="${esc(S.q)}" aria-label="Search leads">
           ${fairs.length ? biz.fairPick({ id: "fairF", fairs: fairObjs(S.leads.map((l) => l.fair)), selected: S.fair, every: "Every fair", past: true, newest: true, extra: S.leads.some((l) => !l.fair) ? [["none", "Not at a fair"]] : [] }) : ""}
-          <select id="minF" aria-label="Rating"><option value="0">Any rating</option>${[3, 4, 5].map((n) => `<option value="${n}"${S.min === n ? " selected" : ""}>${n === 5 ? "5 stars" : n + "+ stars"}</option>`).join("")}</select>
+          <select id="minF" aria-label="Rating filter">${ratingOpts()}</select>
           ${a ? `<select id="stF" aria-label="ATS"><option value="">Everyone</option><option value="not"${S.status === "not" ? " selected" : ""}>Not in ${esc(a.name)} yet</option><option value="sent"${S.status === "sent" ? " selected" : ""}>In ${esc(a.name)}</option><option value="failed"${S.status === "failed" ? " selected" : ""}>Couldn't send</option></select>` : ""}</div>
           ${moreBar()}
-          ${S.sel.size ? `<div class="bar"><b>${S.sel.size} selected</b><button class="btn pri" type="button" data-iv-sel>Schedule interviews</button><button class="btn" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-xlsx-sel>Export these to Excel</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
+          ${hiddenLine(L.length)}
+          ${S.sel.size ? `<div class="bar selbar"><b>${S.sel.size} selected</b>${S.sel.size < L.length ? `<button type="button" class="clr" data-selall>Select all ${L.length.toLocaleString()}</button>` : ""}<button class="btn pri" type="button" data-iv-sel>Schedule interviews</button><button class="btn" type="button" data-msg-sel>Message them</button>${a ? `<button class="btn" type="button" data-push-sel>Send to ${esc(a.name)}</button>` : ""}<select id="stageSel" aria-label="Move to stage" style="width:auto"><option value="">Move to stage…</option>${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn" type="button" data-xlsx-sel>Export these to Excel</button><button class="btn" type="button" data-rm-sel>Remove</button><button class="btn" type="button" data-clear>Clear</button></div>` : ""}
           <div class="row2 hd"><input type="checkbox" id="all" aria-label="Select all shown" ${L.length && L.every((l) => S.sel.has(String(l.id))) ? "checked" : ""}><span>${hs("name", "Student")}</span><span>${hs("met", "Where you met")}</span><span>${hs("rating", ovF() && ovF().scale !== "stars5" ? ovF().label || "Rating" : "Rating")}</span><span>${hs("stage", "Stage")}</span><span>${a ? esc(a.name) : "ATS"}</span><span></span></div>
-          ${L.map((l) => `<div class="row2"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
+          ${L.slice(0, S.cap).map((l) => `<div class="row2${dupOf(l) ? " dup" : ""}" id="row-${esc(l.id)}"><input type="checkbox" data-sel="${esc(l.id)}" ${S.sel.has(String(l.id)) ? "checked" : ""} aria-label="Select ${esc(l.name)}">
             <div class="who"><button type="button" class="avb" data-open="${esc(l.id)}" tabindex="-1" aria-hidden="true">${av(l)}</button><div style="min-width:0"><button type="button" class="nm" data-open="${esc(l.id)}" title="See everything about ${esc(l.name)}">${esc(l.name)}</button><small>${esc(sub(l))}</small>${l.email ? `<small>${esc(l.email)}</small>` : ""}${tagsOf(l)}${l.guest ? `<small><span class="tag2" title="Shared with a Fair Pass: no Beat the Pile account yet. We email them after the fair to keep it.">Guest · not on Beat the Pile yet</span></small>` : ""}</div></div>
             <div class="c3"><small class="fname">${esc(fairName0(l.fair) || "Not at a fair")}</small><small>${esc(shortD(l.at))}${l.via === "scan" ? (l.by && S.team > 1 ? ` · ${l.mine ? "you scanned" : "scanned by " + esc(l.by)}` : "") + (l.scans > 1 ? ` · ${l.scans} scans` : "") : l.via === "rsvp" ? " · RSVP'd" : " · shared with you"}</small></div>
             ${ovF() && ovF().scale !== "stars5" ? `<div class="c4"><a class="ovtag ${l.overall ? esc(l.overall.tone) : "none"}" href="/business/scan/?lead=${esc(l.id)}" title="Open their scorecard">${l.overall ? esc(l.overall.label) : "Not scored"}</a></div>`
               : `<div class="c4 st" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rate="${esc(l.id)}" data-n="${n}" aria-label="${n} of 5">${n <= (l.rating || 0) ? "<i>★</i>" : "★"}</button>`).join("")}</div>`}
             <div class="c6"><select data-stage="${esc(l.id)}" aria-label="Stage for ${esc(l.name)}">${Object.entries(S.STAGES).map(([k, n]) => `<option value="${k}"${(l.stage || "new") === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
-            <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok">Sent ${esc(shortD(l.ats.at))}</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
+            <div class="c5">${l.ats ? (l.ats.status === "sent" ? `<span class="tag2 ok"${l.ats.error ? ` title="${esc(l.ats.error)}"` : ""}>Sent ${esc(shortD(l.ats.at))}</span>` : l.ats.status === "sending" ? `<span class="tag2">Sending…</span>` : `<span class="tag2 no">Couldn't send</span>`) : `<span class="tag2">Not sent</span>`}</div>
             <div class="ra"><a class="btn" href="/business/scan/?lead=${esc(l.id)}" title="Open the resume and your scorecard">${l.resume ? "Resume & card" : "Scorecard"}</a><button class="btn" type="button" data-note="${esc(l.id)}">Note</button><button class="btn" type="button" data-rm="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></div>
-            ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.cardText ? `<div class="card2">${esc(l.cardText)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("") || `<p class="empty">No leads match.</p>`}`
+            ${l.note ? `<div class="note2">${esc(l.note)}</div>` : ""}${l.cardText ? `<div class="card2">${esc(l.cardText)}</div>` : ""}${l.ats && l.ats.status === "failed" && l.ats.error ? `<div class="err2">${esc(l.ats.error)}</div>` : ""}</div>`).join("")}${L.length > S.cap ? `<div class="morerows"><button class="btn" type="button" data-more>Show ${Math.min(PAGE, L.length - S.cap).toLocaleString()} more</button><span class="small muted">${S.cap.toLocaleString()} of ${L.length.toLocaleString()} shown</span></div>` : ""}${L.length ? "" : `<div class="empty"><p style="margin:0">${activeFilters().length ? "Nobody matches these filters." : "No leads match."}</p>${activeFilters().length ? `<button class="btn" type="button" data-unf="all" style="margin-top:8px">Show everyone (${S.leads.length.toLocaleString()})</button>` : ""}</div>`}`
         : `<h2>No leads yet</h2><p class="sub">At the fair, open <a href="/business/scan/">Scan students</a> on your phone and point the camera at a student's Beat the Pile QR. Each one lands here with their school, major, graduation, email and resume.</p><p class="sub">Students who scan your booth QR (below) and choose to share show up here too.</p>
           <div class="flow"><div><b>1. Scan at the booth</b>Your phone's camera reads the student's QR. No app to install.</div><div><b>2. Fill in your scorecard</b>Your own <a href="/business/scorecard/">scorecard</a> next to their resume. Write on it with an Apple Pencil.</div><div><b>3. Into your ATS</b>Sent to Greenhouse, Lever or Ashby as they're scanned, or a CSV for any other ATS.</div></div>`}
       </section>
@@ -479,14 +548,16 @@
       <p class="small muted" style="margin:14px 0 0">Workday, iCIMS, SuccessFactors, Taleo or another ATS? Use <b>Export CSV</b>: every ATS can import a spreadsheet of candidates.</p></section>`;
   }
   function wire(){
-    const re = () => { S.msg = ""; render(); };
+    const re = () => { S.msg = ""; S.cap = PAGE; render(); };
+    document.querySelectorAll("[data-more]").forEach((b) => b.onclick = () => { S.cap += PAGE; render(); });
     const q = $("#q"); if (q) q.oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
     biz.fairPickWire("fairF", (v) => { S.fair = v; try { localStorage.setItem("btp_leads_fair", v); } catch {} re(); });
-    $("#minF") && ($("#minF").onchange = (e) => { S.min = +e.target.value; re(); });
+    $("#minF") && ($("#minF").onchange = (e) => { S.rmin = e.target.value; re(); });
     $("#stF") && ($("#stF").onchange = (e) => { S.status = e.target.value; re(); });
     for (const [id, k] of [["gyF", "gy"], ["mjF", "mj"], ["xpF", "xpf"], ["offF", "off"], ["sortF", "sort"]]) { const el = $("#" + id); if (el) el.onchange = () => { S[k] = el.value || (k === "sort" ? "new" : ""); keepF(); re(); }; }
-    $("#minF") && ($("#minF").addEventListener("change", keepF));
-    document.querySelectorAll("[data-clrf]").forEach((b) => b.onclick = () => { S.gy = S.mj = S.xpf = S.off = ""; S.sorts = []; S.min = 0; keepF(); re(); });
+    document.querySelectorAll("[data-clrf]").forEach((b) => b.onclick = () => { clearFilter("all"); re(); });
+    document.querySelectorAll("[data-unf]").forEach((b) => b.onclick = () => { clearFilter(b.dataset.unf); re(); });
+    document.querySelectorAll("[data-nosort]").forEach((b) => b.onclick = () => { S.sorts = []; re(); });
     document.querySelectorAll("[data-hsort]").forEach((b) => b.onclick = () => { if (!LS) return; S.sorts = LS.clickSort(S.sorts || [], b.dataset.hsort, keys()); keepF(); re(); });
     document.querySelectorAll("[data-sflip]").forEach((b) => b.onclick = () => { const i = +b.dataset.sflip; S.sorts = S.sorts.map((c, j) => j === i ? { ...c, d: -c.d } : c); keepF(); re(); });
     document.querySelectorAll("[data-srm]").forEach((b) => b.onclick = () => { S.sorts = S.sorts.filter((_, j) => j !== +b.dataset.srm); keepF(); re(); });
@@ -495,27 +566,38 @@
     document.querySelectorAll("[data-xlsx-sel]").forEach((b) => b.onclick = () => xlsx(shown().filter((l) => S.sel.has(String(l.id)))));
     document.querySelectorAll("[data-iv-sel],[data-iv-new]").forEach((b) => b.onclick = () => ivOpen(b.hasAttribute("data-iv-sel") ? [...S.sel] : []));
     document.querySelectorAll("[data-ivics]").forEach((b) => b.onclick = () => ivIcs(b.dataset.ivics));
-    document.querySelectorAll("[data-ivclose]").forEach((b) => b.onclick = async () => { try { await biz.api({ action: "iv_close", set: b.dataset.ivclose, open: b.dataset.open2 === "1" }); await reload(); } catch (e) { alert(e.message); } });
+    document.querySelectorAll("[data-ivclose]").forEach((b) => b.onclick = async () => { try { await biz.api({ action: "iv_close", set: b.dataset.ivclose, open: b.dataset.open2 === "1" }); await reload(); } catch (e) { toast(e.message, true); } });
     document.querySelectorAll("[data-metcsv]").forEach((b) => b.onclick = () => metCsv(S.rfair));
     document.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openLead(Number(b.dataset.open)));
     document.querySelectorAll("[data-stage-f]").forEach((b) => b.onclick = () => { S.stage = b.dataset.stageF; re(); });
     document.querySelectorAll("[data-stage]").forEach((sel) => sel.onchange = () => upd(Number(sel.dataset.stage), { stage: sel.value }));
     document.querySelectorAll("[data-evf]").forEach((b) => b.onclick = () => { S.fair = b.dataset.evf; S.stage = ""; re(); scrollTo({ top: 0, behavior: "smooth" }); });
-    $("#stageSel") && ($("#stageSel").onchange = async (e) => { const st = e.target.value; if (!st) return; const ids = [...S.sel].map(Number);
-      try { for (const id of ids) { const r = await biz.api({ action: "lead_update", id, stage: st }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); } S.msg = `Moved ${ids.length} to ${S.STAGES[st]}.`; S.sel.clear(); render(); } catch (er) { alert(er.message); render(); } });
+    // bulk: one request for the whole selection (it used to be one request per student, and a failure half way left some moved)
+    $("#stageSel") && ($("#stageSel").onchange = async (e) => { const st = e.target.value; if (!st) return; const ids = [...S.sel].map(Number), was = new Map(S.leads.map((l) => [l.id, l]));
+      S.leads = S.leads.map((l) => ids.includes(l.id) ? { ...l, stage: st } : l); render();
+      try { const r = await biz.api({ action: "lead_update", ids, stage: st }); const got = new Map((r.leads || []).map((l) => [l.id, l]));
+        S.leads = S.leads.map((l) => got.get(l.id) || l); S.msg = `Moved ${r.changed} to ${S.STAGES[st]}.`; S.sel.clear(); render(); }
+      catch (er) { S.leads = S.leads.map((l) => was.get(l.id) || l); render(); toast(er.message || "Couldn't move them. Nothing changed.", true); } });
+    document.querySelectorAll("[data-rm-sel]").forEach((b) => b.onclick = async () => { const ids = [...S.sel].map(Number), n = ids.length;
+      if (!n || !confirm(`Remove ${n} student${n === 1 ? "" : "s"} from your leads? Their scorecards and notes go too. (It doesn't remove anyone from your ATS.)`)) return;
+      try { const r = await biz.api({ action: "lead_update", ids, remove: true }); S.leads = S.leads.filter((l) => !ids.includes(l.id)); S.sel.clear(); S.msg = `Removed ${r.changed}.`; render(); }
+      catch (er) { toast(er.message || "Couldn't remove them.", true); } });
+
     document.querySelectorAll("[data-msg-sel]").forEach((b) => b.onclick = () => openMsg());
-    $("#all") && ($("#all").onchange = (e) => { for (const l of shown()) e.target.checked ? S.sel.add(String(l.id)) : S.sel.delete(String(l.id)); re(); });
-    document.querySelectorAll("[data-sel]").forEach((c) => c.onchange = () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); re(); });
-    document.querySelectorAll("[data-clear]").forEach((b) => b.onclick = () => { S.sel.clear(); re(); });
+    $("#all") && ($("#all").onchange = (e) => { for (const l of shown()) e.target.checked ? S.sel.add(String(l.id)) : S.sel.delete(String(l.id)); render(); });
+    document.querySelectorAll("[data-sel]").forEach((c) => c.onchange = () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); render(); });
+    document.querySelectorAll("[data-selall]").forEach((b) => b.onclick = () => { for (const l of shown()) S.sel.add(String(l.id)); render(); });
+    document.querySelectorAll("[data-clear]").forEach((b) => b.onclick = () => { S.sel.clear(); render(); });
     document.querySelectorAll("[data-csv]").forEach((b) => b.onclick = () => csv(shown()));
     document.querySelectorAll("[data-csv-sel]").forEach((b) => b.onclick = () => csv(S.leads.filter((l) => S.sel.has(String(l.id)))));
     document.querySelectorAll("[data-push]").forEach((b) => b.onclick = () => push([]));
     document.querySelectorAll("[data-push-sel]").forEach((b) => b.onclick = () => push([...S.sel], true));
     document.querySelectorAll("[data-rate]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rate), n = +b.dataset.n === l.rating ? 0 : +b.dataset.n;
       upd(l.id, ovF() ? { card: { [ovF().id]: n ? String(n) : null } } : { rating: n }); });
-    document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { const l = S.leads.find((x) => String(x.id) === b.dataset.note); const n = prompt(`Note about ${l.name} (only your team sees it):`, l.note || ""); if (n !== null) upd(l.id, noteF() ? { card: { [noteF().id]: n } } : { note: n }); });
+    // Note opens the student's screen with the note box ready (a browser prompt() box was tiny on phones and lost text on a tap outside)
+    document.querySelectorAll("[data-note]").forEach((b) => b.onclick = () => { openLead(Number(b.dataset.note)); setTimeout(() => { const n = $("#lpNote"); if (n) { n.scrollIntoView({ block: "center" }); n.focus(); } }, 60); });
     document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { const l = S.leads.find((x) => String(x.id) === b.dataset.rm); if (!confirm(`Remove ${l.name} from your leads? (It doesn't remove them from your ATS.)`)) return;
-      try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); re(); } catch (e) { alert(e.message); } });
+      try { await biz.api({ action: "lead_update", id: l.id, remove: true }); S.leads = S.leads.filter((x) => x.id !== l.id); S.sel.delete(String(l.id)); render(); } catch (e) { toast(e.message, true); } });
     biz.fairPickWire("rfair", (v) => { S.rfair = v; re(); });
     document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => print());
     document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => { S.pick = b.dataset.pick; render(); $("#ats").scrollIntoView({ block: "start" }); });
@@ -524,8 +606,8 @@
       catch (er) { S.atsTest = { ok: false, text: er.message }; }
       render(); });
     $("#atsChange") && ($("#atsChange").onclick = () => { S.changing = true; S.pick = S.ats.kind; render(); $("#ats").scrollIntoView({ block: "start" }); });
-    $("#atsOff") && ($("#atsOff").onclick = async () => { if (!confirm(`Disconnect ${S.ats.name}? Scans stay in your leads; nothing is removed from ${S.ats.name}.`)) return; try { await biz.api({ action: "ats_save", off: true }); S.ats = S._ats = null; S.msg = "ATS disconnected."; render(); } catch (e) { alert(e.message); } });
-    $("#auto") && ($("#auto").onchange = async (e) => { try { const r = await biz.api({ action: "ats_save", auto: e.target.checked }); S.ats = S._ats = r.ats; render(); } catch (er) { e.target.checked = !e.target.checked; alert(er.message); } });
+    $("#atsOff") && ($("#atsOff").onclick = async () => { if (!confirm(`Disconnect ${S.ats.name}? Scans stay in your leads; nothing is removed from ${S.ats.name}.`)) return; try { await biz.api({ action: "ats_save", off: true }); S.ats = S._ats = null; S.msg = "ATS disconnected."; render(); } catch (e) { toast(e.message, true); } });
+    $("#auto") && ($("#auto").onchange = async (e) => { try { const r = await biz.api({ action: "ats_save", auto: e.target.checked }); S.ats = S._ats = r.ats; render(); } catch (er) { e.target.checked = !e.target.checked; toast(er.message, true); } });
     const f = $("#atsForm"); if (f) f.onsubmit = async (e) => {
       e.preventDefault(); const btn = $("#atsGo"), er = $("#atsErr"); btn.disabled = true; er.hidden = true;
       const body = { action: "ats_save", kind: S.pick, auto: $("#auto0").checked };
@@ -562,7 +644,7 @@
     const card = ovF() && ovF().scale !== "stars5";
     d.innerHTML = `<div class="lw">
       <div class="lh">${av(l)}<div class="t"><h2 data-noi18n>${esc(l.name)}</h2><div class="s" data-noi18n>${esc(sub(l))}</div>
-          <div class="chips"><span class="tag2">${esc(viaText(l))}</span><span class="tag2" data-noi18n>${esc(fairText(l.fair) || l.fairName || "Not at a fair")}</span>${l.at ? `<span class="tag2">${esc(shortD(l.at))}</span>` : ""}${l.ats ? `<span class="tag2 ${l.ats.status === "sent" ? "ok" : "no"}">${l.ats.status === "sent" ? "In " + esc(a ? a.name : "your ATS") : "Couldn't send to ATS"}</span>` : ""}</div></div>
+          <div class="chips"><span class="tag2">${esc(viaText(l))}</span><span class="tag2" data-noi18n>${esc(fairText(l.fair) || l.fairName || "Not at a fair")}</span>${l.at ? `<span class="tag2">${esc(shortD(l.at))}</span>` : ""}${l.ats ? `<span class="tag2 ${l.ats.status === "sent" ? "ok" : l.ats.status === "sending" ? "" : "no"}">${l.ats.status === "sent" ? "In " + esc(a ? a.name : "your ATS") : l.ats.status === "sending" ? "Sending to " + esc(a ? a.name : "your ATS") + "…" : "Couldn't send to ATS"}</span>` : ""}</div></div>
         <div class="nav">${L.length > 1 && i >= 0 ? `<button class="btn" type="button" data-step="-1" ${i ? "" : "disabled"} aria-label="Previous lead">←</button><span>${i + 1} of ${L.length}</span><button class="btn" type="button" data-step="1" ${i < L.length - 1 ? "" : "disabled"} aria-label="Next lead">→</button>` : ""}<button class="btn" type="button" data-close>Close</button></div></div>
       <div class="lb"><div class="side">
         <div class="box"><h3>Contact</h3>${contact.length ? `<div class="kv">${contact.map(([k, v]) => `<span>${k}</span>${v}`).join("")}</div>` : `<p class="small muted" style="margin:0">They didn't share contact details. Message them on Beat the Pile.</p>`}</div>
@@ -590,7 +672,7 @@
     d.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => step(+b.dataset.step));
     d.querySelector("[data-close]").onclick = () => d.close();
     d.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { LP.tab = b.dataset.tab; d.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b))); paintBody(l); });
-    const save = async (patch, msg) => { const m = $("#lpMsg"); try { const r = await biz.api({ action: "lead_update", id: l.id, ...patch }); S.leads = S.leads.map((x) => x.id === l.id ? r.lead : x); render(); paintLead(); const mm = $("#lpMsg"); if (mm && msg) mm.textContent = msg; } catch (e) { if (m) m.textContent = e.message; } };
+    const save = async (patch, msg) => { const job = upd(l.id, patch); if (LP.id === l.id) paintLead(); await job; if (LP.id === l.id) { paintLead(); const mm = $("#lpMsg"); if (mm && msg) mm.textContent = pendGet().has(l.id) ? "Saved on this device, sending when you're online" : msg; } };
     d.querySelectorAll("[data-lrate]").forEach((b) => b.onclick = () => { const n = +b.dataset.lrate === l.rating ? 0 : +b.dataset.lrate; save(ovF() ? { card: { [ovF().id]: n ? String(n) : null } } : { rating: n }); });
     $("#lpStage").onchange = (e) => save({ stage: e.target.value }, "Stage saved");
     $("#lpSave").onclick = () => { const n = $("#lpNote").value; save(noteF() ? { card: { [noteF().id]: n } } : { note: n }, "Saved"); };
@@ -689,12 +771,63 @@
         S.msg = `Sent to ${r.sent} student${r.sent === 1 ? "" : "s"}.${r.skipped ? ` ${r.skipped} skipped (they blocked messages).` : ""} Replies show up in Messages.`; render(); }
       catch (er) { $("#msgE").textContent = er.message; $("#msgE").hidden = false; } b.disabled = false; };
   }
-  async function upd(id, patch){ try { const r = await biz.api({ action: "lead_update", id, ...patch }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); S.msg = ""; render(); } catch (e) { alert(e.message); } }
+  // ── saving (Dec 10, "everything has to go through cleanly"): a tap shows at once; saves for one student go one after the
+  // other (two quick taps can't land out of order); bad fair Wi-Fi = kept on this device in the same queue the Scan page uses
+  // (btp_scan_pend) and sent when the connection is back; a real refusal puts the old value back and says why. ──
+  const QCH = new Map(), PKEY = "btp_scan_pend";
+  const pendGet = () => { try { return new Map(JSON.parse(localStorage.getItem(PKEY) || "[]").map(([k, v]) => [+k, v])); } catch { return new Map(); } };
+  const pendPut = (m) => { try { localStorage.setItem(PKEY, JSON.stringify([...m].slice(-60))); } catch {} };
+  function pendAdd(id, patch){ const m = pendGet(), e = m.get(id) || { card: {}, patch: {} };
+    const { card, ...rest } = patch; if (card) Object.assign(e.card, card); Object.assign(e.patch, rest); m.set(id, e); pendPut(m); }
+  let toastT = 0;
+  function toast(text, bad){ let t = $("#ltoast"); if (!t) { t = document.createElement("div"); t.id = "ltoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = text; t.className = bad ? "bad on" : "on"; clearTimeout(toastT); toastT = setTimeout(() => { t.className = ""; }, bad ? 6000 : 2600); }
+  const offline = (e) => !e || !e.status || e.status >= 500 || e.status === 429;
+  function optimistic(l, patch){
+    const o = { ...l };
+    if (patch.rating !== undefined) o.rating = patch.rating;
+    if (patch.stage !== undefined) o.stage = patch.stage;
+    if (patch.note !== undefined) o.note = patch.note;
+    if (patch.card) { const ov = ovF(), nt = noteF();
+      if (ov && ov.scale === "stars5" && ov.id in patch.card) o.rating = +patch.card[ov.id] || 0;
+      if (nt && nt.id in patch.card) o.note = patch.card[nt.id] || ""; }
+    return o;
+  }
+  function upd(id, patch){
+    const before = S.leads.find((l) => l.id === id); if (!before) return Promise.resolve();
+    S.leads = S.leads.map((l) => l.id === id ? optimistic(l, patch) : l); S.msg = ""; render();
+    const job = (QCH.get(id) || Promise.resolve()).then(async () => {
+      try { const r = await biz.api({ action: "lead_update", id, ...patch }); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); render(); }
+      catch (e) {
+        if (offline(e)) { pendAdd(id, patch); toast("No connection. Saved on this device and sending when you're back online.", true); setTimeout(flushPend, 6000); return; }
+        S.leads = S.leads.map((l) => l.id === id ? before : l); render(); toast(e.message || "Couldn't save that.", true);
+      }
+    });
+    QCH.set(id, job); return job;
+  }
+  // anything left on this device (from here or from Scan students) goes up first, so the list never shows an old rating
+  let flushing = false;
+  async function flushPend(){
+    if (flushing) return; const m = pendGet(); if (!m.size) return; flushing = true; let left = 0;
+    for (const [id, e] of m) {
+      const body = { action: "lead_update", id, ...e.patch }; if (e.card && Object.keys(e.card).length) body.card = e.card; if (e.marks) body.marks = e.marks;
+      try { if (Object.keys(body).length > 2) { const r = await biz.api(body); S.leads = S.leads.map((l) => l.id === id ? r.lead : l); } const now = pendGet(); now.delete(id); pendPut(now); }
+      catch (er) { if (offline(er)) left++; else { const now = pendGet(); now.delete(id); pendPut(now); } }
+    }
+    flushing = false; if (S.leads.length) render();
+    if (left) setTimeout(flushPend, 8000); else if (m.size) toast(`Sent ${m.size} change${m.size === 1 ? "" : "s"} that were waiting on this device.`);
+  }
+  addEventListener("online", flushPend);
   async function push(ids, again){
-    if (S.busy) return; S.busy = true; S.msg = `Sending to ${S.ats.name}…`; render();
+    if (S.busy) return;
+    const already = ids.length ? S.leads.filter((l) => ids.includes(String(l.id)) && l.ats && l.ats.status === "sent").length : 0;
+    if (again && already && !confirm(`${already === 1 ? "This student is" : already + " of them are"} already in ${S.ats.name}. Send again anyway? That makes a second record in ${S.ats.name}.`)) return;
+    if (again && !already) again = false;
+    S.busy = true; S.msg = `Sending to ${S.ats.name}…`; render();
+    const since = new Date(Date.now() - 2000).toISOString();
     try { let left = 0, sent = 0, failed = 0;
       for (let i = 0; i < 8; i++) {      // ~25 per call; keep going while there are more
-        const r = await biz.api({ action: "leads_push", ids, again: !!again });
+        const r = await biz.api({ action: "leads_push", ids, again: !!again, since });
         for (const l of r.leads) S.leads = S.leads.map((x) => x.id === l.id ? { ...x, ats: l.ats } : x);
         sent += r.sent; failed += r.failed; left = r.left; if (ids.length || !r.leads.length || !left) break;
       }
@@ -765,11 +898,11 @@
   biz.start(async (u) => {
     if (u === undefined) { $("main").innerHTML = '<div class="card center">Sign-in is temporarily unavailable. Try again in a minute.</div>'; return; }
     if (!u) { $("main").innerHTML = biz.signInCard("Fair leads", "Sign in to your company account to see the students you scanned."); return; }
-    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; if (S.fair && !S.leads.some((l) => fairMatch(l.fair, S.fair))) S.fair = ""; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages; S.card = r.scorecard || null;
+    try { const [r, fj] = await Promise.all([biz.api({ action: "leads" }), fetch("/fair/fairs.json").then((x) => x.json()).catch(() => ({ fairs: [] }))]); S.F = fj.fairs || []; S.leads = r.leads || []; S.ats = S._ats = r.ats; S.company = r.company; S.fairs = r.fairs || []; S.slug = r.slug || ""; S.report = r.report || null; S.team = r.team || 1; if (r.stages) S.STAGES = r.stages; S.card = r.scorecard || null;
       await MODS; if (!S.sorts) S.sorts = LS ? LS.fromOld(S.sort) : [];
       S.rank = r.rank || null; S.words = r.words || []; S.wordsFrom = r.wordsFrom || "none"; S.industry = r.industry || ""; S.IV = r.interviews || [];
       if (S.off && !(S.rank && S.rank.options.some((o) => S.off.endsWith(":" + o)))) S.off = "";
-      if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); if (location.hash === "#ats" || location.hash === "#interviews") { const el = $(location.hash); if (el) el.scrollIntoView({ block: "start" }); } }
+      if (location.hash === "#ats" && !S.ats) S.pick = ""; render(); flushPend(); if (location.hash === "#ats" || location.hash === "#interviews") { const el = $(location.hash); if (el) el.scrollIntoView({ block: "start" }); } }
     catch (e) { $("main").innerHTML = `<div class="card center"><h2>${e.data && e.data.pending ? "Almost there" : "Leads aren't on yet"}</h2><p class="sub">${esc(e.message)}</p>${e.data && e.data.pending ? `<a class="btn pri" href="/business/setup/">Finish setup</a>` : ""}</div>`; }
   });
 })();
