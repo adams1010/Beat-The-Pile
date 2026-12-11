@@ -101,5 +101,6 @@
       ],
       "stripe": ""
     }
-  ]
+  ],
+  "_stripe": "Dec 11 2026: with STRIPE_SECRET_KEY set in Vercel, each package gets Pay now (server-made Stripe Checkout) + Pay by invoice (net 30). Prices charged = `price` below × 100 cents. The `stripe` link fields are only used when no key is set. Details: docs/notes/business-accounts.md (Stripe checkout)."
 }
