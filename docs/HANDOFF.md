@@ -1,6 +1,6 @@
 # Handoff: cloud chat → VS Code (Nov 29 2026)
 
-Claude: read this with CLAUDE.md at the start of a session. CLAUDE.md has how the product works; this file has what's open
+Claude: read this with CLAUDE.md at the start of a session. CLAUDE.md has the rules + a map, docs/notes/ has how each feature works; this file has what's open
 and how the owners like to work. This repo is PUBLIC: never put keys, emails or private numbers in here.
 
 ## Open to-dos (newest first)
@@ -14,11 +14,11 @@ and how the owners like to work. This repo is PUBLIC: never put keys, emails or 
 | Before Feb 4 | Get booth numbers for VT's spring fairs early (owners: from companies / the career center / secexpo@vt.edu) and add them to `fair/fairs.json` (`booth` per company, plus `map`/`boothNote` per fair). The route map (built Nov 30) draws itself once they're in | Adam + Maddox, Claude adds the data |
 | Dec 5 | Activation check: how many sign-ups actually used Jobs / Tracker | Claude |
 | Later | Decide what to do with Pay Guess (`/play/`, off every menu since Nov 29) | Adam + Maddox |
-| Later | Refresh docs/BOTS.md to match CLAUDE.md (it still says Vercel Hobby and the old 15-min finder schedule) | Claude |
+| Later | Refresh docs/BOTS.md to match docs/notes/jobs-bots-and-sources.md (it still says Vercel Hobby and the old 15-min finder schedule) | Claude |
 | Later | Growth list on the HQ board: cross-post to TikTok/Shorts, video series, pay-data post, fair posts, career-center emails (Claude drafts, Adam sends), SEO pages, share images | both |
 
 Running on its own: a monthly "Workday monthly check" scheduled task (1st of the month, 8:38 am ET) sends one request
-per paused Workday cluster and reports. Bots run on GitHub Actions + Vercel as listed in CLAUDE.md.
+per paused Workday cluster and reports. Bots run on GitHub Actions + Vercel as listed in docs/notes/jobs-bots-and-sources.md.
 
 ## Where things live
 - **HQ board** (tasks for Adam / Maddox / Business): claude.ai/artifact/XXm6c1oDEqbn2yeHQGQux1. Whenever goals or next
@@ -42,7 +42,7 @@ per paused Workday cluster and reports. Bots run on GitHub Actions + Vercel as l
 - /jobs: List is the default (Swipe is a switch); cards flip to a short summary (2–3 sentences, labeled "Summary");
   companies with 2+ roles group into one card by default, roles open inline; regions in the state picker;
   no posted pay → "Not posted" + a labeled estimate; intern yearly pay shown per hour.
-- Tools menu = 8 (see "Tools trim" in CLAUDE.md).
+- Tools menu = 8 (see "Tools trim" in docs/notes/student-features.md).
 - Workday clusters paused with no end date; stale jobs hide after 7 days unseen.
 
 ## Setting up on a new laptop
