@@ -96,12 +96,13 @@ export function installFake({ jwk, anthropic, clerkUsers = {} } = {}) {
     if (u.startsWith("https://api.clerk.com/v1/users?")) { calls.clerkList = (calls.clerkList || 0) + 1;
       return resp(200, Object.entries(clerkUsers).map(([id, em]) => ({ id, unsafe_metadata: em?.role ? { role: em.role } : {}, public_metadata: em?.public || {} }))); }
     if (/^https:\/\/api\.clerk\.com\/v1\/users\/[^/]+\/metadata$/.test(u) && m === "PATCH") { const id = decodeURIComponent(u.split("/").slice(-2)[0]);
-      const em = clerkUsers[id]; if (!em || typeof em !== "object") return resp(404, {}); em.public = { ...(em.public || {}), ...JSON.parse(o.body).public_metadata }; return resp(200, { id }); }
+      const em = clerkUsers[id]; if (!em || typeof em !== "object") return resp(404, {}); const b = JSON.parse(o.body); if (b.public_metadata) em.public = { ...(em.public || {}), ...b.public_metadata };
+      if (b.private_metadata) em.private = { ...(em.private || {}), ...b.private_metadata }; return resp(200, { id }); }
     if (/^https:\/\/api\.clerk\.com\/v1\/users\/[^/]+\/ban$/.test(u) && m === "POST") { (calls.clerkBanned ||= []).push(decodeURIComponent(u.split("/").slice(-2)[0])); return resp(200, {}); }
     if (u.startsWith("https://api.clerk.com/v1/users/") && m === "DELETE") { const id = decodeURIComponent(u.split("/").pop());
       (calls.clerkDeleted ||= []).push(id); const had = id in clerkUsers; delete clerkUsers[id]; return resp(had ? 200 : 404, {}); }
     if (u.startsWith("https://api.clerk.com/v1/users/")) { const id = decodeURIComponent(u.split("/").pop()); const em = clerkUsers[id];
-      if (em && typeof em === "object") return resp(200, { id, first_name: em.first_name || null, last_name: em.last_name || null, unsafe_metadata: em.role ? { role: em.role } : {}, public_metadata: em.public || {}, two_factor_enabled: em.mfa === true,
+      if (em && typeof em === "object") return resp(200, { id, first_name: em.first_name || null, last_name: em.last_name || null, unsafe_metadata: em.role ? { role: em.role } : {}, public_metadata: em.public || {}, private_metadata: em.private || {}, two_factor_enabled: em.mfa === true,
         email_addresses: [{ email_address: em.email, verification: { status: "verified" } }] });
       return em ? resp(200, { email_addresses: [{ email_address: em, verification: { status: "verified" } }] }) : resp(404, {}); }
     if (u.startsWith("https://api.resend.com/emails")) { calls.emails = calls.emails || []; const b = JSON.parse(o.body); calls.emails.push(b);
