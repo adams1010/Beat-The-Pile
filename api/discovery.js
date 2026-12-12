@@ -14,7 +14,7 @@ import { aiSummary } from "../lib/aiusage.js";
 import BACKLOG from "../data/backlog.json" with { type: "json" };
 
 const STALE_DAYS = 7;   // Nov 25: open jobs not re-checked for this long are hidden until a read sees them again
-import { isAdminEmail } from "../lib/admins.js";
+import { ownerOf } from "../lib/admins.js";
 import { submitSchoolAdd, approvedSchoolAdds } from "../lib/schooladds.js";
 const slug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cleanUrl = (u) => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.toString() : null; } catch { return null; } };
@@ -28,8 +28,7 @@ async function adminEmail(req) {
   const r = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(uid)}`, { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } });
   if (!r.ok) return null;
   const u = await r.json();
-  const emails = (u.email_addresses || []).filter((e) => e.verification?.status === "verified").map((e) => e.email_address.toLowerCase());
-  return emails.find(isAdminEmail) || null;
+  return ownerOf(u);   // Dec 12: verified owner email (+ two-step sign-in when OWNER_MFA=on)
 }
 
 const BIG_STATS = new Set(["gaps", "unlock"]);

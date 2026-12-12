@@ -82,7 +82,7 @@ import { staffAction, staffAdmin, keepStaffVerified, shownStaff } from "../lib/s
 import { loadRecruiters, badgesOf } from "../lib/badges.js";
 import { cleanHeard, tally, labelOf as heardLabel } from "../lib/heard.js";
 import { buildHeardEmail } from "../lib/heardmail.js";
-import { isAdminEmail, ownerEmails } from "../lib/admins.js";
+import { isAdminEmail, ownerEmails, ownerOf, ownerMfaRequired } from "../lib/admins.js";
 import { notifySignup } from "../lib/signupnotify.js";
 import { isAdminAction, logAdmin } from "../lib/adminlog.js";
 
@@ -329,9 +329,16 @@ async function clerkUser(uid) {
   const r = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(uid)}`, { headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } });
   return r.ok ? r.json() : null;
 }
+export const PROFILE_PER_10MIN = 300, PROFILE_CONTACT_PER_DAY = 200;
 async function publicProfile(req, res) {
   const h = String(req.query.u || "").toLowerCase();
   if (!HANDLE_OK.test(h)) return res.status(404).json({ error: "No profile here" });
+  // Dec 12 (security directive, anti-scraping): handles are readable names (jordan-lee), so cap lookups. Signed-in viewers are
+  // counted per account (a campus or fair Wi-Fi shares one network), visitors per network. A person browsing never gets near
+  // these; a script walking name lists does. Fails closed like every rateOk.
+  let viewer = null; try { viewer = bearer(req) ? await verifyClerkJWT(bearer(req)) : null; } catch {}
+  const ip = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+  if (!(await rateOk(viewer ? `profile-u:${viewer}` : `profile-ip:${ip}`, 600, PROFILE_PER_10MIN))) return res.status(429).json({ error: "Too many profiles too fast. Try again in a few minutes." });
   const rows = await db.selectAsAdmin(`user_jobs?select=clerk_user_id,profile,handle,profile_public,resume_token,resume_share,resume_path,apps&handle=eq.${encodeURIComponent(h)}&limit=1`);
   const r = rows[0];
   if (!r || r.profile_public !== true || !r.profile) return res.status(404).json({ error: "No profile here" });
@@ -340,7 +347,8 @@ async function publicProfile(req, res) {
   const resume = p.showResume && r.resume_path && r.resume_share === true && r.resume_token ? `/r/${r.resume_token}` : null;
   delete p.showResume; delete p.openToEmployers;
   // Contact info only for signed-in members (keeps emails/phones away from scrapers), and only if the student shows it
-  let member = false; if (p.contact && p.contact.show) { try { member = !!(await verifyClerkJWT(bearer(req))); } catch {} }
+  // contact details: signed-in members only, at most PROFILE_CONTACT_PER_DAY such views a day per account (a free account can't harvest emails)
+  const member = !!viewer && !!(p.contact && p.contact.show) && (await rateOk(`profile-contact:${viewer}`, 86400, PROFILE_CONTACT_PER_DAY));
   if (!member || !p.contact || !p.contact.show) delete p.contact; else delete p.contact.show;
   res.setHeader("Cache-Control", member ? "private, no-store" : "public, max-age=60"); res.setHeader("Vary", "Authorization");
   const founding = await foundingFor(r.clerk_user_id).catch(() => null);
@@ -970,7 +978,8 @@ export default async function handler(req, res) {
       return res.status(r.error ? 400 : 200).json(r);
     }
     // Dec 2: the owners' control center (/owners/) asks once whether this sign-in is an owner. Links only, no data.
-    if (action === "owner_check") return res.status(200).json({ owner: !!(await isAdmin(uid, { clerkUser })) });
+    // Dec 12: also says whether this sign-in has two-step verification, so the owner can see it before OWNER_MFA=on locks owner tools to it.
+    if (action === "owner_check") { const cu = await clerkUser(uid); const owner = !!ownerOf(cu); return res.status(200).json({ owner, mfa: owner ? cu?.two_factor_enabled === true : undefined, mfaRequired: owner ? ownerMfaRequired() : undefined }); }
     if (action === "admin_feedback" || action === "admin_feedback_done" || action === "admin_suspend") {
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });
       const id = Number(body.id);
