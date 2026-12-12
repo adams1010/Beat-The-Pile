@@ -1,13 +1,34 @@
 # Dec 12 (security directive): tell us when a dependency or a pinned GitHub Action has a newer (or safer) version.
 # Dependabot only opens pull requests; nothing merges by itself (Adam merges). Few dependencies on purpose (see docs/security/).
-# After the phone app (mobile/) lands on main, add an "npm" entry for directory "/mobile".
+#
+# Tuned the same day after the first run opened 6 PRs and Babel 8 failed to install (preset-react 8 needs core 8: a major
+# upgrade has to move together and be tested by hand):
+#  • one grouped PR per ecosystem per run, not one per package
+#  • big version jumps (semver-major) are skipped for routine updates; SECURITY fixes still come through for every version,
+#    because Dependabot security updates ignore these rules (turn them on: GitHub → Settings → Code security)
+#  • the phone app (mobile/) gets security fixes only: Expo pins its packages per SDK, so upgrades go through `npx expo install`
+# Vercel builds no previews for dependabot/* branches (vercel.json git.deploymentEnabled); the GitHub checks still run.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule: { interval: "weekly", day: "monday" }
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
+    groups:
+      site-deps: { patterns: ["*"] }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "npm"
+    directory: "/mobile"
+    schedule: { interval: "weekly", day: "monday" }
+    open-pull-requests-limit: 0   # 0 = no routine updates; security updates still open
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule: { interval: "monthly" }
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
+    groups:
+      actions: { patterns: ["*"] }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
