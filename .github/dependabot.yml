@@ -1,10 +1,15 @@
 # Dec 12 (security directive): tell us when a dependency or a pinned GitHub Action has a newer (or safer) version.
 # Dependabot only opens pull requests; nothing merges by itself (Adam merges). Few dependencies on purpose (see docs/security/).
-# After the phone app (mobile/) lands on main, add an "npm" entry for directory "/mobile".
+# Dec 12 (re-audit): the phone app (mobile/) is on main now, so it is watched too (17 moderate advisories via Clerk's
+# optional crypto-wallet packages on Dec 12; the app is not in any store yet).
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    schedule: { interval: "weekly", day: "monday" }
+    open-pull-requests-limit: 3
+  - package-ecosystem: "npm"
+    directory: "/mobile"
     schedule: { interval: "weekly", day: "monday" }
     open-pull-requests-limit: 3
   - package-ecosystem: "github-actions"
