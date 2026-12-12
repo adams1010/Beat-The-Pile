@@ -273,7 +273,7 @@
   // there (fair/featured.json). Every option links to /business/packages/?fair=<id>&tier=<tier>. Counts shown are live only.
   async function featurePrompt(f, o = {}){
     if (!f || !f.id) return;
-    const [P, FJ] = await Promise.all([fetch("/business/packages.json").then((r) => r.json()).catch(() => null), fetch("/fair/featured.json").then((r) => r.json()).catch(() => ({}))]);
+    const [P, FJ] = await Promise.all([fetch("/business/packages.json").then((r) => r.json()).catch(() => null), fetch("/api/me?placements=1").then((r) => r.ok ? r.json() : Promise.reject()).catch(() => fetch("/fair/featured.json").then((r) => r.json())).catch(() => ({}))]);   // Dec 11: + paid orders
     if (!P || !(P.tiers || []).length) return;
     const t0 = today(), mine = ((FJ && FJ.featured) || []).filter((x) => o.slug && x.slug === o.slug && (!x.until || x.until >= t0));
     if (mine.some((x) => (x.fairs || []).includes(f.id) || (x.tier === "season" && String(x.school) === String(f.unitid || "")))) return;

@@ -20,7 +20,10 @@
 <style>
   /* /business/packages/ (Nov 18 2026, owner): paid visibility at a career fair. Tiers + prices + Stripe links live in
      /business/packages.json. Buying = a Stripe Payment Link with client_reference_id "<slug>__<fair or school-term>";
-     the owner then adds the company to /fair/featured.json, which /fair shows to students. Student numbers are live counts. */
+     the owner then adds the company to /fair/featured.json, which /fair shows to students. Student numbers are live counts.
+     Dec 11 (Adam: "Site checkout + pay by invoice"): when the server has a Stripe key (biz_pay_info says on), each package gets
+     "Pay now" (a Stripe Checkout made on the server, lib/payments.js) and "Pay by invoice" (Stripe invoice, net 30). A paid order
+     goes live on /fair by itself (GET /api/me?placements=1). Without a key the old Payment Link / "Request" email stays. */
   .schrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   #schSel{width:auto;min-width:260px;max-width:100%;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:9px 12px;font-size:14px}
   .step{margin-top:18px}.step .lb{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;display:block}
@@ -76,6 +79,13 @@
   .incl a.it{display:block;border:1px solid #E3E8F0;border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;background:#fff}
   .incl a.it:hover{border-color:var(--green)}.incl a.it b{display:block;font-size:14.5px;color:var(--ink,#060A2C)}.incl a.it span{display:block;font-size:13.5px;color:#2B3850;margin-top:2px;line-height:1.45}
   .tiersh{margin:30px 0 0}.tiersh h2{font-size:19px;margin:0 0 2px}.tiersh p{margin:0;color:var(--muted);font-size:14px}
+  .buy{display:flex;flex-direction:column;gap:8px}.buy .lnk{font:inherit;font-size:13.5px;font-weight:600;color:var(--green);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .testnote{background:#F4F6FA;border:1px dashed #B9C3D3;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13.5px;color:#2B3850}
+  .orders table{font-size:14px}.orders td{font-variant-numeric:tabular-nums}.orders .st{font-weight:600}.orders .st.paid{color:var(--green)}.orders .st.pending{color:#8A5A00}
+  dialog.invdlg{width:min(520px,94vw);padding:22px 24px}.invdlg h2{font-size:19px;margin:0 0 4px}.invdlg .sub{margin:0 0 6px}
+  .invdlg .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}.invdlg .row2 label{margin-top:10px}
+  @media (max-width:560px){.invdlg .row2{grid-template-columns:minmax(0,1fr)}}
+  .invdlg .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.invdlg .err{color:#A32D2D;font-size:13.5px;margin:10px 0 0}
   .paid{background:var(--tint);border:1px solid var(--tint2);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;font-size:14.5px}
 </style>
 </head>
@@ -89,7 +99,7 @@
 (() => {
   const { esc, $ } = biz;
   const qs = new URLSearchParams(location.search);
-  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], sel = qs.get("fair") || (() => { try { return localStorage.getItem("btp_pkg_fair") || ""; } catch { return ""; } })();   // Dec 2: your last pick stays until you change it
+  let P = null, FAIRS = [], COUNTS = { students: {} }, B = null, U = null, SOLD = [], PAY = { on: false, orders: [] }, RET = null, sel = qs.get("fair") || (() => { try { return localStorage.getItem("btp_pkg_fair") || ""; } catch { return ""; } })();   // Dec 2: your last pick stays until you change it
   const today = new Date().toISOString().slice(0, 10);
   const money = (n) => P && P.priceLabel ? P.priceLabel : "$" + Number(n).toLocaleString();   // Dec 10 (Adam): prices show "TBD" while packages.json has priceLabel
   const upcoming = () => FAIRS.filter((f) => f.date && f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -106,6 +116,73 @@
     }
     const what = t.scope === "school" ? `every ${f.school} fair in ${f.term}` : `${f.name} (${f.term || f.when || ""})`;
     return `mailto:${P.contact}?subject=${encodeURIComponent(`${t.name} package: ${what}`)}&body=${encodeURIComponent(`Company: ${(B && B.profile && B.profile.company) || ""}\nPackage: ${t.name} (${money(t.price)} ${t.per})\nFair: ${what}\nReference: ${ref(t, f)}\n`)}`;
+  }
+  // Dec 11: Stripe. An order "covers" a fair like a placement does (one fair, or every fair at that school that term).
+  const covers = (o, f) => o.fair ? o.fair === f.id : (o.school && String(o.school) === String(f.unitid || f.school) && o.term === f.term);
+  const haveIt = (t, f) => (PAY.orders || []).some((o) => o.status === "paid" && o.tier === t.id && covers(o, f));
+  const payingIt = (t, f) => (PAY.orders || []).find((o) => o.status === "pending" && o.method === "invoice" && o.tier === t.id && covers(o, f));
+  const usd = (n) => "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  function buyBtns(t, f, isRec, v){
+    if (!v) return `<a class="btn" href="/business/setup/">Verify to buy</a>`;
+    if (haveIt(t, f)) return `<span class="btn off">You have this package</span>`;
+    const inv = payingIt(t, f);
+    if (inv) return `<a class="btn" href="${esc(inv.url || "#orders")}"${inv.url ? ' target="_blank" rel="noopener"' : ""}>Invoice sent · open it</a>`;
+    if (!PAY.on) return `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>`;
+    return `<div class="buy"><button type="button" class="btn ${isRec ? "pri" : ""}" data-pay="${esc(t.id)}">Pay now</button><button type="button" class="lnk" data-inv="${esc(t.id)}">Pay by invoice (net 30, PO welcome)</button></div>`;
+  }
+  function retBanner(){
+    if (qs.get("canceled")) return `<div class="banner">Checkout canceled. Nothing was charged.</div>`;
+    if (!RET) return qs.get("order") ? `<div class="banner">Checking your payment with Stripe…</div>` : "";
+    if (RET.error) return `<div class="banner bad">We couldn't check that payment just now. Refresh in a minute. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>`;
+    const o = RET.order;
+    if (o.status === "paid") return `<div class="paid"><b>Payment received. You're live.</b> ${esc(o.label)} now shows on the fair page in Career Fair Mode.${o.url ? ` <a href="${esc(o.url)}" target="_blank" rel="noopener">Your receipt</a>` : ""}</div>`;
+    if (o.status === "pending") return `<div class="banner">Your payment is processing. Bank payments can take a few business days; your placement goes live the day it clears, and we check every day.</div>`;
+    return `<div class="banner bad">That checkout didn't go through, so nothing was charged. Pick a package below to try again.</div>`;
+  }
+  function ordersCard(){
+    const list = PAY.orders || []; if (!list.length) return "";
+    const st = { paid: "Paid · live", pending: "Waiting for payment", expired: "Not completed", refunded: "Refunded" };
+    return `<section class="card orders" id="orders"><h2 class="h3">Your packages</h2><p class="sub">Everything your company bought or was invoiced for. Your whole team sees this list.</p>
+      <div class="cmpwrap"><table><thead><tr><th>Package</th><th>Amount</th><th>How</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((o) => `<tr><td>${esc(o.label)}${o.test ? " <small>(test)</small>" : ""}</td><td>${P.priceLabel ? esc(P.priceLabel) : usd(o.amount) + " + tax"}</td><td>${o.method === "invoice" ? "Invoice" : "Checkout"}</td>
+        <td class="st ${esc(o.status)}">${esc(o.status === "pending" && o.method !== "invoice" ? "Checkout started" : st[o.status] || o.status)}</td><td>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${o.status === "paid" ? "Receipt" : "Open invoice"}</a>` : ""}</td></tr>`).join("")}
+      </tbody></table></div></section>`;
+  }
+  async function payNow(t, f, btn){
+    btn.disabled = true; btn.textContent = "Opening Stripe checkout…";
+    try { const r = await biz.api({ action: "biz_checkout", tier: t.id, fair: f.id }); location.href = r.url; }
+    catch (e) { btn.disabled = false; btn.textContent = "Pay now"; alertBox(e.message || "Couldn't open checkout. Try again."); }
+  }
+  function alertBox(msg){ const m = $("main"); const d = document.createElement("div"); d.className = "banner bad"; d.setAttribute("role", "alert"); d.textContent = msg; m.prepend(d); d.scrollIntoView({ block: "center" }); }
+  function invoiceDlg(t, f){
+    let d = document.getElementById("invDlg"); if (!d) { d = document.createElement("dialog"); d.id = "invDlg"; d.className = "invdlg"; document.body.appendChild(d); }
+    const email = U && U.primaryEmailAddress && U.primaryEmailAddress.emailAddress || "", co = (B && B.profile && B.profile.company) || "";
+    const what = t.scope === "school" ? `${t.name} · every ${f.school} fair, ${f.term || "this term"}` : `${t.name} · ${f.name}`;
+    d.innerHTML = `<form method="dialog" id="invForm" novalidate><h2>Pay by invoice</h2><p class="sub">${esc(what)} · ${money(t.price)}${P.priceLabel ? "" : " + tax"}. Stripe emails the invoice; pay by card or bank transfer within 30 days. Your placement goes live the day it's paid.</p>
+      <label for="ivEmail">Send the invoice to</label><input id="ivEmail" type="email" autocomplete="email" required value="${esc(email)}" placeholder="accounts payable or your own email">
+      <label for="ivName">Bill to (company or school name)</label><input id="ivName" autocomplete="organization" required value="${esc(co)}">
+      <label for="ivL1">Billing address</label><input id="ivL1" autocomplete="address-line1" required placeholder="Street address"><input id="ivL2" autocomplete="address-line2" placeholder="Suite, building (optional)" style="margin-top:8px">
+      <div class="row2"><div><label for="ivCity">City</label><input id="ivCity" autocomplete="address-level2" required></div><div><label for="ivSt">State</label><input id="ivSt" autocomplete="address-level1" maxlength="2" required placeholder="VA"></div><div><label for="ivZip">ZIP</label><input id="ivZip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></div></div>
+      <label for="ivPo">PO number (optional)</label><input id="ivPo" maxlength="40">
+      <p class="err" id="ivErr" role="alert" hidden></p>
+      <div class="acts"><button type="button" class="btn" id="ivCancel">Cancel</button><button type="submit" class="btn pri" id="ivGo">Send invoice</button></div></form>`;
+    d.querySelector("#ivCancel").onclick = () => d.close();
+    d.querySelector("#invForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const g = (id) => d.querySelector("#" + id).value.trim(), err = d.querySelector("#ivErr"), go = d.querySelector("#ivGo");
+      go.disabled = true; go.textContent = "Sending…"; err.hidden = true;
+      try {
+        const r = await biz.api({ action: "biz_invoice", tier: t.id, fair: f.id, po: g("ivPo"), billing: { email: g("ivEmail"), name: g("ivName"), line1: g("ivL1"), line2: g("ivL2"), city: g("ivCity"), state: g("ivSt"), zip: g("ivZip") } });
+        d.innerHTML = `<h2>Invoice sent</h2><p class="sub">Stripe emailed it to <b>${esc(r.sentTo)}</b>. It's due in ${r.due} days. We hold your spot meanwhile, and the placement goes live the day it's paid.</p>
+          <div class="acts"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open the invoice</a><button type="button" class="btn pri" id="ivDone">Done</button></div>`;
+        d.querySelector("#ivDone").onclick = () => { d.close(); loadPay().then(render); };
+      } catch (e) { go.disabled = false; go.textContent = "Send invoice"; err.textContent = e.message || "Couldn't send the invoice. Try again."; err.hidden = false; }
+    };
+    d.showModal();
+  }
+  async function loadPay(){
+    try { PAY = await biz.api({ action: "biz_pay_info" }); } catch { PAY = { on: false, orders: [] }; }
+    try { const r = await fetch("/api/me?placements=1"); if (r.ok) SOLD = (await r.json()).featured || SOLD; } catch {}
   }
   function render(){
     const schools = [...new Set(upcoming().map((x) => x.school))].sort();
@@ -144,11 +221,12 @@
         <select id="schSel" aria-label="${mySchools.length ? "Another school" : "School"}"><option value="">${mySchools.length ? "Another school…" : "Choose a school"}</option>${schools.filter((n) => !mySchools.includes(n)).map((n) => `<option${f && f.school === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div></div>
         ${f ? `<div class="step"><span class="lb">2. Career fair at ${esc(f.school)}</span><div class="chips2 fairs">${up.filter((x) => x.school === f.school).map((x) => `<button type="button" data-fair="${esc(x.id)}" aria-pressed="${x.id === f.id}">${esc(x.name)}<small>${esc(x.when || x.date)}${x.term ? " · " + esc(x.term) : ""}</small></button>`).join("")}</div></div>
         <div class="what"><b>${esc(f.name)}</b> · ${esc([f.school, f.where, f.when].filter(Boolean).join(" · "))}<br>${going ? `<b>${going.toLocaleString()}</b> student${going === 1 ? "" : "s"} on Beat the Pile already said they're going (live count). ` : "Students say they're going in their Orbit; counts update live. "}${(f.companies || []).length ? `${f.companies.length} employers are on the school's list. ` : "The school hasn't posted its employer list yet, so featured companies are the first students see. "}${f.source ? `<a href="${esc(f.source)}" target="_blank" rel="noopener" style="color:var(--green)">School's fair page</a>` : ""}</div>` : ""}` });
-    $("main").innerHTML = `${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
+    $("main").innerHTML = `${retBanner()}${PAY.on && PAY.mode === "test" ? `<div class="testnote"><b>Test mode.</b> Payments here are Stripe test payments, nothing is charged. Card 4242 4242 4242 4242, any future date, any CVC.</div>` : ""}${qs.get("paid") ? `<div class="paid"><b>Payment received. Thank you.</b> We'll put your company live at that fair within one business day and email you when it's up. Questions: <a href="mailto:${esc(P.contact)}">${esc(P.contact)}</a></div>` : ""}
       ${B ? biz.statusBanner(B) : ""}
       ${!v ? `<div class="banner">Packages are for verified company pages, since they link students to yours. <a href="/business/setup/">Finish verification</a> first, then come back.</div>` : ""}
       ${(P.included || []).length ? `<section class="card incl"><h2>Every verified company page includes</h2><p class="sub" style="margin:0">No package needed for any of this.</p>
         <div class="grid">${P.included.map((x) => `<a class="it" href="${esc(x.href)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></a>`).join("")}</div></section>` : ""}
+      ${ordersCard()}
       ${f ? `<div class="tiersh"><h2>Packages: be the booth students plan around</h2><p>Paid placement on ${esc(f.name)}'s page in Career Fair Mode, where students decide which booths to visit. Priced per fair, no annual contract.</p></div>
       <div class="tiers">${P.tiers.map((t) => { const isRec = t.id === rec; return `<div class="tier${isRec ? " pick" : ""}" id="tier-${esc(t.id)}">${isRec ? `<span class="tag">${t.id === qs.get("tier") ? "You picked this" : t.scope === "school" ? "Best value" : "Recommended"}</span>` : lim(t) ? `<span class="tag">Top 10% of the fair</span>` : ""}
         ${t.job ? `<p class="job">${esc(t.job)}</p>` : ""}<h2>${esc(t.name)}</h2><p class="pitch">${esc(t.pitch)}</p>
@@ -161,7 +239,7 @@
         ${t.bestFor ? `<p class="lbl">Best for</p><p class="txt">${esc(t.bestFor)}</p>` : ""}
         <p class="lbl">What's included</p><ul>${t.features.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <p class="for">${t.scope === "school" ? `${esc(f.school)}, ${esc(f.term || "this term")}${goingSchool ? ` · ${goingSchool.toLocaleString()} students going` : ""}` : `For ${esc(f.name)}`}</p>
-        ${lim(t) && !left(t) ? `<span class="btn off">Sold out</span>` : v ? `<a class="btn ${isRec ? "pri" : ""}" href="${esc(buyHref(t, f))}">${/^https:\/\//.test(t.stripe || "") ? `Buy ${esc(t.name)}` : `Request ${esc(t.name)}`}</a>` : `<a class="btn" href="/business/setup/">Verify to buy</a>`}
+        ${lim(t) && !left(t) && !haveIt(t, f) ? `<span class="btn off">Sold out</span>` : buyBtns(t, f, isRec, v)}
       </div>`; }).join("")}</div>
       <section class="card"><h2 class="h3">Side by side</h2><p class="sub">For ${esc(f.school)}, ${esc(f.term || "this term")}: ${n} fair${n === 1 ? "" : "s"} listed so far.</p>
         <div class="cmpwrap"><table class="cmp"><thead><tr><td></td>${P.tiers.map((t) => `<th scope="col"${t.id === rec ? ' class="rec"' : ""}>${esc(t.name)}</th>`).join("")}</tr></thead><tbody>
@@ -196,9 +274,9 @@
         <details><summary>Is our API key safe?</summary><p>Keys are stored encrypted and never sent back to the browser: you only ever see the last 4 characters. They're used for one thing, adding the students your team scanned. Disconnect any time from your Fair leads page; leads you already have stay in your list.</p></details>
         <details><summary>Can my whole recruiting team use it?</summary><p>Yes. Every recruiter who signs in with a work email at your company's domain and gets verified shares one lead list. Each lead shows who scanned them, a live counter at the booth shows today's scans per teammate, and everyone uses the company's ATS connection.</p></details>
         <h3 class="grp">Buying</h3>
-        <details><summary>How do I pay?</summary><p>Pick a school and a fair above, then press the button under a package. Packages that are online open a secure Stripe checkout with your company and fair already filled in. Where the button says "Request", it opens an email to us with the same details, and we reply within one business day to set it up.</p></details>
+        <details><summary>How do I pay?</summary><p>${PAY.on ? `Pick a school and a fair above, then press "Pay now" under a package for a secure Stripe checkout (card or bank). Need a PO or net 30 terms? Press "Pay by invoice" and Stripe emails an invoice your accounts payable team can pay within 30 days. Sales tax is added where it applies.` : `Pick a school and a fair above, then press the button under a package. Packages that are online open a secure Stripe checkout with your company and fair already filled in. Where the button says "Request", it opens an email to us with the same details, and we reply within one business day to set it up.`}</p></details>
         <details><summary>Is there an annual contract?</summary><p>No. You pay per fair (Featured, Spotlight) or per school per semester (Campus season). Nothing renews on its own.</p></details>
-        <details><summary>When does it go live, and for how long?</summary><p>Within one business day of payment. A fair package stays up through that fair. Campus season stays up for every fair at that school for the semester.</p></details>
+        <details><summary>When does it go live, and for how long?</summary><p>${PAY.on ? "As soon as the payment clears: right away for card payments, a few business days for bank payments." : "Within one business day of payment."} A fair package stays up through that fair. Campus season stays up for every fair at that school for the semester.</p></details>
         <details><summary>Can I buy for several fairs or schools?</summary><p>Yes. Buy one package per fair, or Campus season once per school per semester. Going to 2 or more fairs at one school? Campus season usually costs less.</p></details>
         <details><summary>What if Spotlight is sold out?</summary><p>Featured has no limit, so you can always get a card at that fair. Spotlight stays at 10% of each fair's employers so it keeps meaning something: if every company could buy the top of the page, no one would stand out.</p></details>
         <details><summary>Refunds</summary><p>Full refund if you cancel before your placement goes live, if the fair is canceled, or if we don't deliver what the package says. See our <a href="/refunds/">refund policy</a>.</p></details>
@@ -212,6 +290,8 @@
     document.querySelectorAll("[data-sch]").forEach((b) => b.onclick = () => { const first = upcoming().find((x) => x.school === b.dataset.sch); if (first) go(first.id); });
     document.getElementById("schSel") && (document.getElementById("schSel").onchange = (e) => { const first = upcoming().find((x) => x.school === e.target.value); if (first) go(first.id); });
     document.querySelectorAll("[data-fair]").forEach((b) => b.onclick = () => go(b.dataset.fair));
+    document.querySelectorAll("[data-pay]").forEach((b) => b.onclick = () => { const t = P.tiers.find((x) => x.id === b.dataset.pay); if (t && f) payNow(t, f, b); });
+    document.querySelectorAll("[data-inv]").forEach((b) => b.onclick = () => { const t = P.tiers.find((x) => x.id === b.dataset.inv); if (t && f) invoiceDlg(t, f); });
     const tp = document.getElementById("tier-" + qs.get("tier"));
     if (tp && !render.scrolled) { render.scrolled = true; tp.scrollIntoView({ block: "center" }); }
   }
@@ -224,7 +304,12 @@
         biz.api({ action: "biz_fair_counts" }).catch(() => ({ students: {} })), biz.api({ action: "biz_get" }).catch(() => null)]);
       P = p; FAIRS = fj.fairs || []; COUNTS = { students: {}, ...c }; B = b;
       try { SOLD = (await fetch("/fair/featured.json").then((r) => r.json())).featured || []; } catch { SOLD = []; }
+      await loadPay();   // Dec 11: Stripe on? your orders; paid placements count toward Spotlight spots
       render();
+      if (qs.get("order")) {   // back from Stripe Checkout: ask the server, which asks Stripe (the browser never marks anything paid)
+        try { RET = await biz.api({ action: "biz_pay_check", order: qs.get("order") }); } catch { RET = { error: true }; }
+        await loadPay(); render();
+      }
     } catch (e) { $("main").innerHTML = `<div class="card center">Couldn't load packages. Refresh to try again.</div>`; }
   });
 })();

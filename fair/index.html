@@ -670,7 +670,9 @@
   async function renderFeatured(){
     const box = $("#featured"); if (!box || !S.fair) return;
     const fair = S.fair;
-    try { FEAT.list ||= (await fetch("/fair/featured.json").then((r) => r.json())).featured || []; } catch { FEAT.list = []; }
+    // Dec 11: paid Stripe orders go live by themselves: /api/me?placements=1 = featured.json + paid orders (file alone if the API is down)
+    try { FEAT.list ||= (await fetch("/api/me?placements=1").then((r) => { if (!r.ok) throw 0; return r.json(); })).featured || []; }
+    catch { try { FEAT.list ||= (await fetch("/fair/featured.json").then((r) => r.json())).featured || []; } catch { FEAT.list = []; } }
     const today = new Date().toISOString().slice(0, 10);
     const hits = FEAT.list.filter((x) => x && x.slug && (!x.until || x.until >= today) && ((x.fairs || []).includes(fair.id) || (x.school && String(x.school) === String(fair.unitid) && x.term === fair.term)));
     if (!hits.length) { box.innerHTML = ""; return; }

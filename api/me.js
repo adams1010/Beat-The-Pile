@@ -38,6 +38,8 @@
 //   GET|POST /api/me?book=<token> (no sign-in)     → the student's interview link (/book/): GET = invite + open times, POST {at} | {cancel:true}
 //   POST /api/me { action:"biz_schools" } → Compare schools for employers (lib/bizschools.js): counts per school, never names
 //   POST /api/me { action:"biz_results" } → the employer results page: Apply clicks, students met, follows, booth plans by week
+//   POST /api/me { action:"biz_pay_info"|"biz_checkout"|"biz_invoice"|"biz_pay_check" } → career fair packages paid with Stripe (lib/payments.js)
+//   GET  /api/me?placements=1 (no sign-in)          → live paid placements for /fair (fair/featured.json + paid orders)
 //   GET  /api/me?claim=<company id> (no sign-in)    → "Claim your page": jobs + student interest, counts only
 //   GET  /api/me?u=<handle>  (no sign-in)          → a PUBLIC profile (404 unless the student turned it on)
 //   GET  /api/me?unsub=<token> (no sign-in)        → one-click unsubscribe from reminder emails
@@ -85,6 +87,7 @@ import { buildHeardEmail } from "../lib/heardmail.js";
 import { isAdminEmail, ownerEmails, ownerOf, ownerMfaRequired } from "../lib/admins.js";
 import { notifySignup } from "../lib/signupnotify.js";
 import { isAdminAction, logAdmin } from "../lib/adminlog.js";
+import { checkout as payCheckout, invoice as payInvoice, payCheck, payInfo, placements, reconcile as payReconcile, PayError } from "../lib/payments.js";
 
 const LISTS = ["saved", "applied"];
 const MAX = 500;
@@ -450,6 +453,11 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, max-age=120"); return res.status(200).json(c);
     } catch { return res.status(503).json({ error: "Company pages are temporarily unavailable" }); }
   }
+  // Dec 11: paid career fair placements (lib/payments.js): fair/featured.json + paid Stripe orders. Public: slugs only.
+  if (req.method === "GET" && req.query?.placements !== undefined) {
+    try { res.setHeader("Cache-Control", "public, max-age=60"); return res.status(200).json({ featured: await placements() }); }
+    catch (e) { console.error("[placements]", e?.message); return res.status(503).json({ error: "Couldn't load featured companies" }); }
+  }
   // Nov 30: "Claim your page" (/business/claim/?c=<company id>): what a company already has here. Public, counts only.
   if (req.method === "GET" && req.query?.claim !== undefined) {
     try {
@@ -537,9 +545,12 @@ export default async function handler(req, res) {
       // Dec 9: Fair Pass "your resume is with N companies" the morning after + delete unclaimed passes after 30 days
       let fp = { sent: 0 };
       try { fp = await runPassMail(Date.now(), { rateOk, sendEmail }); fp.cleaned = (await runPassCleanup(Date.now(), { deletePdf })).removed; } catch (e) { fp = { sent: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
-      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed && !br.failed && !fp.failed;
+      // Dec 11: ask Stripe about every pending package order (lib/payments.js); a paid one goes live on /fair by itself
+      let py = { checked: 0 };
+      try { py = await payReconcile(Date.now()); } catch (e) { py = { checked: 0, failed: 1, error: String(e.message).slice(0, 80) }; }
+      const ok = !st.failed && !al.failed && !op.failed && !rv.failed && !ad.failed && !br.failed && !fp.failed && !py.failed;
       await logRun("remind", ok, st.skipped ? "Waiting for RESEND_API_KEY" : `Sent ${st.sent} reminder email${st.sent === 1 ? "" : "s"} · ${st.optedIn} opted in · ${st.due} with follow-ups due · job alerts: ${al.sent} sent, ${al.optedIn} opted in · openings: ${op.openings || 0} → ${op.sent} emails · RSVP reminders: ${rv.sent}${ad.skipped ? "" : ` · advisor Monday email: ${ad.sent}`}${br.skipped ? "" : ` · employer Monday recap: ${br.sent}`} · Fair Pass emails: ${fp.sent || 0}`, { ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br, fairPass: fp });
-      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br, fairPass: fp });
+      return res.status(200).json({ ...st, alerts: al, opened: op, rsvp: rv, advisors: ad, bizRecap: br, fairPass: fp, payments: py });
     } catch (e) { await logRun("remind", false, "Run failed: " + String(e.message).slice(0, 120)); return res.status(500).json({ error: "reminder run failed" }); }
   }
   // Dec 9 (HITT): the student's "pick an interview time" link. The token is lead id + invite id + HMAC; opening it never books.
@@ -882,6 +893,16 @@ export default async function handler(req, res) {
       return res.status(out.status).json(out.body);
     }
 
+    // ── Career fair packages paid with Stripe (Dec 11, lib/payments.js): checkout or invoice made on the server, verified only ──
+    if (action === "biz_pay_info" || action === "biz_checkout" || action === "biz_invoice" || action === "biz_pay_check") {
+      if (!(await rateOk(action === "biz_pay_info" || action === "biz_pay_check" ? `biz:${uid}` : `pay:${uid}`, action === "biz_pay_info" || action === "biz_pay_check" ? 60 : 3600, action === "biz_pay_info" || action === "biz_pay_check" ? 60 : 20)))
+        return res.status(429).json({ error: "Slow down a little and try again" });
+      try {
+        const out = action === "biz_pay_info" ? await payInfo(uid) : action === "biz_pay_check" ? await payCheck(uid, body || {})
+          : action === "biz_checkout" ? await payCheckout(uid, body || {}, { email: await emailFor(uid).catch(() => "") }) : await payInvoice(uid, body || {});
+        return res.status(200).json(out);
+      } catch (e) { if (e instanceof PayError) return res.status(e.status).json({ error: e.message }); console.error("[pay]", e?.message); return res.status(503).json({ error: "Payments are having trouble right now. Try again in a few minutes." }); }
+    }
     // ── Business side (lib/employer.js): company setup, work-email code, owner review, dashboard, business Orbit ──
     if (typeof action === "string" && /^biz_(get|save|email_start|email_confirm|fairs|fair_counts|home|posts|orbit|admin_list|admin_review|admin_delete)$/.test(action)) {
       if (!(await rateOk(`biz:${uid}`, 60, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
