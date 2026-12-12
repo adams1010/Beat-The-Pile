@@ -1,5 +1,7 @@
 # Dec 12 (security directive): tell us when a dependency or a pinned GitHub Action has a newer (or safer) version.
 # Dependabot only opens pull requests; nothing merges by itself (Adam merges). Few dependencies on purpose (see docs/security/).
+# Dec 12 (re-audit): the phone app (mobile/) is on main now, so it is watched too (17 moderate advisories via Clerk's
+# optional crypto-wallet packages on Dec 12; the app is not in any store yet).
 #
 # Tuned the same day after the first run opened 6 PRs and Babel 8 failed to install (preset-react 8 needs core 8: a major
 # upgrade has to move together and be tested by hand):
@@ -22,7 +24,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/mobile"
     schedule: { interval: "weekly", day: "monday" }
-    open-pull-requests-limit: 0   # 0 = no routine updates; security updates still open
+    open-pull-requests-limit: 0   # 0 = no routine version PRs; SECURITY updates for its advisories still open (re-audit Dec 12)
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule: { interval: "monthly" }

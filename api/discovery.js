@@ -15,6 +15,7 @@ import BACKLOG from "../data/backlog.json" with { type: "json" };
 
 const STALE_DAYS = 7;   // Nov 25: open jobs not re-checked for this long are hidden until a read sees them again
 import { ownerOf } from "../lib/admins.js";
+import { logAdmin } from "../lib/adminlog.js";
 import { submitSchoolAdd, approvedSchoolAdds } from "../lib/schooladds.js";
 const slug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cleanUrl = (u) => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.toString() : null; } catch { return null; } };
@@ -61,9 +62,10 @@ export default async function handler(req, res) {
     // The nightly browser pass (GitHub Actions, holds CRON_SECRET) may also suggest links — they get the same proof checks
     if (isAuthorizedCron(req)) who = "robot";
     else try { who = await adminEmail(req); } catch { return res.status(503).json({ error: "Sign-in check unavailable" }); }
-    if (!who) return res.status(403).json({ error: "Only the Beat the Pile owner can edit the robot's list" });
-
     let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = {}; } }
+    // Dec 12 (re-audit): owner edits here (bot switches, AI budget, robot list) go in the owner audit log too, refused tries included
+    if (who !== "robot" && (who || bearer(req))) await logAdmin({ actor: (await verifyClerkJWT(bearer(req)).catch(() => null)) || "?", action: "discovery_" + String(b?.action || "edit").replace(/[^a-z_]/gi, "").slice(0, 40), body: b, ip: String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim(), allowed: !!who });
+    if (!who) return res.status(403).json({ error: "Only the Beat the Pile owner can edit the robot's list" });
     // ── Bot control room ──
     if (b?.action === "bot") {                            // owner flips a bot on/off on /bots
       if (who === "robot" || !BOT_IDS.includes(b.bot)) return res.status(400).json({ error: "Unknown bot" });
