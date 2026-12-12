@@ -6,8 +6,8 @@
     "node": "24.x"
   },
   "devDependencies": {
-    "@babel/core": "7.26.0",
-    "@babel/preset-react": "7.26.3",
+    "@babel/core": "7.29.17",
+    "@babel/preset-react": "7.29.17",
     "topojson-client": "3.1.0",
     "us-atlas": "3.0.1"
   },
