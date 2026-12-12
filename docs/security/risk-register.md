@@ -21,7 +21,7 @@ Nothing here claims the site can't be hacked or sued; it lists what reduces the 
 ## Register
 | ID | Risk | Sev | Type | Mitigation | Status |
 |---|---|---|---|---|---|
-| R1 | Owner audit log table `admin_log` does not exist in production, so owner actions only reach short-lived Vercel logs | High | Owner | Run `supabase/admin_log.sql` (additive, creates one table) | Open: needs Adam's OK |
+| R1 | Owner audit log table `admin_log` does not exist in production, so owner actions only reach short-lived Vercel logs | High | Owner | Run `supabase/admin_log.sql` (additive, creates one table) | Done Dec 12 (table created with Adam's yes, RLS on, checked live) |
 | R2 | Owner tools trust a verified email only; a stolen owner session or inbox = every owner power (suspend, approve companies, audience) | High | Eng+Owner | `ownerOf()` + `OWNER_MFA=on` requires Clerk two-step sign-in for every owner check | Built (PR, Dec 12); Adam turns on 2FA, then `OWNER_MFA=on` |
 | R3 | No `script-src` Content-Security-Policy: one XSS bug could read the sign-in token | High | Eng | Phase 1: Report-Only CSP; Phase 2: enforce after a week of clean reports | Planned |
 | R4 | Public profiles (`/api/me?u=`) had no rate limit; handles are names, so a script could walk them; any free account saw contact details unlimited | Med | Eng | 300 lookups / 10 min per network or account; contact details 200 / day per account | Built (PR, Dec 12) |
@@ -52,7 +52,7 @@ Treated the first pass as possibly wrong and tried to break it. Method: read the
 | Every owner action logged | Partly false, fixed | only `api/me.js` logged; community moderation + robot/bot/AI-budget edits did not (R20) |
 | Deletion complete | False | see R21 |
 | Backups | Unverified | nothing tested; still R7 |
-| PR 35 push / PR 36 payments ready | Not live | `push_tokens`, `fair_orders`, `admin_log` tables are missing in production |
+| PR 35 push / PR 36 payments ready | Not live | `push_tokens` and `fair_orders` tables are missing in production (`admin_log` was created Dec 12, RLS on) |
 
 **New findings**
 | ID | Risk | Sev | Status |
