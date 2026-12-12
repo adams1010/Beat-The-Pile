@@ -89,6 +89,7 @@ import { isAdminEmail, ownerEmails, ownerOf, ownerMfaRequired } from "../lib/adm
 import { notifySignup } from "../lib/signupnotify.js";
 import { isAdminAction, logAdmin } from "../lib/adminlog.js";
 import { checkout as payCheckout, invoice as payInvoice, payCheck, payInfo, placements, reconcile as payReconcile, PayError } from "../lib/payments.js";
+import { recordLegal } from "../lib/legal.js";
 
 const LISTS = ["saved", "applied"];
 const MAX = 500;
@@ -327,6 +328,12 @@ async function deletedInfo(id) {
 }
 async function logDeleted(info, by) {
   try { await db.insert("feedback", [{ page: "account", kind: "account_deleted", message: JSON.stringify({ ...info, by }), handled_at: new Date().toISOString() }]); } catch {}
+}
+// Clerk private_metadata (server-only). Dec 12: used by the staff check and the legal-agreement record (lib/legal.js).
+async function setPrivate(id, obj) {
+  const r = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(id)}/metadata`, { method: "PATCH",
+    headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ private_metadata: obj }) });
+  if (!r.ok) throw new Error("couldn't save private metadata");
 }
 async function clerkUser(uid) {
   if (!process.env.CLERK_SECRET_KEY) return null;
@@ -858,8 +865,7 @@ export default async function handler(req, res) {
       if (!process.env.CLERK_SECRET_KEY) return res.status(503).json({ error: "Verification isn't switched on yet" });
       const CK = { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` };
       const deps = { rateOk, sendEmail, clerkUser, isAdmin: (id) => isAdmin(id, { clerkUser }),
-        setPrivate: async (id, obj) => { const r = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(id)}/metadata`, { method: "PATCH", headers: { ...CK, "Content-Type": "application/json" }, body: JSON.stringify({ private_metadata: obj }) });
-          if (!r.ok) throw new Error("couldn't save the check"); },
+        setPrivate,
         listUsers: async () => { const all = []; for (let off = 0; off < 10000; off += 500) { const r = await fetch(`https://api.clerk.com/v1/users?limit=500&offset=${off}&order_by=-created_at`, { headers: CK });
           if (!r.ok) throw new Error("couldn't list accounts"); const page = await r.json(); all.push(...page); if (page.length < 500) break; } return all; },
         loadProfile: async (id) => (await loadRow(id))?.profile || null,
@@ -913,7 +919,7 @@ export default async function handler(req, res) {
     // ── Business side (lib/employer.js): company setup, work-email code, owner review, dashboard, business Orbit ──
     if (typeof action === "string" && /^biz_(get|save|email_start|email_confirm|fairs|fair_counts|home|posts|orbit|admin_list|admin_review|admin_delete)$/.test(action)) {
       if (!(await rateOk(`biz:${uid}`, 60, 60))) return res.status(429).json({ error: "Slow down a little and try again" });
-      const out = await bizAction(uid, action, body || {}, { rateOk, sendEmail, clerkUser, notifySignup: (k, info) => notifySignup(k, info, signupDeps()) });
+      const out = await bizAction(uid, action, body || {}, { rateOk, sendEmail, clerkUser, recordLegal: (id, m) => recordLegal(id, m, { clerkUser, setPrivate }), notifySignup: (k, info) => notifySignup(k, info, signupDeps()) });
       return res.status(out.status).json(out.body);
     }
 
@@ -1007,6 +1013,15 @@ export default async function handler(req, res) {
     }
     // Dec 2: the owners' control center (/owners/) asks once whether this sign-in is an owner. Links only, no data.
     // Dec 12: also says whether this sign-in has two-step verification, so the owner can see it before OWNER_MFA=on locks owner tools to it.
+    // Dec 12 (security directive §4): record that this account agreed to the current Terms + Privacy (lib/legal.js). Called by
+    // /start/ after sign-in; a no-op once today's versions are on record. Only fixed methods, never text from the browser.
+    if (action === "legal_accept") {
+      if (body?.method !== "signup_notice") return res.status(400).json({ error: "Unknown agreement" });
+      if (!process.env.CLERK_SECRET_KEY) return res.status(503).json({ error: "Not available right now" });
+      if (!(await rateOk(`legal:${uid}`, 3600, 20))) return res.status(429).json({ error: "Slow down a little and try again" });
+      try { return res.status(200).json(await recordLegal(uid, "signup_notice", { clerkUser, setPrivate })); }
+      catch (e) { console.error("[legal]", e?.message); return res.status(503).json({ error: "Couldn't save that right now" }); }
+    }
     if (action === "owner_check") { const cu = await clerkUser(uid); const owner = !!ownerOf(cu); return res.status(200).json({ owner, mfa: owner ? cu?.two_factor_enabled === true : undefined, mfaRequired: owner ? ownerMfaRequired() : undefined }); }
     if (action === "admin_feedback" || action === "admin_feedback_done" || action === "admin_suspend") {
       if (!(await isAdmin(uid, { clerkUser }))) return res.status(403).json({ error: "Owners only" });

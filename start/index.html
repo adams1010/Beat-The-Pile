@@ -97,6 +97,8 @@
   }
   function stepRole(C){
     $("#s1").className = ""; $("#s2").className = "on";
+    // Dec 12: keep proof this account agreed to the sign-up line above (Terms, Privacy, 16+): server stores version + time once
+    try { C.session?.getToken?.().then((t) => t && fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "legal_accept", method: "signup_notice" }) })).catch(() => {}); } catch {}
     // Came from "Find interns" on /business/: no "looking or hiring?" question — straight to company setup.
     if (pre === "employer") { $("#view").innerHTML = `<div class="panel center">Setting up your company account…</div>`; window.btpSaveRole("employer", next || "/business/setup/"); return; }
     if (pre === "educator") {   // Dec 2: came from "For career specialists": no question, straight to school and role
