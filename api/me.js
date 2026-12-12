@@ -52,6 +52,7 @@
 import { achievementsFrom } from "../lib/achievements.js";
 import crypto from "node:crypto";
 import { verifyClerkJWT, bearer } from "../lib/auth.js";
+import { registerPush, unregisterPush } from "../lib/push.js";
 import { db } from "../lib/db.js";
 import { callClaude, rateOk, AIError } from "../lib/aiusage.js";
 import { mutate, loadRow, Conflict } from "../lib/userdata.js";
@@ -642,6 +643,11 @@ export default async function handler(req, res) {
 
     // ── Delete the whole ACCOUNT (Nov 17; Apple/Google require it in-app): everything above + any business page/badge +
     // the sign-in itself at Clerk. Data goes first, so a Clerk hiccup never leaves data behind. ──
+    if (action === "push_register" || action === "push_unregister") {   // Dec 11: the phone app saves/forgets its push token (lib/push.js)
+      if (!(await rateOk(`push:${uid}`, 3600, 30))) return res.status(429).json({ error: "Slow down a little and try again" });
+      const out = action === "push_register" ? await registerPush(uid, body) : await unregisterPush(uid, body);
+      return out.error ? res.status(out.status || 400).json({ error: out.error }) : res.status(200).json({ ok: true });
+    }
     if (action === "delete_account") {
       if (body.confirm !== "DELETE") return res.status(400).json({ error: "Type DELETE to confirm" });
       if (!process.env.CLERK_SECRET_KEY) return res.status(503).json({ error: "Account deletion is temporarily unavailable" });
@@ -655,6 +661,7 @@ export default async function handler(req, res) {
       await dbDelete(`employers?clerk_user_id=eq.${encodeURIComponent(uid)}`).catch(() => {});
       await dbDelete(`user_jobs?clerk_user_id=eq.${encodeURIComponent(uid)}`);
       await dbDelete(`user_home?clerk_user_id=eq.${encodeURIComponent(uid)}`);
+      await dbDelete(`push_tokens?clerk_user_id=eq.${encodeURIComponent(uid)}`).catch(() => {});   // Dec 11: phone push tokens
       const del = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(uid)}`, { method: "DELETE", headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` } });
       if (!del.ok && del.status !== 404) return res.status(502).json({ error: "Your data is deleted, but the sign-in couldn't be removed. Try again in a minute." });
       if (del.ok) await logDeleted(gone, "self");
