@@ -27,6 +27,7 @@ const MAX_POST_CHARS = 600, MAX_REPLY_CHARS = 400, MIN_CHARS = 4, MAX_NAME_CHARS
 const HIDE_AFTER_REPORTS = 3;
 const PUBLIC_POST = "id,content,display_name,category,created_at";
 import { ownerOf } from "../lib/admins.js";
+import { logAdmin } from "../lib/adminlog.js";
 
 const clip = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 const cleanName = (raw) => { const c = clip(raw, MAX_NAME_CHARS); return c.length ? c : null; };
@@ -111,7 +112,10 @@ export default async function handler(req, res) {
 
     // ── owner tools (Clerk sign-in with an admin email) ──
     if (["admin_list", "admin_review", "delete"].includes(action)) {
-      if (!(await isAdmin(req))) return res.status(401).json({ error: "Owner sign-in required" });
+      const owner = await isAdmin(req);
+      // Dec 12 (re-audit): moderation goes in the owner audit log (lib/adminlog.js), refused tries included
+      if (owner ? action !== "admin_list" : !!bearer(req)) await logAdmin({ actor: (await verifyClerkJWT(bearer(req)).catch(() => null)) || "?", action: "community_" + action, body, ip, allowed: owner });
+      if (!owner) return res.status(401).json({ error: "Owner sign-in required" });
       if (action === "admin_list") {
         const [posts, replies] = await Promise.all([
           db.selectAsAdmin("community_posts?select=id,content,display_name,category,status,review_note,reports,created_at&order=created_at.desc&limit=200"),

@@ -122,6 +122,11 @@ assert.equal(inv.p.collection_method, "send_invoice"); assert.equal(inv.p.days_u
 assert.equal(inv.p["custom_fields[0][value]"], "PO-77"); assert.equal(inv.sent, 1, "Stripe emails it once");
 assert.equal(S.calls.find((c) => c.path === "invoiceitems" && c.p.invoice === inv.id).p.amount, String(season.price * 100));
 assert.equal(S.calls.filter((c) => c.path.startsWith("customers/")).at(-1).p["address[state]"], "VA");
+// Dec 12 (re-audit): a second invoice for the same package + fair while one is unpaid is refused (no Spotlight hoarding, no invoice spam)
+const invBefore = Object.keys(S.invoices).length;
+r = await call("u_other", { action: "biz_invoice", tier: season.id, fair: fair.id, billing, po: "PO-78" });
+assert.equal(r.code, 409, "one open invoice per package + fair"); assert.match(r.body.error, /open invoice/i);
+assert.equal(Object.keys(S.invoices).length, invBefore, "no second Stripe invoice was made");
 o = orders().find((x) => x.stripe_id === inv.id);
 assert.equal(o.method, "invoice"); assert.equal(o.fair, null); assert.equal(o.school, String(fair.unitid || fair.school)); assert.equal(o.term, fair.term); assert.equal(o.po, "PO-77");
 inv.status = "paid";
