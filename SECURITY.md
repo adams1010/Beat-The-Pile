@@ -7,3 +7,6 @@ and don't test against other people's accounts or data. We reply within 3 busine
 What we protect most: student profiles, resumes and contact details, and each company's fair leads,
 scorecards and ATS keys. Company data is only shared inside one verified company team (same confirmed
 work-email domain, approved by us).
+
+The open risk list and what we're fixing next live in
+`docs/security/risk-register.md`.
