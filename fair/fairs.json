@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-12",
  "fairs": [
   {
    "id": "vt-business-horizons-s27",
@@ -52,6 +52,18 @@
   {
    "id": "vt-construction-s27",
    "name": "Construction Industry Career Fair",
+   "school": "Virginia Tech",
+   "term": "Spring 2027",
+   "date": "2027-02-18",
+   "when": "Feb 18, 2027",
+   "where": "Blacksburg, VA",
+   "source": "https://career.vt.edu/resources/career-fairs/",
+   "companies": [],
+   "unitid": 233921
+  },
+  {
+   "id": "vt-htm-destinations-s27",
+   "name": "HTM Destinations Career Fair (Hospitality and Tourism)",
    "school": "Virginia Tech",
    "term": "Spring 2027",
    "date": "2027-02-18",
